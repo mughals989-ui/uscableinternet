@@ -23,6 +23,8 @@ jobs:
           python-version: "3.12"
       - name: Validate audit script syntax
         run: python -m py_compile scripts/seo-audit.py
+      - name: Verify clean provider routes match source pages
+        run: python3 scripts/sync-provider-routes.py --check
       - name: Audit HTML, internal links, canonicals and sitemap
         run: |
           set -o pipefail

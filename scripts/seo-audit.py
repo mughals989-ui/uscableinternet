@@ -22,6 +22,8 @@ class PageParser(HTMLParser):
         self.ids = set()
         self.links = []
         self.robots = []
+        self.sponsored_links = 0
+        self.legacy_affiliate_disclosure = False
     def handle_starttag(self, tag, attrs):
         a = dict(attrs)
         if tag == "title":
@@ -40,6 +42,8 @@ class PageParser(HTMLParser):
             self.robots.append(a.get("content", ""))
         if tag == "a" and a.get("href"):
             self.links.append(a["href"])
+            if "sponsored" in (a.get("rel") or "").lower().split():
+                self.sponsored_links += 1
     def handle_endtag(self, tag):
         if tag == "title":
             self.in_title = False
@@ -50,7 +54,10 @@ class PageParser(HTMLParser):
 def parse_page(path):
     p = PageParser()
     try:
-        p.feed(path.read_text(encoding="utf-8", errors="replace"))
+        html = path.read_text(encoding="utf-8", errors="replace")
+        if re.search(r"some links may be affiliate links|may earn a commission at no extra cost|may earn commissions from some providers listed", html, re.I):
+            p.legacy_affiliate_disclosure = True
+        p.feed(html)
     except Exception as e:
         print(f"ERROR: cannot parse {path.relative_to(ROOT)}: {e}")
         return None
@@ -100,6 +107,10 @@ def main():
             continue
         pages[path] = p
         name = path.name
+        if p.sponsored_links:
+            errors.append(f"{relative}: {p.sponsored_links} direct link(s) still carry a sponsored relationship attribute")
+        if p.legacy_affiliate_disclosure:
+            errors.append(f"{relative}: outdated generic affiliate disclosure conflicts with the current direct-provider-link policy")
         relative = path.relative_to(ROOT)
         legacy_redirects = {
             "att-fiber-plans.html": "https://uscableinternet.com/fiber",

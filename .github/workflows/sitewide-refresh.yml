@@ -20,9 +20,9 @@ jobs:
       - name: Check out the pull request branch
         uses: actions/checkout@v4
         with:
-          ref: ${{ github.head_ref }}
+          ref: \${{ github.head_ref }}
           fetch-depth: 0
-          token: ${{ secrets.GITHUB_TOKEN }}
+          token: \${{ secrets.GITHUB_TOKEN }}
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
@@ -31,9 +31,9 @@ jobs:
         shell: bash
         run: |
           git fetch origin main
-          mapfile -t pages < <(git diff --name-only origin/main...HEAD -- 'internet-providers-*.html' | grep -E '^internet-providers-[^/]+\\.html$' || true)
-          if (( ${#pages[@]} )); then
-            python3 scripts/sync-provider-routes.py "${pages[@]}"
+          mapfile -t pages < <(git diff --name-only origin/main...HEAD -- 'internet-providers-*.html' | grep -E '^internet-providers-[^/]+\.html$' || true)
+          if (( \${#pages[@]} )); then
+            python3 scripts/sync-provider-routes.py "\${pages[@]}"
           else
             echo "No root provider source pages changed; route copies were not regenerated."
           fi
@@ -46,5 +46,5 @@ jobs:
             echo "Clean provider routes are already synchronized."
           else
             git commit -m "Sync clean provider routes with source pages"
-            git push origin HEAD:${{ github.head_ref }}
+            git push origin HEAD:\${{ github.head_ref }}
           fi

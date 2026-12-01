@@ -29,6 +29,7 @@ def normalized_source(source: Path) -> str:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("pages", nargs="*", help="Root provider HTML pages changed in this PR")
+    parser.add_argument("--check", action="store_true", help="Fail if any clean route copy is stale")
     args = parser.parse_args()
     sources = [ROOT / p for p in args.pages] if args.pages else sorted(ROOT.glob("internet-providers-*.html"))
     changed = 0
@@ -41,15 +42,22 @@ def main() -> int:
             errors.append(f"Source page not found: {source}")
             continue
         target = ROOT / source.stem / "index.html"
-        target.parent.mkdir(parents=True, exist_ok=True)
         content = normalized_source(source)
-        if not target.exists() or target.read_text(encoding="utf-8") != content:
-            target.write_text(content, encoding="utf-8")
-            changed += 1
+        current = target.read_text(encoding="utf-8") if target.exists() else None
+        if current != content:
+            if args.check:
+                errors.append(f"Out-of-sync clean route copy: {target.relative_to(ROOT)}")
+            else:
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_text(content, encoding="utf-8")
+                changed += 1
     if errors:
         print("\n".join(errors))
         return 1
-    print(f"Checked {len(sources)} provider source page(s); synchronized {changed} clean route copy/copies.")
+    if args.check:
+        print(f"Verified {len(sources)} clean provider route copy/copies are synchronized.")
+    else:
+        print(f"Checked {len(sources)} provider source page(s); synchronized {changed} clean route copy/copies.")
     return 0
 
 

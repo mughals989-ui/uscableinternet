@@ -20,9 +20,8 @@ jobs:
       - name: Check out the pull request branch
         uses: actions/checkout@v4
         with:
-          ref: \${{ github.head_ref }}
+          ref: ${{ github.head_ref }}
           fetch-depth: 0
-          token: \${{ secrets.GITHUB_TOKEN }}
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
@@ -32,8 +31,8 @@ jobs:
         run: |
           git fetch origin main
           mapfile -t pages < <(git diff --name-only origin/main...HEAD -- 'internet-providers-*.html' | grep -E '^internet-providers-[^/]+\.html$' || true)
-          if (( \${#pages[@]} )); then
-            python3 scripts/sync-provider-routes.py "\${pages[@]}"
+          if (( ${#pages[@]} )); then
+            python3 scripts/sync-provider-routes.py "${pages[@]}"
           elif git diff --name-only origin/main...HEAD | grep -Eq '^(scripts/sync-provider-routes\.py|\.github/workflows/sitewide-refresh\.yml)$'; then
             python3 scripts/sync-provider-routes.py
           else
@@ -48,5 +47,5 @@ jobs:
             echo "Clean provider routes are already synchronized."
           else
             git commit -m "Sync clean provider routes with source pages"
-            git push origin HEAD:\${{ github.head_ref }}
+            git push origin HEAD:${{ github.head_ref }}
           fi

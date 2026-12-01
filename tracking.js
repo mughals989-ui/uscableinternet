@@ -1,12 +1,11 @@
 /* Shared USCableInternet visitor-event tracking.
-   Keep both existing measurement IDs active: G-5VCZGZE76Q (legacy site tag)
-   and G-ZPV8JCZYVZ (the web stream connected to the current GA4 property). */
+   Use only the confirmed GA4 property measurement ID: G-ZPV8JCZYVZ. */
 (function () {
   if (typeof window === "undefined" || typeof document === "undefined") return;
   if (document.documentElement.dataset.uciSharedTracking === "1") return;
   document.documentElement.dataset.uciSharedTracking = "1";
 
-  var measurementIds = ["G-5VCZGZE76Q", "G-ZPV8JCZYVZ"];
+  var measurementIds = ["G-ZPV8JCZYVZ"];
   window.dataLayer = window.dataLayer || [];
   if (typeof window.gtag !== "function") {
     window.gtag = function () { window.dataLayer.push(arguments); };

@@ -27,13 +27,15 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Synchronize changed provider source pages
+      - name: Synchronize provider source pages
         shell: bash
         run: |
           git fetch origin main
           mapfile -t pages < <(git diff --name-only origin/main...HEAD -- 'internet-providers-*.html' | grep -E '^internet-providers-[^/]+\.html$' || true)
           if (( \${#pages[@]} )); then
             python3 scripts/sync-provider-routes.py "\${pages[@]}"
+          elif git diff --name-only origin/main...HEAD | grep -Eq '^(scripts/sync-provider-routes\.py|\.github/workflows/sitewide-refresh\.yml)$'; then
+            python3 scripts/sync-provider-routes.py
           else
             echo "No root provider source pages changed; route copies were not regenerated."
           fi

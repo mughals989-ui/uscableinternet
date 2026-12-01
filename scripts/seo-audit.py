@@ -107,11 +107,11 @@ def main():
             continue
         pages[path] = p
         name = path.name
+        relative = path.relative_to(ROOT)
         if p.sponsored_links:
             errors.append(f"{relative}: {p.sponsored_links} direct link(s) still carry a sponsored relationship attribute")
         if p.legacy_affiliate_disclosure:
             errors.append(f"{relative}: outdated generic affiliate disclosure conflicts with the current direct-provider-link policy")
-        relative = path.relative_to(ROOT)
         legacy_redirects = {
             "att-fiber-plans.html": "https://uscableinternet.com/fiber",
             "xfinity-internet-plans.html": "https://uscableinternet.com/internet",

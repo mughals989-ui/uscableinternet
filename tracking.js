@@ -99,18 +99,30 @@
     });
   });
 
-  // The homepage sends its address form to /check-address with a GET query.
-  // The address-checker form itself is tracked by app.js to avoid double events.
+  // Keep full addresses out of query strings, browser history, server logs and GA4 page URLs.
+  // The checker page consumes this one-tab value and clears it before submitting the lookup.
   document.addEventListener("submit", function (event) {
     var form = event.target;
     if (!form || form.id !== "home-zip-form") return;
+    event.preventDefault();
     var field = form.querySelector("#home-q");
     var value = field ? String(field.value || "").trim() : "";
+    if (!value) return;
     var zip = /^\d{5}(?:-\d{4})?$/.test(value);
-    send("address_check_submit", {
+    send("address_check_home_submit", {
       lookup_type: zip ? "zip_code" : "full_address",
       form_id: form.id
     });
+    try {
+      sessionStorage.setItem("uci_pending_address_lookup", value);
+      window.location.assign("/check-address");
+    } catch (error) {
+      var status = document.getElementById("home-address-status");
+      if (status) {
+        status.hidden = false;
+        status.textContent = "Your browser blocked temporary storage. Open Check Address and re-enter your ZIP code or address.";
+      }
+    }
   });
 
   // First-party CRM visitor beacon. Session IDs are random and scoped to this tab.

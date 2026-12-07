@@ -44,6 +44,11 @@
   var providerDomains = [
     "spectrum.com", "xfinity.com", "att.com", "verizon.com", "t-mobile.com",
     "cox.com", "optimum.com", "frontier.com", "fiber.google.com", "googlefiber.net",
+    "wowway.com", "mediacomcable.com", "epb.com", "kinetic.com", "windstream.com",
+    "dobson.net", "oecfiber.com", "metronet.com", "sparklight.com", "breezeline.com",
+    "astound.com", "fidiumfiber.com", "ziplyfiber.com", "altafiber.com", "sonic.com",
+    "tdstelecom.com", "consolidated.com", "quantumfiber.com", "centurylink.com",
+    "earthlink.net", "cspire.com", "bluepeak.com", "rittercommunications.com",
     "hughesnet.com", "starlink.com", "viasat.com", "directv.com", "dish.com",
     "youtube.com", "sling.com", "fubo.tv", "hulu.com", "philo.com",
     "frndlytv.com", "peacocktv.com", "paramountplus.com"
@@ -80,10 +85,15 @@
     if (host && providerDomains.some(function (domain) {
       return host === domain || host.endsWith("." + domain);
     })) {
+      var providerPath = "";
+      try {
+        var providerUrl = new URL(link.href, window.location.href);
+        providerPath = providerUrl.origin + providerUrl.pathname;
+      } catch (error) {}
       send("provider_click", {
         provider_domain: host,
         link_text: linkText,
-        link_url: link.href
+        link_url: providerPath
       });
     }
   });
@@ -114,6 +124,7 @@
       lookup_type: zip ? "zip_code" : "full_address",
       form_id: form.id
     });
+    if (typeof window.uciCrmEvent === "function") window.uciCrmEvent("address_check_home_submit");
     try {
       sessionStorage.setItem("uci_pending_address_lookup", value);
       window.location.assign("/check-address");
@@ -156,6 +167,10 @@
         }).catch(function () {});
       }
     }
+    window.uciCrmEvent = function (type) {
+      var allowed = ["address_check_home_submit", "address_check_submit", "address_check_results", "address_check_error"];
+      if (allowed.indexOf(type) !== -1) crmBeacon(type);
+    };
     crmBeacon("page_view");
     window.setInterval(function () { crmBeacon("heartbeat"); }, 60000);
     document.addEventListener("visibilitychange", function () {
@@ -168,6 +183,7 @@
       try { host = new URL(a.href, location.href).hostname.toLowerCase(); } catch (error) {}
       if (providerDomains.some(function (domain) { return host === domain || host.endsWith("." + domain); })) crmBeacon("provider_click");
       if (/^tel:/i.test(a.getAttribute("href") || "")) crmBeacon("phone_click");
+      if (/^mailto:/i.test(a.getAttribute("href") || "")) crmBeacon("email_click");
       if (/^\/check-address(?:[?#]|$)/i.test(a.getAttribute("href") || "")) crmBeacon("address_checker_click");
     });
   } catch (error) {}

@@ -1,6 +1,7 @@
 (function(){
   var measurementId = "G-ZPV8JCZYVZ";
   if (typeof window === "undefined" || typeof document === "undefined") return;
+  if (window.location.hostname !== "uscableinternet.com" && window.location.hostname !== "www.uscableinternet.com") return;
 
   window.dataLayer = window.dataLayer || [];
   var createdGtag = typeof window.gtag !== "function";

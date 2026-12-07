@@ -61,14 +61,14 @@
     var linkText = String(link.textContent || "").trim().slice(0, 80);
 
     if (/^tel:/i.test(href)) {
-      send("phone_click", { link_text: linkText });
+      send("phone_click", { link_text: "phone link" });
       return;
     }
 
     if (/^mailto:/i.test(href)) {
       send("email_click", {
         email_domain: (href.split("@")[1] || "").split(/[?#]/)[0].toLowerCase(),
-        link_text: linkText
+        link_text: "email link"
       });
       return;
     }

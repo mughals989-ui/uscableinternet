@@ -61,10 +61,7 @@
     var linkText = String(link.textContent || "").trim().slice(0, 80);
 
     if (/^tel:/i.test(href)) {
-      send("phone_click", {
-        phone_number: href.replace(/^tel:/i, ""),
-        link_text: linkText
-      });
+      send("phone_click", { link_text: linkText });
       return;
     }
 

@@ -2,6 +2,7 @@
    Use only the confirmed GA4 property measurement ID: G-ZPV8JCZYVZ. */
 (function () {
   if (typeof window === "undefined" || typeof document === "undefined") return;
+  if (window.location.hostname !== "uscableinternet.com" && window.location.hostname !== "www.uscableinternet.com") return;
   if (document.documentElement.dataset.uciSharedTracking === "1") return;
   document.documentElement.dataset.uciSharedTracking = "1";
 

@@ -62,6 +62,14 @@
       return;
     }
 
+    if (/^mailto:/i.test(href)) {
+      send("email_click", {
+        email_domain: (href.split("@")[1] || "").split(/[?#]/)[0].toLowerCase(),
+        link_text: linkText
+      });
+      return;
+    }
+
     if (/^\/check-address(?:[?#]|$)/i.test(href)) {
       send("address_checker_click", { link_text: linkText });
     }

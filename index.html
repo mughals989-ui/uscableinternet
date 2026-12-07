@@ -184,9 +184,10 @@
 <h2>See what's available at your address</h2>
 <p class="home-address-hint">Free to check · Takes about 10 seconds · No commitment</p>
 <form class="home-address-form" action="/check-address" method="get" id="home-zip-form">
-<input type="text" name="q" id="home-q" placeholder="Enter ZIP code or full address" aria-label="ZIP code or address" required>
+<input type="text" id="home-q" placeholder="Enter ZIP code or full address" aria-label="ZIP code or address" required>
 <button type="submit">Check availability</button>
 </form>
+<p id="home-address-status" class="home-address-hint" role="status" aria-live="polite" hidden></p>
 </div>
 </section>
 

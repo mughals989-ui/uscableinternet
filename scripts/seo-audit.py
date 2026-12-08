@@ -55,7 +55,7 @@ def parse_page(path):
     p = PageParser()
     try:
         html = path.read_text(encoding="utf-8", errors="replace")
-        if re.search(r"some links may be affiliate links|may earn a commission at no extra cost|may earn commissions from some providers listed", html, re.I):
+        if re.search(r"some links may be affiliate links|may earn a commission at no extra cost|may earn commissions from (?:some )?providers listed", html, re.I):
             p.legacy_affiliate_disclosure = True
         p.feed(html)
     except Exception as e:
@@ -184,6 +184,11 @@ def main():
         if len(owners) > 1:
             owner_list = ", ".join(owners.values())
             warnings.append(f"duplicate meta description used by {len(owners)} pages: {owner_list}")
+    app_js = ROOT / "app.js"
+    if app_js.exists():
+        js = app_js.read_text(encoding="utf-8", errors="replace")
+        if re.search(r"""rel\s*=\s*["'][^"']*\bsponsored\b""", js, re.I):
+            errors.append("app.js: dynamically generated provider links are marked sponsored despite linking directly to official provider websites")
     sitemap = ROOT / "sitemap.xml"
     if not sitemap.exists():
         errors.append("sitemap.xml is missing")

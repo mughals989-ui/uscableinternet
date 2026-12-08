@@ -34,23 +34,21 @@ var FS = "";
 var PHONE = "888-630-3881";
 var PHONE_LINK = "tel:8886303881";
 
+// Official provider destinations used to link FCC-reported provider names.
+ // This directory intentionally stores no prices, promotions, or coverage claims.
 var D = [
-  ["i","Spectrum Internet","https://www.spectrum.com/internet","Cable","100 Mbps starting tier; up to 2 Gbps in select areas",30,"$30/mo for 12 months; standard rates apply after"],
-  ["i","Verizon Fios & 5G","https://www.verizon.com/home/internet/","Fiber / 5G","Fios 300 Mbps starting tier; 5G speeds vary by address",30,"Fios from $30/mo; 5G from $35/mo with qualifying mobile plan"],
-  ["i","AT&T Internet & Fiber","https://www.att.com/Internet/fiber/","Fiber","300 Mbps starting tier; higher tiers available",50,"$50/mo after eligible AutoPay and paperless billing discount; taxes/fees extra"],
-  ["i","T-Mobile 5G Home","https://www.t-mobile.com/home-internet/plans","5G Home","Typical speeds vary; some plans report about 170-498 Mbps",35,"$50/mo with AutoPay; $35 with eligible voice line"],
-  ["i","Xfinity","https://www.xfinity.com/learn/internet-service","Cable","300 Mbps plan; faster tiers vary by area",45,"$45/mo for 5 years with AutoPay/paperless discount; verify terms"],
-  ["i","HughesNet","https://www.hughesnet.com/home-satellite-internet-plans","Satellite","Plans advertised up to 100 Mbps",39.99,"From $39.99/mo for 12 months; minimum-term terms apply"],
-  ["i","Starlink","https://starlink.com/us/service-plans","Satellite","100 Mbps tier in select areas; faster tiers cost more",55,"$55/mo for Residential 100 Mbps where available"],
-  ["t","Spectrum TV Select Plus","https://www.spectrum.com/cable-tv","Cable TV","160+ channels",69.99,"$69.99/mo for 12 mos"],
-  ["t","Xfinity X1 TV","https://www.xfinity.com/learn/digital-cable-tv","Cable TV","185+ channels",70,"$70/mo"],
-  ["t","DIRECTV Stream","https://www.directv.com/","Streaming","165+ channels",84.99,"$84.99/mo"],
-  ["t","DISH Top 120","https://www.dish.com/","Satellite","190 channels",84.99,"$84.99/mo"],
-  ["i","Cox Internet","https://www.cox.com/residential/mdu-community/quick-connect.html","Cable","Qualifying community offer up to 300 Mbps; other areas vary",55,"Published qualifying-community offer: $55/mo for 300 Mbps; verify address-specific pricing"],
-  ["i","Optimum","https://www.optimum.com/rate-card","Cable","Official rate card: 100 Mbps cable tier; fiber tiers vary by market",94.99,"July 2026 standard cable rate card lists $94.99/mo for 100 Mbps; promos vary"],
-  ["i","Frontier Fiber","https://go.frontier.com/fiber/internet","Fiber","500 Mbps symmetrical starting tier; up to 7 Gbps in select areas",44.99,"$44.99/mo for 500/500 Mbps with AutoPay/paperless billing"],
-  ["i","Google Fiber","https://fiber.google.com/","Fiber","1 Gbps symmetrical; multi-gig in select metro areas",70,"$70/mo for 1 Gig; availability varies by metro"],
-  ["i","Viasat","https://www.viasat.com/isg/availability/","Satellite","Essentials baseline up to 80 Mbps; burst speeds up to 150 Mbps",39.99,"From $39.99/mo for 12 months with a 24-month term"],
+  ["i","Spectrum Internet","https://www.spectrum.com/internet"],
+  ["i","Verizon Fios & 5G","https://www.verizon.com/home/internet/"],
+  ["i","AT&T Internet & Fiber","https://www.att.com/Internet/fiber/"],
+  ["i","T-Mobile 5G Home","https://www.t-mobile.com/home-internet/plans"],
+  ["i","Xfinity","https://www.xfinity.com/learn/internet-service"],
+  ["i","HughesNet","https://www.hughesnet.com/home-satellite-internet-plans"],
+  ["i","Starlink","https://starlink.com/us/service-plans"],
+  ["i","Cox Internet","https://www.cox.com/residential/mdu-community/quick-connect.html"],
+  ["i","Optimum","https://www.optimum.com/rate-card"],
+  ["i","Frontier Fiber","https://go.frontier.com/fiber/internet"],
+  ["i","Google Fiber","https://fiber.google.com/"],
+  ["i","Viasat","https://www.viasat.com/isg/availability/"]
 ];
 
 function trackUciEvent(name, params) {
@@ -70,17 +68,6 @@ function esc(s) {
     return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
   });
 }
-
-var FOOT = {
-  "Spectrum Internet":"AL CA CO CT FL GA HI ID IL IN KS KY LA MA ME MD MI MN MO MS MT NC NE NH NM NV NY OH OR PA SC SD TN TX UT VA VT WA WI WV WY",
-  "AT&T Internet & Fiber":"AL AR CA FL GA IL IN KS KY LA MI MS MO NV NC OH OK SC TN TX WI",
-  "Verizon Fios & 5G":"NY NJ PA MA RI MD VA DE DC",
-  "Xfinity":"AL AR AZ CA CO CT DC DE FL GA IL IN KS KY LA MA MD ME MI MN MO MS NH NJ NM NY OR PA SC TN TX UT VA VT WA WI WV",
-  "Cox Internet":"AZ AR CA CT FL GA ID IA KS LA MA NE NV NC OH OK RI VA",
-  "Optimum":"AZ AR CA CT ID KS KY LA MO MS NC NJ NY OH OK PA TX WV",
-  "Frontier Fiber":"AL AZ CA CT FL GA IA IL IN MI MN MS NC NE NM NV NY OH PA SC TN TX UT WI WV",
-  "Google Fiber":"AL AZ CO GA IA ID KS MO NC NE NV TN TX UT"
-};
 
 var STN = {
   AL:"Alabama",AK:"Alaska",AZ:"Arizona",AR:"Arkansas",CA:"California",
@@ -106,15 +93,6 @@ function stCode(name) {
 function normalizeState(value) {
   var code = String(value || "").trim().toUpperCase();
   return STN[code] ? code : stCode(value);
-}
-
-function providersIn(state) {
-  var nationwideSatellite = ["HughesNet", "Starlink", "Viasat"];
-  return D.filter(function(p) {
-    if (p[0] !== "i") return false;
-    if (FOOT[p[1]]) return !!state && FOOT[p[1]].split(" ").indexOf(state) > -1;
-    return nationwideSatellite.indexOf(p[1]) > -1;
-  }).sort(function(a,b) { return a[5] - b[5]; });
 }
 
 function geo(params) {
@@ -498,7 +476,7 @@ function renderAvailability(area,place,stateName,list,note,isFallback) {
       var isTv=p.category==="TV provider";
       var speed=p.speed==="Speed not reported" ? "Not reported" : esc(p.speed);
       var rank=!isTv&&index===0&&p.download>=0&&sort==="speed" ? '<span class="result-provider-rank">Fastest reported</span>' : "";
-      var official=p.url?'<a class="result-provider-cta" href="'+esc(p.url)+'" target="_blank" rel="sponsored nofollow noopener">Check plans on provider site</a>':'<span class="result-provider-unavailable">Provider website not verified</span>';
+      var official=p.url?'<a class="result-provider-cta" href="'+esc(p.url)+'" target="_blank" rel="noopener noreferrer">Check plans on provider site</a>':'<span class="result-provider-unavailable">Provider website not verified</span>';
       var details='<details class="result-provider-details"><summary>Service and pricing details</summary><div class="result-provider-detail-body"><p><strong>Service:</strong> '+esc(p.tech)+'</p>'+(isTv?'':'<p><strong>'+(isFallback?'Availability check:':'Reported speed:')+'</strong> '+(isFallback?'Not verified — check directly with the provider.':esc(p.speed))+'</p>')+'<p><strong>Monthly price:</strong> Not supplied by the FCC coverage dataset. Check the provider for current address-specific offers, equipment fees and terms.</p>'+(isTv?'<p>TV service is listed as an additional option; it is not an internet connection and is not included in FCC internet coverage results.</p>':(isFallback?'<p>This is a general provider directory, not a result confirming service at this address. Use the provider’s own address checker before ordering.</p>':'<p>Coverage is reported for a nearby FCC map location. It does not confirm that the provider can connect this exact home.</p>'))+'</div></details>';
       return '<article class="result-provider-card"><div class="result-provider-main"><div class="result-provider-brand">'+logo+'<div class="result-provider-name-wrap">'+rank+'<h3>'+esc(p.name)+'</h3><p class="result-provider-sub">'+esc(p.category || "Internet service provider")+'</p></div></div><div class="result-provider-metrics"><div><span class="result-provider-label">'+(isTv?'Service type':'Maximum reported download')+'</span><strong>'+(isTv?'TV service':speed)+'</strong></div><div><span class="result-provider-label">'+(isTv?'Delivery':'Network type')+'</span><strong>'+esc(p.tech)+'</strong></div><div><span class="result-provider-label">Monthly price</span><strong>Check provider</strong></div></div><div class="result-provider-actions">'+official+'</div></div>'+details+'</article>';
     }).join(""):'<div class="availability-empty"><strong>No providers found for this connection type.</strong><p>Choose another filter to see the other reported options.</p></div>';

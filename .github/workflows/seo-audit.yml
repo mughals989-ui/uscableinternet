@@ -22,7 +22,10 @@ jobs:
         with:
           python-version: "3.12"
       - name: Validate audit script syntax
-        run: python -m py_compile scripts/seo-audit.py
+        run: python -m py_compile scripts/seo-audit.py scripts/enrich-provider-descriptions.py
+      - name: Enrich every provider listing with provider-specific descriptions
+        run: python3 scripts/enrich-provider-descriptions.py
+
       - name: Synchronize clean provider routes before audit and build
         run: python3 scripts/sync-provider-routes.py
       - name: Audit HTML, internal links, canonicals and sitemap

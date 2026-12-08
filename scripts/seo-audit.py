@@ -184,6 +184,21 @@ def main():
         if len(owners) > 1:
             owner_list = ", ".join(owners.values())
             warnings.append(f"duplicate meta description used by {len(owners)} pages: {owner_list}")
+    terms_page = ROOT / "terms.html"
+    if terms_page.exists():
+        terms_text = terms_page.read_text(encoding="utf-8", errors="replace").lower()
+        required_terms_disclosure = (
+            "do not currently participate in affiliate programs",
+            "qualifying referrals or sales",
+            "phone calls or inquiries",
+        )
+        if "we may earn commissions." in terms_text or not all(
+            phrase in terms_text for phrase in required_terms_disclosure
+        ):
+            errors.append(
+                "terms.html: compensation wording must distinguish direct provider links "
+                "from qualifying phone/referral compensation"
+            )
     app_js = ROOT / "app.js"
     if app_js.exists():
         js = app_js.read_text(encoding="utf-8", errors="replace")

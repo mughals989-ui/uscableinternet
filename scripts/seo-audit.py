@@ -210,16 +210,18 @@ def main():
         ROOT / "blog" / "internet-for-apartments.html",
         ROOT / "blog" / "internet-moving-checklist.html",
         ROOT / "blog" / "router-or-internet-upgrade.html",
+        ROOT / "fiber-internet-installation-checklist.html",
     )
     if not blog_hub.is_file():
         errors.append("blog.html is missing")
     else:
         hub_text = blog_hub.read_text(encoding="utf-8", errors="replace")
-        if not all("/" + post.parent.name + "/" + post.stem in hub_text for post in blog_posts):
-            errors.append("blog.html must link to every published launch article")
+        expected_blog_paths = ["/" + post.relative_to(ROOT).with_suffix("").as_posix() for post in blog_posts]
+        if not all(f'href="{path}"' in hub_text for path in expected_blog_paths):
+            errors.append("blog.html must link to every published article")
     for post in blog_posts:
         if not post.is_file():
-            errors.append(f"blog launch article is missing: {post.relative_to(ROOT)}")
+            errors.append(f"blog article is missing: {post.relative_to(ROOT)}")
             continue
         post_text = post.read_text(encoding="utf-8", errors="replace")
         if '"@type":"Article"' not in post_text and '"@type": "Article"' not in post_text:

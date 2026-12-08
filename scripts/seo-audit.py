@@ -125,7 +125,7 @@ def main():
         else:
             expected = legacy_redirects.get(
                 name,
-                "https://uscableinternet.com/" + name[:-5],
+                "https://uscableinternet.com/" + path.relative_to(ROOT).with_suffix("").as_posix(),
             )
         if name == "404.html":
             if p.canonicals:
@@ -204,6 +204,30 @@ def main():
         js = app_js.read_text(encoding="utf-8", errors="replace")
         if re.search(r"""rel\s*=\s*["'][^"']*\bsponsored\b""", js, re.I):
             errors.append("app.js: dynamically generated provider links are marked sponsored despite linking directly to official provider websites")
+    # The editorial blog is a first-class section: require its hub and launch articles.
+    blog_hub = ROOT / "blog.html"
+    blog_posts = (
+        ROOT / "blog" / "internet-for-apartments.html",
+        ROOT / "blog" / "internet-moving-checklist.html",
+        ROOT / "blog" / "router-or-internet-upgrade.html",
+    )
+    if not blog_hub.is_file():
+        errors.append("blog.html is missing")
+    else:
+        hub_text = blog_hub.read_text(encoding="utf-8", errors="replace")
+        if not all("/" + post.parent.name + "/" + post.stem in hub_text for post in blog_posts):
+            errors.append("blog.html must link to every published launch article")
+    for post in blog_posts:
+        if not post.is_file():
+            errors.append(f"blog launch article is missing: {post.relative_to(ROOT)}")
+            continue
+        post_text = post.read_text(encoding="utf-8", errors="replace")
+        if '"@type":"Article"' not in post_text and '"@type": "Article"' not in post_text:
+            errors.append(f"{post.relative_to(ROOT)}: missing Article structured data")
+    for entry in (ROOT / "index.html", ROOT / "guides.html"):
+        if entry.is_file() and 'href="/blog"' not in entry.read_text(encoding="utf-8", errors="replace"):
+            errors.append(f"{entry.name}: add a discoverable link to the editorial blog")
+
     sitemap = ROOT / "sitemap.xml"
     if not sitemap.exists():
         errors.append("sitemap.xml is missing")

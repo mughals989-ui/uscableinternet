@@ -107,6 +107,10 @@ def enrich_article(match):
             key = find_key(alt)
             if key:
                 break
+    # Some comparison cards have empty image alt text and identify the provider
+    # only in the card copy or official outbound link label.
+    if not key:
+        key = find_key(block)
     if not key:
         return block
     if heading:

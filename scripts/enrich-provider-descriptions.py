@@ -122,7 +122,7 @@ def enrich_article(match):
     # Some comparison cards identify the provider only in card copy or links.
     if not key:
         key = find_key(block)
-    if not key:
+    if not key or key == "directv":
         return block
     replacement = paragraph(key)
     existing = re.search(r'<p\b[^>]*class=["\'][^"\']*\bprovider-description\b[^"\']*["\'][^>]*>[\s\S]*?</p>', block, re.I)
@@ -144,7 +144,7 @@ def enrich_heading(match, html):
     if "?" in heading_text:
         return heading
     key = find_key(match.group(1))
-    if not key:
+    if not key or key == "directv":
         return heading
     # Do not inject long provider copy into linked cards or other interactive text.
     prefix = html[:match.start()]

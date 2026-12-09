@@ -59,6 +59,28 @@ def clean_href(match, page):
     new_href = urlunsplit((parts.scheme if absolute_internal else "", parts.netloc if absolute_internal else "", clean, parts.query, parts.fragment))
     return f"href={quote}{new_href}{quote}"
 
+def normalize_body_disclosures(html):
+    """Keep secondary disclosure paragraphs consistent while preserving useful context after the disclosure link."""
+    def replace_disclosure(match):
+        opening, inner = match.group(1), match.group(2)
+        link = re.search(
+            r'<a\b(?=[^>]*href=["\']/affiliate-disclosure(?:[?#][^"\']*)?["\'])[^>]*>[\s\S]*?</a>',
+            inner, flags=re.I
+        )
+        suffix = inner[link.start():] if link else '<a href="/affiliate-disclosure">Affiliate disclosure</a>'
+        return opening + DISCLOSURE + " " + suffix + "</p>"
+
+    html = re.sub(
+        r'(<p\b(?=[^>]*\bclass\s*=\s*["\'][^"\']*\bdisclosure\b[^"\']*["\'])[^>]*>)([\s\S]*?)</p>',
+        replace_disclosure, html, flags=re.I
+    )
+    html = re.sub(
+        r'<p\b(?=[^>]*\bclass\s*=\s*["\'][^"\']*\bmeta\b[^"\']*["\'])[^>]*>\s*Disclosure:[\s\S]*?</p>',
+        '<p class="meta">Disclosure: ' + DISCLOSURE + '</p>',
+        html, flags=re.I
+    )
+    return html
+
 def main():
     pages = sorted(p for p in ROOT.rglob("*.html") if not any(x in {".git", "_site"} for x in p.parts))
     changed = 0
@@ -81,6 +103,7 @@ def main():
                 errors.append(f"{path.relative_to(ROOT)}: missing body for disclosure banner")
                 continue
             updated = updated[:body.end()] + "\n" + BANNER + updated[body.end():]
+        updated = normalize_body_disclosures(updated)
         updated, has_header = set_one(updated, r"<header\b[^>]*>[\s\S]*?</header>", HEADER)
         if not has_header:
             body = re.search(r"<body\b[^>]*>", updated, flags=re.I)
@@ -112,6 +135,14 @@ def main():
                 main_tag = re.search(r"<main\b[^>]*>", updated, flags=re.I)
                 if main_tag:
                     updated = updated[:main_tag.end()] + "\n" + todo + updated[main_tag.end():]
+        legacy_disclosure_patterns = (
+            r"some links.{0,120}affiliate links",
+            r"independent authorized dealer or sales partner",
+            r"may earn commissions from",
+            r"certain phone inquiries.{0,120}sales partner",
+        )
+        if any(re.search(pattern, updated, re.I) for pattern in legacy_disclosure_patterns):
+            errors.append(f"{path.relative_to(ROOT)}: outdated or inconsistent body disclosure remains")
         if updated != original:
             path.write_text(updated, encoding="utf-8")
             changed += 1

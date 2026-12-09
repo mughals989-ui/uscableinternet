@@ -91,5 +91,7 @@ jobs:
             echo "All HTML pages already match the approved template."
           else
             git commit -m "Standardize footer and disclosure across all HTML pages"
+            git fetch origin "${{ github.head_ref || github.ref_name }}"
+            git rebase "origin/${{ github.head_ref || github.ref_name }}"
             git push origin HEAD:${{ github.head_ref || github.ref_name }}
           fi

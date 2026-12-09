@@ -17,6 +17,8 @@ class PageParser(HTMLParser):
         self.description = []
         self.in_title = False
         self.images_missing_alt = 0
+        self.images = []
+        self.mojibake = []
         self.canonicals = []
         self.h1 = 0
         self.ids = set()
@@ -30,8 +32,10 @@ class PageParser(HTMLParser):
             self.in_title = True
         if tag == "meta" and (a.get("name") or "").lower() == "description":
             self.description.append((a.get("content") or "").strip())
-        if tag == "img" and "alt" not in a:
-            self.images_missing_alt += 1
+        if tag == "img":
+            self.images.append(a.get("src", ""))
+            if "alt" not in a:
+                self.images_missing_alt += 1
         if tag == "h1":
             self.h1 += 1
         if a.get("id"):
@@ -57,6 +61,12 @@ def parse_page(path):
         html = path.read_text(encoding="utf-8", errors="replace")
         if re.search(r"some links may be affiliate links|may earn a commission at no extra cost|may earn commissions from (?:some )?providers listed", html, re.I):
             p.legacy_affiliate_disclosure = True
+        # C1 control bytes in HTML strongly suggest UTF-8 text decoded with the wrong charset.
+        if re.search(r"[\x80-\x9f]", html):
+            p.mojibake.append("unexpected C1 control character(s)")
+        for marker in ("â€", "â†", "âœ", "â", "Â©", "Ï\u008f", "â\u008c"):
+            if marker in html:
+                p.mojibake.append(repr(marker))
         p.feed(html)
     except Exception as e:
         print(f"ERROR: cannot parse {path.relative_to(ROOT)}: {e}")
@@ -112,6 +122,21 @@ def main():
             errors.append(f"{relative}: {p.sponsored_links} direct link(s) still carry a sponsored relationship attribute")
         if p.legacy_affiliate_disclosure:
             errors.append(f"{relative}: outdated generic affiliate disclosure conflicts with the current direct-provider-link policy")
+        if p.mojibake:
+            errors.append(f"{relative}: possible text-encoding corruption: {p.mojibake}")
+        for src in p.images:
+            if not src:
+                continue
+            image_url = urlparse(src)
+            if image_url.scheme or image_url.netloc or src.startswith("data:"):
+                continue
+            image_path = unquote(image_url.path).split("?", 1)[0]
+            if image_path.startswith("/"):
+                image_target = ROOT / image_path.lstrip("/")
+            else:
+                image_target = path.parent / image_path
+            if not image_target.is_file():
+                errors.append(f"{relative}: local image file missing: {src}")
         legacy_redirects = {
             "att-fiber-plans.html": "https://uscableinternet.com/fiber",
             "xfinity-internet-plans.html": "https://uscableinternet.com/internet",

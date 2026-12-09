@@ -264,8 +264,9 @@ def main():
         terms_text = terms_page.read_text(encoding="utf-8", errors="replace").lower()
         required_terms_disclosure = (
             "do not currently participate in affiliate programs",
-            "qualifying referrals or sales",
-            "phone calls or inquiries",
+            "authorized directv dealer",
+            "compensation may be received for qualifying sales",
+            "calls to 888-630-3881",
         )
         if "we may earn commissions." in terms_text or not all(
             phrase in terms_text for phrase in required_terms_disclosure

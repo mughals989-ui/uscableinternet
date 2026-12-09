@@ -209,7 +209,10 @@ def main():
                 continue
             if u.netloc and u.netloc.lower() not in SITE_HOSTS:
                 continue
-            if href.startswith("//"):
+            if u.path.lower().endswith(".html"):
+                errors.append(f"{name}: internal link still uses a .html URL; use the clean canonical URL: {href}")
+                continue
+            if href.startswith("//") and u.netloc not in SITE_HOSTS:
                 continue
             pathpart = u.path if u.netloc else href.split("#", 1)[0]
             # Empty paths such as href="#plans" point to this page, not the homepage.
@@ -230,6 +233,15 @@ def main():
         if len(owners) > 1:
             owner_list = ", ".join(owners.values())
             warnings.append(f"duplicate meta description used by {len(owners)} pages: {owner_list}")
+    internet_page = ROOT / "internet.html"
+    if internet_page.exists():
+        internet_text = internet_page.read_text(encoding="utf-8", errors="replace")
+        faq_fiber = re.search(r"<article><h3>Is fiber internet better than cable internet\\?</h3>([\\s\\S]*?)</article>", internet_text, re.I)
+        faq_cable = re.search(r"<article><h3>Which providers offer cable internet packages\\?</h3>([\\s\\S]*?)</article>", internet_text, re.I)
+        if not faq_fiber or "Google Fiber operates" in faq_fiber.group(1) or "Fiber usually provides symmetrical or faster upload speeds" not in faq_fiber.group(1):
+            errors.append("internet.html: fiber-versus-cable FAQ contains unrelated provider copy or is missing its answer")
+        if not faq_cable or "Spectrum primarily delivers residential broadband" in faq_cable.group(1) or "Cable internet is offered by national and regional providers" not in faq_cable.group(1):
+            errors.append("internet.html: cable-provider FAQ contains unrelated provider copy or is missing its answer")
     # TV cards must not inherit broadband-only descriptions from the shared provider enricher.
     tv_page = ROOT / "tv.html"
     if tv_page.is_file():

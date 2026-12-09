@@ -1,0 +1,79 @@
+name: Live Lighthouse audit
+
+on:
+  workflow_run:
+    workflows: ["Deploy USCableInternet.com to GitHub Pages"]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: live-lighthouse-audit
+  cancel-in-progress: true
+
+jobs:
+  lighthouse:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install Lighthouse
+        run: npm install --global lighthouse
+
+      - name: Audit mobile experience
+        run: |
+          mkdir -p lighthouse-reports
+          lighthouse https://uscableinternet.com/ \
+            --chrome-flags="--headless --no-sandbox --disable-dev-shm-usage" \
+            --only-categories=performance,accessibility,best-practices,seo \
+            --output=json --output=html \
+            --output-path=./lighthouse-reports/mobile --quiet
+
+      - name: Audit desktop experience
+        run: |
+          lighthouse https://uscableinternet.com/ \
+            --preset=desktop \
+            --chrome-flags="--headless --no-sandbox --disable-dev-shm-usage" \
+            --only-categories=performance,accessibility,best-practices,seo \
+            --output=json --output=html \
+            --output-path=./lighthouse-reports/desktop --quiet
+
+      - name: Summarize Lighthouse scores
+        if: always()
+        run: |
+          node <<'NODE'
+          const fs = require('fs');
+          for (const mode of ['mobile', 'desktop']) {
+            const file = `lighthouse-reports/${mode}.report.json`;
+            if (!fs.existsSync(file)) {
+              console.log(`${mode}: report unavailable`);
+              continue;
+            }
+            const report = JSON.parse(fs.readFileSync(file, 'utf8'));
+            const categories = report.categories || {};
+            const score = key => categories[key]?.score == null ? 'n/a' : Math.round(categories[key].score * 100);
+            const audits = report.audits || {};
+            console.log(`${mode.toUpperCase()}: Performance ${score('performance')}, Accessibility ${score('accessibility')}, Best Practices ${score('best-practices')}, SEO ${score('seo')}`);
+            for (const key of ['largest-contentful-paint', 'first-contentful-paint', 'cumulative-layout-shift', 'total-blocking-time', 'speed-index']) {
+              const item = audits[key];
+              if (item) console.log(`  ${item.title}: ${item.displayValue || item.numericValue}`);
+            }
+          }
+          NODE
+
+      - name: Upload Lighthouse reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lighthouse-mobile-desktop-reports
+          path: lighthouse-reports/
+          if-no-files-found: warn
+          retention-days: 14

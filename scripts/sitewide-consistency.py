@@ -36,7 +36,11 @@ def set_one(html, pattern, replacement):
 def clean_href(match, page):
     quote, href = match.group(1), match.group(2)
     parts = urlsplit(href)
-    if parts.scheme or parts.netloc or not parts.path.lower().endswith(".html"):
+    host = (parts.hostname or "").lower()
+    absolute_internal = bool(parts.netloc) and host in {"uscableinternet.com", "www.uscableinternet.com"}
+    if (parts.scheme or parts.netloc) and not absolute_internal:
+        return match.group(0)
+    if not parts.path.lower().endswith(".html"):
         return match.group(0)
     if parts.path.startswith("/"):
         absolute = posixpath.normpath(parts.path)
@@ -52,7 +56,7 @@ def clean_href(match, page):
         clean = "/internet"
     elif clean.endswith("/index"):
         clean = clean[:-6] or "/"
-    new_href = urlunsplit(("", "", clean, parts.query, parts.fragment))
+    new_href = urlunsplit((parts.scheme if absolute_internal else "", parts.netloc if absolute_internal else "", clean, parts.query, parts.fragment))
     return f"href={quote}{new_href}{quote}"
 
 def main():

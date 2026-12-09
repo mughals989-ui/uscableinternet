@@ -124,6 +124,8 @@ def main():
             errors.append(f"{relative}: outdated generic affiliate disclosure conflicts with the current direct-provider-link policy")
         if p.mojibake:
             errors.append(f"{relative}: possible text-encoding corruption: {p.mojibake}")
+        if re.search(r'<a\b[^>]*class=["\'][^"\']*\bprovider-card\b[^"\']*["\'][^>]*>(?:(?!</a\s*>)[\s\S])*?class=["\'][^"\']*\bprovider-description\b', path.read_text(encoding="utf-8", errors="replace"), re.I):
+            errors.append(f"{relative}: generated provider descriptions must not be injected inside linked provider cards")
         for src in p.images:
             if not src:
                 continue
@@ -228,6 +230,15 @@ def main():
         for phrase in stale_tv_copy:
             if phrase in tv_text:
                 errors.append(f"tv.html: broadband-only provider description found in TV comparison cards: {phrase}")
+        required_tv_copy = (
+            "spectrum tv offers cable television packages",
+            "xfinity tv offers cable television packages",
+            "cox contour tv provides television packages",
+            "verizon fios tv is available in selected fios markets",
+        )
+        for phrase in required_tv_copy:
+            if phrase not in tv_text:
+                errors.append(f"tv.html: expected TV-specific provider description is missing: {phrase}")
 
     terms_page = ROOT / "terms.html"
     if terms_page.exists():

@@ -26,6 +26,7 @@ on:
       - internet.html
       - tv.html
       - .github/workflows/sitewide-consistency.yml
+      - '**/*.html'
 
 permissions:
   contents: write

@@ -8,6 +8,17 @@ on:
     paths:
       - scripts/sitewide-consistency.py
       - scripts/self-host-images.py
+      - scripts/seo-audit.py
+      - scripts/enrich-provider-descriptions.py
+      - build.py
+      - legal_pages.py
+      - about.html
+      - terms.html
+      - affiliate-disclosure.html
+      - privacy.html
+      - check-address.html
+      - internet.html
+      - tv.html
       - .github/workflows/sitewide-consistency.yml
 
 permissions:

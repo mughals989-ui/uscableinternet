@@ -236,8 +236,8 @@ def main():
     internet_page = ROOT / "internet.html"
     if internet_page.exists():
         internet_text = internet_page.read_text(encoding="utf-8", errors="replace")
-        faq_fiber = re.search(r"<article><h3>Is fiber internet better than cable internet\\?</h3>([\\s\\S]*?)</article>", internet_text, re.I)
-        faq_cable = re.search(r"<article><h3>Which providers offer cable internet packages\\?</h3>([\\s\\S]*?)</article>", internet_text, re.I)
+        faq_fiber = re.search(r"<article><h3>Is fiber internet better than cable internet\?</h3>([\s\S]*?)</article>", internet_text, re.I)
+        faq_cable = re.search(r"<article><h3>Which providers offer cable internet packages\?</h3>([\s\S]*?)</article>", internet_text, re.I)
         if not faq_fiber or "Google Fiber operates" in faq_fiber.group(1) or "Fiber usually provides symmetrical or faster upload speeds" not in faq_fiber.group(1):
             errors.append("internet.html: fiber-versus-cable FAQ contains unrelated provider copy or is missing its answer")
         if not faq_cable or "Spectrum primarily delivers residential broadband" in faq_cable.group(1) or "Cable internet is offered by national and regional providers" not in faq_cable.group(1):

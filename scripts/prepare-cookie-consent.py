@@ -42,8 +42,14 @@ BOOTSTRAP = r"""<script id="uci-consent-bootstrap">
     document.head.appendChild(loader);
   }
   function scheduleGoogleAnalytics() {
-    // Keep GA4 outside the initial mobile interaction window; queued gtag events are sent when it loads.
-    window.setTimeout(loadGoogleAnalytics, 8000);
+    // Wait until the page is idle after the initial interaction window; queued gtag events are sent when GA4 loads.
+    window.setTimeout(function () {
+      if (typeof window.requestIdleCallback === "function") {
+        window.requestIdleCallback(loadGoogleAnalytics, { timeout: 5000 });
+      } else {
+        window.setTimeout(loadGoogleAnalytics, 1000);
+      }
+    }, 8000);
   }
   if (document.readyState === "complete") scheduleGoogleAnalytics();
   else window.addEventListener("load", scheduleGoogleAnalytics, { once: true });

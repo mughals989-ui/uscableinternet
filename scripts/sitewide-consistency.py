@@ -102,6 +102,13 @@ def main():
         updated = updated[:body_end.start()] + TRACKING + "\n" + updated[body_end.start():]
         updated = re.sub(r"""href=(["'])([^"']+)\1""", lambda m: clean_href(m, path), updated, flags=re.I)
         updated = re.sub(r"mailto:[^'\"\s<>]+", "mailto:info@uscableinternet.com", updated, flags=re.I)
+        # State and city provider pages receive an explicit editorial verification marker.
+        if path.name.startswith("internet-providers-") or path.parent.name.startswith("internet-providers-"):
+            todo = "<!-- TODO: Verify state/local broadband office programs, provider footprints, and rural or disaster-specific notes against official primary sources before adding or updating claims. -->"
+            if todo not in updated:
+                main_tag = re.search(r"<main\b[^>]*>", updated, flags=re.I)
+                if main_tag:
+                    updated = updated[:main_tag.end()] + "\n" + todo + updated[main_tag.end():]
         if updated != original:
             path.write_text(updated, encoding="utf-8")
             changed += 1

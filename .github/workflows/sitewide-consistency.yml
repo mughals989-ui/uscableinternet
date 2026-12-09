@@ -27,6 +27,10 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Install image conversion dependencies
+        run: python -m pip install --disable-pip-version-check Pillow CairoSVG
+      - name: Self-host external images and optimize to WebP
+        run: python3 scripts/self-host-images.py
       - name: Standardize all HTML pages
         run: python3 scripts/sitewide-consistency.py
       - name: Check the repository for legacy Skimlinks references
@@ -79,7 +83,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           # Keep the generated Jekyll output out of the source repository.
           git rm -r --ignore-unmatch _site
-          git add -A -- '*.html'
+          git add -A
           if git diff --cached --quiet; then
             echo "All HTML pages already match the approved template."
           else

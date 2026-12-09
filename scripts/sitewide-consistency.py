@@ -14,8 +14,7 @@ DISCLOSURE = (
 )
 BANNER = '<div class="disc">' + DISCLOSURE + ' <a href="/affiliate-disclosure">Affiliate disclosure</a></div>'
 HEADER = """<header><div class="w bar"><a class="logo" href="/">US Cable Internet</a>
-<nav aria-label="Main navigation"><a href="/internet">Internet</a><a href="/fiber">Fiber</a><a href="/tv">TV</a><a href="/wireless">5G Wireless</a><a href="/check-address">Check Address</a><a href="/states">By State</a><a href="/guides">Guides</a><a href="/blog">Blog</a><a href="/about">About</a><a href="/contact">Contact</a></nav>
-<a class="nav-call" href="tel:8886303881">Call 888-630-3881</a></div></header>"""
+<nav aria-label="Main navigation"><a href="/internet">Internet</a><a href="/fiber">Fiber</a><a href="/tv">TV</a><a href="/wireless">5G Wireless</a><a href="/check-address">Check Address</a><a href="/states">By State</a><a href="/guides">Guides</a><a href="/blog">Blog</a><a href="/about">About</a><a href="/contact">Contact</a><a class="nav-call" href="tel:8886303881">Call</a></nav></div></header>"""
 FOOTER = """<footer><div class="w"><div class="cols">
 <div><h4>Compare</h4><a href="/internet">Internet Plans</a><a href="/fiber">Fiber Internet</a><a href="/tv">TV Packages</a><a href="/wireless">5G Home Internet</a></div>
 <div><h4>Tools</h4><a href="/check-address">Check Address</a><a href="/states">Internet by State</a><a href="/guides">Guides</a><a href="/blog">Blog</a></div>

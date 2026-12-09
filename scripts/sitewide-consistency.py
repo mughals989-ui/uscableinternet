@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
-"""Apply the approved shared navigation, legal disclosure, and tracking markup to every HTML page."""
+"""Apply the approved shared navigation, footer, disclosure, and clean URLs to every HTML page."""
 from pathlib import Path
+from urllib.parse import urlsplit, urlunsplit
+import posixpath
 import re
 import sys
 
@@ -22,99 +24,91 @@ FOOTER = """<footer><div class="w"><div class="cols">
 </div><p style="margin-top:24px">© 2026 USCableInternet.com. Independent comparison resource. """ + DISCLOSURE + """ <a href="tel:8886303881">888-630-3881</a></p></div></footer>"""
 TRACKING = '<script defer src="/tracking.js?v=1"></script>'
 
-def set_single(html, pattern, replacement, insert_after_body=False):
+def set_one(html, pattern, replacement):
     matches = list(re.finditer(pattern, html, flags=re.I))
-    if matches:
-        first = matches[0]
-        html = html[:first.start()] + replacement + html[first.end():]
-        for match in reversed(matches[1:]):
-            html = html[:match.start()] + html[match.end():]
-        return html
-    if insert_after_body:
-        body = re.search(r"<body\\b[^>]*>", html, flags=re.I)
-        if not body:
-            raise ValueError("document has no body element")
-        return html[:body.end()] + "\\n" + replacement + html[body.end():]
-    return html
+    if not matches:
+        return html, False
+    first = matches[0]
+    updated = html[:first.start()] + replacement + html[first.end():]
+    for match in reversed(matches[1:]):
+        updated = updated[:match.start()] + updated[match.end():]
+    return updated, True
 
-def clean_internal_links(html):
-    def replace(match):
-        href = match.group(1)
-        if not href or href.startswith(("#", "//")) or re.match(r"^[a-z][a-z0-9+.-]*:", href, re.I):
-            return match.group(0)
-        path, sep, tail = href.partition("#")
-        path_only, qsep, query = path.partition("?")
-        if not path_only.lower().endswith(".html"):
-            return match.group(0)
-        clean = path_only[:-5]
-        if clean in ("att-fiber-plans",):
-            clean = "/fiber"
-        elif clean in ("xfinity-internet-plans",):
-            clean = "/internet"
-        elif clean in ("index", "./index"):
-            clean = "/"
-        elif not clean.startswith("/"):
-            clean = "/" + clean.lstrip("./")
-        new_href = clean + (qsep + query if qsep else "") + (sep + tail if sep else "")
-        return match.group(0).replace(href, new_href, 1)
-    return re.sub(r"""\\bhref=(["'])([^"']+)\\1""", lambda m: replace_href(m), html, flags=re.I)
-
-def replace_href(match):
-    href = match.group(2)
-    if not href or href.startswith(("#", "//")) or re.match(r"^[a-z][a-z0-9+.-]*:", href, re.I):
+def clean_href(match, page):
+    quote, href = match.group(1), match.group(2)
+    parts = urlsplit(href)
+    if parts.scheme or parts.netloc or not parts.path.lower().endswith(".html"):
         return match.group(0)
-    path, sep, tail = href.partition("#")
-    path_only, qsep, query = path.partition("?")
-    if not path_only.lower().endswith(".html"):
-        return match.group(0)
-    clean = path_only[:-5]
-    if clean == "att-fiber-plans":
-        clean = "/fiber"
-    elif clean == "xfinity-internet-plans":
-        clean = "/internet"
-    elif clean in ("index", "./index"):
+    if parts.path.startswith("/"):
+        absolute = posixpath.normpath(parts.path)
+    else:
+        parent = "/" + page.parent.as_posix() if page.parent != Path(".") else "/"
+        absolute = posixpath.normpath(posixpath.join(parent, parts.path))
+    clean = absolute[:-5]
+    if clean == "/index":
         clean = "/"
-    elif not clean.startswith("/"):
-        clean = "/" + clean.lstrip("./")
-    new_href = clean + (qsep + query if qsep else "") + (sep + tail if sep else "")
-    return match.group(1) + new_href + match.group(1)
+    elif clean == "/att-fiber-plans":
+        clean = "/fiber"
+    elif clean == "/xfinity-internet-plans":
+        clean = "/internet"
+    elif clean.endswith("/index"):
+        clean = clean[:-6] or "/"
+    new_href = urlunsplit(("", "", clean, parts.query, parts.fragment))
+    return f"href={quote}{new_href}{quote}"
 
 def main():
-    files = sorted(p for p in ROOT.rglob("*.html") if not any(x in {".git", "_site"} for x in p.parts))
+    pages = sorted(p for p in ROOT.rglob("*.html") if not any(x in {".git", "_site"} for x in p.parts))
     changed = 0
     errors = []
-    for path in files:
+    for path in pages:
         original = path.read_text(encoding="utf-8")
         updated = re.sub(
-            r'<script\\b(?=[^>]*\\bsrc\\s*=\\s*["\'][^"\']*(?:skimresources\\.com|skimlinks)[^"\']*["\'])[^>]*>\\s*</script\\s*>',
+            r'<script\b(?=[^>]*\bsrc\s*=\s*["\'][^"\']*(?:skimresources\.com|skimlinks)[^"\']*["\'])[^>]*>\s*</script\s*>',
             "", original, flags=re.I
         )
-        updated = re.sub(r'<meta\\b[^>]*(?:skimlinks|skimresources)[^>]*>', "", updated, flags=re.I)
-        updated = set_single(updated, r'<div\\b(?=[^>]*\\bclass\\s*=\\s*["\'][^"\']*\\bdisc\\b[^"\']*["\'])[^>]*>[\\s\\S]*?</div>', BANNER, True)
-        updated = set_single(updated, r'<header\\b[^>]*>[\\s\\S]*?</header>', HEADER, True)
-        updated = set_single(updated, r'<footer\\b[^>]*>[\\s\\S]*?</footer>', FOOTER, False)
-        if "</footer>" not in updated:
-            body_end = re.search(r"</body\\s*>", updated, flags=re.I)
-            if not body_end:
-                errors.append(f"{path.relative_to(ROOT)}: missing body/footer")
+        updated = re.sub(r'<meta\b[^>]*(?:skimlinks|skimresources)[^>]*>', "", updated, flags=re.I)
+        updated, has_banner = set_one(
+            updated,
+            r'<div\b(?=[^>]*\bclass\s*=\s*["\'][^"\']*\bdisc\b[^"\']*["\'])[^>]*>[\s\S]*?</div>',
+            BANNER
+        )
+        if not has_banner:
+            body = re.search(r"<body\b[^>]*>", updated, flags=re.I)
+            if not body:
+                errors.append(f"{path.relative_to(ROOT)}: missing body for disclosure banner")
                 continue
-            updated = updated[:body_end.start()] + FOOTER + "\\n" + updated[body_end.start():]
-        updated = re.sub(r'<script\\b[^>]*src=["\']/tracking\\.js(?:\\?[^"\']*)?["\'][^>]*>\\s*</script\\s*>', "", updated, flags=re.I)
-        body_end = re.search(r"</body\\s*>", updated, flags=re.I)
+            updated = updated[:body.end()] + "\n" + BANNER + updated[body.end():]
+        updated, has_header = set_one(updated, r"<header\b[^>]*>[\s\S]*?</header>", HEADER)
+        if not has_header:
+            body = re.search(r"<body\b[^>]*>", updated, flags=re.I)
+            if not body:
+                errors.append(f"{path.relative_to(ROOT)}: missing body for shared header")
+                continue
+            banner_end = updated.find("</div>", body.end())
+            insertion = banner_end + 6 if banner_end >= 0 else body.end()
+            updated = updated[:insertion] + "\n" + HEADER + updated[insertion:]
+        updated, has_footer = set_one(updated, r"<footer\b[^>]*>[\s\S]*?</footer>", FOOTER)
+        if not has_footer:
+            body_end = re.search(r"</body\s*>", updated, flags=re.I)
+            if not body_end:
+                errors.append(f"{path.relative_to(ROOT)}: missing body close for shared footer")
+                continue
+            updated = updated[:body_end.start()] + FOOTER + "\n" + updated[body_end.start():]
+        updated = re.sub(r'<script\b[^>]*src=["\']/tracking\.js(?:\?[^"\']*)?["\'][^>]*>\s*</script\s*>', "", updated, flags=re.I)
+        body_end = re.search(r"</body\s*>", updated, flags=re.I)
         if not body_end:
-            errors.append(f"{path.relative_to(ROOT)}: missing body close")
+            errors.append(f"{path.relative_to(ROOT)}: missing body close for shared tracking script")
             continue
-        updated = updated[:body_end.start()] + TRACKING + "\\n" + updated[body_end.start():]
-        updated = re.sub(r"""\\bhref=(["'])([^"']+\\.html(?:[?#][^"']*)?)\\1""", replace_href, updated, flags=re.I)
-        # Keep a single, consistent business contact address wherever an email link appears.
-        updated = re.sub(r"""mailto:[^"'\\s<>]+""", "mailto:info@uscableinternet.com", updated, flags=re.I)
+        updated = updated[:body_end.start()] + TRACKING + "\n" + updated[body_end.start():]
+        updated = re.sub(r"""href=(["'])([^"']+)\1""", lambda m: clean_href(m, path), updated, flags=re.I)
+        updated = re.sub(r"mailto:[^'\"\s<>]+", "mailto:info@uscableinternet.com", updated, flags=re.I)
         if updated != original:
             path.write_text(updated, encoding="utf-8")
             changed += 1
     if errors:
-        print("\\n".join(errors), file=sys.stderr)
+        print("\n".join(errors), file=sys.stderr)
         return 1
-    print(f"Updated {changed} of {len(files)} HTML files with shared navigation, footer, disclosure, tracking, and clean internal links.")
+    print(f"Updated {changed} of {len(pages)} HTML files with shared navigation, footer, disclosure, tracking, and clean internal links.")
     return 0
 
 if __name__ == "__main__":

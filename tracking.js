@@ -135,14 +135,14 @@
       function crmBeacon(type) {
         if (window.uciAnalyticsGranted !== true) return;
         var payload = JSON.stringify({ session_id: crmSession, event_type: type, page_path: window.location.pathname.slice(0, 180) });
-        if (navigator.sendBeacon) {
-          navigator.sendBeacon("https://collect.uscableinternet.com/event", new Blob([payload], { type: "application/json" }));
-        } else {
-          fetch("https://collect.uscableinternet.com/event", {
-            method: "POST", mode: "cors", keepalive: true,
-            headers: { "content-type": "application/json" }, body: payload
-          }).catch(function () {});
-        }
+        fetch("https://collect.uscableinternet.com/event", {
+          method: "POST",
+          mode: "cors",
+          credentials: "omit",
+          keepalive: true,
+          headers: { "content-type": "text/plain;charset=UTF-8" },
+          body: payload
+        }).catch(function () {});
       }
       window.uciCrmEvent = function (type) {
         var allowed = ["address_check_home_submit", "address_check_submit", "address_check_results", "address_check_error"];

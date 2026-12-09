@@ -21,6 +21,7 @@ class PageParser(HTMLParser):
         self.mojibake = []
         self.canonicals = []
         self.h1 = 0
+        self.main = 0
         self.ids = set()
         self.links = []
         self.robots = []
@@ -38,6 +39,8 @@ class PageParser(HTMLParser):
                 self.images_missing_alt += 1
         if tag == "h1":
             self.h1 += 1
+        if tag == "main":
+            self.main += 1
         if a.get("id"):
             self.ids.add(a["id"])
         if tag == "link" and "canonical" in (a.get("rel") or "").lower().split():
@@ -188,6 +191,8 @@ def main():
             errors.append(f"{name}: canonical mismatch: {p.canonicals[0]} (expected {expected})")
         if p.h1 != 1:
             warnings.append(f"{name}: expected one H1, found {p.h1}")
+        if path == ROOT / "index.html" and p.main != 1:
+            errors.append(f"{name}: homepage must contain exactly one main landmark, found {p.main}")
         if any("noindex" in x.lower() for x in p.robots) and relative.as_posix() not in expected_noindex:
             warnings.append(f"{name}: robots meta contains noindex")
         for href in p.links:
@@ -261,6 +266,13 @@ def main():
                 "terms.html: compensation wording must distinguish direct provider links "
                 "from qualifying phone/referral compensation"
             )
+    tracking_js = ROOT / "tracking.js"
+    if tracking_js.exists():
+        tracking_text = tracking_js.read_text(encoding="utf-8", errors="replace")
+        if 'credentials: "omit"' not in tracking_text or 'text/plain;charset=UTF-8' not in tracking_text:
+            errors.append("tracking.js: CRM beacon must use credential-free simple CORS requests")
+        if "navigator.sendBeacon" in tracking_text:
+            errors.append("tracking.js: avoid credentialed sendBeacon requests to the cross-origin CRM collector")
     app_js = ROOT / "app.js"
     if app_js.exists():
         js = app_js.read_text(encoding="utf-8", errors="replace")

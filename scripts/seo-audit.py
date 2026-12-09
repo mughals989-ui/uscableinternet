@@ -124,7 +124,7 @@ def main():
             errors.append(f"{relative}: outdated generic affiliate disclosure conflicts with the current direct-provider-link policy")
         if p.mojibake:
             errors.append(f"{relative}: possible text-encoding corruption: {p.mojibake}")
-        if re.search(r'<a\\b[^>]*class=["\\'][^"\\']*\\bprovider-card\\b[^"\\']*["\\'][^>]*>[\\s\\S]*?class=["\\'][^"\\']*\\bprovider-description\\b', path.read_text(encoding="utf-8", errors="replace"), re.I):
+        if re.search(r'<a\b[^>]*class=["\'][^"\']*\bprovider-card\b[^"\']*["\'][^>]*>[\s\S]*?class=["\'][^"\']*\bprovider-description\b', path.read_text(encoding="utf-8", errors="replace"), re.I):
             errors.append(f"{relative}: generated provider descriptions must not be injected inside linked provider cards")
         for src in p.images:
             if not src:

@@ -22,12 +22,15 @@ jobs:
         with:
           python-version: "3.12"
       - name: Validate audit script syntax
-        run: python -m py_compile scripts/seo-audit.py scripts/enrich-provider-descriptions.py
+        run: python -m py_compile scripts/seo-audit.py scripts/enrich-provider-descriptions.py scripts/prepare-cookie-consent.py
       - name: Enrich every provider listing with provider-specific descriptions
         run: python3 scripts/enrich-provider-descriptions.py
 
       - name: Synchronize clean provider routes before audit and build
         run: python3 scripts/sync-provider-routes.py
+
+      - name: Prepare all pages for consent-first analytics
+        run: python3 scripts/prepare-cookie-consent.py
       - name: Audit HTML, internal links, canonicals and sitemap
         run: |
           set -o pipefail

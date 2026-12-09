@@ -131,7 +131,7 @@ def main():
                 errors.append(f"{relative}: GA4 must load after the page load event to limit initial main-thread work")
             if 'window.setTimeout(loadGoogleAnalytics, 5000)' not in html_source:
                 errors.append(f"{relative}: GA4 loader must remain delayed until after initial page rendering")
-            if not re.search(r'<link\\b[^>]*rel=["\\'](?:icon|shortcut icon)["\\']', html_source, re.IGNORECASE):
+            if not re.search(r"<link\b[^>]*rel=['\"](?:icon|shortcut icon)['\"]", html_source, re.IGNORECASE):
                 errors.append(f"{relative}: missing site favicon link")
             if 'color:#64748b' in html_source:
                 errors.append(f"{relative}: legacy low-contrast muted text color remains")

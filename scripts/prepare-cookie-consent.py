@@ -1,75 +1,91 @@
 #!/usr/bin/env python3
-"""Prepare every static HTML route for consent-first Google Analytics loading.
-
-This runs during the GitHub Pages build after generated clean routes are synced.
-It removes legacy inline GA4 tags and places the consent manager in the head before
-any page scripts. The source pages remain authored normally; the built output is
-what gets published.
-"""
+"""Prepare static routes with region-based Google Consent Mode v2 defaults."""
 from pathlib import Path
 import re
 
 ROOT = Path(".")
-MEASUREMENT_ID = "G-ZPV8JCZYVZ"
-MANAGER = '<script defer src="/cookie-consent.js?v=1"></script>'
-GA_LOADER = re.compile(
-    r'<script\b[^>]*src=["\']https://www\.googletagmanager\.com/gtag/js\?id='
-    + re.escape(MEASUREMENT_ID)
-    + r'[^>]*>\s*</script>',
-    re.IGNORECASE,
-)
-SCRIPT_BLOCK = re.compile(r"<script\b([^>]*)>([\s\S]*?)</script>", re.IGNORECASE)
 TRACKING_SRC = re.compile(r'(/tracking\.js\?v=)\d+', re.IGNORECASE)
+MANAGER = '<script defer src="/cookie-consent.js?v=2"></script>'
+BOOTSTRAP = r"""<script id="uci-consent-bootstrap">
+(function () {
+  var id = "G-5VCZGZE76Q";
+  var regions = ["AT","BE","BG","HR","CY","CZ","DK","EE","FI","FR","DE","GR","HU","IS","IE","IT","LV","LI","LT","LU","MT","NL","NO","PL","PT","RO","SK","SI","ES","SE","GB","CH"];
+  var timezone = "";
+  try { timezone = Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch (e) {}
+  var europeanTimezone = timezone.indexOf("Europe/") === 0;
+  var saved = null;
+  try { saved = JSON.parse(localStorage.getItem("uci_cookie_consent_v1") || "null"); } catch (e) {}
+  var hasSaved = europeanTimezone && saved && (saved.version === 1 || saved.version === 2) && typeof saved.analytics === "boolean";
+  window.dataLayer = window.dataLayer || [];
+  window.gtag = window.gtag || function () { window.dataLayer.push(arguments); };
+  window.gtag("consent", "default", {
+    analytics_storage: "denied", ad_storage: "denied",
+    ad_user_data: "denied", ad_personalization: "denied", region: regions
+  });
+  window.gtag("consent", "default", {
+    analytics_storage: "granted", ad_storage: "denied",
+    ad_user_data: "denied", ad_personalization: "denied"
+  });
+  window.uciAnalyticsGranted = europeanTimezone ? !!(hasSaved && saved.analytics === true) : true;
+  if (hasSaved) window.gtag("consent", "update", {
+    analytics_storage: saved.analytics ? "granted" : "denied",
+    ad_storage: "denied", ad_user_data: "denied", ad_personalization: "denied"
+  });
+  window.gtag("js", new Date());
+  window.gtag("config", id);
+  var loader = document.createElement("script");
+  loader.async = true;
+  loader.src = "https://www.googletagmanager.com/gtag/js?id=" + id;
+  document.head.appendChild(loader);
+})();
+</script>"""
 
 def prepare(path: Path) -> tuple[bool, int]:
     html = path.read_text(encoding="utf-8")
     original = html
-    html = GA_LOADER.sub("", html)
+    html = re.sub(r'<script\b[^>]*src=["\'][^"\']*googletagmanager\.com/gtag/js[^"\']*["\'][^>]*>\s*</script>', "", html, flags=re.IGNORECASE)
+    html = re.sub(r'<script\b[^>]*id=["\']uci-consent-bootstrap["\'][^>]*>[\s\S]*?</script>', "", html, flags=re.IGNORECASE)
+    html = re.sub(r'<script\b[^>]*src=["\']/cookie-consent\.js[^"\']*["\'][^>]*>\s*</script>', "", html, flags=re.IGNORECASE)
     removed_inline = 0
     def strip_legacy_config(match: re.Match) -> str:
         nonlocal removed_inline
         attrs, body = match.group(1), match.group(2)
         if "application/ld+json" in attrs.lower():
             return match.group(0)
-        if MEASUREMENT_ID in body and re.search(r"\bgtag\s*\(", body, re.IGNORECASE):
+        if re.search(r'\bgtag\s*\(\s*[\'"]config[\'"]', body, re.IGNORECASE):
             removed_inline += 1
             return ""
         return match.group(0)
-    html = SCRIPT_BLOCK.sub(strip_legacy_config, html)
-    html = TRACKING_SRC.sub(r"\g<1>3", html)
-    if MANAGER not in html:
-        if re.search(r"</head>", html, re.IGNORECASE):
-            html = re.sub(r"</head>", MANAGER + "\n</head>", html, count=1, flags=re.IGNORECASE)
-        elif re.search(r"<body\b", html, re.IGNORECASE):
-            html = re.sub(r"(<body\b)", MANAGER + "\n\1", html, count=1, flags=re.IGNORECASE)
-        else:
-            raise RuntimeError(f"{path}: no head/body insertion point for consent manager")
+    html = re.sub(r"<script\b([^>]*)>([\s\S]*?)</script>", strip_legacy_config, html, flags=re.IGNORECASE)
+    html = TRACKING_SRC.sub(r"\g<1>4", html)
+    if re.search(r"</head>", html, re.IGNORECASE):
+        html = re.sub(r"</head>", BOOTSTRAP + "\n" + MANAGER + "\n</head>", html, count=1, flags=re.IGNORECASE)
+    elif re.search(r"<body\b", html, re.IGNORECASE):
+        html = re.sub(r"(<body\b)", BOOTSTRAP + "\n" + MANAGER + "\n\1", html, count=1, flags=re.IGNORECASE)
+    else:
+        raise RuntimeError(f"{path}: no head/body insertion point")
     if html != original:
         path.write_text(html, encoding="utf-8")
     return html != original, removed_inline
 
-changed = 0
-removed = 0
-pages = 0
+changed = removed = pages = 0
 for file in ROOT.rglob("*.html"):
     if any(part in {".git", "_site", "node_modules"} for part in file.parts):
         continue
     pages += 1
-    did_change, removed_count = prepare(file)
+    did_change, count = prepare(file)
     changed += int(did_change)
-    removed += removed_count
+    removed += count
 
-# Assert the generated site has no direct legacy GA4 loader/config and every page
-# loads the consent manager exactly once before it can load the shared tracker.
 failures = []
 for file in ROOT.rglob("*.html"):
     if any(part in {".git", "_site", "node_modules"} for part in file.parts):
         continue
     html = file.read_text(encoding="utf-8")
-    if "googletagmanager.com/gtag/js" in html or (MEASUREMENT_ID in html and re.search(r"\bgtag\s*\(", html)):
-        failures.append(f"{file}: legacy inline GA4 tag remains")
+    if html.count('id="uci-consent-bootstrap"') != 1:
+        failures.append(f"{file}: expected exactly one Consent Mode bootstrap")
     if html.count(MANAGER) != 1:
-        failures.append(f"{file}: expected one consent manager include, found {html.count(MANAGER)}")
+        failures.append(f"{file}: expected exactly one cookie manager include")
 if failures:
     raise SystemExit("\n".join(failures))
-print(f"Consent build preparation passed: {pages} HTML pages checked, {changed} updated, {removed} legacy inline GA4 blocks removed.")
+print(f"Regional consent preparation passed: {pages} HTML pages checked, {changed} updated, {removed} legacy GA4 blocks removed.")

@@ -11,6 +11,7 @@ on:
       - scripts/seo-audit.py
       - scripts/enrich-provider-descriptions.py
       - build.py
+      - site_templates.py
       - legal_pages.py
       - about.html
       - terms.html

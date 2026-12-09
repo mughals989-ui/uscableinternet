@@ -4,7 +4,7 @@ name: Sitewide footer and disclosure refresh
 on:
   push:
     branches:
-      - fix/sitewide-footer-disclosure-events-nov26
+      - 'fix/sitewide-*'
     paths:
       - scripts/sitewide-consistency.py
       - .github/workflows/sitewide-consistency.yml

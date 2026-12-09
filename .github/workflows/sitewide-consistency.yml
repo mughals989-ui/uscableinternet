@@ -13,6 +13,7 @@ on:
       - build.py
       - site_templates.py
       - legal_pages.py
+      - .gitignore
       - about.html
       - terms.html
       - affiliate-disclosure.html
@@ -64,7 +65,7 @@ jobs:
           print("Shared page generators and legal templates import successfully.")
           PY
       - name: Standardize all HTML pages
-        run: python3 scripts/sitewide-consistency.py
+        run: PYTHONDONTWRITEBYTECODE=1 python3 scripts/sitewide-consistency.py
       - name: Audit repeated state-page copy and local research TODOs
         run: python3 scripts/state-content-audit.py
       - name: Check the repository for legacy Skimlinks references
@@ -111,6 +112,8 @@ jobs:
         with:
           source: ./
           destination: ./_site
+      - name: Remove Python cache artifacts
+        run: find . -type d -name __pycache__ -prune -exec rm -rf {} +
       - name: Commit sitewide HTML updates to this branch
         run: |
           git config user.name "github-actions[bot]"

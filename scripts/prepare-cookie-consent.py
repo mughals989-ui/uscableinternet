@@ -27,7 +27,7 @@ def prepare(path: Path) -> tuple[bool, int]:
     html = GA_LOADER.sub("", html)
     removed_inline = 0
     def strip_legacy_config(match: re.Match) -> str:
-        global removed_inline
+        nonlocal removed_inline
         attrs, body = match.group(1), match.group(2)
         if "application/ld+json" in attrs.lower():
             return match.group(0)

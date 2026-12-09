@@ -45,14 +45,31 @@ jobs:
       - name: Self-host external images and optimize to WebP
         run: python3 scripts/self-host-images.py
       - name: Validate shared Python templates and page generators
-        run: python3 -m py_compile build.py legal_pages.py site_templates.py scripts/sitewide-consistency.py scripts/self-host-images.py scripts/state-content-audit.py scripts/enrich-provider-descriptions.py scripts/seo-audit.py
+        run: |
+          python3 -B - <<'PY'
+          import ast
+          from pathlib import Path
+          files = [
+              "build.py", "legal_pages.py", "site_templates.py",
+              "scripts/sitewide-consistency.py", "scripts/self-host-images.py",
+              "scripts/state-content-audit.py", "scripts/enrich-provider-descriptions.py",
+              "scripts/seo-audit.py",
+          ]
+          for name in files:
+              ast.parse(Path(name).read_text(encoding="utf-8"), filename=name)
+          import build, legal_pages
+          assert 'href="/blog"' in build.header()
+          assert 'href="/affiliate-disclosure"' in build.footer()
+          assert 'href="/privacy#do-not-sell"' in build.footer()
+          print("Shared page generators and legal templates import successfully.")
+          PY
       - name: Standardize all HTML pages
         run: python3 scripts/sitewide-consistency.py
       - name: Audit repeated state-page copy and local research TODOs
         run: python3 scripts/state-content-audit.py
       - name: Check the repository for legacy Skimlinks references
         run: |
-          if grep -RniE 'skimlinks|skimresources' --exclude-dir=.git --exclude='sitewide-consistency.py' --exclude='sitewide-consistency.yml' --exclude='seo-audit.yml' .; then
+          if grep -RniE 'skimlinks|skimresources' --exclude-dir=.git --exclude-dir=__pycache__ --exclude='sitewide-consistency.py' --exclude='sitewide-consistency.yml' --exclude='seo-audit.yml' .; then
             echo "Legacy Skimlinks reference found; remove it before merging."
             exit 1
           else

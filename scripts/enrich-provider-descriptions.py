@@ -142,8 +142,8 @@ def enrich_heading(match, html):
     # Do not inject long provider copy into linked cards or other interactive text.
     prefix = html[:match.start()]
     for tag in ("a", "button"):
-        opens = list(re.finditer(rf"<{tag}\\b", prefix, re.I))
-        closes = list(re.finditer(rf"</{tag}\\s*>", prefix, re.I))
+        opens = list(re.finditer(rf"<{tag}\b", prefix, re.I))
+        closes = list(re.finditer(rf"</{tag}\s*>", prefix, re.I))
         last_open = opens[-1].start() if opens else -1
         last_close = closes[-1].start() if closes else -1
         if last_open > last_close:

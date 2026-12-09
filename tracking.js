@@ -6,7 +6,9 @@
   if (document.documentElement.dataset.uciSharedTracking === "1") return;
   document.documentElement.dataset.uciSharedTracking = "1";
 
-  var consent = window.uciCookieConsent || {analytics:false,advertising:false};
+  var consent = {analytics:false,advertising:false};
+  try { var prior = JSON.parse(localStorage.getItem("uci_cookie_consent_v1") || "null"); if (prior && prior.version === 1) { consent.analytics = prior.analytics === true; consent.advertising = prior.advertising === true; } } catch (error) {}
+  window.uciCookieConsent = consent;
   window["ga-disable-G-ZPV8JCZYVZ"] = !consent.analytics;
   window.dataLayer = window.dataLayer || [];
   if (typeof window.gtag !== "function") {
@@ -18,22 +20,6 @@
   });
   if (!hasJsCommand) window.gtag("js", new Date());
 
-  measurementIds.forEach(function (id) {
-    var configured = window.dataLayer.some(function (entry) {
-      return entry && entry[0] === "config" && entry[1] === id;
-    });
-    if (!configured) window.gtag("config", id);
-  });
-
-  var hasGtagLoader = Array.prototype.some.call(document.scripts, function (script) {
-    return (script.src || "").indexOf("googletagmanager.com/gtag/js") !== -1;
-  });
-  if (!hasGtagLoader) {
-    var loader = document.createElement("script");
-    loader.async = true;
-    loader.src = "https://www.googletagmanager.com/gtag/js?id=G-ZPV8JCZYVZ";
-    (document.head || document.documentElement).appendChild(loader);
-  }
 
   function send(name, params) {
     if (!consent.analytics || typeof window.gtag !== "function") return;
@@ -138,7 +124,7 @@
   // First-party CRM visitor beacon. Session IDs are random and scoped to this tab.
   // Never send IP addresses, form values, ZIP codes, or street addresses.
   try {
-    if (!consent.analytics) return;
+    if (!consent.analytics) throw new Error("Analytics consent not granted");
     var crmSession = sessionStorage.getItem("uci_crm_session");
     if (!crmSession) {
       crmSession = (window.crypto && window.crypto.randomUUID)

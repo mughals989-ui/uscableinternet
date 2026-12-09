@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Download externally hosted HTML images, convert them to WebP, and normalize image markup."""
+"""Download externally hosted HTML images, convert them to WebP, and normalize image markup.
+Also covers the added Mediacom, Breezeline, and TDS television-provider wordmarks."""
 from __future__ import annotations
 from pathlib import Path
 from urllib.request import Request, urlopen

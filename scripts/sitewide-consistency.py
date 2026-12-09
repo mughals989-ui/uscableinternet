@@ -132,6 +132,8 @@ def main():
             r"independent authorized dealer or sales partner",
             r"may earn commissions from",
             r"certain phone inquiries.{0,120}sales partner",
+            r"independent comparison resource",
+            r"independent internet\\s*&\\s*tv comparison",
         )
         if any(re.search(pattern, updated, re.I) for pattern in legacy_disclosure_patterns):
             errors.append(f"{path.relative_to(ROOT)}: outdated or inconsistent body disclosure remains")

@@ -8,8 +8,8 @@ ROOT = Path(__file__).resolve().parents[1]
 
 # Each entry: internal key, aliases seen in headings/cards, concise provider-specific description.
 DATA = [
-("spectrum", ["Spectrum", "Spectrum Internet", "Spectrum TV"], "Spectrum primarily delivers residential broadband over a hybrid fiber-coaxial cable network. Download and upload performance, available tiers, equipment and promotional terms vary by service address; check the address-specific offer and broadband facts label."),
-("xfinity", ["Xfinity", "Xfinity Internet", "Xfinity TV"], "Xfinity residential internet is primarily delivered over Comcast's hybrid fiber-coaxial cable network, with service tiers and network capabilities varying by market. Confirm the connection type, upload speed, equipment charges, data policies and full post-promotion price for the exact address."),
+("spectrum", ["Spectrum", "Spectrum Internet"], "Spectrum primarily delivers residential broadband over a hybrid fiber-coaxial cable network. Download and upload performance, available tiers, equipment and promotional terms vary by service address; check the address-specific offer and broadband facts label."),
+("xfinity", ["Xfinity", "Xfinity Internet"], "Xfinity residential internet is primarily delivered over Comcast's hybrid fiber-coaxial cable network, with service tiers and network capabilities varying by market. Confirm the connection type, upload speed, equipment charges, data policies and full post-promotion price for the exact address."),
 ("att_fiber", ["AT&T Fiber", "AT&amp;T Fiber", "AT&T Internet Fiber"], "AT&T Fiber is a fiber-to-the-home broadband service where AT&T has extended its fiber network. It is distinct from AT&T Internet Air and legacy copper-based services, so confirm that the address qualifies specifically for Fiber and check the upload and download speeds on the current broadband facts label."),
 ("att_air", ["AT&T Internet Air", "Internet Air"], "AT&T Internet Air is fixed-wireless home internet delivered through AT&T's mobile network and a home gateway rather than a dedicated fiber or cable line. Eligibility and real-world speeds depend on the address, radio signal and local network capacity."),
 ("verizon_fios", ["Verizon Fios", "Fios"], "Verizon Fios is a wired fiber-to-the-premises service in parts of the Northeast and Mid-Atlantic. It is separate from Verizon 5G Home Internet; check the exact address to confirm Fios eligibility and the available speed tiers."),
@@ -67,6 +67,16 @@ DATA = [
 ("hughesnet", ["HughesNet", "Hughesnet"], "Hughesnet delivers home internet using geostationary satellite technology, making it an option where wired and terrestrial wireless networks are limited. Satellite latency, data allowances, equipment and plan terms differ from fiber or cable; check the address-specific offer."),
 ("viasat", ["Viasat"], "Viasat provides satellite broadband for homes in areas with limited wired coverage. Performance, data policies, equipment and plan availability vary by location and package; compare the complete contract and monthly cost with other available technologies."),
 ("starlink", ["Starlink"], "Starlink delivers broadband through low-Earth-orbit satellites and a customer dish. It can reach many rural and remote locations, but service requires suitable sky visibility and performance can vary with congestion, weather and local capacity; residential and roaming plans are different."),
+("spectrum_tv", ["Spectrum TV"], "Spectrum TV offers cable television packages and streaming options in eligible markets. Channel lineups, local stations, equipment, promotional pricing and regular rates vary by address; confirm the current package and full monthly cost with Spectrum."),
+("xfinity_tv", ["Xfinity TV"], "Xfinity TV offers cable television packages and X1 and streaming options in eligible markets. Package availability, channel lineups, equipment, broadcast and regional sports fees, and promotional terms vary by market; review the full bill before ordering."),
+("cox_tv", ["Cox Contour TV"], "Cox Contour TV provides television packages and streaming options in selected Cox markets. Confirm local channel lineups, equipment, required internet service, regional sports and broadcast fees, and the total monthly price."),
+("verizon_fios_tv", ["Verizon Fios TV"], "Verizon Fios TV is available in selected Fios markets and may be offered with Fios internet. Check the address for TV package eligibility, channel lineups, set-top equipment, regional fees and bundle requirements."),
+("optimum_tv", ["Optimum TV"], "Optimum TV package availability and delivery options vary by market. Confirm the local channel lineup, equipment, any required Optimum internet service, fees and regular monthly price."),
+("mediacom_tv", ["Mediacom Xtream TV"], "Mediacom Xtream TV offers television packages in selected Mediacom markets. Check local channel lineups, equipment, fees, bundle or internet requirements and the post-promotion monthly cost."),
+("astound_tv", ["Astound TV"], "Astound TV availability and package options vary across Astound’s regional markets. Confirm the local channel lineup, equipment, required services, fees and complete monthly price for the service address."),
+("breezeline_tv", ["Breezeline TV"], "Breezeline TV is available in selected Breezeline markets. Review the local package lineup, equipment, internet or bundle requirements, regional fees and promotional terms before ordering."),
+("wow_tv", ["WOW! TV"], "WOW! TV availability and delivery options depend on the local WOW! service area. Check current television packages, channel lineups, equipment, internet requirements and the total monthly charges."),
+("tds_tv", ["TDS TV"], "TDS TV availability and package choices vary by community. Confirm the local channel lineup, equipment, service requirements, fees and current package terms directly with TDS."),
 ("directv", ["DIRECTV STREAM", "DIRECTV"], "DIRECTV offers satellite television and a separate internet-delivered streaming service. Equipment, channel packages, introductory rates, regular pricing and contract terms differ between the two products; confirm which service is being offered and review all fees."),
 ("dish", ["DISH Network", "DISH"], "DISH provides satellite television packages delivered through a satellite dish and receiver equipment. Channel lineups, equipment, contract requirements, promotional periods and fees vary by package and address; verify the complete offer before ordering."),
 ("youtube_tv", ["YouTube TV"], "YouTube TV is a live television streaming service delivered over an existing broadband connection, not a cable or satellite access network. Channel availability, local stations, add-ons, simultaneous streams and subscription pricing can vary."),
@@ -96,8 +106,6 @@ def paragraph(key):
 
 def enrich_article(match):
     block = match.group(0)
-    if 'class="provider-description"' in block:
-        return block
     key = None
     heading = re.search(r"<h[23]\b[^>]*>([\s\S]*?)</h[23]>", block, re.I)
     if heading:
@@ -107,12 +115,16 @@ def enrich_article(match):
             key = find_key(alt)
             if key:
                 break
-    # Some comparison cards have empty image alt text and identify the provider
-    # only in the card copy or official outbound link label.
+    # Some comparison cards identify the provider only in card copy or links.
     if not key:
         key = find_key(block)
     if not key:
         return block
+    replacement = paragraph(key)
+    existing = re.search(r'<p\b[^>]*class=["\'][^"\']*\bprovider-description\b[^"\']*["\'][^>]*>[\s\S]*?</p>', block, re.I)
+    if existing:
+        # Refresh stale generated copy as well as adding missing descriptions.
+        return block[:existing.start()] + replacement + block[existing.end():]
     if heading:
         pos = heading.end()
     else:
@@ -120,7 +132,7 @@ def enrich_article(match):
         if not tag:
             return block
         pos = tag.end()
-    return block[:pos] + paragraph(key) + block[pos:]
+    return block[:pos] + replacement + block[pos:]
 
 def enrich_heading(match, html):
     heading = match.group(0)

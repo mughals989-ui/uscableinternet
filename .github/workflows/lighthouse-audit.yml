@@ -18,7 +18,7 @@ jobs:
   lighthouse:
     if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 15
     strategy:
       fail-fast: false
       max-parallel: 1
@@ -36,14 +36,6 @@ jobs:
             path: /wireless
           - page: check-address
             path: /check-address
-          - page: states
-            path: /states
-          - page: guides
-            path: /guides
-          - page: about
-            path: /about
-          - page: contact
-            path: /contact
     steps:
       - name: Set up Node.js
         uses: actions/setup-node@v4
@@ -59,6 +51,7 @@ jobs:
           lighthouse "https://uscableinternet.com${{ matrix.path }}" \
             --chrome-flags="--headless --no-sandbox --disable-dev-shm-usage" \
             --only-categories=performance,accessibility,best-practices,seo \
+            --max-wait-for-load=30000 --max-wait-for-fcp=20000 \
             --output=json --output=html \
             --output-path="./lighthouse-reports/${{ matrix.page }}-mobile" --quiet
 

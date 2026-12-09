@@ -42,7 +42,7 @@ BOOTSTRAP = r"""<script id="uci-consent-bootstrap">
     document.head.appendChild(loader);
   }
   function scheduleGoogleAnalytics() {
-    window.setTimeout(loadGoogleAnalytics, 3000);
+    window.setTimeout(loadGoogleAnalytics, 5000);
   }
   if (document.readyState === "complete") scheduleGoogleAnalytics();
   else window.addEventListener("load", scheduleGoogleAnalytics, { once: true });
@@ -73,6 +73,16 @@ def prepare(path: Path) -> tuple[bool, int]:
         html = re.sub(r"(<body\b)", BOOTSTRAP + "\n" + MANAGER + "\n\1", html, count=1, flags=re.IGNORECASE)
     else:
         raise RuntimeError(f"{path}: no head/body insertion point")
+    # Normalize editorial caption contrast and ensure all pages use the existing favicon.
+    html = html.replace("color:#64748b", "color:#5f6b7a")
+    if not re.search(r'<link\\b[^>]*rel=["\\'](?:icon|shortcut icon)["\\']', html, re.IGNORECASE):
+        html = re.sub(r"</head>", '  <link rel="icon" href="/favicon.svg" type="image/svg+xml">\\n</head>', html, count=1, flags=re.IGNORECASE)
+    def optimize_provider_logo(match: re.Match) -> str:
+        tag = match.group(0)
+        if re.search(r'\\bclass=["\\'][^"\\']*provider-logo', tag, re.IGNORECASE) and not re.search(r'\\bloading=', tag, re.IGNORECASE):
+            return tag[:-1] + ' loading="lazy" decoding="async">'
+        return tag
+    html = re.sub(r"<img\\b[^>]*>", optimize_provider_logo, html, flags=re.IGNORECASE)
     if html != original:
         path.write_text(html, encoding="utf-8")
     return html != original, removed_inline

@@ -209,6 +209,26 @@ def main():
         if len(owners) > 1:
             owner_list = ", ".join(owners.values())
             warnings.append(f"duplicate meta description used by {len(owners)} pages: {owner_list}")
+    # TV cards must not inherit broadband-only descriptions from the shared provider enricher.
+    tv_page = ROOT / "tv.html"
+    if tv_page.is_file():
+        tv_text = tv_page.read_text(encoding="utf-8", errors="replace").lower()
+        stale_tv_copy = (
+            "primarily delivers residential broadband over a hybrid fiber-coaxial cable network",
+            "residential internet is primarily delivered over",
+            "primarily provides residential broadband over its cable network",
+            "verizon fios is a wired fiber-to-the-premises service",
+            "optimum operates both cable and fiber networks",
+            "mediacom xtream residential internet is primarily delivered",
+            "astound broadband operates regional cable and fiber networks",
+            "breezeline is a regional broadband provider",
+            "wow! provides broadband in selected regional markets",
+            "tds telecom provides broadband through a mix of fiber",
+        )
+        for phrase in stale_tv_copy:
+            if phrase in tv_text:
+                errors.append(f"tv.html: broadband-only provider description found in TV comparison cards: {phrase}")
+
     terms_page = ROOT / "terms.html"
     if terms_page.exists():
         terms_text = terms_page.read_text(encoding="utf-8", errors="replace").lower()

@@ -59,10 +59,16 @@ def clean_href(match, page):
     new_href = urlunsplit((parts.scheme if absolute_internal else "", parts.netloc if absolute_internal else "", clean, parts.query, parts.fragment))
     return f"href={quote}{new_href}{quote}"
 
-def normalize_body_disclosures(html):
-    """Keep secondary disclosure paragraphs consistent while preserving useful context after the disclosure link."""
+def normalize_body_disclosures(html, page):
+    """Replace every secondary affiliate/compensation paragraph with the approved wording."""
+    if page.name == "affiliate-disclosure.html":
+        return html
+
     def replace_disclosure(match):
         opening, inner = match.group(1), match.group(2)
+        visible = re.sub(r"<[^>]+>", " ", inner)
+        if not re.search(r"affiliate|commission|compensation|authorized dealer|sales partner", visible, re.I):
+            return match.group(0)
         link = re.search(
             r'<a\b(?=[^>]*href=["\']/affiliate-disclosure(?:[?#][^"\']*)?["\'])[^>]*>[\s\S]*?</a>',
             inner, flags=re.I
@@ -70,16 +76,10 @@ def normalize_body_disclosures(html):
         suffix = inner[link.start():] if link else '<a href="/affiliate-disclosure">Affiliate disclosure</a>'
         return opening + DISCLOSURE + " " + suffix + "</p>"
 
-    html = re.sub(
-        r'(<p\b(?=[^>]*\bclass\s*=\s*["\'][^"\']*\bdisclosure\b[^"\']*["\'])[^>]*>)([\s\S]*?)</p>',
+    return re.sub(
+        r"(<p\b[^>]*>)([\s\S]*?)</p>",
         replace_disclosure, html, flags=re.I
     )
-    html = re.sub(
-        r'<p\b(?=[^>]*\bclass\s*=\s*["\'][^"\']*\bmeta\b[^"\']*["\'])[^>]*>\s*Disclosure:[\s\S]*?</p>',
-        '<p class="meta">Disclosure: ' + DISCLOSURE + '</p>',
-        html, flags=re.I
-    )
-    return html
 
 def main():
     pages = sorted(p for p in ROOT.rglob("*.html") if not any(x in {".git", "_site"} for x in p.parts))
@@ -103,7 +103,7 @@ def main():
                 errors.append(f"{path.relative_to(ROOT)}: missing body for disclosure banner")
                 continue
             updated = updated[:body.end()] + "\n" + BANNER + updated[body.end():]
-        updated = normalize_body_disclosures(updated)
+        updated = normalize_body_disclosures(updated, path)
         updated, has_header = set_one(updated, r"<header\b[^>]*>[\s\S]*?</header>", HEADER)
         if not has_header:
             body = re.search(r"<body\b[^>]*>", updated, flags=re.I)

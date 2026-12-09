@@ -150,7 +150,10 @@
         }).catch(function () {});
       }
       window.uciCrmEvent = function (type) {
-        var allowed = ["address_check_home_submit", "address_check_submit", "address_check_results", "address_check_error"];
+        var allowed = [
+          "address_check_home_submit", "address_check_submit", "address_check_results", "address_check_error",
+          "provider_click", "phone_click", "email_click", "address_checker_click"
+        ];
         if (allowed.indexOf(type) !== -1) crmBeacon(type);
       };
       crmBeacon("page_view");

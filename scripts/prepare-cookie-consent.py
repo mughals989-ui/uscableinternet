@@ -42,7 +42,8 @@ BOOTSTRAP = r"""<script id="uci-consent-bootstrap">
     document.head.appendChild(loader);
   }
   function scheduleGoogleAnalytics() {
-    window.setTimeout(loadGoogleAnalytics, 3000);
+    // Keep GA4 outside the initial mobile interaction window; queued gtag events are sent when it loads.
+    window.setTimeout(loadGoogleAnalytics, 8000);
   }
   if (document.readyState === "complete") scheduleGoogleAnalytics();
   else window.addEventListener("load", scheduleGoogleAnalytics, { once: true });

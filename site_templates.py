@@ -20,4 +20,4 @@ def footer():
 <div><h4>Tools</h4><a href="/check-address">Check Address</a><a href="/states">Internet by State</a><a href="/guides">Guides</a><a href="/blog">Blog</a></div>
 <div><h4>Company</h4><a href="/about">About Us</a><a href="/about#methodology">Methodology</a><a href="/contact">Contact Us</a><a href="tel:{PHONE_TEL}">Call {PHONE_DISPLAY}</a></div>
 <div><h4>Legal</h4><a href="/privacy">Privacy Policy</a><a href="/terms">Terms of Use</a><a href="/affiliate-disclosure">Affiliate Disclosure</a><a href="/privacy#do-not-sell">Do Not Sell My Info</a></div>
-</div><p style="margin-top:24px">© 2026 USCableInternet.com. Independent comparison resource. {DISCLOSURE} <a href="tel:{PHONE_TEL}">{PHONE_DISPLAY}</a></p></div></footer>'''
+</div><p style="margin-top:24px">© 2026 USCableInternet.com. {DISCLOSURE} <a href="tel:{PHONE_TEL}">{PHONE_DISPLAY}</a></p></div></footer>'''

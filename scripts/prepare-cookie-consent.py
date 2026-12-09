@@ -8,7 +8,7 @@ TRACKING_SRC = re.compile(r'(/tracking\.js\?v=)\d+', re.IGNORECASE)
 MANAGER = '<script defer src="/cookie-consent.js?v=2"></script>'
 BOOTSTRAP = r"""<script id="uci-consent-bootstrap">
 (function () {
-  var id = "G-5VCZGZE76Q";
+  var id = "G-ZPV8JCZYVZ";
   var regions = ["AT","BE","BG","HR","CY","CZ","DK","EE","FI","FR","DE","GR","HU","IS","IE","IT","LV","LI","LT","LU","MT","NL","NO","PL","PT","RO","SK","SI","ES","SE","GB","CH"];
   var timezone = "";
   try { timezone = Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch (e) {}

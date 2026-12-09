@@ -1,5 +1,5 @@
 /* Shared USCableInternet visitor-event tracking.
-   GA4 measurement ID: G-5VCZGZE76Q. */
+   GA4 is configured by the region-aware consent bootstrap in each HTML page. */
 (function () {
   if (typeof window === "undefined" || typeof document === "undefined") return;
   if (window.location.hostname !== "uscableinternet.com" && window.location.hostname !== "www.uscableinternet.com") return;

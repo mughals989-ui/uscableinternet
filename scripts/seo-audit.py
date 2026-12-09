@@ -129,6 +129,12 @@ def main():
                 errors.append(f"{relative}: legacy GA4 measurement ID found in generated HTML")
             if 'function loadGoogleAnalytics()' not in html_source or 'window.addEventListener("load", scheduleGoogleAnalytics' not in html_source:
                 errors.append(f"{relative}: GA4 must load after the page load event to limit initial main-thread work")
+            if 'window.setTimeout(loadGoogleAnalytics, 5000)' not in html_source:
+                errors.append(f"{relative}: GA4 loader must remain delayed until after initial page rendering")
+            if not re.search(r'<link\\b[^>]*rel=["\\'](?:icon|shortcut icon)["\\']', html_source, re.IGNORECASE):
+                errors.append(f"{relative}: missing site favicon link")
+            if 'color:#64748b' in html_source:
+                errors.append(f"{relative}: legacy low-contrast muted text color remains")
         if p.sponsored_links:
             errors.append(f"{relative}: {p.sponsored_links} direct link(s) still carry a sponsored relationship attribute")
         if p.legacy_affiliate_disclosure:
@@ -268,6 +274,9 @@ def main():
                 "terms.html: compensation wording must distinguish direct provider links "
                 "from qualifying phone/referral compensation"
             )
+    app_js = ROOT / "app.js"
+    if app_js.exists() and 'streetInput.setAttribute("role", "combobox")' not in app_js.read_text(encoding="utf-8", errors="replace"):
+        errors.append("app.js: address autocomplete input must use the combobox role")
     tracking_js = ROOT / "tracking.js"
     if tracking_js.exists():
         tracking_text = tracking_js.read_text(encoding="utf-8", errors="replace")

@@ -61,7 +61,7 @@ main{padding-bottom:48px;min-height:40vh}
 footer{background:linear-gradient(180deg,#0b1f4d,#071433);color:#94a3b8;padding:40px 0 32px;font-size:14px}
 footer a{color:#cbd5e1;text-decoration:none;display:block;margin:5px 0}footer a:hover{color:#fff}
 footer .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:24px}
-footer h4{color:#fff;margin:0 0 12px;font-size:14px;text-transform:uppercase;letter-spacing:.06em}
+footer h3,footer h4{color:#fff;margin:0 0 12px;font-size:14px;text-transform:uppercase;letter-spacing:.06em}
 
 #res{margin-top:16px;border-top:1px solid #e2e8f0;padding-top:14px}
 

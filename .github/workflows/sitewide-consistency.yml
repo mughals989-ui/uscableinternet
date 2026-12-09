@@ -7,6 +7,7 @@ on:
       - 'fix/sitewide-*'
     paths:
       - scripts/sitewide-consistency.py
+      - scripts/self-host-images.py
       - .github/workflows/sitewide-consistency.yml
 
 permissions:

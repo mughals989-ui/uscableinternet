@@ -173,9 +173,4 @@
     });
   } catch (error) {}
 
-  var cookieManager = document.createElement("script");
-  cookieManager.src = "/cookie-consent.js?v=1";
-  cookieManager.defer = true;
-  document.head.appendChild(cookieManager);
-
 })();

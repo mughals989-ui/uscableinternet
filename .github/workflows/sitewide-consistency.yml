@@ -34,6 +34,8 @@ jobs:
         run: python3 scripts/self-host-images.py
       - name: Standardize all HTML pages
         run: python3 scripts/sitewide-consistency.py
+      - name: Audit repeated state-page copy and local research TODOs
+        run: python3 scripts/state-content-audit.py
       - name: Check the repository for legacy Skimlinks references
         run: |
           if grep -RniE 'skimlinks|skimresources' --exclude-dir=.git --exclude='sitewide-consistency.py' --exclude='sitewide-consistency.yml' --exclude='seo-audit.yml' .; then

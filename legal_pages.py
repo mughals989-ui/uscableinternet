@@ -1,6 +1,6 @@
 import html
 from datetime import date
-from build import header, footer, SITE, PHONE_DISPLAY, PHONE_TEL
+from build import header, footer, disclosure_banner, SITE, PHONE_DISPLAY, PHONE_TEL
 BUSINESS = ""   # e.g. "InternetTVSolutionsUSA LLC"  (shown on About, Privacy, Terms when filled in)
 ADDRESS = ""    # e.g. "123 Main St, City, ST 12345"
 EMAIL = "info@uscableinternet.com"
@@ -12,7 +12,7 @@ def who():
 def wrap(slug, title, desc, body):
     return f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{title}</title>
 <meta name="description" content="{desc}"><link rel="canonical" href="{SITE}/{slug}"><meta property="og:type" content="website"><meta property="og:title" content="{title}"><meta property="og:description" content="{desc}"><meta property="og:url" content="{SITE}/{slug}"><meta property="og:site_name" content="US Cable Internet">
-<link rel="stylesheet" href="/assets/state.css"></head><body><div class="disc">We link directly to official provider websites and do not currently participate in affiliate programs. Calls to 888-630-3881, including certain DIRECTV inquiries, may be handled by an authorized DIRECTV dealer, and compensation may be received for qualifying sales. <a href="/affiliate-disclosure">Affiliate disclosure</a></div>{header()}<main class="wrap">{body}<p class="meta">Last updated: {UPD}</p></main>{footer()}</body></html>'''
+<link rel="stylesheet" href="/assets/state.css"></head><body>{disclosure_banner()}{header()}<main class="wrap">{body}<p class="meta">Last updated: {UPD}</p></main>{footer()}</body></html>'''
 ABOUT = f'''<h1>About US Cable Internet</h1><p class="lead">US Cable Internet helps people in the United States compare internet, TV and wireless providers and find out who serves their address.</p>
 <p>{who()} You can reach us by email at <a href="mailto:{EMAIL}">{EMAIL}</a> or by phone at <a href="tel:{PHONE_TEL}">{PHONE_DISPLAY}</a>, Monday to Friday, 9:00 AM to 6:00 PM Eastern.</p>
 <h2>What we do</h2><p>We organize provider and plan information by state and city, explain the differences between fiber, cable, 5G home internet and satellite, and send you to the provider's official site or to our team to check your exact address.</p>

@@ -42,7 +42,7 @@ BOOTSTRAP = r"""<script id="uci-consent-bootstrap">
     document.head.appendChild(loader);
   }
   function scheduleGoogleAnalytics() {
-    window.setTimeout(loadGoogleAnalytics, 5000);
+    window.setTimeout(loadGoogleAnalytics, 3000);
   }
   if (document.readyState === "complete") scheduleGoogleAnalytics();
   else window.addEventListener("load", scheduleGoogleAnalytics, { once: true });

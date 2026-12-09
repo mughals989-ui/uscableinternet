@@ -129,7 +129,7 @@ def main():
                 errors.append(f"{relative}: legacy GA4 measurement ID found in generated HTML")
             if 'function loadGoogleAnalytics()' not in html_source or 'window.addEventListener("load", scheduleGoogleAnalytics' not in html_source:
                 errors.append(f"{relative}: GA4 must load after the page load event to limit initial main-thread work")
-            if 'window.setTimeout(loadGoogleAnalytics, 5000)' not in html_source:
+            if 'window.setTimeout(loadGoogleAnalytics, 3000)' not in html_source:
                 errors.append(f"{relative}: GA4 loader must remain delayed until after initial page rendering")
             if not re.search(r"<link\b[^>]*rel=['\"](?:icon|shortcut icon)['\"]", html_source, re.IGNORECASE):
                 errors.append(f"{relative}: missing site favicon link")

@@ -163,12 +163,16 @@ def city_link(c, state_slug):
         return f'<li id="{cid(c)}"><a href="{target}">Compare providers in {html.escape(c)}</a></li>'
     return f'<li id="{cid(c)}"><a href="/check-address#check">Check availability in {html.escape(c)}</a></li>'
 
-def header(): return f'''<header class="top"><div class="wrap bar"><a class="logo" href="/">US Cable Internet</a>
-<nav aria-label="Main"><a href="/internet">Internet</a><a href="/fiber">Fiber</a><a href="/tv">TV</a><a href="/wireless">5G Wireless</a><a href="/check-address">Check Address</a><a href="/speed-test">Speed Test</a><a href="/about">About</a><a href="/contact">Contact</a></nav>
-<a class="call" href="tel:{PHONE_TEL}">Call {PHONE_DISPLAY}</a></div></header>'''
+def header(): return f'''<header><div class="w bar"><a class="logo" href="/">US Cable Internet</a>
+<nav aria-label="Main navigation"><a href="/internet">Internet</a><a href="/fiber">Fiber</a><a href="/tv">TV</a><a href="/wireless">5G Wireless</a><a href="/check-address">Check Address</a><a href="/states">By State</a><a href="/guides">Guides</a><a href="/blog">Blog</a><a href="/about">About</a><a href="/contact">Contact</a></nav>
+<a class="nav-call" href="tel:{PHONE_TEL}">Call {PHONE_DISPLAY}</a></div></header>'''
 
-def footer(): return f'''<footer><div class="wrap"><nav aria-label="Footer"><a href="/internet">Internet Plans</a><a href="/fiber">Fiber</a><a href="/tv">TV</a><a href="/wireless">5G Wireless</a><a href="/states">Internet by State</a><a href="/about#methodology">Methodology</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/affiliate-disclosure">Affiliate disclosure</a><a href="/contact">Contact</a></nav>
-<p>&copy; 2026 USCableInternet.com. Independent comparison site. We may earn commissions from some providers listed. Call <a href="tel:{PHONE_TEL}">{PHONE_DISPLAY}</a></p></div></footer>'''
+def footer(): return f'''<footer><div class="w"><div class="cols">
+<div><h4>Compare</h4><a href="/internet">Internet Plans</a><a href="/fiber">Fiber Internet</a><a href="/tv">TV Packages</a><a href="/wireless">5G Home Internet</a></div>
+<div><h4>Tools</h4><a href="/check-address">Check Address</a><a href="/states">Internet by State</a><a href="/guides">Guides</a><a href="/blog">Blog</a></div>
+<div><h4>Company</h4><a href="/about">About Us</a><a href="/about#methodology">Methodology</a><a href="/contact">Contact Us</a><a href="tel:{PHONE_TEL}">Call {PHONE_DISPLAY}</a></div>
+<div><h4>Legal</h4><a href="/privacy">Privacy Policy</a><a href="/terms">Terms of Use</a><a href="/affiliate-disclosure">Affiliate Disclosure</a><a href="/privacy#do-not-sell">Do Not Sell My Info</a></div>
+</div><p style="margin-top:24px">© 2026 USCableInternet.com. Independent comparison resource. We link directly to official provider websites and do not currently participate in affiliate programs. Some calls, including certain DIRECTV inquiries, may be handled by an authorized DIRECTV dealer, and compensation may be received for qualifying sales. <a href="tel:{PHONE_TEL}">{PHONE_DISPLAY}</a></p></div></footer>'''
 
 def page(st):
     n, e = st["name"], html.escape

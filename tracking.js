@@ -42,39 +42,44 @@
     if (!link) return;
     var href = link.getAttribute("href") || "";
     var linkText = String(link.textContent || "").trim().slice(0, 80);
+    var crmType = "";
+    var isProvider = false;
 
     if (/^tel:/i.test(href)) {
       send("phone_click", { link_text: "phone link" });
-      return;
-    }
-
-    if (/^mailto:/i.test(href)) {
+      crmType = "phone_click";
+    } else if (/^mailto:/i.test(href)) {
       send("email_click", {
         email_domain: (href.split("@")[1] || "").split(/[?#]/)[0].toLowerCase(),
         link_text: "email link"
       });
-      return;
-    }
+      crmType = "email_click";
+    } else {
+      if (/^\/check-address(?:[?#]|$)/i.test(href)) {
+        send("address_checker_click", { link_text: linkText });
+        crmType = "address_checker_click";
+      }
 
-    if (/^\/check-address(?:[?#]|$)/i.test(href)) {
-      send("address_checker_click", { link_text: linkText });
-    }
-
-    var host = "";
-    try { host = new URL(link.href, window.location.href).hostname.toLowerCase(); } catch (error) {}
-    if (host && providerDomains.some(function (domain) {
-      return host === domain || host.endsWith("." + domain);
-    })) {
-      var providerPath = "";
-      try {
-        var providerUrl = new URL(link.href, window.location.href);
-        providerPath = providerUrl.origin + providerUrl.pathname;
-      } catch (error) {}
-      send("provider_click", {
-        provider_domain: host,
-        link_text: linkText,
-        link_url: providerPath
+      var providerUrl = null;
+      try { providerUrl = new URL(link.href, window.location.href); } catch (error) {}
+      var host = providerUrl ? providerUrl.hostname.toLowerCase() : "";
+      isProvider = !!host && providerDomains.some(function (domain) {
+        return host === domain || host.endsWith("." + domain);
       });
+      if (isProvider) {
+        send("provider_click", {
+          provider_domain: host,
+          link_text: linkText,
+          link_url: providerUrl.origin + providerUrl.pathname
+        });
+        crmType = "provider_click";
+      }
+    }
+
+    // Share this delegated listener with the CRM beacon instead of parsing every
+    // click a second time in a separate document-level listener.
+    if (crmType && typeof window.uciCrmEvent === "function") {
+      window.uciCrmEvent(crmType);
     }
   });
 
@@ -145,22 +150,16 @@
         }).catch(function () {});
       }
       window.uciCrmEvent = function (type) {
-        var allowed = ["address_check_home_submit", "address_check_submit", "address_check_results", "address_check_error"];
+        var allowed = [
+          "address_check_home_submit", "address_check_submit", "address_check_results", "address_check_error",
+          "provider_click", "phone_click", "email_click", "address_checker_click"
+        ];
         if (allowed.indexOf(type) !== -1) crmBeacon(type);
       };
       crmBeacon("page_view");
       window.setInterval(function () { crmBeacon("heartbeat"); }, 60000);
       document.addEventListener("visibilitychange", function () { if (!document.hidden) crmBeacon("heartbeat"); });
-      document.addEventListener("click", function (event) {
-        var link = event.target && event.target.closest ? event.target.closest("a") : null;
-        if (!link) return;
-        var host = "";
-        try { host = new URL(link.href, location.href).hostname.toLowerCase(); } catch (error) {}
-        if (providerDomains.some(function (domain) { return host === domain || host.endsWith("." + domain); })) crmBeacon("provider_click");
-        if (/^tel:/i.test(link.getAttribute("href") || "")) crmBeacon("phone_click");
-        if (/^mailto:/i.test(link.getAttribute("href") || "")) crmBeacon("email_click");
-        if (/^\/check-address(?:[?#]|$)/i.test(link.getAttribute("href") || "")) crmBeacon("address_checker_click");
-      });
+
     } catch (error) {}
   }
   startCrmBeacon();

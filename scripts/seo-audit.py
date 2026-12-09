@@ -127,6 +127,8 @@ def main():
                 errors.append(f"{relative}: consent bootstrap must use the active GA4 measurement ID")
             if "G-5VCZGZE76Q" in html_source:
                 errors.append(f"{relative}: legacy GA4 measurement ID found in generated HTML")
+            if 'function loadGoogleAnalytics()' not in html_source or 'window.addEventListener("load", scheduleGoogleAnalytics' not in html_source:
+                errors.append(f"{relative}: GA4 must load after the page load event to limit initial main-thread work")
         if p.sponsored_links:
             errors.append(f"{relative}: {p.sponsored_links} direct link(s) still carry a sponsored relationship attribute")
         if p.legacy_affiliate_disclosure:

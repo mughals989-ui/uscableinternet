@@ -31,12 +31,21 @@ BOOTSTRAP = r"""<script id="uci-consent-bootstrap">
     analytics_storage: saved.analytics ? "granted" : "denied",
     ad_storage: "denied", ad_user_data: "denied", ad_personalization: "denied"
   });
-  window.gtag("js", new Date());
-  window.gtag("config", id);
-  var loader = document.createElement("script");
-  loader.async = true;
-  loader.src = "https://www.googletagmanager.com/gtag/js?id=" + id;
-  document.head.appendChild(loader);
+  function loadGoogleAnalytics() {
+    if (window.__uciGaLoaderStarted) return;
+    window.__uciGaLoaderStarted = true;
+    window.gtag("js", new Date());
+    window.gtag("config", id);
+    var loader = document.createElement("script");
+    loader.async = true;
+    loader.src = "https://www.googletagmanager.com/gtag/js?id=" + id;
+    document.head.appendChild(loader);
+  }
+  function scheduleGoogleAnalytics() {
+    window.setTimeout(loadGoogleAnalytics, 3000);
+  }
+  if (document.readyState === "complete") scheduleGoogleAnalytics();
+  else window.addEventListener("load", scheduleGoogleAnalytics, { once: true });
 })();
 </script>"""
 

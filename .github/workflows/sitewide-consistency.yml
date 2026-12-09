@@ -1,4 +1,8 @@
 name: Sitewide footer and disclosure refresh
+
+concurrency:
+  group: sitewide-${{ github.ref }}
+  cancel-in-progress: true
 # Final validation runs against the fully refreshed PR branch.
 
 on:

@@ -135,6 +135,11 @@ def main():
         )
         if any(re.search(pattern, updated, re.I) for pattern in legacy_disclosure_patterns):
             errors.append(f"{path.relative_to(ROOT)}: outdated or inconsistent body disclosure remains")
+        affiliate_hosts = r"(?:commissionjunction\.com|cj\.com|impact\.com|awin1\.com|shareasale\.com|rakutenadvertising\.com|skimlinks\.com|skimresources\.com|partnerize\.com|linksynergy\.com|clickbank\.net|flexoffers\.com|pepperjam\.com)"
+        if re.search(affiliate_hosts, updated, re.I) or re.search(r'<a\b(?=[^>]*\brel\s*=\s*["\'][^"\']*\bsponsored\b)', updated, re.I):
+            errors.append(f"{path.relative_to(ROOT)}: affiliate or sponsored tracking link remains")
+        if re.search(r"mailto:(?!info@uscableinternet\.com)", updated, re.I):
+            errors.append(f"{path.relative_to(ROOT)}: mailto link does not use the sitewide contact address")
         if updated != original:
             path.write_text(updated, encoding="utf-8")
             changed += 1

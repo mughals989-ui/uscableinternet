@@ -1,15 +1,11 @@
 /* Shared USCableInternet visitor-event tracking.
-   Use only the confirmed GA4 property measurement ID: G-ZPV8JCZYVZ. */
+   GA4 measurement ID: G-5VCZGZE76Q. */
 (function () {
   if (typeof window === "undefined" || typeof document === "undefined") return;
   if (window.location.hostname !== "uscableinternet.com" && window.location.hostname !== "www.uscableinternet.com") return;
   if (document.documentElement.dataset.uciSharedTracking === "1") return;
   document.documentElement.dataset.uciSharedTracking = "1";
 
-  var consent = {analytics:false,advertising:false};
-  try { var prior = JSON.parse(localStorage.getItem("uci_cookie_consent_v1") || "null"); if (prior && prior.version === 1) { consent.analytics = prior.analytics === true; consent.advertising = prior.advertising === true; } } catch (error) {}
-  window.uciCookieConsent = consent;
-  window["ga-disable-G-ZPV8JCZYVZ"] = !consent.analytics;
   window.dataLayer = window.dataLayer || [];
   if (typeof window.gtag !== "function") {
     window.gtag = function () { window.dataLayer.push(arguments); };
@@ -22,7 +18,7 @@
 
 
   function send(name, params) {
-    if (!consent.analytics || typeof window.gtag !== "function") return;
+    if (typeof window.gtag !== "function") return;
     try {
       window.gtag("event", name, Object.assign({ page_path: window.location.pathname }, params || {}));
     } catch (error) {}
@@ -121,56 +117,53 @@
     }
   });
 
-  // First-party CRM visitor beacon. Session IDs are random and scoped to this tab.
-  // Never send IP addresses, form values, ZIP codes, or street addresses.
-  try {
-    if (!consent.analytics) throw new Error("Analytics consent not granted");
-    var crmSession = sessionStorage.getItem("uci_crm_session");
-    if (!crmSession) {
-      crmSession = (window.crypto && window.crypto.randomUUID)
-        ? window.crypto.randomUUID()
-        : "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, function (c) {
-            var r = Math.random() * 16 | 0;
-            return (c === "x" ? r : (r & 3 | 8)).toString(16);
-          });
-      sessionStorage.setItem("uci_crm_session", crmSession);
-    }
-    var crmSentPage = false;
-    function crmBeacon(type) {
-      var payload = JSON.stringify({
-        session_id: crmSession,
-        event_type: type,
-        page_path: window.location.pathname.slice(0, 180)
-      });
-      if (navigator.sendBeacon) {
-        navigator.sendBeacon("https://collect.uscableinternet.com/event",
-          new Blob([payload], { type: "application/json" }));
-      } else {
-        fetch("https://collect.uscableinternet.com/event", {
-          method: "POST", mode: "cors", keepalive: true,
-          headers: { "content-type": "application/json" }, body: payload
-        }).catch(function () {});
+  // First-party CRM visitor beacon. Starts only when analytics consent is granted.
+  function startCrmBeacon() {
+    if (window.uciAnalyticsGranted !== true || window.uciCrmBeaconStarted) return;
+    window.uciCrmBeaconStarted = true;
+    try {
+      var crmSession = sessionStorage.getItem("uci_crm_session");
+      if (!crmSession) {
+        crmSession = (window.crypto && window.crypto.randomUUID)
+          ? window.crypto.randomUUID()
+          : "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, function (c) {
+              var r = Math.random() * 16 | 0;
+              return (c === "x" ? r : (r & 3 | 8)).toString(16);
+            });
+        sessionStorage.setItem("uci_crm_session", crmSession);
       }
-    }
-    window.uciCrmEvent = function (type) {
-      var allowed = ["address_check_home_submit", "address_check_submit", "address_check_results", "address_check_error"];
-      if (allowed.indexOf(type) !== -1) crmBeacon(type);
-    };
-    crmBeacon("page_view");
-    window.setInterval(function () { crmBeacon("heartbeat"); }, 60000);
-    document.addEventListener("visibilitychange", function () {
-      if (!document.hidden) crmBeacon("heartbeat");
-    });
-    document.addEventListener("click", function (event) {
-      var a = event.target && event.target.closest ? event.target.closest("a") : null;
-      if (!a) return;
-      var host = "";
-      try { host = new URL(a.href, location.href).hostname.toLowerCase(); } catch (error) {}
-      if (providerDomains.some(function (domain) { return host === domain || host.endsWith("." + domain); })) crmBeacon("provider_click");
-      if (/^tel:/i.test(a.getAttribute("href") || "")) crmBeacon("phone_click");
-      if (/^mailto:/i.test(a.getAttribute("href") || "")) crmBeacon("email_click");
-      if (/^\/check-address(?:[?#]|$)/i.test(a.getAttribute("href") || "")) crmBeacon("address_checker_click");
-    });
-  } catch (error) {}
+      function crmBeacon(type) {
+        if (window.uciAnalyticsGranted !== true) return;
+        var payload = JSON.stringify({ session_id: crmSession, event_type: type, page_path: window.location.pathname.slice(0, 180) });
+        if (navigator.sendBeacon) {
+          navigator.sendBeacon("https://collect.uscableinternet.com/event", new Blob([payload], { type: "application/json" }));
+        } else {
+          fetch("https://collect.uscableinternet.com/event", {
+            method: "POST", mode: "cors", keepalive: true,
+            headers: { "content-type": "application/json" }, body: payload
+          }).catch(function () {});
+        }
+      }
+      window.uciCrmEvent = function (type) {
+        var allowed = ["address_check_home_submit", "address_check_submit", "address_check_results", "address_check_error"];
+        if (allowed.indexOf(type) !== -1) crmBeacon(type);
+      };
+      crmBeacon("page_view");
+      window.setInterval(function () { crmBeacon("heartbeat"); }, 60000);
+      document.addEventListener("visibilitychange", function () { if (!document.hidden) crmBeacon("heartbeat"); });
+      document.addEventListener("click", function (event) {
+        var link = event.target && event.target.closest ? event.target.closest("a") : null;
+        if (!link) return;
+        var host = "";
+        try { host = new URL(link.href, location.href).hostname.toLowerCase(); } catch (error) {}
+        if (providerDomains.some(function (domain) { return host === domain || host.endsWith("." + domain); })) crmBeacon("provider_click");
+        if (/^tel:/i.test(link.getAttribute("href") || "")) crmBeacon("phone_click");
+        if (/^mailto:/i.test(link.getAttribute("href") || "")) crmBeacon("email_click");
+        if (/^\/check-address(?:[?#]|$)/i.test(link.getAttribute("href") || "")) crmBeacon("address_checker_click");
+      });
+    } catch (error) {}
+  }
+  startCrmBeacon();
+  window.addEventListener("uci:analytics-consent-changed", startCrmBeacon);
 
 })();

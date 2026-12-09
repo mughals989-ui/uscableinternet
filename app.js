@@ -611,7 +611,9 @@ function logoKey(name) {
     // Main provider cards may already include an authored logo image.
     // Do not inject a second copy beside the heading.
     var card = target.closest(".provider-card, article.card");
-    if (card && card.querySelector(".provider-logo, .state-provider-logo")) return;
+    // Wireless cards use explicitly authored official logo assets; never auto-inject a second logo.
+    if (card && (card.classList.contains("wireless-provider-card") ||
+        card.querySelector(".provider-logo, .state-provider-logo"))) return;
     var key = keyFor(label);
     if (!key || !logoFiles[key]) return;
     var img = document.createElement("img");

@@ -109,6 +109,10 @@ def enrich_article(match):
     key = None
     heading = re.search(r"<h[23]\b[^>]*>([\s\S]*?)</h[23]>", block, re.I)
     if heading:
+        # FAQ questions are editorial answers, not provider cards.
+        heading_text = unescape(re.sub(r"<[^>]+>", " ", heading.group(1))).strip()
+        if "?" in heading_text:
+            return block
         key = find_key(heading.group(1))
     if not key:
         for alt in re.findall(r'\balt=["\']([^"\']+)["\']', block, re.I):
@@ -136,6 +140,9 @@ def enrich_article(match):
 
 def enrich_heading(match, html):
     heading = match.group(0)
+    heading_text = unescape(re.sub(r"<[^>]+>", " ", match.group(1))).strip()
+    if "?" in heading_text:
+        return heading
     key = find_key(match.group(1))
     if not key:
         return heading

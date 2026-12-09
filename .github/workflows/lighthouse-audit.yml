@@ -21,7 +21,7 @@ jobs:
     timeout-minutes: 25
     strategy:
       fail-fast: false
-      max-parallel: 2
+      max-parallel: 1
       matrix:
         include:
           - page: home
@@ -59,7 +59,6 @@ jobs:
           lighthouse "https://uscableinternet.com${{ matrix.path }}" \
             --chrome-flags="--headless --no-sandbox --disable-dev-shm-usage" \
             --only-categories=performance,accessibility,best-practices,seo \
-            --max-wait-for-load=45000 --max-wait-for-fcp=30000 \
             --output=json --output=html \
             --output-path="./lighthouse-reports/${{ matrix.page }}-mobile" --quiet
 

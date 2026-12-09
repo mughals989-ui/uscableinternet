@@ -187,6 +187,7 @@ function setupAddressAutocomplete() {
       });
     });
   }
+  streetInput.setAttribute("role", "combobox");
   streetInput.setAttribute("aria-autocomplete", "list");
   streetInput.setAttribute("aria-controls", menu.id);
   streetInput.setAttribute("aria-expanded", "false");

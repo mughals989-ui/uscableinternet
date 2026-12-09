@@ -9,7 +9,7 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 DISCLOSURE = (
     "We link directly to official provider websites and do not currently participate in "
-    "affiliate programs. Some calls, including certain DIRECTV inquiries, may be handled "
+    "affiliate programs. Calls to 888-630-3881, including certain DIRECTV inquiries, may be handled "
     "by an authorized DIRECTV dealer, and compensation may be received for qualifying sales."
 )
 BANNER = '<div class="disc">' + DISCLOSURE + ' <a href="/affiliate-disclosure">Affiliate disclosure</a></div>'

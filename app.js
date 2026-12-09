@@ -505,7 +505,7 @@ setupSpeedTest();
 var LOGOS = {
   spectrum:"/spectrum.png",xfinity:"/xfinity.png",att:"/att.png",verizon:"/verizon.png",
   tmobile:"/tmobile.png",cox:"/Cox.png",optimum:"/Optimum.png",frontier:"/Frontier.png",
-  googlefiber:"/Google%20Fiber.png",hughesnet:"/Hugesnet.png",starlink:"/Starlink.png",viasat:"/Viasat.png",
+  googlefiber:"/Google%20Fiber.png",hughesnet:"/hughesnet.png",starlink:"/Starlink.png",viasat:"/Viasat.png",
   astound:"/assets/astound-broadband-logo.png",skywire:"/assets/skywire-networks-logo.png",
   minternet:"/assets/minternet-logo.png",starry:"/assets/starry-internet-logo.png",
   windstream:"/assets/windstream-logo.png",brightspeed:"/Brightspeed.png",
@@ -575,7 +575,7 @@ function logoKey(name) {
     spectrum:"/spectrum.png", xfinity:"/xfinity.png", att:"/att.png",
     verizon:"/verizon.png", tmobile:"/tmobile.png", cox:"/Cox.png",
     optimum:"/Optimum.png", frontier:"/Frontier.png",
-    googlefiber:"/Google%20Fiber.png", hughesnet:"/Hugesnet.png",
+    googlefiber:"/Google%20Fiber.png", hughesnet:"/hughesnet.png",
     starlink:"/Starlink.png", viasat:"/Viasat.png",
     astound:"/assets/astound-broadband-logo.png",
     starry:"/assets/starry-internet-logo.png",

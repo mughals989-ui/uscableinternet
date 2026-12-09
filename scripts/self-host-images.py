@@ -24,9 +24,9 @@ TARGET_HOSTS = {
     "earthlink.net", "upload.wikimedia.org", "img.logo.dev", "cdn.brandfetch.io",
 }
 RENAMES = {
-    "Hugesnet.png": "hughesnet.png",
-    "Sling TV.png": "sling-tv.png",
-    "frndly-tv.png.png": "frndly-tv.png",
+    "hughesnet.png": "hughesnet.png",
+    "sling-tv.png": "sling-tv.png",
+    "frndly-tv.png": "frndly-tv.png",
 }
 ALT_HINTS = {
     "earthlink": "EarthLink logo",
@@ -131,8 +131,8 @@ def main() -> int:
             except Exception:
                 continue
             updated = content.replace(old, new)
-            if old == "Sling TV.png":
-                updated = updated.replace("Sling%20TV.png", new)
+            if old == "sling-tv.png":
+                updated = updated.replace("sling-tv.png", new)
             if updated != content:
                 page.write_text(updated, encoding="utf-8")
 

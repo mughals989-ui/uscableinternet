@@ -6,7 +6,8 @@
   if (document.documentElement.dataset.uciSharedTracking === "1") return;
   document.documentElement.dataset.uciSharedTracking = "1";
 
-  var measurementIds = ["G-ZPV8JCZYVZ"];
+  var consent = window.uciCookieConsent || {analytics:false,advertising:false};
+  window["ga-disable-G-ZPV8JCZYVZ"] = !consent.analytics;
   window.dataLayer = window.dataLayer || [];
   if (typeof window.gtag !== "function") {
     window.gtag = function () { window.dataLayer.push(arguments); };
@@ -35,7 +36,7 @@
   }
 
   function send(name, params) {
-    if (typeof window.gtag !== "function") return;
+    if (!consent.analytics || typeof window.gtag !== "function") return;
     try {
       window.gtag("event", name, Object.assign({ page_path: window.location.pathname }, params || {}));
     } catch (error) {}
@@ -137,6 +138,7 @@
   // First-party CRM visitor beacon. Session IDs are random and scoped to this tab.
   // Never send IP addresses, form values, ZIP codes, or street addresses.
   try {
+    if (!consent.analytics) return;
     var crmSession = sessionStorage.getItem("uci_crm_session");
     if (!crmSession) {
       crmSession = (window.crypto && window.crypto.randomUUID)
@@ -184,5 +186,10 @@
       if (/^\/check-address(?:[?#]|$)/i.test(a.getAttribute("href") || "")) crmBeacon("address_checker_click");
     });
   } catch (error) {}
+
+  var cookieManager = document.createElement("script");
+  cookieManager.src = "/cookie-consent.js?v=1";
+  cookieManager.defer = true;
+  document.head.appendChild(cookieManager);
 
 })();

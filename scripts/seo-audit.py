@@ -118,6 +118,12 @@ def main():
         pages[path] = p
         name = path.name
         relative = path.relative_to(ROOT)
+        html_source = path.read_text(encoding="utf-8", errors="replace")
+        if 'id="uci-consent-bootstrap"' in html_source:
+            if 'var id = "G-ZPV8JCZYVZ";' not in html_source:
+                errors.append(f"{relative}: consent bootstrap must use the active GA4 measurement ID")
+            if "G-5VCZGZE76Q" in html_source:
+                errors.append(f"{relative}: legacy GA4 measurement ID found in generated HTML")
         if p.sponsored_links:
             errors.append(f"{relative}: {p.sponsored_links} direct link(s) still carry a sponsored relationship attribute")
         if p.legacy_affiliate_disclosure:

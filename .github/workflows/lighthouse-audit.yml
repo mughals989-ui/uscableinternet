@@ -18,7 +18,31 @@ jobs:
   lighthouse:
     if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - page: home
+            path: /
+          - page: internet
+            path: /internet
+          - page: fiber
+            path: /fiber
+          - page: tv
+            path: /tv
+          - page: wireless
+            path: /wireless
+          - page: check-address
+            path: /check-address
+          - page: states
+            path: /states
+          - page: guides
+            path: /guides
+          - page: about
+            path: /about
+          - page: contact
+            path: /contact
     steps:
       - name: Set up Node.js
         uses: actions/setup-node@v4
@@ -31,20 +55,22 @@ jobs:
       - name: Audit mobile experience
         run: |
           mkdir -p lighthouse-reports
-          lighthouse https://uscableinternet.com/ \
+          lighthouse "https://uscableinternet.com${{ matrix.path }}" \
             --chrome-flags="--headless --no-sandbox --disable-dev-shm-usage" \
             --only-categories=performance,accessibility,best-practices,seo \
+            --max-wait-for-load=45000 --max-wait-for-fcp=30000 \
             --output=json --output=html \
-            --output-path=./lighthouse-reports/mobile --quiet
+            --output-path="./lighthouse-reports/${{ matrix.page }}-mobile" --quiet
 
       - name: Audit desktop experience
         run: |
-          lighthouse https://uscableinternet.com/ \
+          lighthouse "https://uscableinternet.com${{ matrix.path }}" \
             --preset=desktop \
             --chrome-flags="--headless --no-sandbox --disable-dev-shm-usage" \
             --only-categories=performance,accessibility,best-practices,seo \
+            --max-wait-for-load=45000 --max-wait-for-fcp=30000 \
             --output=json --output=html \
-            --output-path=./lighthouse-reports/desktop --quiet
+            --output-path="./lighthouse-reports/${{ matrix.page }}-desktop" --quiet
 
       - name: Summarize Lighthouse scores
         if: always()
@@ -52,28 +78,30 @@ jobs:
           node <<'NODE'
           const fs = require('fs');
           for (const mode of ['mobile', 'desktop']) {
-            const file = `lighthouse-reports/${mode}.report.json`;
+            const file = `lighthouse-reports/${process.env.PAGE}-${mode}.report.json`;
             if (!fs.existsSync(file)) {
-              console.log(`${mode}: report unavailable`);
+              console.log(`${process.env.PAGE} ${mode}: report unavailable`);
               continue;
             }
             const report = JSON.parse(fs.readFileSync(file, 'utf8'));
             const categories = report.categories || {};
             const score = key => categories[key]?.score == null ? 'n/a' : Math.round(categories[key].score * 100);
             const audits = report.audits || {};
-            console.log(`${mode.toUpperCase()}: Performance ${score('performance')}, Accessibility ${score('accessibility')}, Best Practices ${score('best-practices')}, SEO ${score('seo')}`);
+            console.log(`${process.env.PAGE.toUpperCase()} ${mode.toUpperCase()}: Performance ${score('performance')}, Accessibility ${score('accessibility')}, Best Practices ${score('best-practices')}, SEO ${score('seo')}`);
             for (const key of ['largest-contentful-paint', 'first-contentful-paint', 'cumulative-layout-shift', 'total-blocking-time', 'speed-index']) {
               const item = audits[key];
               if (item) console.log(`  ${item.title}: ${item.displayValue || item.numericValue}`);
             }
           }
           NODE
+        env:
+          PAGE: ${{ matrix.page }}
 
       - name: Upload Lighthouse reports
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: lighthouse-mobile-desktop-reports
+          name: lighthouse-${{ matrix.page }}-reports
           path: lighthouse-reports/
           if-no-files-found: warn
           retention-days: 14

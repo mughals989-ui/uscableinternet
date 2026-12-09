@@ -41,7 +41,7 @@ TERMS = f'''<h1>Terms of Use</h1><p class="lead">By using this site you agree to
 <h2>Ownership</h2><p>The site's text, layout and design belong to US Cable Internet. Provider names and logos belong to their owners and are used only to identify them.</p>
 <h2>No warranty and limit of liability</h2><p>The site is provided "as is" without warranties. To the fullest extent the law allows, we are not liable for losses arising from your use of the site or from decisions made using its content.</p>
 <h2>Changes and contact</h2><p>We may update these terms and will change the date below. Questions: <a href="mailto:{EMAIL}">{EMAIL}</a>.</p>'''
-for slug,t,d,b in [("about","About US Cable Internet | Independent Internet & TV Comparison","Who runs US Cable Internet, how we compare providers, how we make money and how to report a correction.",ABOUT),
+for slug,t,d,b in [("about","About US Cable Internet | Internet & TV Comparison","Who runs US Cable Internet, how we compare providers, how we make money and how to report a correction.",ABOUT),
  ("privacy","Privacy Policy | US Cable Internet","How US Cable Internet handles addresses, messages, analytics and cookies, and how to make a privacy request.",PRIVACY),
  ("terms","Terms of Use | US Cable Internet","Terms of use for US Cable Internet. Content is informational and provider prices and availability can change.",TERMS)]:
     open(f"{slug}.html","w").write(wrap(slug,html.escape(t),html.escape(d),b))

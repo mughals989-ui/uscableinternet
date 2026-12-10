@@ -118,6 +118,23 @@ def main():
             errors.append(f"{path.relative_to(ROOT)}: missing body close for shared tracking script")
             continue
         updated = updated[:body_end.start()] + TRACKING + "\n" + updated[body_end.start():]
+        # Give the shared skip link a stable target on every page.
+        if 'href="#main-content"' in updated and not re.search(r'\bid=["\']main-content["\']', updated, re.I):
+            main_tag = re.search(r"<main\b[^>]*>", updated, flags=re.I)
+            if main_tag:
+                tag = main_tag.group(0)
+                if re.search(r"\bid\s*=", tag, re.I):
+                    updated = updated[:main_tag.start()] + '<span id="main-content" tabindex="-1"></span>\n' + updated[main_tag.start():]
+                else:
+                    updated = updated[:main_tag.start()] + re.sub(r"<main\b", '<main id="main-content"', tag, count=1, flags=re.I) + updated[main_tag.end():]
+            else:
+                first_section = re.search(r"<section\b[^>]*>", updated, flags=re.I)
+                if first_section:
+                    updated = updated[:first_section.start()] + '<span id="main-content" tabindex="-1"></span>\n' + updated[first_section.start():]
+                else:
+                    errors.append(f"{path.relative_to(ROOT)}: skip link has no main-content target")
+        # Bump the shared stylesheet cache key after sitewide CSS changes.
+        updated = re.sub(r'(/style\.css\?v=)\d+', r'\g<1>26', updated, flags=re.I)
         updated = re.sub(r"""href=(["'])([^"']+)\1""", lambda m: clean_href(m, path), updated, flags=re.I)
         updated = re.sub(r"mailto:[^'\"\s<>]+", "mailto:info@uscableinternet.com", updated, flags=re.I)
         # State and city provider pages receive an explicit editorial verification marker.

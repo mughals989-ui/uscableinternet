@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""Sitewide static SEO/link audit for USCableInternet.com. Uses only Python stdlib."""
+"""Sitewide static SEO/link audit for USCableInternet.com, including JSON-LD and sitemap integrity."""
 from html.parser import HTMLParser
+import json
 from pathlib import Path
 from urllib.parse import urlparse, unquote
 import re
@@ -162,6 +163,56 @@ def main():
             errors.append(f"{relative}: outdated generic affiliate disclosure conflicts with the current direct-provider-link policy")
         if p.mojibake:
             errors.append(f"{relative}: possible text-encoding corruption: {p.mojibake}")
+        # Parse every JSON-LD block instead of relying on substring checks.
+        jsonld_blocks = re.findall(
+            r"<script\b(?=[^>]*type=['\"]application/ld\+json['\"])[^>]*>([\s\S]*?)</script>",
+            html_source,
+            re.IGNORECASE,
+        )
+        for block_number, block in enumerate(jsonld_blocks, start=1):
+            try:
+                structured = json.loads(block.strip())
+            except json.JSONDecodeError as exc:
+                errors.append(
+                    f"{relative}: JSON-LD block {block_number} is invalid JSON "
+                    f"(line {exc.lineno}, column {exc.colno})"
+                )
+                continue
+            if not isinstance(structured, (dict, list)):
+                errors.append(f"{relative}: JSON-LD block {block_number} must contain an object or array")
+                continue
+            objects = structured if isinstance(structured, list) else [structured]
+            for item in objects:
+                if not isinstance(item, dict):
+                    errors.append(f"{relative}: JSON-LD block {block_number} contains a non-object node")
+                    continue
+                context = item.get("@context")
+                if context not in ("https://schema.org", "http://schema.org") and not (
+                    isinstance(context, dict) and context.get("@vocab") in
+                    ("https://schema.org/", "http://schema.org/")
+                ):
+                    errors.append(f"{relative}: JSON-LD block {block_number} is missing a valid Schema.org @context")
+                nodes = item.get("@graph", [item])
+                if not isinstance(nodes, list):
+                    errors.append(f"{relative}: JSON-LD @graph in block {block_number} must be an array")
+                    continue
+                for node in nodes:
+                    if not isinstance(node, dict) or not node.get("@type"):
+                        errors.append(f"{relative}: JSON-LD block {block_number} contains a node without @type")
+                        continue
+                    node_types = node.get("@type", [])
+                    if isinstance(node_types, str):
+                        node_types = [node_types]
+                    if "BreadcrumbList" in node_types:
+                        entries = node.get("itemListElement")
+                        if not isinstance(entries, list) or not entries:
+                            errors.append(f"{relative}: BreadcrumbList must contain itemListElement entries")
+                            continue
+                        positions = [entry.get("position") for entry in entries if isinstance(entry, dict)]
+                        if len(positions) != len(entries) or positions != list(range(1, len(entries) + 1)):
+                            errors.append(f"{relative}: BreadcrumbList positions must be consecutive and start at 1")
+                        if any(not entry.get("name") for entry in entries if isinstance(entry, dict)):
+                            errors.append(f"{relative}: every BreadcrumbList item must have a name")
         if re.search(r'<a\b[^>]*class=["\'][^"\']*\bprovider-card\b[^"\']*["\'][^>]*>(?:(?!</a\s*>)[\s\S])*?class=["\'][^"\']*\bprovider-description\b', path.read_text(encoding="utf-8", errors="replace"), re.I):
             errors.append(f"{relative}: generated provider descriptions must not be injected inside linked provider cards")
         for src in p.images:
@@ -347,6 +398,37 @@ def main():
         post_text = post.read_text(encoding="utf-8", errors="replace")
         if '"@type":"Article"' not in post_text and '"@type": "Article"' not in post_text:
             errors.append(f"{post.relative_to(ROOT)}: missing Article structured data")
+            continue
+        article_nodes = []
+        for block in re.findall(
+            r"<script\b(?=[^>]*type=['\"]application/ld\+json['\"])[^>]*>([\s\S]*?)</script>",
+            post_text,
+            re.IGNORECASE,
+        ):
+            try:
+                data = json.loads(block.strip())
+            except json.JSONDecodeError:
+                continue
+            roots = data if isinstance(data, list) else [data]
+            for root_node in roots:
+                if not isinstance(root_node, dict):
+                    continue
+                nodes = root_node.get("@graph", [root_node])
+                if isinstance(nodes, list):
+                    article_nodes.extend(
+                        node for node in nodes
+                        if isinstance(node, dict) and node.get("@type") == "Article"
+                    )
+        if not article_nodes:
+            errors.append(f"{post.relative_to(ROOT)}: Article JSON-LD could not be parsed")
+        else:
+            required = ("headline", "datePublished", "author", "publisher", "mainEntityOfPage")
+            for field in required:
+                if not article_nodes[0].get(field):
+                    errors.append(f"{post.relative_to(ROOT)}: Article structured data is missing {field}")
+            expected_article_url = "https://uscableinternet.com/" + post.relative_to(ROOT).with_suffix("").as_posix()
+            if article_nodes[0].get("mainEntityOfPage") != expected_article_url:
+                errors.append(f"{post.relative_to(ROOT)}: Article mainEntityOfPage must match its clean canonical URL")
     for entry in (ROOT / "index.html", ROOT / "guides.html"):
         if entry.is_file() and 'href="/blog"' not in entry.read_text(encoding="utf-8", errors="replace"):
             errors.append(f"{entry.name}: add a discoverable link to the editorial blog")
@@ -358,19 +440,27 @@ def main():
         try:
             root = ET.parse(sitemap).getroot()
             locs = [el.text.strip() for el in root.iter() if el.tag.endswith("loc") and el.text]
+            if root.tag.split("}")[-1] != "urlset":
+                errors.append("sitemap.xml root element must be urlset")
+            if not locs:
+                errors.append("sitemap.xml contains no URL entries")
             if len(locs) != len(set(locs)):
                 errors.append("sitemap.xml contains duplicate URLs")
             for loc in locs:
                 u = urlparse(loc)
-                if u.netloc.lower() not in SITE_HOSTS:
-                    errors.append(f"sitemap URL uses unexpected host: {loc}")
+                if u.scheme != "https" or u.netloc.lower() not in SITE_HOSTS:
+                    errors.append(f"sitemap URL must use the canonical HTTPS host: {loc}")
                     continue
+                if u.query or u.fragment:
+                    errors.append(f"sitemap URL must not contain query parameters or fragments: {loc}")
                 target = url_to_file(u.path)
                 if not target.is_file():
                     errors.append(f"sitemap URL has no matching file: {loc}")
                 elif target.name == "404.html":
                     errors.append(f"sitemap must not include 404 page: {loc}")
                 page = pages.get(target)
+                if page and any("noindex" in directive.lower() for directive in page.robots):
+                    errors.append(f"sitemap must not include a noindex page: {loc}")
                 if page and page.canonicals and page.canonicals[0].rstrip("/") != loc.rstrip("/"):
                     errors.append(f"sitemap/canonical mismatch: {loc} vs {page.canonicals[0]}")
             print(f"Audited {len(html_files)} HTML files and {len(locs)} sitemap URLs.")

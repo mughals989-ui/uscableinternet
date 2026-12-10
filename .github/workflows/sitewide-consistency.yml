@@ -17,6 +17,7 @@ on:
       - build.py
       - site_templates.py
       - style.css
+      - accessibility.css
       - legal_pages.py
       - .gitignore
       - about.html

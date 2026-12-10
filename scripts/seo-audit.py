@@ -157,10 +157,6 @@ def main():
                 errors.append(f"{relative}: legacy low-contrast muted text color remains")
         if "cookie-consent.js" in html_source or "uci-cookie-banner" in html_source:
             errors.append(f"{relative}: removed cookie banner code is still present")
-        if not re.search(r"<link\b[^>]*rel=['\"](?:icon|shortcut icon)['\"]", html_source, re.IGNORECASE):
-                errors.append(f"{relative}: missing site favicon link")
-            if 'color:#64748b' in html_source:
-                errors.append(f"{relative}: legacy low-contrast muted text color remains")
         if not re.search(r'<link\b[^>]*href=["\']/accessibility\.css(?:\?[^"\']*)?["\']', html_source, re.I):
             errors.append(f"{relative}: missing shared accessibility stylesheet")
         if 'class="nav-toggle" type="button"' not in html_source or 'id="primary-navigation"' not in html_source:

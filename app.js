@@ -168,12 +168,10 @@ function setupAddressAutocomplete() {
     closeMenu();
     streetInput.dispatchEvent(new Event("change", {bubbles:true}));
     var form = $("af");
-    if (form) {
-      if (typeof form.requestSubmit === "function") {
-        form.requestSubmit();
-      } else {
-        form.dispatchEvent(new Event("submit", {cancelable:true, bubbles:true}));
-      }
+    // Call the same submit handler used by the manual button. This avoids
+    // relying on synthetic/native form submission behavior after a menu click.
+    if (form && typeof form.onsubmit === "function") {
+      form.onsubmit(new Event("submit", {cancelable:true, bubbles:true}));
     }
   }
   function render(features, typedAddress) {

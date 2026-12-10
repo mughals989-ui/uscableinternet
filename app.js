@@ -168,12 +168,10 @@ function setupAddressAutocomplete() {
     closeMenu();
     streetInput.dispatchEvent(new Event("change", {bubbles:true}));
     var form = $("af");
-    if (form) {
-      if (typeof form.requestSubmit === "function") {
-        form.requestSubmit();
-      } else {
-        form.dispatchEvent(new Event("submit", {cancelable:true, bubbles:true}));
-      }
+    // Call the same submit handler used by the manual button. This avoids
+    // relying on synthetic/native form submission behavior after a menu click.
+    if (form && typeof form.onsubmit === "function") {
+      form.onsubmit(new Event("submit", {cancelable:true, bubbles:true}));
     }
   }
   function render(features, typedAddress) {
@@ -512,6 +510,8 @@ setupSpeedTest();
 
 var LOGOS = {
   spectrum:"/spectrum.png",xfinity:"/xfinity.png",att:"/att.png",verizon:"/verizon.png",
+  quantumfiber:"https://images.squarespace-cdn.com/content/v1/68bdfc48361780252f901075/7dd5f2c3-d18f-42b0-930c-b9492b3148b8/QuantumFiber_logo_stacked_FullColor_SM_RGB.jpg",
+  centurylink:"https://assets.ctl.io/images/centurylink-logo.svg",
   tmobile:"/tmobile.png",cox:"/Cox.png",optimum:"/Optimum.png",frontier:"/Frontier.png",
   googlefiber:"/Google%20Fiber.png",hughesnet:"/hughesnet.png",starlink:"/Starlink.png",viasat:"/Viasat.png",
   astound:"/assets/astound-broadband-logo.png",skywire:"/assets/skywire-networks-logo.png",
@@ -525,7 +525,7 @@ var LOGOS = {
 function logoKey(name) {
   var value = String(name).toLowerCase();
   var keys = [
-    ["smart way","smartway"],["smartway","smartway"],["brightspeed","brightspeed"],
+    ["smart way","smartway"],["smartway","smartway"],["quantum fiber","quantumfiber"],["quantumfiber","quantumfiber"],["centurylink","centurylink"],["century link","centurylink"],["brightspeed","brightspeed"],
     ["metronet","metronet"],["gonetspeed","gonetspeed"],["go netspeed","gonetspeed"],
     ["wow","wow"],["wideopenwest","wow"],["ziply","ziply"],
     ["consolidated","consolidated"],["consolidaed","consolidated"],["sparklight","sparklight"],

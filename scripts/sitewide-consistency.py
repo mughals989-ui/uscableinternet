@@ -1,114 +1,154 @@
 #!/usr/bin/env python3
-"""Repeatable sitewide footer and compensation-disclosure standardization."""
+"""Apply the approved shared navigation, footer, disclosure, and clean URLs to every HTML page."""
 from pathlib import Path
+from urllib.parse import urlsplit, urlunsplit
+import posixpath
 import re
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
-DISCLOSURE = (
-    "We link directly to official provider websites and do not currently participate in "
-    "affiliate programs. Some calls, including certain DIRECTV inquiries, may be handled "
-    "by an independent authorized dealer or sales partner, and qualifying referrals or "
-    "sales may generate compensation."
-)
-BANNER = (
-    '<div class="disc">' + DISCLOSURE +
-    ' <a href="/affiliate-disclosure">Affiliate disclosure</a></div>'
-)
-FOOTER_COPY = (
-    "© 2026 USCableInternet.com. Independent comparison resource. " +
-    DISCLOSURE +
-    ' <a href="tel:8886303881">888-630-3881</a>'
-)
+import sys
+sys.path.insert(0, str(ROOT))
+from site_templates import DISCLOSURE, disclosure_banner, header as shared_header, footer as shared_footer
+BANNER = disclosure_banner()
+HEADER = shared_header()
+FOOTER = shared_footer()
+TRACKING = '<script defer src="/tracking.js?v=1"></script>'
 
-def about_footer_template():
-    about = (ROOT / "about.html").read_text(encoding="utf-8")
-    match = re.search(r"<footer\b[^>]*>[\s\S]*?</footer>", about, flags=re.I)
-    if not match:
-        raise RuntimeError("about.html does not contain the required footer template")
-    footer = match.group(0)
-    footer, count = re.subn(
-        r"© 2026 USCableInternet\.com\.[\s\S]*?<a href=[\"']tel:8886303881[\"']>888-630-3881</a>",
-        FOOTER_COPY,
-        footer,
-        count=1,
-        flags=re.I,
-    )
-    if count != 1:
-        raise RuntimeError("Could not safely update the about.html footer disclosure")
-    required = (
-        'href="/privacy"', 'href="/terms"', 'href="/affiliate-disclosure"',
-        'href="/privacy#do-not-sell"',
-    )
-    if not all(item in footer for item in required):
-        raise RuntimeError("about.html footer is missing one or more required Legal links")
-    return footer
-
-def replace_or_add_banner(html):
-    pattern = r'<div\b(?=[^>]*\bclass\s*=\s*["\'][^"\']*\bdisc\b[^"\']*["\'])[^>]*>[\s\S]*?</div>'
+def set_one(html, pattern, replacement):
     matches = list(re.finditer(pattern, html, flags=re.I))
-    if matches:
-        updated = html
-        # Remove only duplicate banners after the first; preserve exactly one.
-        for match in reversed(matches[1:]):
-            updated = updated[:match.start()] + updated[match.end():]
-        first = matches[0]
-        return updated[:first.start()] + BANNER + updated[first.end():]
-    body = re.search(r"<body\b[^>]*>", html, flags=re.I)
-    if not body:
-        raise RuntimeError("HTML document has no body element; cannot place disclosure banner")
-    return html[:body.end()] + "\n" + BANNER + html[body.end():]
+    if not matches:
+        return html, False
+    first = matches[0]
+    updated = html[:first.start()] + replacement + html[first.end():]
+    for match in reversed(matches[1:]):
+        updated = updated[:match.start()] + updated[match.end():]
+    return updated, True
+
+def clean_href(match, page):
+    quote, href = match.group(1), match.group(2)
+    parts = urlsplit(href)
+    host = (parts.hostname or "").lower()
+    absolute_internal = bool(parts.netloc) and host in {"uscableinternet.com", "www.uscableinternet.com"}
+    if (parts.scheme or parts.netloc) and not absolute_internal:
+        return match.group(0)
+    if not parts.path.lower().endswith(".html"):
+        return match.group(0)
+    if parts.path.startswith("/"):
+        absolute = posixpath.normpath(parts.path)
+    else:
+        parent = "/" + page.parent.as_posix() if page.parent != Path(".") else "/"
+        absolute = posixpath.normpath(posixpath.join(parent, parts.path))
+    clean = absolute[:-5]
+    if clean == "/index":
+        clean = "/"
+    elif clean == "/att-fiber-plans":
+        clean = "/fiber"
+    elif clean == "/xfinity-internet-plans":
+        clean = "/internet"
+    elif clean.endswith("/index"):
+        clean = clean[:-6] or "/"
+    new_href = urlunsplit((parts.scheme if absolute_internal else "", parts.netloc if absolute_internal else "", clean, parts.query, parts.fragment))
+    return f"href={quote}{new_href}{quote}"
+
+def normalize_body_disclosures(html, page):
+    """Replace every secondary affiliate/compensation paragraph with the approved wording."""
+    if page.name == "affiliate-disclosure.html":
+        return html
+
+    def replace_disclosure(match):
+        opening, inner = match.group(1), match.group(2)
+        visible = re.sub(r"<[^>]+>", " ", inner)
+        if not re.search(r"affiliate|commission|compensation|authorized dealer|sales partner", visible, re.I):
+            return match.group(0)
+        link = re.search(
+            r'<a\b(?=[^>]*href=["\']/affiliate-disclosure(?:[?#][^"\']*)?["\'])[^>]*>[\s\S]*?</a>',
+            inner, flags=re.I
+        )
+        suffix = inner[link.start():] if link else '<a href="/affiliate-disclosure">Affiliate disclosure</a>'
+        return opening + DISCLOSURE + " " + suffix + "</p>"
+
+    return re.sub(
+        r"(<p\b[^>]*>)([\s\S]*?)</p>",
+        replace_disclosure, html, flags=re.I
+    )
 
 def main():
-    footer = about_footer_template()
-    files = sorted(ROOT.rglob("*.html"))
+    pages = sorted(p for p in ROOT.rglob("*.html") if not any(x in {".git", "_site"} for x in p.parts))
     changed = 0
     errors = []
-    for path in files:
-        if any(part in {".git", "_site"} for part in path.parts):
-            continue
+    for path in pages:
         original = path.read_text(encoding="utf-8")
-        # Remove legacy Skimlinks verification/tracking scripts and meta tags.
         updated = re.sub(
             r'<script\b(?=[^>]*\bsrc\s*=\s*["\'][^"\']*(?:skimresources\.com|skimlinks)[^"\']*["\'])[^>]*>\s*</script\s*>',
-            "",
-            original,
-            flags=re.I,
+            "", original, flags=re.I
         )
         updated = re.sub(r'<meta\b[^>]*(?:skimlinks|skimresources)[^>]*>', "", updated, flags=re.I)
-        updated = replace_or_add_banner(updated)
-        # Load one shared tracking listener on every page, including pages that do not load app.js.
-        tracking_tag = '<script defer src="/tracking.js?v=1"></script>'
-        updated = re.sub(
-            r"""<script\b[^>]*src=["']/tracking\.js(?:\?[^"']*)?["'][^>]*>\s*</script\s*>""",
-            "",
+        updated, has_banner = set_one(
             updated,
-            flags=re.I,
+            r'<div\b(?=[^>]*\bclass\s*=\s*["\'][^"\']*\bdisc\b[^"\']*["\'])[^>]*>[\s\S]*?</div>',
+            BANNER
         )
+        if not has_banner:
+            body = re.search(r"<body\b[^>]*>", updated, flags=re.I)
+            if not body:
+                errors.append(f"{path.relative_to(ROOT)}: missing body for disclosure banner")
+                continue
+            updated = updated[:body.end()] + "\n" + BANNER + updated[body.end():]
+        updated = normalize_body_disclosures(updated, path)
+        updated, has_header = set_one(updated, r"<header\b[^>]*>[\s\S]*?</header>", HEADER)
+        if not has_header:
+            body = re.search(r"<body\b[^>]*>", updated, flags=re.I)
+            if not body:
+                errors.append(f"{path.relative_to(ROOT)}: missing body for shared header")
+                continue
+            banner_end = updated.find("</div>", body.end())
+            insertion = banner_end + 6 if banner_end >= 0 else body.end()
+            updated = updated[:insertion] + "\n" + HEADER + updated[insertion:]
+        updated, has_footer = set_one(updated, r"<footer\b[^>]*>[\s\S]*?</footer>", FOOTER)
+        if not has_footer:
+            body_end = re.search(r"</body\s*>", updated, flags=re.I)
+            if not body_end:
+                errors.append(f"{path.relative_to(ROOT)}: missing body close for shared footer")
+                continue
+            updated = updated[:body_end.start()] + FOOTER + "\n" + updated[body_end.start():]
+        updated = re.sub(r'<script\b[^>]*src=["\']/tracking\.js(?:\?[^"\']*)?["\'][^>]*>\s*</script\s*>', "", updated, flags=re.I)
         body_end = re.search(r"</body\s*>", updated, flags=re.I)
         if not body_end:
             errors.append(f"{path.relative_to(ROOT)}: missing body close for shared tracking script")
             continue
-        updated = updated[:body_end.start()] + tracking_tag + "\n" + updated[body_end.start():]
-        footer_pattern = r"<footer\b[^>]*>[\s\S]*?</footer>"
-        updated, count = re.subn(footer_pattern, lambda _: footer, updated, count=1, flags=re.I)
-        if count == 0:
-            body_end = re.search(r"</body\s*>", updated, flags=re.I)
-            if not body_end:
-                errors.append(f"{path.relative_to(ROOT)}: missing footer and body close")
-                continue
-            updated = updated[:body_end.start()] + footer + "\n" + updated[body_end.start():]
-        if re.search(footer_pattern, updated, flags=re.I) is None:
-            errors.append(f"{path.relative_to(ROOT)}: footer insertion failed")
-            continue
+        updated = updated[:body_end.start()] + TRACKING + "\n" + updated[body_end.start():]
+        updated = re.sub(r"""href=(["'])([^"']+)\1""", lambda m: clean_href(m, path), updated, flags=re.I)
+        updated = re.sub(r"mailto:[^'\"\s<>]+", "mailto:info@uscableinternet.com", updated, flags=re.I)
+        # State and city provider pages receive an explicit editorial verification marker.
+        if path.name.startswith("internet-providers-") or path.parent.name.startswith("internet-providers-"):
+            todo = "<!-- TODO: Verify state/local broadband office programs, provider footprints, and rural or disaster-specific notes against official primary sources before adding or updating claims. -->"
+            if todo not in updated:
+                main_tag = re.search(r"<main\b[^>]*>", updated, flags=re.I)
+                if main_tag:
+                    updated = updated[:main_tag.end()] + "\n" + todo + updated[main_tag.end():]
+        legacy_disclosure_patterns = (
+            r"some links.{0,120}affiliate links",
+            r"independent authorized dealer or sales partner",
+            r"may earn commissions from",
+            r"certain phone inquiries.{0,120}sales partner",
+            r"independent comparison resource",
+            r"independent internet\\s*&\\s*tv comparison",
+        )
+        if any(re.search(pattern, updated, re.I) for pattern in legacy_disclosure_patterns):
+            errors.append(f"{path.relative_to(ROOT)}: outdated or inconsistent body disclosure remains")
+        affiliate_hosts = r"(?:commissionjunction\.com|cj\.com|impact\.com|awin1\.com|shareasale\.com|rakutenadvertising\.com|skimlinks\.com|skimresources\.com|partnerize\.com|linksynergy\.com|clickbank\.net|flexoffers\.com|pepperjam\.com)"
+        if re.search(affiliate_hosts, updated, re.I) or re.search(r'<a\b(?=[^>]*\brel\s*=\s*["\'][^"\']*\bsponsored\b)', updated, re.I):
+            errors.append(f"{path.relative_to(ROOT)}: affiliate or sponsored tracking link remains")
+        if re.search(r"mailto:(?!info@uscableinternet\.com)", updated, re.I):
+            errors.append(f"{path.relative_to(ROOT)}: mailto link does not use the sitewide contact address")
         if updated != original:
             path.write_text(updated, encoding="utf-8")
             changed += 1
-
     if errors:
         print("\n".join(errors), file=sys.stderr)
         return 1
-    print(f"Standardized disclosure banner and about.html footer across {len(files)} HTML files; changed {changed}.")
+    print(f"Updated {changed} of {len(pages)} HTML files with shared navigation, footer, disclosure, tracking, and clean internal links.")
     return 0
 
 if __name__ == "__main__":

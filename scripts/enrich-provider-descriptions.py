@@ -109,6 +109,10 @@ def enrich_article(match):
     key = None
     heading = re.search(r"<h[23]\b[^>]*>([\s\S]*?)</h[23]>", block, re.I)
     if heading:
+        # FAQ questions are editorial answers, not provider cards.
+        heading_text = unescape(re.sub(r"<[^>]+>", " ", heading.group(1))).strip()
+        if "?" in heading_text:
+            return block
         key = find_key(heading.group(1))
     if not key:
         for alt in re.findall(r'\balt=["\']([^"\']+)["\']', block, re.I):
@@ -118,7 +122,7 @@ def enrich_article(match):
     # Some comparison cards identify the provider only in card copy or links.
     if not key:
         key = find_key(block)
-    if not key:
+    if not key or key == "directv":
         return block
     replacement = paragraph(key)
     existing = re.search(r'<p\b[^>]*class=["\'][^"\']*\bprovider-description\b[^"\']*["\'][^>]*>[\s\S]*?</p>', block, re.I)
@@ -136,8 +140,11 @@ def enrich_article(match):
 
 def enrich_heading(match, html):
     heading = match.group(0)
+    heading_text = unescape(re.sub(r"<[^>]+>", " ", match.group(1))).strip()
+    if "?" in heading_text:
+        return heading
     key = find_key(match.group(1))
-    if not key:
+    if not key or key == "directv":
         return heading
     # Do not inject long provider copy into linked cards or other interactive text.
     prefix = html[:match.start()]

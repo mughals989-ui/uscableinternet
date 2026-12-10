@@ -1,11 +1,10 @@
 #!/usr/bin/env python3
-"""Run: python3 build.py  -> writes state pages, sitemap.xml, robots.txt, assets/state.css
-AFFILIATE LINKS: when approved, paste each link into AFFILIATE below. Rebuild. Done."""
+"""Generate state pages and site metadata using shared site templates and official provider links."""
 import html, json, os
 from datetime import date
+from site_templates import DISCLOSURE, PHONE_DISPLAY, PHONE_TEL, disclosure_banner, footer, header
 
 SITE = "https://uscableinternet.com"
-PHONE_DISPLAY, PHONE_TEL = "888-630-3881", "8886303881"
 TODAY = date.today().isoformat()
 
 # ---- ONE PLACE FOR ALL PROVIDER LINKS ------------------------------------
@@ -18,12 +17,8 @@ OFFICIAL = {
  "tmobile": "https://www.t-mobile.com/home-internet", "starlink": "https://www.starlink.com/",
  "brightspeed": "https://www.brightspeed.com/", "ziply":"https://ziplyfiber.com/", "astound":"https://www.astound.com/", "shentel":"https://www.shentel.com/", "quantum":"https://www.quantumfiber.com/", "epb":"https://epb.com/", "tds":"https://tdstelecom.com/", "comporium":"https://comporium.com/", "metronet":"https://www.metronetinc.com/",
 }
-AFFILIATE = {k: "" for k in OFFICIAL}   # e.g. AFFILIATE["spectrum"] = "https://your-cj-link"
-
 def link(key, label):
-    aff = AFFILIATE.get(key, "")
-    if aff:
-        return f'<a class="btn" href="{html.escape(aff)}" rel="sponsored nofollow noopener" target="_blank">{label}</a>'
+    """Provider links always point directly to the provider's official website."""
     return f'<a class="btn" href="{OFFICIAL[key]}" rel="noopener" target="_blank">{label}</a>'
 
 NAMES = {"att":"AT&T Fiber","xfinity":"Xfinity","spectrum":"Spectrum","cox":"Cox","optimum":"Optimum","fios":"Verizon Fios",
@@ -163,13 +158,6 @@ def city_link(c, state_slug):
         return f'<li id="{cid(c)}"><a href="{target}">Compare providers in {html.escape(c)}</a></li>'
     return f'<li id="{cid(c)}"><a href="/check-address#check">Check availability in {html.escape(c)}</a></li>'
 
-def header(): return f'''<header class="top"><div class="wrap bar"><a class="logo" href="/">US Cable Internet</a>
-<nav aria-label="Main"><a href="/internet">Internet</a><a href="/fiber">Fiber</a><a href="/tv">TV</a><a href="/wireless">5G Wireless</a><a href="/check-address">Check Address</a><a href="/speed-test">Speed Test</a><a href="/about">About</a><a href="/contact">Contact</a></nav>
-<a class="call" href="tel:{PHONE_TEL}">Call {PHONE_DISPLAY}</a></div></header>'''
-
-def footer(): return f'''<footer><div class="wrap"><nav aria-label="Footer"><a href="/internet">Internet Plans</a><a href="/fiber">Fiber</a><a href="/tv">TV</a><a href="/wireless">5G Wireless</a><a href="/states">Internet by State</a><a href="/about#methodology">Methodology</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/affiliate-disclosure">Affiliate disclosure</a><a href="/contact">Contact</a></nav>
-<p>&copy; 2026 USCableInternet.com. Independent comparison site. We may earn commissions from some providers listed. Call <a href="tel:{PHONE_TEL}">{PHONE_DISPLAY}</a></p></div></footer>'''
-
 def page(st):
     n, e = st["name"], html.escape
     url = f'{SITE}/internet-providers-{st["slug"]}.html'
@@ -189,7 +177,7 @@ def page(st):
 <title>{e(title)}</title><meta name="description" content="{e(desc)}"><link rel="canonical" href="{url}">
 <meta property="og:type" content="article"><meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}"><meta property="og:url" content="{url}"><meta property="og:site_name" content="US Cable Internet"><meta property="og:image" content="{SITE}/assets/og-us-cable-internet.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{e(title)}"><meta name="twitter:description" content="{e(desc)}"><meta name="twitter:image" content="{SITE}/assets/og-us-cable-internet.png">
 <link rel="stylesheet" href="/assets/state.css"><script type="application/ld+json">{jsonld}</script></head><body>
-<p class="notice">US Cable Internet may earn commissions from some providers listed. <a href="/about#methodology">Learn more</a></p>
+{disclosure_banner()}
 {header()}<main class="wrap"><p class="crumbs"><a href="/">Home</a> / <a href="/states">All States</a> / {e(n)}</p>
 <h1>Internet Providers in {e(n)}</h1><p class="lead">{e(st["intro"])}</p>
 <p class="meta">Last reviewed: {date.today().strftime("%B %Y")}. Plans, prices and availability change often. Confirm with the provider for your address.</p>
@@ -202,7 +190,7 @@ def page(st):
 <h2>How to choose the right plan in {e(n)}</h2><p><strong>Check your exact address.</strong> Coverage changes from street to street, even in one city.</p><p><strong>Pick speed for your household.</strong> 300 to 500 Mbps suits many homes. Several remote workers or heavy gaming and streaming may need 1 Gig, but compare actual household use and upload needs.</p><p><strong>Compare connection types.</strong> Fiber often offers stronger upload performance; cable can be widely available in metro areas; 5G home depends on signal and network capacity; satellite can be useful where wired options are limited.</p><p><strong>Read the price details.</strong> Compare the promo price, how long it lasts, equipment fees and the regular rate after.</p>
 <section class="state-buying-guide" aria-labelledby="state-buying-guide"><h2 id="state-buying-guide">What to verify before choosing an internet plan in {e(n)}</h2><p>Provider names on a state guide are a starting point, not confirmation that service reaches every street, apartment or rural address in {e(n)}. Compare plans using the complete service address and the provider's current offer.</p><ul><li><strong>Confirm the exact address.</strong> Check the house number, apartment or unit, and ZIP code with the provider; nearby homes can have different networks.</li><li><strong>Compare the real monthly cost.</strong> Check how long the promotional rate lasts, the regular rate afterward, equipment rental, installation, taxes, fees and any AutoPay or bundle requirements.</li><li><strong>Compare performance details.</strong> Review upload as well as download speed, data limits, latency where relevant, contract terms and cancellation conditions.</li><li><strong>Check building access.</strong> Renters and condo residents should ask whether the building is wired for the provider and whether installation needs approval.</li></ul><p>The <a href="https://broadbandmap.fcc.gov/" target="_blank" rel="noopener">FCC National Broadband Map</a> is useful for researching reported coverage, but it is not an order confirmation. Use our <a href="/how-to-check-internet-availability">address availability guide</a> and <a href="/internet-plan-total-cost">internet plan total-cost guide</a> before signing up.</p></section>
 <h2>Frequently asked questions</h2>{faq}
-<p class="meta">Disclosure: some links on this page may be affiliate links. We may earn a commission at no extra cost to you. Plans, speeds and prices are set by providers and can change. Availability depends on your exact address.</p></main>{footer()}</body></html>'''
+<p class="meta">Disclosure: {DISCLOSURE}</p></main>{footer()}</body></html>'''
 
 CSS = """*{box-sizing:border-box}body{margin:0;font:16px/1.6 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#1b2430;background:#fff}
 .wrap{max-width:1000px;margin:0 auto;padding:0 20px}a{color:#0b57d0}.notice{margin:0;padding:6px 20px;background:#f1f4f9;font-size:13px;text-align:center}
@@ -222,12 +210,14 @@ CORE = ["", "internet","fiber","tv","wireless","check-address","speed-test","abo
 def disclosure():
     t="Affiliate Disclosure | US Cable Internet"
     return f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{t}</title>
-<meta name="description" content="How US Cable Internet earns money, how we compare internet providers, and what an affiliate link means for you."><link rel="canonical" href="{SITE}/affiliate-disclosure"><link rel="stylesheet" href="/assets/state.css"></head><body>
+<meta name="description" content="How US Cable Internet links to official provider sites and may receive compensation for qualifying phone sales."><link rel="canonical" href="{SITE}/affiliate-disclosure"><link rel="stylesheet" href="/assets/state.css"></head><body>
 {header()}<main class="wrap"><h1>Affiliate Disclosure</h1>
-<p>US Cable Internet is a free, independent comparison website. Some links on our pages are affiliate links. If you click one and sign up for a service, we may earn a commission from the provider. You pay the same price either way.</p>
-<h2>How this affects our pages</h2><p>Commissions do not change the facts we show. We describe provider coverage and plan types as accurately as we can, and we tell you to confirm availability at your exact address on the provider's website.</p>
+<p>We link directly to official provider websites and do not currently participate in affiliate programs. Calls to 888-630-3881, including certain DIRECTV inquiries, may be handled by an authorized DIRECTV dealer, and compensation may be received for qualifying sales.</p>
+<!-- TODO: Confirm the exact authorized DIRECTV dealer relationship and ownership wording before publication. -->
+<h2>Phone calls and sales partners</h2><p>Calls to 888-630-3881 may be handled by an authorized DIRECTV dealer. Compensation may be received for qualifying sales arising from those calls.</p>
+<h2>How this affects our pages</h2><p>Compensation applies to qualifying phone sales, not to the direct provider links currently shown on this website. Provider availability and terms must be confirmed directly with the provider.</p>
 <h2>What we do not control</h2><p>Plans, prices, speeds, promotions and availability are set by providers and change often. Always confirm details with the provider before you order.</p>
-<h2>Phone calls</h2><p>If you call {PHONE_DISPLAY}, you may be connected to a provider or an authorized sales partner.</p>
+
 <h2>Questions</h2><p>Email <a href="mailto:info@uscableinternet.com">info@uscableinternet.com</a> or call <a href="tel:{PHONE_TEL}">{PHONE_DISPLAY}</a>.</p>
 <p class="meta">Last updated: {date.today().strftime("%B %Y")}</p></main>{footer()}</body></html>'''
 

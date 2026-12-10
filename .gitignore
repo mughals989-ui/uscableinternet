@@ -2,3 +2,7 @@
 _site/
 .jekyll-cache/
 .sass-cache/
+
+# Python bytecode
+__pycache__/
+*.py[cod]

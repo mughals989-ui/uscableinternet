@@ -165,6 +165,18 @@ def main():
             errors.append(f"{relative}: skip-to-content link target is missing")
         if p.sponsored_links:
             errors.append(f"{relative}: {p.sponsored_links} direct link(s) still carry a sponsored relationship attribute")
+        social_meta = (
+            ("property", "og:title"), ("property", "og:description"),
+            ("property", "og:type"), ("property", "og:image"),
+            ("property", "og:site_name"), ("name", "twitter:card"),
+            ("name", "twitter:title"), ("name", "twitter:description"),
+            ("name", "twitter:image"),
+        )
+        for attr, key in social_meta:
+            pattern = r"""<meta\\b(?=[^>]*\\b""" + attr + r"""\\s*=\\s*["']""" + re.escape(key) + r"""["'])[^>]*\\bcontent\\s*=\\s*(["'])(.*?)\\1"""
+            match = re.search(pattern, html_source, re.I)
+            if not match or not match.group(2).strip():
+                errors.append(f"{relative}: missing or empty social preview metadata: {key}")
         if p.legacy_affiliate_disclosure:
             errors.append(f"{relative}: outdated generic affiliate disclosure conflicts with the current direct-provider-link policy")
         if p.mojibake:

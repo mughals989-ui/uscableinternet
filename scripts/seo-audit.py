@@ -135,6 +135,8 @@ def main():
                 errors.append(f"{relative}: missing site favicon link")
             if 'color:#64748b' in html_source:
                 errors.append(f"{relative}: legacy low-contrast muted text color remains")
+        if not re.search(r'<link\b[^>]*href=["\']/accessibility\.css(?:\?[^"\']*)?["\']', html_source, re.I):
+            errors.append(f"{relative}: missing shared accessibility stylesheet")
         if 'class="skip-link" href="#main-content"' not in html_source:
             errors.append(f"{relative}: missing accessible skip-to-content link")
         if not re.search(r'\bid=["\']main-content["\']', html_source, re.I):

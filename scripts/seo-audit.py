@@ -173,7 +173,7 @@ def main():
             ("name", "twitter:image"),
         )
         for attr, key in social_meta:
-            pattern = r"""<meta\\b(?=[^>]*\\b""" + attr + r"""\\s*=\\s*["']""" + re.escape(key) + r"""["'])[^>]*\\bcontent\\s*=\\s*(["'])(.*?)\\1"""
+            pattern = r"""<meta\b(?=[^>]*\b""" + attr + r"""\s*=\s*["']""" + re.escape(key) + r"""["'])[^>]*\bcontent\s*=\s*(["'])(.*?)\1"""
             match = re.search(pattern, html_source, re.I)
             if not match or not match.group(2).strip():
                 errors.append(f"{relative}: missing or empty social preview metadata: {key}")

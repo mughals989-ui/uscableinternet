@@ -59,6 +59,53 @@ def clean_href(match, page):
     new_href = urlunsplit((parts.scheme if absolute_internal else "", parts.netloc if absolute_internal else "", clean, parts.query, parts.fragment))
     return f"href={quote}{new_href}{quote}"
 
+def ensure_social_metadata(html, page):
+    """Fill missing social preview fields from the page's own metadata and canonical URL."""
+    head_end = re.search(r"</head\\s*>", html, re.I)
+    if not head_end:
+        return html
+    head = html[:head_end.start()]
+    title_match = re.search(r"<title\\b[^>]*>([\\s\\S]*?)</title>", head, re.I)
+    title = re.sub(r"<[^>]+>", "", title_match.group(1)).strip() if title_match else "US Cable Internet"
+    description_match = re.search(
+        r"<meta\\b(?=[^>]*\\bname\\s*=\\s*['\\"]description['\\"])[^>]*\\bcontent\\s*=\\s*(['\\"])(.*?)\\1",
+        head, re.I
+    )
+    description = description_match.group(2).strip() if description_match else ""
+    canonical_match = re.search(
+        r"<link\\b(?=[^>]*\\brel\\s*=\\s*['\\"]canonical['\\"])[^>]*\\bhref\\s*=\\s*(['\\"])(.*?)\\1",
+        head, re.I
+    )
+    canonical = canonical_match.group(2).strip() if canonical_match else ""
+    og_title = re.search(r"<meta\\b(?=[^>]*\\bproperty\\s*=\\s*['\\"]og:title['\\"])[^>]*\\bcontent\\s*=\\s*(['\\"])(.*?)\\1", head, re.I)
+    og_desc = re.search(r"<meta\\b(?=[^>]*\\bproperty\\s*=\\s*['\\"]og:description['\\"])[^>]*\\bcontent\\s*=\\s*(['\\"])(.*?)\\1", head, re.I)
+    og_image = re.search(r"<meta\\b(?=[^>]*\\bproperty\\s*=\\s*['\\"]og:image['\\"])[^>]*\\bcontent\\s*=\\s*(['\\"])(.*?)\\1", head, re.I)
+    twitter_title = og_title.group(2).strip() if og_title else title
+    twitter_description = og_desc.group(2).strip() if og_desc else description
+    twitter_image = og_image.group(2).strip() if og_image else "https://uscableinternet.com/assets/og-us-cable-internet.png"
+    fields = [
+        ("property", "og:title", og_title.group(2).strip() if og_title else title),
+        ("property", "og:description", twitter_description),
+        ("property", "og:type", "article" if page.parts and page.parts[0] == "blog" else "website"),
+        ("property", "og:image", twitter_image),
+        ("property", "og:site_name", "US Cable Internet"),
+        ("name", "twitter:card", "summary_large_image"),
+        ("name", "twitter:title", twitter_title),
+        ("name", "twitter:description", twitter_description),
+        ("name", "twitter:image", twitter_image),
+    ]
+    if canonical:
+        fields.append(("property", "og:url", canonical))
+    additions = []
+    for attr, key, value in fields:
+        pattern = r"<meta\\b(?=[^>]*\\b" + attr + r"\\s*=\\s*['\\"]" + re.escape(key) + r"['\\"])[^>]*>"
+        if not re.search(pattern, head, re.I) and value:
+            escaped = value.replace("&", "&amp;").replace('"', "&quot;")
+            additions.append(f'<meta {attr}="{key}" content="{escaped}">')
+    if not additions:
+        return html
+    return html[:head_end.start()] + "\\n" + "\\n".join(additions) + "\\n" + html[head_end.start():]
+
 def normalize_body_disclosures(html, page):
     """Replace every secondary affiliate/compensation paragraph with the approved wording."""
     if page.name == "affiliate-disclosure.html":
@@ -103,7 +150,7 @@ def main():
                 errors.append(f"{path.relative_to(ROOT)}: missing body for disclosure banner")
                 continue
             updated = updated[:body.end()] + "\n" + BANNER + updated[body.end():]
-        updated = normalize_body_disclosures(updated, path)
+        updated = ensure_social_metadata(updated, path)\n        updated = normalize_body_disclosures(updated, path)
         if not re.search(r'<link\b[^>]*href=["\']/accessibility\.css(?:\?[^"\']*)?["\']', updated, re.I):
             head_end = re.search(r"</head\s*>", updated, flags=re.I)
             if not head_end:

@@ -11,7 +11,7 @@ def disclosure_banner():
     return f'<div class="disc">{DISCLOSURE} <a href="/affiliate-disclosure">Affiliate disclosure</a></div>'
 
 def header():
-    return f'''<header><div class="w bar"><a class="logo" href="/">US Cable Internet</a>
+    return f'''<header><a class="skip-link" href="#main-content">Skip to content</a><div class="w bar"><a class="logo" href="/">US Cable Internet</a>
 <nav aria-label="Main navigation"><a href="/internet">Internet</a><a href="/fiber">Fiber</a><a href="/tv">TV</a><a href="/wireless">5G Wireless</a><a href="/check-address">Check Address</a><a href="/states">By State</a><a href="/guides">Guides</a><a href="/blog">Blog</a><a href="/about">About</a><a href="/contact">Contact</a><a class="nav-call" href="tel:{PHONE_TEL}" aria-label="Call {PHONE_DISPLAY}">Call</a></nav></div></header>'''
 
 def footer():

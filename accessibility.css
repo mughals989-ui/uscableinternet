@@ -42,3 +42,10 @@
   header.mobile-nav-ready .bar nav a{display:block;margin:0;padding:12px 14px;border-radius:8px}
   header.mobile-nav-ready .bar nav a.nav-call{text-align:center;margin-top:4px}
 }
+
+/* Reduce continuous GPU work on smaller screens while retaining the hero artwork. */
+@media(max-width:720px){
+  .uci-hero-visual:before,.uci-orbit,.uci-signal-core,.uci-signal-icon,.uci-float-card{animation:none!important}
+  .uci-float-card{backdrop-filter:none;-webkit-backdrop-filter:none;will-change:auto}
+  .uci-hero-visual{perspective:none;transform-style:flat}
+}

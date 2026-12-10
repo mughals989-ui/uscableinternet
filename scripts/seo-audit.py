@@ -140,9 +140,11 @@ def main():
         name = path.name
         relative = path.relative_to(ROOT)
         html_source = path.read_text(encoding="utf-8", errors="replace")
-        if 'id="uci-consent-bootstrap"' in html_source:
+        if 'id="uci-analytics-bootstrap"' in html_source:
             if 'var id = "G-ZPV8JCZYVZ";' not in html_source:
-                errors.append(f"{relative}: consent bootstrap must use the active GA4 measurement ID")
+                errors.append(f"{relative}: analytics bootstrap must use the active GA4 measurement ID")
+            if "window.uciAnalyticsGranted = true;" not in html_source:
+                errors.append(f"{relative}: GA4 must remain enabled without a cookie banner")
             if "G-5VCZGZE76Q" in html_source:
                 errors.append(f"{relative}: legacy GA4 measurement ID found in generated HTML")
             if 'function loadGoogleAnalytics()' not in html_source or 'window.addEventListener("load", scheduleGoogleAnalytics' not in html_source:
@@ -153,6 +155,8 @@ def main():
                 errors.append(f"{relative}: missing site favicon link")
             if 'color:#64748b' in html_source:
                 errors.append(f"{relative}: legacy low-contrast muted text color remains")
+        if "cookie-consent.js" in html_source or "uci-cookie-banner" in html_source:
+            errors.append(f"{relative}: removed cookie banner code is still present")
         if not re.search(r'<link\b[^>]*href=["\']/accessibility\.css(?:\?[^"\']*)?["\']', html_source, re.I):
             errors.append(f"{relative}: missing shared accessibility stylesheet")
         if 'class="nav-toggle" type="button"' not in html_source or 'id="primary-navigation"' not in html_source:

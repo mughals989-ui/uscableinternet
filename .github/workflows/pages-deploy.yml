@@ -34,7 +34,7 @@ jobs:
       - name: Synchronize clean provider routes
         run: python3 scripts/sync-provider-routes.py
 
-      - name: Prepare all pages for consent-first analytics
+      - name: Prepare all pages for deferred analytics without a cookie banner
         run: python3 scripts/prepare-cookie-consent.py
 
       - name: Run SEO audit

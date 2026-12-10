@@ -5,6 +5,15 @@
     var toggle = header.querySelector(".nav-toggle");
     var navigation = header.querySelector("#primary-navigation");
     if (!toggle || !navigation) return;
+    if (!navigation.querySelector('a[href="/streaming"]')) {
+      var streamingLink = document.createElement("a");
+      streamingLink.href = "/streaming";
+      streamingLink.textContent = "Streaming";
+      streamingLink.setAttribute("aria-label", "Streaming services");
+      var tvLink = navigation.querySelector('a[href="/tv"]');
+      if (tvLink && tvLink.parentNode === navigation) tvLink.insertAdjacentElement("afterend", streamingLink);
+      else navigation.insertBefore(streamingLink, navigation.firstChild);
+    }
 
     var mobileQuery = window.matchMedia("(max-width: 900px)");
 

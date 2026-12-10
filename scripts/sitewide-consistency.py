@@ -28,7 +28,7 @@ def set_one(html, pattern, replacement):
     return updated, True
 
 def set_tag_attribute(tag, name, value):
-    pattern = re.compile(r'(\\b' + re.escape(name) + r'\\s*=\\s*)(?:"[^"]*"|\'[^\']*\'|[^\\s>]+)', re.I)
+    pattern = re.compile(r'(\b' + re.escape(name) + r'\s*=\s*)(?:"[^"]*"|\'[^\']*\'|[^\s>]+)', re.I)
     if pattern.search(tag):
         return pattern.sub(lambda m: m.group(1) + '"' + value + '"', tag, count=1)
     return tag[:-1] + f' {name}="{value}">'
@@ -158,10 +158,10 @@ def main():
             tag = set_tag_attribute(tag, "decoding", "async")
             if is_first:
                 tag = set_tag_attribute(tag, "fetchpriority", "high")
-            elif re.search(r'\\bfetchpriority\\s*=', tag, re.I):
-                tag = re.sub(r'\\s+fetchpriority\\s*=\\s*(?:"[^"]*"|\'[^\']*\'|[^\\s>]+)', "", tag, flags=re.I)
+            elif re.search(r'\bfetchpriority\s*=', tag, re.I):
+                tag = re.sub(r'\s+fetchpriority\s*=\s*(?:"[^"]*"|\'[^\']*\'|[^\s>]+)', "", tag, flags=re.I)
             return tag
-        updated = re.sub(r'<img\\b[^>]*>', optimize_image, updated, flags=re.I)
+        updated = re.sub(r'<img\b[^>]*>', optimize_image, updated, flags=re.I)
         updated = re.sub(r"""href=(["'])([^"']+)\1""", lambda m: clean_href(m, path), updated, flags=re.I)
         updated = re.sub(r"mailto:[^'\"\s<>]+", "mailto:info@uscableinternet.com", updated, flags=re.I)
         # State and city provider pages receive an explicit editorial verification marker.

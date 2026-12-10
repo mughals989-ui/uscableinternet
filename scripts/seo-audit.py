@@ -151,7 +151,11 @@ def main():
                 errors.append(f"{relative}: GA4 must load after the page load event to limit initial main-thread work")
             if 'window.requestIdleCallback(loadGoogleAnalytics, { timeout: 5000 })' not in html_source or '}, 8000);' not in html_source:
                 errors.append(f"{relative}: GA4 loader must wait for browser idle after the initial mobile interaction window")
-            if "cookie-consent.js" in html_source or "uci-cookie-banner" in html_source:
+            if not re.search(r"<link\b[^>]*rel=['\"](?:icon|shortcut icon)['\"]", html_source, re.IGNORECASE):
+                errors.append(f"{relative}: missing site favicon link")
+            if 'color:#64748b' in html_source:
+                errors.append(f"{relative}: legacy low-contrast muted text color remains")
+        if "cookie-consent.js" in html_source or "uci-cookie-banner" in html_source:
             errors.append(f"{relative}: removed cookie banner code is still present")
         if not re.search(r"<link\b[^>]*rel=['\"](?:icon|shortcut icon)['\"]", html_source, re.IGNORECASE):
                 errors.append(f"{relative}: missing site favicon link")

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Sitewide static SEO/link audit for USCableInternet.com. Uses only Python stdlib."""
+"""Sitewide static SEO/link audit for USCableInternet.com, including JSON-LD and sitemap integrity."""
 from html.parser import HTMLParser
 import json
 from pathlib import Path

@@ -3,7 +3,7 @@ name: SEO site audit
 
 on:
   pull_request:
-    branches: [main]
+    branches: [main, 'fix/sitewide-*']
   push:
     branches: [main]
   workflow_dispatch:

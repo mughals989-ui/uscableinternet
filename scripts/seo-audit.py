@@ -165,7 +165,7 @@ def main():
             errors.append(f"{relative}: possible text-encoding corruption: {p.mojibake}")
         # Parse every JSON-LD block instead of relying on substring checks.
         jsonld_blocks = re.findall(
-            r'<script\\b(?=[^>]*type=["\\']application/ld\\+json["\\'])[^>]*>([\\s\\S]*?)</script>',
+            r"<script\\b(?=[^>]*type=['\\"]application/ld\\+json['\\"])[^>]*>([\\s\\S]*?)</script>",
             html_source,
             re.IGNORECASE,
         )

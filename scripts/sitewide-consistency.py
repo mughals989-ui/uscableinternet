@@ -14,6 +14,7 @@ BANNER = disclosure_banner()
 HEADER = shared_header()
 FOOTER = shared_footer()
 TRACKING = '<script defer src="/tracking.js?v=1"></script>'
+ACCESSIBILITY_STYLESHEET = '<link rel="stylesheet" href="/accessibility.css?v=1">'
 
 def set_one(html, pattern, replacement):
     matches = list(re.finditer(pattern, html, flags=re.I))
@@ -96,6 +97,12 @@ def main():
                 continue
             updated = updated[:body.end()] + "\n" + BANNER + updated[body.end():]
         updated = normalize_body_disclosures(updated, path)
+        if not re.search(r'<link\b[^>]*href=["\']/accessibility\.css(?:\?[^"\']*)?["\']', updated, re.I):
+            head_end = re.search(r"</head\s*>", updated, flags=re.I)
+            if not head_end:
+                errors.append(f"{path.relative_to(ROOT)}: missing head for shared accessibility stylesheet")
+                continue
+            updated = updated[:head_end.start()] + ACCESSIBILITY_STYLESHEET + "\n" + updated[head_end.start():]
         updated, has_header = set_one(updated, r"<header\b[^>]*>[\s\S]*?</header>", HEADER)
         if not has_header:
             body = re.search(r"<body\b[^>]*>", updated, flags=re.I)
@@ -118,6 +125,21 @@ def main():
             errors.append(f"{path.relative_to(ROOT)}: missing body close for shared tracking script")
             continue
         updated = updated[:body_end.start()] + TRACKING + "\n" + updated[body_end.start():]
+        # Give the shared skip link a stable target on every page.
+        if 'href="#main-content"' in updated and not re.search(r'\bid=["\']main-content["\']', updated, re.I):
+            main_tag = re.search(r"<main\b[^>]*>", updated, flags=re.I)
+            if main_tag:
+                tag = main_tag.group(0)
+                if re.search(r"\bid\s*=", tag, re.I):
+                    updated = updated[:main_tag.start()] + '<span id="main-content" tabindex="-1"></span>\n' + updated[main_tag.start():]
+                else:
+                    updated = updated[:main_tag.start()] + re.sub(r"<main\b", '<main id="main-content"', tag, count=1, flags=re.I) + updated[main_tag.end():]
+            else:
+                first_section = re.search(r"<section\b[^>]*>", updated, flags=re.I)
+                if first_section:
+                    updated = updated[:first_section.start()] + '<span id="main-content" tabindex="-1"></span>\n' + updated[first_section.start():]
+                else:
+                    errors.append(f"{path.relative_to(ROOT)}: skip link has no main-content target")
         updated = re.sub(r"""href=(["'])([^"']+)\1""", lambda m: clean_href(m, path), updated, flags=re.I)
         updated = re.sub(r"mailto:[^'\"\s<>]+", "mailto:info@uscableinternet.com", updated, flags=re.I)
         # State and city provider pages receive an explicit editorial verification marker.

@@ -162,11 +162,19 @@ function setupAddressAutocomplete() {
     };
   }
   function choose(item) {
-    // Keep the complete selected address in the single search field.
+    // Selecting a suggestion is an explicit address choice, so start the
+    // availability lookup immediately instead of requiring a second click.
     streetInput.value = item.label || item.line || "";
     closeMenu();
     streetInput.dispatchEvent(new Event("change", {bubbles:true}));
-    streetInput.focus();
+    var form = $("af");
+    if (form) {
+      if (typeof form.requestSubmit === "function") {
+        form.requestSubmit();
+      } else {
+        form.dispatchEvent(new Event("submit", {cancelable:true, bubbles:true}));
+      }
+    }
   }
   function render(features, typedAddress) {
     current = features.map(function(feature) {

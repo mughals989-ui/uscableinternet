@@ -18,6 +18,7 @@ on:
       - site_templates.py
       - style.css
       - accessibility.css
+      - navigation.js
       - legal_pages.py
       - .gitignore
       - about.html

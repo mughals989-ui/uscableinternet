@@ -16,6 +16,7 @@ on:
       - scripts/enrich-provider-descriptions.py
       - build.py
       - site_templates.py
+      - style.css
       - legal_pages.py
       - .gitignore
       - about.html

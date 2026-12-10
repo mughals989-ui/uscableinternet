@@ -90,9 +90,9 @@ for file in ROOT.rglob("*.html"):
         continue
     html = file.read_text(encoding="utf-8")
     if html.count('id="uci-analytics-bootstrap"') != 1:
-        failures.append(f"{file}: expected exactly one Consent Mode bootstrap")
+        failures.append(f"{file}: expected exactly one analytics bootstrap")
     if "cookie-consent.js" in html or "uci-cookie-banner" in html:
         failures.append(f"{file}: cookie banner code must not be present")
 if failures:
     raise SystemExit("\n".join(failures))
-print(f"Regional consent preparation passed: {pages} HTML pages checked, {changed} updated, {removed} legacy GA4 blocks removed.")
+print(f"Analytics preparation passed: {pages} HTML pages checked, {changed} updated, {removed} legacy GA4 blocks removed.")

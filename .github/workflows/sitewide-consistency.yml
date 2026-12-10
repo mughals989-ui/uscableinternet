@@ -12,7 +12,6 @@ on:
     paths:
       - scripts/sitewide-consistency.py
       - scripts/self-host-images.py
-      - scripts/seo-audit.py
       - scripts/enrich-provider-descriptions.py
       - build.py
       - site_templates.py
@@ -28,7 +27,6 @@ on:
       - check-address.html
       - internet.html
       - tv.html
-      - .github/workflows/sitewide-consistency.yml
       - '**/*.html'
 
 permissions:
@@ -71,6 +69,18 @@ jobs:
           assert 'href="/affiliate-disclosure"' in build.footer()
           assert 'href="/privacy#do-not-sell"' in build.footer()
           print("Shared page generators and legal templates import successfully.")
+          PY
+      - name: Validate image attribute optimization helper
+        run: |
+          python3 -B - <<'PY'
+          import runpy
+          namespace = runpy.run_path("scripts/sitewide-consistency.py", run_name="sitewide_test")
+          set_attr = namespace["set_tag_attribute"]
+          tag = set_attr('<img src="hero.webp">', "loading", "eager")
+          assert 'loading="eager"' in tag and tag.count("loading=") == 1
+          tag = set_attr('<img src="hero.webp" loading="lazy">', "loading", "eager")
+          assert 'loading="eager"' in tag and tag.count("loading=") == 1
+          print("Image loading attribute helper tests passed.")
           PY
       - name: Validate mobile navigation JavaScript syntax
         run: node --check navigation.js

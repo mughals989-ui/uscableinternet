@@ -27,6 +27,12 @@ def set_one(html, pattern, replacement):
         updated = updated[:match.start()] + updated[match.end():]
     return updated, True
 
+def set_tag_attribute(tag, name, value):
+    pattern = re.compile(r'(\b' + re.escape(name) + r'\s*=\s*)(?:"[^"]*"|\'[^\']*\'|[^\s>]+)', re.I)
+    if pattern.search(tag):
+        return pattern.sub(lambda m: m.group(1) + '"' + value + '"', tag, count=1)
+    return tag[:-1] + f' {name}="{value}">'
+
 def clean_href(match, page):
     quote, href = match.group(1), match.group(2)
     parts = urlsplit(href)
@@ -142,6 +148,20 @@ def main():
                     updated = updated[:first_section.start()] + '<span id="main-content" tabindex="-1"></span>\n' + updated[first_section.start():]
                 else:
                     errors.append(f"{path.relative_to(ROOT)}: skip link has no main-content target")
+        # Prioritize the first content image and defer all subsequent images.
+        image_count = [0]
+        def optimize_image(match):
+            tag = match.group(0)
+            is_first = image_count[0] == 0
+            image_count[0] += 1
+            tag = set_tag_attribute(tag, "loading", "eager" if is_first else "lazy")
+            tag = set_tag_attribute(tag, "decoding", "async")
+            if is_first:
+                tag = set_tag_attribute(tag, "fetchpriority", "high")
+            elif re.search(r'\bfetchpriority\s*=', tag, re.I):
+                tag = re.sub(r'\s+fetchpriority\s*=\s*(?:"[^"]*"|\'[^\']*\'|[^\s>]+)', "", tag, flags=re.I)
+            return tag
+        updated = re.sub(r'<img\b[^>]*>', optimize_image, updated, flags=re.I)
         updated = re.sub(r"""href=(["'])([^"']+)\1""", lambda m: clean_href(m, path), updated, flags=re.I)
         updated = re.sub(r"mailto:[^'\"\s<>]+", "mailto:info@uscableinternet.com", updated, flags=re.I)
         # State and city provider pages receive an explicit editorial verification marker.

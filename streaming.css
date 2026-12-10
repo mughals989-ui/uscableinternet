@@ -110,3 +110,10 @@
 .streaming-comparison-card-grid p{font-size:.92rem;color:#526078;line-height:1.65}
 @media(max-width:980px){.streaming-comparison-layout{grid-template-columns:minmax(0,1fr) 250px;gap:24px}}
 @media(max-width:700px){.streaming-comparison-layout{grid-template-columns:1fr}.streaming-comparison-layout .streaming-sidebar{grid-row:1}.streaming-verdict-grid{grid-template-columns:1fr}.streaming-comparison-card-grid{grid-template-columns:1fr}}
+
+
+/* Additional streaming directory brand treatments */
+.brand-espn{background:#d71920}.brand-fox-one{background:#14264a}.brand-dazn{background:#111}.brand-nfl{background:#013369}.brand-youtube{background:#e62117}.brand-nba{background:#17408b}.brand-mlb{background:#002d72}.brand-nhl{background:#111}.brand-ufc{background:#d20a0a}.brand-sling{background:#1682c4}.brand-fubo{background:#e4572e}.brand-directv{background:#101b35}.brand-pluto{background:#38216b}.brand-roku{background:#662d91}.brand-xumo{background:#242424}
+.streaming-added-directory{scroll-margin-top:24px}
+.streaming-added-directory .streaming-service-card{min-height:270px}
+@media(max-width:480px){.streaming-added-directory .streaming-service-card{min-height:0}}

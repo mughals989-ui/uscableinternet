@@ -18,6 +18,7 @@ class PageParser(HTMLParser):
         self.in_title = False
         self.images_missing_alt = 0
         self.images = []
+        self.image_attribute_issues = []
         self.mojibake = []
         self.canonicals = []
         self.h1 = 0
@@ -37,6 +38,16 @@ class PageParser(HTMLParser):
             self.images.append(a.get("src", ""))
             if "alt" not in a:
                 self.images_missing_alt += 1
+            image_number = len(self.images)
+            if not a.get("width") or not a.get("height"):
+                self.image_attribute_issues.append(f"image {image_number} is missing intrinsic width/height")
+            if (a.get("decoding") or "").lower() != "async":
+                self.image_attribute_issues.append(f"image {image_number} is missing decoding=async")
+            expected_loading = "eager" if image_number == 1 else "lazy"
+            if (a.get("loading") or "").lower() != expected_loading:
+                self.image_attribute_issues.append(f"image {image_number} should use loading={expected_loading}")
+            if image_number == 1 and (a.get("fetchpriority") or "").lower() != "high":
+                self.image_attribute_issues.append("first content image should use fetchpriority=high")
         if tag == "h1":
             self.h1 += 1
         if tag == "main":
@@ -203,6 +214,8 @@ def main():
                 warnings.append(f"{name}: meta description is {len(description)} characters; review the 70–170 character range")
         if p.images_missing_alt:
             warnings.append(f"{name}: {p.images_missing_alt} image(s) missing an alt attribute")
+        for issue in p.image_attribute_issues:
+            errors.append(f"{name}: {issue}")
         if len(p.canonicals) != 1:
             errors.append(f"{name}: expected exactly one canonical, found {len(p.canonicals)}")
         elif p.canonicals[0].rstrip("/") != expected.rstrip("/"):

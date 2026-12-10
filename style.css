@@ -458,13 +458,3 @@ footer .cols a:hover{color:#70e1d2}
 .guide-faq article h3{margin:0 0 7px;color:#18243b;font-size:1.04rem;font-weight:750;letter-spacing:-.01em}
 .guide-faq article p{max-width:82ch;margin:0;color:#526078;line-height:1.7}
 @media(max-width:640px){.guide-faq{margin:22px 0;padding:20px 17px;border-radius:16px}.guide-faq article{padding:15px 0}}
-
-
-/* Sitewide keyboard and motion accessibility */
-.skip-link{position:absolute;left:16px;top:-100px;z-index:1000;padding:12px 18px;border-radius:10px;background:#fff;color:#0b1f4d;font-weight:800;box-shadow:0 4px 18px rgba(15,23,42,.22)}
-.skip-link:focus{top:12px;outline:3px solid #f59e0b;outline-offset:3px}
-:focus-visible{outline:3px solid #f59e0b;outline-offset:3px}
-#main-content{scroll-margin-top:100px}
-@media(prefers-reduced-motion:reduce){
-  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
-}

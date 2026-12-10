@@ -72,6 +72,8 @@ jobs:
           assert 'href="/privacy#do-not-sell"' in build.footer()
           print("Shared page generators and legal templates import successfully.")
           PY
+      - name: Validate mobile navigation JavaScript syntax
+        run: node --check navigation.js
       - name: Standardize all HTML pages
         run: PYTHONDONTWRITEBYTECODE=1 python3 scripts/sitewide-consistency.py
       - name: Audit repeated state-page copy and local research TODOs

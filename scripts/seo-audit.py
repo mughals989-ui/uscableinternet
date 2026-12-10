@@ -401,7 +401,7 @@ def main():
             continue
         article_nodes = []
         for block in re.findall(
-            r"<script\\b(?=[^>]*type=['\\"]application/ld\\+json['\\"])[^>]*>([\\s\\S]*?)</script>",
+            r"<script\b(?=[^>]*type=['\"]application/ld\+json['\"])[^>]*>([\s\S]*?)</script>",
             post_text,
             re.IGNORECASE,
         ):

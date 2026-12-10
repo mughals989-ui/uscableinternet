@@ -151,7 +151,7 @@ def main():
                 errors.append(f"{path.relative_to(ROOT)}: missing body for disclosure banner")
                 continue
             updated = updated[:body.end()] + "\n" + BANNER + updated[body.end():]
-        updated = ensure_social_metadata(updated, path)
+        # Complete missing social preview tags using this page's title, description, and canonical.\n        updated = ensure_social_metadata(updated, path)
         updated = normalize_body_disclosures(updated, path)
         if not re.search(r'<link\b[^>]*href=["\']/accessibility\.css(?:\?[^"\']*)?["\']', updated, re.I):
             head_end = re.search(r"</head\s*>", updated, flags=re.I)

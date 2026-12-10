@@ -14,6 +14,7 @@ BANNER = disclosure_banner()
 HEADER = shared_header()
 FOOTER = shared_footer()
 TRACKING = '<script defer src="/tracking.js?v=1"></script>'
+ACCESSIBILITY_STYLESHEET = '<link rel="stylesheet" href="/accessibility.css?v=1">'
 
 def set_one(html, pattern, replacement):
     matches = list(re.finditer(pattern, html, flags=re.I))
@@ -96,6 +97,12 @@ def main():
                 continue
             updated = updated[:body.end()] + "\n" + BANNER + updated[body.end():]
         updated = normalize_body_disclosures(updated, path)
+        if not re.search(r'<link\b[^>]*href=["\']/accessibility\.css(?:\?[^"\']*)?["\']', updated, re.I):
+            head_end = re.search(r"</head\s*>", updated, flags=re.I)
+            if not head_end:
+                errors.append(f"{path.relative_to(ROOT)}: missing head for shared accessibility stylesheet")
+                continue
+            updated = updated[:head_end.start()] + ACCESSIBILITY_STYLESHEET + "\n" + updated[head_end.start():]
         updated, has_header = set_one(updated, r"<header\b[^>]*>[\s\S]*?</header>", HEADER)
         if not has_header:
             body = re.search(r"<body\b[^>]*>", updated, flags=re.I)
@@ -133,8 +140,6 @@ def main():
                     updated = updated[:first_section.start()] + '<span id="main-content" tabindex="-1"></span>\n' + updated[first_section.start():]
                 else:
                     errors.append(f"{path.relative_to(ROOT)}: skip link has no main-content target")
-        # Bump the shared stylesheet cache key after sitewide CSS changes.
-        updated = re.sub(r'(/style\.css\?v=)\d+', r'\g<1>26', updated, flags=re.I)
         updated = re.sub(r"""href=(["'])([^"']+)\1""", lambda m: clean_href(m, path), updated, flags=re.I)
         updated = re.sub(r"mailto:[^'\"\s<>]+", "mailto:info@uscableinternet.com", updated, flags=re.I)
         # State and city provider pages receive an explicit editorial verification marker.

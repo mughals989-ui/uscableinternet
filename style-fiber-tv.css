@@ -362,3 +362,7 @@
   .tv-hero .w{grid-template-columns:1fr}
   .tv-availability-panel{grid-template-columns:1fr}
 }
+
+/* Distinct traditional/cable and satellite provider groups on the TV hub. */
+.tv-provider-group-title{margin:30px 0 14px;font-size:1.35rem;color:#172554}
+.tv-providers .grid+.tv-provider-group-title{margin-top:42px}

@@ -16,6 +16,8 @@ class PageParser(HTMLParser):
         super().__init__(convert_charrefs=True)
         self.title = []
         self.description = []
+        self.og_urls = []
+        self.og_images = []
         self.in_title = False
         self.images_missing_alt = 0
         self.images = []
@@ -35,6 +37,10 @@ class PageParser(HTMLParser):
             self.in_title = True
         if tag == "meta" and (a.get("name") or "").lower() == "description":
             self.description.append((a.get("content") or "").strip())
+        if tag == "meta" and (a.get("property") or "").lower() == "og:url":
+            self.og_urls.append((a.get("content") or "").strip())
+        if tag == "meta" and (a.get("property") or "").lower() == "og:image":
+            self.og_images.append((a.get("content") or "").strip())
         if tag == "img":
             self.images.append(a.get("src", ""))
             if "alt" not in a:
@@ -271,6 +277,21 @@ def main():
             errors.append(f"{name}: expected exactly one canonical, found {len(p.canonicals)}")
         elif p.canonicals[0].rstrip("/") != expected.rstrip("/"):
             errors.append(f"{name}: canonical mismatch: {p.canonicals[0]} (expected {expected})")
+        if len(p.og_urls) > 1:
+            errors.append(f"{name}: expected at most one Open Graph og:url, found {len(p.og_urls)}")
+        elif p.og_urls and len(p.canonicals) == 1:
+            if p.og_urls[0].rstrip("/") != p.canonicals[0].rstrip("/"):
+                errors.append(f"{name}: Open Graph og:url does not match the canonical URL")
+        if len(p.og_images) > 1:
+            errors.append(f"{name}: expected at most one Open Graph og:image, found {len(p.og_images)}")
+        for image_url in p.og_images:
+            parsed_image = urlparse(image_url)
+            if parsed_image.scheme not in ("", "https", "http"):
+                errors.append(f"{name}: Open Graph image uses an unsupported URL scheme")
+            elif parsed_image.netloc.lower() in SITE_HOSTS:
+                image_target = ROOT / unquote(parsed_image.path).lstrip("/")
+                if not image_target.is_file():
+                    errors.append(f"{name}: Open Graph image file is missing: {parsed_image.path}")
         if p.h1 != 1:
             warnings.append(f"{name}: expected one H1, found {p.h1}")
         if path == ROOT / "index.html" and p.main != 1:

@@ -117,3 +117,8 @@
 .streaming-added-directory{scroll-margin-top:24px}
 .streaming-added-directory .streaming-service-card{min-height:270px}
 @media(max-width:480px){.streaming-added-directory .streaming-service-card{min-height:0}}
+
+
+/* Official provider favicon marks used as recognizable service logos in the streaming directory */
+.streaming-service-card .streaming-logo{background:#fff!important;border:1px solid #e5eaf0;min-width:112px;min-height:64px;padding:8px 14px;}
+.streaming-service-card .streaming-logo img{display:block;width:64px;height:48px;object-fit:contain;}

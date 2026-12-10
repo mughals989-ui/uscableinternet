@@ -213,13 +213,6 @@ def main():
                             errors.append(f"{relative}: BreadcrumbList positions must be consecutive and start at 1")
                         if any(not entry.get("name") for entry in entries if isinstance(entry, dict)):
                             errors.append(f"{relative}: every BreadcrumbList item must have a name")
-                    if "Article" in node_types:
-                        required_article_fields = ("headline", "datePublished", "author", "publisher")
-                        missing_fields = [field for field in required_article_fields if not node.get(field)]
-                        if missing_fields:
-                            warnings.append(
-                                f"{relative}: Article structured data is missing " + ", ".join(missing_fields)
-                            )
         if re.search(r'<a\b[^>]*class=["\'][^"\']*\bprovider-card\b[^"\']*["\'][^>]*>(?:(?!</a\s*>)[\s\S])*?class=["\'][^"\']*\bprovider-description\b', path.read_text(encoding="utf-8", errors="replace"), re.I):
             errors.append(f"{relative}: generated provider descriptions must not be injected inside linked provider cards")
         for src in p.images:
@@ -405,6 +398,37 @@ def main():
         post_text = post.read_text(encoding="utf-8", errors="replace")
         if '"@type":"Article"' not in post_text and '"@type": "Article"' not in post_text:
             errors.append(f"{post.relative_to(ROOT)}: missing Article structured data")
+            continue
+        article_nodes = []
+        for block in re.findall(
+            r"<script\\b(?=[^>]*type=['\\"]application/ld\\+json['\\"])[^>]*>([\\s\\S]*?)</script>",
+            post_text,
+            re.IGNORECASE,
+        ):
+            try:
+                data = json.loads(block.strip())
+            except json.JSONDecodeError:
+                continue
+            roots = data if isinstance(data, list) else [data]
+            for root_node in roots:
+                if not isinstance(root_node, dict):
+                    continue
+                nodes = root_node.get("@graph", [root_node])
+                if isinstance(nodes, list):
+                    article_nodes.extend(
+                        node for node in nodes
+                        if isinstance(node, dict) and node.get("@type") == "Article"
+                    )
+        if not article_nodes:
+            errors.append(f"{post.relative_to(ROOT)}: Article JSON-LD could not be parsed")
+        else:
+            required = ("headline", "datePublished", "author", "publisher", "mainEntityOfPage")
+            for field in required:
+                if not article_nodes[0].get(field):
+                    errors.append(f"{post.relative_to(ROOT)}: Article structured data is missing {field}")
+            expected_article_url = "https://uscableinternet.com/" + post.relative_to(ROOT).with_suffix("").as_posix()
+            if article_nodes[0].get("mainEntityOfPage") != expected_article_url:
+                errors.append(f"{post.relative_to(ROOT)}: Article mainEntityOfPage must match its clean canonical URL")
     for entry in (ROOT / "index.html", ROOT / "guides.html"):
         if entry.is_file() and 'href="/blog"' not in entry.read_text(encoding="utf-8", errors="replace"):
             errors.append(f"{entry.name}: add a discoverable link to the editorial blog")

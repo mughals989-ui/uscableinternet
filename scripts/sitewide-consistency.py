@@ -14,6 +14,7 @@ BANNER = disclosure_banner()
 HEADER = shared_header()
 FOOTER = shared_footer()
 TRACKING = '<script defer src="/tracking.js?v=1"></script>'
+NAVIGATION = '<script defer src="/navigation.js?v=1"></script>'
 ACCESSIBILITY_STYLESHEET = '<link rel="stylesheet" href="/accessibility.css?v=1">'
 
 def set_one(html, pattern, replacement):
@@ -120,11 +121,12 @@ def main():
                 continue
             updated = updated[:body_end.start()] + FOOTER + "\n" + updated[body_end.start():]
         updated = re.sub(r'<script\b[^>]*src=["\']/tracking\.js(?:\?[^"\']*)?["\'][^>]*>\s*</script\s*>', "", updated, flags=re.I)
+        updated = re.sub(r'<script\b[^>]*src=["\']/navigation\.js(?:\?[^"\']*)?["\'][^>]*>\s*</script\s*>', "", updated, flags=re.I)
         body_end = re.search(r"</body\s*>", updated, flags=re.I)
         if not body_end:
             errors.append(f"{path.relative_to(ROOT)}: missing body close for shared tracking script")
             continue
-        updated = updated[:body_end.start()] + TRACKING + "\n" + updated[body_end.start():]
+        updated = updated[:body_end.start()] + NAVIGATION + "\n" + TRACKING + "\n" + updated[body_end.start():]
         # Give the shared skip link a stable target on every page.
         if 'href="#main-content"' in updated and not re.search(r'\bid=["\']main-content["\']', updated, re.I):
             main_tag = re.search(r"<main\b[^>]*>", updated, flags=re.I)

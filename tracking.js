@@ -34,7 +34,10 @@
     "earthlink.net", "cspire.com", "bluepeak.com", "rittercommunications.com",
     "hughesnet.com", "starlink.com", "viasat.com", "directv.com", "dish.com",
     "youtube.com", "sling.com", "fubo.tv", "hulu.com", "philo.com",
-    "frndlytv.com", "peacocktv.com", "paramountplus.com"
+    "netflix.com", "max.com", "hbomax.com", "primevideo.com", "disneyplus.com", "tv.apple.com",
+    "frndlytv.com", "peacocktv.com", "paramountplus.com",
+    "espn.com", "fox.com", "dazn.com", "nfl.com", "nba.com", "mlb.com",
+    "ufcfightpass.com", "pluto.tv", "roku.com", "xumo.com"
   ];
 
   document.addEventListener("click", function (event) {

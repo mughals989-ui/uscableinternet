@@ -1,0 +1,31 @@
+/* Shared accessibility layer loaded on every page */
+.skip-link{
+  position:absolute;
+  left:16px;
+  top:-100px;
+  z-index:1000;
+  padding:12px 18px;
+  border-radius:10px;
+  background:#fff;
+  color:#0b1f4d;
+  font-weight:800;
+  box-shadow:0 4px 18px rgba(15,23,42,.22);
+}
+.skip-link:focus{
+  top:12px;
+  outline:3px solid #f59e0b;
+  outline-offset:3px;
+}
+:focus-visible{
+  outline:3px solid #f59e0b;
+  outline-offset:3px;
+}
+#main-content{scroll-margin-top:100px}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{
+    scroll-behavior:auto!important;
+    animation-duration:.01ms!important;
+    animation-iteration-count:1!important;
+    transition-duration:.01ms!important;
+  }
+}

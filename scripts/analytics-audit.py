@@ -60,6 +60,19 @@ if not EXPECTED_REGIONS.issubset(actual_regions):
 if not re.search(r'analytics_storage:\s*"granted"', bootstrap):
     fail("global analytics_storage granted default is missing")
 
+if bootstrap.count('window.gtag("js", new Date());') != 1:
+    fail("GA4 js initialization must be queued exactly once in the consent bootstrap")
+if bootstrap.count('window.gtag("config", id);') != 1:
+    fail("GA4 config must be queued exactly once in the consent bootstrap")
+if bootstrap.index('window.gtag("js", new Date());') > bootstrap.index("function loadGoogleAnalytics()"):
+    fail("GA4 js initialization must be queued before the delayed library loader")
+if bootstrap.index('window.gtag("config", id);') > bootstrap.index("function loadGoogleAnalytics()"):
+    fail("GA4 config must be queued before the delayed library loader")
+if 'window.gtag("js"' in tracking or "dataLayer.some" in tracking:
+    fail("shared tracking must not duplicate or scan the GA4 bootstrap queue")
+if 'TRACKING_SRC.sub(r"\\g<1>6"' not in consent:
+    fail("shared tracking URL must be cache-busted to version 6")
+
 required_tracking_events = {
     "address_check_start": 'send("address_check_start"',
     "provider_click": 'send("provider_click"',

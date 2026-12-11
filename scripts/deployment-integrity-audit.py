@@ -16,6 +16,11 @@ PLACEHOLDER_FILENAMES = {"PLACEHOLDER", "SEE_FILE"}
 def main() -> int:
     scanned = 0
     failures = []
+    pages_workflow = ROOT / ".github/workflows/pages-deploy.yml"
+    workflow_text = pages_workflow.read_text(encoding="utf-8")
+    expected_group = "group: github-pages-${{ github.event_name == 'pull_request' && github.event.pull_request.number || 'production' }}"
+    if expected_group not in workflow_text:
+        failures.append(".github/workflows/pages-deploy.yml: PR builds must not share production deployment concurrency")
     for path in ROOT.rglob("*"):
         if not path.is_file():
             continue

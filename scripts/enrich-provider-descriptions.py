@@ -41,7 +41,9 @@ DATA = [
 ("empire", ["Empire Access", "Empire Fiber"], "Empire Access is a regional provider offering fiber broadband in selected communities, particularly in parts of the Northeast. Its service footprint is local and buildout-dependent; confirm that the specific address is passed by its fiber network."),
 ("sonic", ["Sonic Fiber", "Sonic Internet", "Sonic"], "Sonic offers fiber broadband in selected markets and may use other access technologies in parts of its footprint. Confirm whether the property qualifies for Sonic Fiber, rather than assuming all Sonic service has the same connection type or speed."),
 ("allo", ["ALLO Fiber", "ALLO"], "ALLO provides fiber-to-the-home broadband in selected communities, often through locally built networks. Its footprint is limited to participating towns and neighborhoods; check the exact address for service and current symmetrical speed tiers."),
+("cspire_5g", ["C Spire 5G Home Internet", "C Spire 5G"], "C Spire 5G Home Internet is a fixed-wireless broadband service offered in selected areas of Mississippi. It uses a cellular home gateway; availability and performance depend on the address, signal and local network capacity. Confirm current service and terms directly with C Spire."),
 ("cspire", ["C Spire Fiber", "C Spire"], "C Spire offers fiber broadband in selected parts of its regional footprint and other telecommunications services elsewhere. Confirm that the address qualifies for C Spire Fiber and check the current upload and download tiers rather than assuming statewide coverage."),
+("geolinks", ["GeoLinks"], "GeoLinks provides fixed-wireless broadband in selected communities. Its network technology, coverage, speeds and pricing depend on the service address; check GeoLinks’ residential availability tool for the current options.")
 ("glo", ["Glo Fiber"], "Glo Fiber is a regional fiber-to-the-home service available in selected communities. Coverage depends on local network construction and property eligibility; check the complete address and confirm the exact plan and installation terms."),
 ("bluepeak", ["Bluepeak"], "Bluepeak provides broadband in selected regional markets using a mix of fiber and other network infrastructure. The connection type and speed tiers depend on the location; verify that the specific address qualifies for fiber if fiber service is what you are comparing."),
 ("altafiber", ["altafiber", "Cincinnati Bell"], "altafiber provides fiber and other broadband services in parts of Ohio, Kentucky and Indiana. Its fiber footprint is not universal across its operating region; confirm the exact address and distinguish fiber service from any legacy or other access product."),
@@ -119,9 +121,13 @@ def enrich_article(match):
             key = find_key(alt)
             if key:
                 break
-    # Some comparison cards identify the provider only in card copy or links.
+    # Never infer a provider from arbitrary paragraph copy: a card can mention
+    # competitors, causing the wrong provider description to be injected.
     if not key:
-        key = find_key(block)
+        for label in re.findall(r"<a\\b[^>]*>([\\s\\S]*?)</a>", block, re.I):
+            key = find_key(label)
+            if key:
+                break
     if not key or key == "directv":
         return block
     replacement = paragraph(key)

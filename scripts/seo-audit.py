@@ -261,6 +261,12 @@ def main():
             if image_url.scheme or image_url.netloc or src.startswith("data:"):
                 continue
             image_path = unquote(image_url.path).split("?", 1)[0]
+            # Cloudflare image transformations keep the original local asset after the options segment.
+            # Resolve that source path for repository existence checks instead of treating the transform URL as a file.
+            if image_path.startswith("/cdn-cgi/image/"):
+                transformed_parts = image_path.split("/", 4)
+                if len(transformed_parts) == 5 and transformed_parts[4]:
+                    image_path = "/" + transformed_parts[4]
             if image_path.startswith("/"):
                 image_target = ROOT / image_path.lstrip("/")
             else:

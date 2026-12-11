@@ -87,6 +87,8 @@ if 'collect.uscableinternet.com/status' not in crm or 'status.allowed !== true' 
     fail("CRM browser loader must fail closed on the country-status endpoint")
 if "sessionStorage.getItem" not in crm or crm.index('status.allowed !== true') > crm.index("sessionStorage.getItem"):
     fail("CRM session storage must not be accessed before country permission is confirmed")
+if 'country!=="XX"' not in collector:
+    fail("collector must reject Cloudflare's unknown-country code XX")
 if "request.cf&&request.cf.country" not in collector or "Collection unavailable" not in collector:
     fail("collector must independently block restricted and unknown countries")
 if 'u.pathname==="/status"' not in collector or "RESTRICTED" not in collector:

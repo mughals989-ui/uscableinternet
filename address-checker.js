@@ -24,9 +24,11 @@ function trackUciEvent(name, params) {
   if (typeof window.gtag === "function") {
     try { window.gtag("event", name, params || {}); } catch (e) {}
   }
-  if (typeof window.uciCrmEvent === "function" &&
-      ["address_check_submit", "address_check_results", "address_check_error"].indexOf(name) !== -1) {
-    try { window.uciCrmEvent(name); } catch (e) {}
+  if (["address_check_submit", "address_check_results", "address_check_error"].indexOf(name) !== -1) {
+    try {
+      if (typeof window.uciQueueCrmEvent === "function") window.uciQueueCrmEvent(name);
+      else if (typeof window.uciCrmEvent === "function") window.uciCrmEvent(name);
+    } catch (e) {}
   }
 }
 

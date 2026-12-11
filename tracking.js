@@ -135,6 +135,7 @@
     }
     if (window.uciCrmQueue.length < 40) window.uciCrmQueue.push(type);
   }
+  window.uciQueueCrmEvent = queueCrmEvent;
   window.addEventListener("uci:analytics-consent-changed", function () {
     if (window.uciAnalyticsGranted === true) scheduleCrmTracking();
   });

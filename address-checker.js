@@ -334,25 +334,55 @@ function lookupArea(info, label) {
   });
 }
 
+function normalizeProviderName(value) {
+  return String(value || "").toLowerCase()
+    .replace(/&/g, " and ")
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim()
+    .replace(/\s+/g, " ");
+}
+
+// Match FCC legal/business names through explicit aliases, never arbitrary
+// substrings that can send an unrelated provider to another company's site.
+var PROVIDER_LINKS = [
+  {aliases:["spectrum","charter communications","charter communications inc"],url:"https://www.spectrum.com/internet"},
+  {aliases:["verizon","verizon fios","verizon communications"],url:"https://www.verizon.com/home/internet/"},
+  {aliases:["at and t","att","at t","att internet"],url:"https://www.att.com/internet/"},
+  {aliases:["t mobile","t mobile usa"],url:"https://www.t-mobile.com/home-internet/plans"},
+  {aliases:["xfinity","comcast","comcast cable communications"],url:"https://www.xfinity.com/learn/internet-service"},
+  {aliases:["hughesnet","hughes network systems"],url:"https://www.hughesnet.com/home-satellite-internet-plans"},
+  {aliases:["starlink","spacex starlink"],url:"https://starlink.com/us/service-plans"},
+  {aliases:["cox","cox communications"],url:"https://www.cox.com/residential/internet.html"},
+  {aliases:["optimum","altice usa","cablevision"],url:"https://www.optimum.com/internet"},
+  {aliases:["frontier","frontier communications"],url:"https://go.frontier.com/fiber/internet"},
+  {aliases:["google fiber","google fiber inc"],url:"https://fiber.google.com/"},
+  {aliases:["viasat","viasat inc"],url:"https://www.viasat.com/isg/availability/"},
+  {aliases:["skywire","skywire networks"],url:"https://skywirenetworks.com/residential-internet"},
+  {aliases:["starry","starry internet"],url:"https://starry.com/"},
+  {aliases:["mint internet","mint mobile"],url:"https://www.mintmobile.com/5g-home-internet/"},
+  {aliases:["astound","astound broadband","rcn","wave broadband","grande communications"],url:"https://www.astound.com/"},
+  {aliases:["windstream","windstream communications","kinetic"],url:"https://www.windstream.com/"},
+  {aliases:["brightspeed","brightspeed llc"],url:"https://www.brightspeed.com/"}
+];
+
+function providerDirectoryMatch(name) {
+  var normalized = normalizeProviderName(name);
+  if (!normalized) return null;
+  for (var i = 0; i < PROVIDER_LINKS.length; i++) {
+    var aliases = PROVIDER_LINKS[i].aliases;
+    for (var j = 0; j < aliases.length; j++) {
+      var alias = normalizeProviderName(aliases[j]);
+      if (normalized === alias || normalized.indexOf(alias + " ") === 0) {
+        return {url:PROVIDER_LINKS[i].url};
+      }
+    }
+  }
+  return null;
+}
+
 function providerWebsite(name) {
-  var n = String(name || "").toLowerCase();
-  var links = [
-    ["spectrum","https://www.spectrum.com/internet"],["xfinity","https://www.xfinity.com/learn/internet-service"],
-    ["comcast","https://www.xfinity.com/learn/internet-service"],["verizon","https://www.verizon.com/home/internet/"],
-    ["at&t","https://www.att.com/internet/"],["att","https://www.att.com/internet/"],
-    ["t-mobile","https://www.t-mobile.com/home-internet"],
-    ["skywire","https://skywirenetworks.com/residential-internet"],
-    ["starry","https://starry.com/"],
-    ["minternet","https://www.mintmobile.com/5g-home-internet/"],
-    ["starlink","https://www.starlink.com/"],
-    ["hughesnet","https://www.hughesnet.com/"],["viasat","https://www.viasat.com/"],
-    ["cox","https://www.cox.com/residential/internet.html"],["optimum","https://www.optimum.com/internet"],
-    ["frontier","https://www.frontier.com/"],["google fiber","https://fiber.google.com/"],
-    ["astound","https://www.astound.com/"],["windstream","https://www.windstream.com/"],
-    ["brightspeed","https://www.brightspeed.com/"]
-  ];
-  for (var i=0;i<links.length;i++) if (n.indexOf(links[i][0]) !== -1) return links[i][1];
-  return "";
+  var match = providerDirectoryMatch(name);
+  return match ? match.url : "";
 }
 
 function showArea(info, location, label, requestId) {
@@ -400,14 +430,10 @@ function showArea(info, location, label, requestId) {
         trackUciEvent("address_check_results", {lookup_type:info.query ? "full_address" : "zip_code",state:area.state || "unknown",provider_count:0,source:"broadbandmap_api"});
         return;
       }
-      var providerDirectory = D.filter(function(row){ return row[0] === "i"; });
       var list = providers.map(function(p) {
         var name = String(p.name || p.brand_name || "").trim();
         var technology = String(p.technology || p.tech || "Internet");
-        var match = providerDirectory.find(function(row) {
-          var a = row[1].toLowerCase(), b = name.toLowerCase();
-          return a === b || a.indexOf(b) !== -1 || b.indexOf(a) !== -1;
-        });
+        var match = providerDirectoryMatch(name);
         var downValue = p.max_download_mbps != null ? p.max_download_mbps : p.download_mbps;
         var upValue = p.max_upload_mbps != null ? p.max_upload_mbps : p.upload_mbps;
         // Missing/null values are unknown, not zero-Mbps service claims.
@@ -420,7 +446,7 @@ function showArea(info, location, label, requestId) {
           speed:speed,
           download:Number.isFinite(down) ? down : -1,
           // Use the explicit directory first, then the existing verified official-site map.
-          url:match ? match[2] : providerWebsite(name),
+          url:match ? match.url : providerWebsite(name),
           category:"Internet service provider"
         };
       }).filter(function(p){ return p.name !== "Provider"; });

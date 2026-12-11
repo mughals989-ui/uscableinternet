@@ -30,7 +30,7 @@ jobs:
           node --check availability-renderer.js
           node --check crm-tracking.js
       - name: Validate audit script syntax
-        run: python -m py_compile scripts/seo-audit.py scripts/enrich-provider-descriptions.py scripts/prepare-cookie-consent.py
+        run: python -m py_compile scripts/seo-audit.py scripts/enrich-provider-descriptions.py scripts/prepare-cookie-consent.py scripts/analytics-audit.py
       - name: Enrich every provider listing with provider-specific descriptions
         run: python3 scripts/enrich-provider-descriptions.py
 
@@ -39,6 +39,8 @@ jobs:
 
       - name: Prepare all pages for deferred analytics without a cookie banner
         run: python3 scripts/prepare-cookie-consent.py
+      - name: Validate GA4 and CRM event instrumentation
+        run: python3 scripts/analytics-audit.py
       - name: Audit HTML, internal links, canonicals and sitemap
         run: |
           set -o pipefail

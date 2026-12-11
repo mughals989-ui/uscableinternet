@@ -10,14 +10,23 @@ SOURCE_SUFFIXES = {
 }
 EXCLUDED_DIRS = {".git", "node_modules", ".venv", "__pycache__", "_site"}
 PLACEHOLDER_CONTENTS = {"PLACEHOLDER", "SEE_FILE"}
+PLACEHOLDER_FILENAMES = {"PLACEHOLDER", "SEE_FILE"}
+
 
 def main() -> int:
     scanned = 0
     failures = []
     for path in ROOT.rglob("*"):
-        if not path.is_file() or path.suffix.lower() not in SOURCE_SUFFIXES:
+        if not path.is_file():
             continue
-        if any(part in EXCLUDED_DIRS for part in path.relative_to(ROOT).parts):
+        relative = path.relative_to(ROOT)
+        if any(part in EXCLUDED_DIRS for part in relative.parts):
+            continue
+        # Catch extensionless temporary marker files as well as source files.
+        if path.name.upper() in PLACEHOLDER_FILENAMES:
+            failures.append(relative.as_posix())
+            continue
+        if path.suffix.lower() not in SOURCE_SUFFIXES:
             continue
         scanned += 1
         try:
@@ -25,14 +34,15 @@ def main() -> int:
         except (UnicodeDecodeError, OSError):
             continue
         if content in PLACEHOLDER_CONTENTS:
-            failures.append(path.relative_to(ROOT).as_posix())
+            failures.append(relative.as_posix())
     if failures:
-        print("ERROR: refusing to deploy temporary placeholder source files:")
+        print("ERROR: refusing to deploy temporary placeholder files:")
         for name in failures:
             print(f"  - {name}")
         return 1
     print(f"Deployment integrity check passed: {scanned} source files scanned; no placeholder-only files found.")
     return 0
+
 
 if __name__ == "__main__":
     raise SystemExit(main())

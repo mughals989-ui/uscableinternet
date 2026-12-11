@@ -439,8 +439,11 @@ footer .cols a:hover{color:#70e1d2}
  .address-page #res .availability-summary-top,.address-page #res .availability-list-heading{display:block}
  .address-page #res .availability-summary-top .fcc{display:inline-block;margin-top:12px}
  .address-page #res .availability-sort-label{margin-top:14px;justify-content:space-between}
- .address-page #res #availability-sort{flex:1;max-width:230px}
+ .address-page #res #availability-sort{flex:1;max-width:230px;min-height:44px}
+ .address-page #res .availability-list-section .chip{min-height:44px;padding:10px 14px;touch-action:manipulation}
  .address-page #res .result-provider-main{grid-template-columns:1fr;gap:13px}
+ .address-page #res .result-provider-cta{min-height:44px;display:flex;align-items:center;justify-content:center}
+ .address-page #res .result-provider-details summary{min-height:44px;display:flex;align-items:center}
 }
 
 /* State guide FAQ panels: readable, consistent and mobile-friendly */

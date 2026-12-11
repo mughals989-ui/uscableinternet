@@ -124,7 +124,7 @@ def enrich_article(match):
     # Never infer a provider from arbitrary paragraph copy: a card can mention
     # competitors, causing the wrong provider description to be injected.
     if not key:
-        for label in re.findall(r"<a\\b[^>]*>([\\s\\S]*?)</a>", block, re.I):
+        for label in re.findall(r"<a\b[^>]*>([\s\S]*?)</a>", block, re.I):
             key = find_key(label)
             if key:
                 break

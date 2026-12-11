@@ -72,8 +72,19 @@
       input.value = value.trim();
       if (/^\d{5}(-\d{4})?$/.test(value.trim()) || value.trim().length >= 8) {
         setTimeout(function(){
-          var form = document.getElementById('af');
-          if (form) form.dispatchEvent(new Event('submit', {cancelable:true, bubbles:true}));
+          function submitWhenReady() {
+            var form = document.getElementById('af');
+            if (form && typeof form.onsubmit === 'function') {
+              form.dispatchEvent(new Event('submit', {cancelable:true, bubbles:true}));
+              return;
+            }
+            if (window.uciAddressCheckerReady) return;
+            window.addEventListener('uci:address-checker-ready', function() {
+              var readyForm = document.getElementById('af');
+              if (readyForm) readyForm.dispatchEvent(new Event('submit', {cancelable:true, bubbles:true}));
+            }, {once:true});
+          }
+          submitWhenReady();
         }, 450);
       }
     }

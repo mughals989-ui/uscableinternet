@@ -1,0 +1,479 @@
+/* Address lookup and autocomplete engine. Loaded only on the address checker. */
+var FS = "";
+var PHONE = "888-630-3881";
+var PHONE_LINK = "tel:8886303881";
+
+// Official provider destinations used to link FCC-reported provider names.
+ // This directory intentionally stores no prices, promotions, or coverage claims.
+var D = [
+  ["i","Spectrum Internet","https://www.spectrum.com/internet"],
+  ["i","Verizon Fios & 5G","https://www.verizon.com/home/internet/"],
+  ["i","AT&T Internet & Fiber","https://www.att.com/Internet/fiber/"],
+  ["i","T-Mobile 5G Home","https://www.t-mobile.com/home-internet/plans"],
+  ["i","Xfinity","https://www.xfinity.com/learn/internet-service"],
+  ["i","HughesNet","https://www.hughesnet.com/home-satellite-internet-plans"],
+  ["i","Starlink","https://starlink.com/us/service-plans"],
+  ["i","Cox Internet","https://www.cox.com/residential/mdu-community/quick-connect.html"],
+  ["i","Optimum","https://www.optimum.com/rate-card"],
+  ["i","Frontier Fiber","https://go.frontier.com/fiber/internet"],
+  ["i","Google Fiber","https://fiber.google.com/"],
+  ["i","Viasat","https://www.viasat.com/isg/availability/"]
+];
+
+function trackUciEvent(name, params) {
+  if (typeof window.gtag === "function") {
+    try { window.gtag("event", name, params || {}); } catch (e) {}
+  }
+  if (typeof window.uciCrmEvent === "function" &&
+      ["address_check_submit", "address_check_results", "address_check_error"].indexOf(name) !== -1) {
+    try { window.uciCrmEvent(name); } catch (e) {}
+  }
+}
+
+var $ = function(id) { return document.getElementById(id); };
+
+function esc(s) {
+  return String(s).replace(/[&<>"']/g, function(c) {
+    return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+  });
+}
+
+var STN = {
+  AL:"Alabama",AK:"Alaska",AZ:"Arizona",AR:"Arkansas",CA:"California",
+  CO:"Colorado",CT:"Connecticut",DE:"Delaware",DC:"District of Columbia",
+  FL:"Florida",GA:"Georgia",HI:"Hawaii",ID:"Idaho",IL:"Illinois",
+  IN:"Indiana",IA:"Iowa",KS:"Kansas",KY:"Kentucky",LA:"Louisiana",
+  ME:"Maine",MD:"Maryland",MA:"Massachusetts",MI:"Michigan",
+  MN:"Minnesota",MS:"Mississippi",MO:"Missouri",MT:"Montana",
+  NE:"Nebraska",NV:"Nevada",NH:"New Hampshire",NJ:"New Jersey",
+  NM:"New Mexico",NY:"New York",NC:"North Carolina",ND:"North Dakota",
+  OH:"Ohio",OK:"Oklahoma",OR:"Oregon",PA:"Pennsylvania",RI:"Rhode Island",
+  SC:"South Carolina",SD:"South Dakota",TN:"Tennessee",TX:"Texas",
+  UT:"Utah",VT:"Vermont",VA:"Virginia",WA:"Washington",
+  WV:"West Virginia",WI:"Wisconsin",WY:"Wyoming"
+};
+
+function stCode(name) {
+  var value = String(name || "").trim().toLowerCase();
+  for (var k in STN) { if (STN[k].toLowerCase() === value) return k; }
+  return "";
+}
+
+function normalizeState(value) {
+  var code = String(value || "").trim().toUpperCase();
+  return STN[code] ? code : stCode(value);
+}
+
+function geo(params) {
+  var url = "https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=1&countrycodes=us";
+  for (var k in params) { if (params[k]) url += "&" + k + "=" + encodeURIComponent(params[k]); }
+  var controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+  var timeout = controller ? setTimeout(function() { controller.abort(); }, 8000) : null;
+  var options = {headers:{"Accept-Language":"en"}};
+  if (controller) options.signal = controller.signal;
+  return fetch(url, options)
+    .then(function(r) {
+      if (!r.ok) throw new Error("Address search service returned HTTP " + r.status);
+      return r.json();
+    })
+    .then(function(data) {
+      return {location:data && data[0] ? data[0] : null, error:false};
+    })
+    .catch(function(error) {
+      return {location:null, error:true, message:error && error.message ? error.message : "Network or timeout error"};
+    })
+    .then(function(outcome) {
+      if (timeout) clearTimeout(timeout);
+      return outcome;
+    });
+}
+
+(function() {
+  var form = $("af");
+  if (!form) return;
+  form.onsubmit = function(e) {
+    e.preventDefault();
+    var err = $("ae");
+    var input = $("a-query");
+    var value = input ? input.value.trim() : "";
+    var zipPattern = /^\d{5}(-\d{4})?$/;
+    if (err) err.textContent = "";
+    if (zipPattern.test(value)) {
+      trackUciEvent("address_check_submit", {lookup_type:"zip_code"});
+      lookupArea({zip:value}, "ZIP code " + value);
+      return;
+    }
+    if (value.length < 8) {
+      if (err) err.textContent = "Enter a full U.S. street address or a valid 5-digit ZIP code.";
+      return;
+    }
+    trackUciEvent("address_check_submit", {lookup_type:"full_address"});
+    lookupArea({query:value}, value);
+  };
+})();
+
+
+function setupAddressAutocomplete() {
+  var streetInput = $("a-query");
+  if (!streetInput || streetInput.dataset.autocompleteReady === "1") return;
+  streetInput.dataset.autocompleteReady = "1";
+  // The single-field form places the input inside .fr, not inside its label.
+  var label = streetInput.closest(".fr") || streetInput.parentElement;
+  if (!label) return;
+  label.classList.add("address-autocomplete");
+  var menu = document.createElement("div");
+  menu.className = "address-suggestions";
+  menu.id = "address-suggestions";
+  menu.setAttribute("role", "listbox");
+  menu.hidden = true;
+  label.appendChild(menu);
+  var timer = null;
+  var requestNumber = 0;
+  var activeIndex = -1;
+  var current = [];
+
+  function closeMenu() {
+    menu.hidden = true;
+    menu.innerHTML = "";
+    current = [];
+    activeIndex = -1;
+    streetInput.setAttribute("aria-expanded", "false");
+  }
+  function stateAbbr(value) {
+    var upper = String(value || "").toUpperCase().trim();
+    if (STN[upper]) return upper;
+    return stCode(value || "");
+  }
+  function displayAddress(p, typedAddress) {
+    var street = p.street || p.name || "";
+    // Photon often returns a street-level result without a house number.
+    // Preserve the house number the visitor already typed in that case.
+    var typedMatch = String(typedAddress || "").trim().match(/^(\d+[A-Za-z]?(?:-\d+[A-Za-z]?)?)\s+/);
+    var number = p.housenumber || (street && typedMatch ? typedMatch[1] : "");
+    var line = [number, street].filter(Boolean).join(" ");
+    var city = p.city || p.town || p.village || p.locality || p.district || "";
+    var state = stateAbbr(p.state);
+    var zip = p.postcode || "";
+    return {
+      line: line || p.name || "",
+      city: city,
+      state: state,
+      zip: zip,
+      label: [line || p.name, city, state, zip].filter(Boolean).join(", ")
+    };
+  }
+  function choose(item) {
+    // Selecting a suggestion is an explicit address choice, so start the
+    // availability lookup immediately instead of requiring a second click.
+    streetInput.value = item.label || item.line || "";
+    closeMenu();
+    streetInput.dispatchEvent(new Event("change", {bubbles:true}));
+    var form = $("af");
+    // Call the same submit handler used by the manual button. This avoids
+    // relying on synthetic/native form submission behavior after a menu click.
+    if (form && typeof form.onsubmit === "function") {
+      form.onsubmit(new Event("submit", {cancelable:true, bubbles:true}));
+    }
+  }
+  function render(features, typedAddress) {
+    current = features.map(function(feature) {
+      return displayAddress(feature.properties || {}, typedAddress);
+    }).filter(function(item) { return item.line && item.label; });
+    if (!current.length) { closeMenu(); return; }
+    menu.innerHTML = current.map(function(item, i) {
+      return '<button type="button" role="option" aria-selected="false" class="address-suggestion" data-index="' + i + '">' +
+        '<span class="suggestion-main">' + esc(item.label) + '</span><span class="suggestion-hint">Use this address</span></button>';
+    }).join("") + '<div class="address-attribution">Address data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> · Search by Photon</div>';
+    menu.hidden = false;
+    streetInput.setAttribute("aria-expanded", "true");
+    menu.querySelectorAll("button[data-index]").forEach(function(button) {
+      button.addEventListener("mousedown", function(event) { event.preventDefault(); });
+      button.addEventListener("click", function() {
+        var item = current[Number(button.dataset.index)];
+        if (item) choose(item);
+      });
+    });
+  }
+  streetInput.setAttribute("role", "combobox");
+  streetInput.setAttribute("aria-autocomplete", "list");
+  streetInput.setAttribute("aria-controls", menu.id);
+  streetInput.setAttribute("aria-expanded", "false");
+  streetInput.addEventListener("input", function() {
+    if (timer) clearTimeout(timer);
+    var value = streetInput.value.trim();
+    var query = value + ", United States";
+    var thisRequest = ++requestNumber;
+    if (value.length < 3) { closeMenu(); return; }
+    menu.hidden = false;
+    menu.innerHTML = '<div class="address-suggestion-status">Searching U.S. addresses…</div>';
+    streetInput.setAttribute("aria-expanded", "true");
+    timer = setTimeout(function() {
+      fetch("https://photon.komoot.io/api/?q=" + encodeURIComponent(query) + "&limit=12&lang=en", {
+        headers: {"Accept":"application/json"}
+      }).then(function(response) {
+        if (!response.ok) throw new Error("Address search unavailable");
+        return response.json();
+      }).then(function(data) {
+        if (thisRequest !== requestNumber) return;
+        var features = (data.features || []).filter(function(feature) {
+          var p = feature.properties || {};
+          return String(p.countrycode || "").toLowerCase() === "us";
+        }).slice(0, 6);
+        render(features, value);
+      }).catch(function() {
+        if (thisRequest !== requestNumber) return;
+        closeMenu();
+      });
+    }, 350);
+  });
+  streetInput.addEventListener("keydown", function(event) {
+    if (menu.hidden || !current.length) {
+      if (event.key === "Escape") closeMenu();
+      return;
+    }
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      event.preventDefault();
+      activeIndex = event.key === "ArrowDown" ? (activeIndex + 1) % current.length : (activeIndex - 1 + current.length) % current.length;
+      menu.querySelectorAll(".address-suggestion").forEach(function(button, i) {
+        button.classList.toggle("active", i === activeIndex);
+        button.setAttribute("aria-selected", i === activeIndex ? "true" : "false");
+      });
+    } else if (event.key === "Enter" && activeIndex >= 0) {
+      event.preventDefault();
+      choose(current[activeIndex]);
+    } else if (event.key === "Escape") {
+      closeMenu();
+    }
+  });
+  document.addEventListener("click", function(event) {
+    if (!label.contains(event.target)) closeMenu();
+  });
+}
+
+// The address checker now uses one combined address/ZIP input.
+setupAddressAutocomplete();
+
+var AVAILABILITY_API = "https://uscableinternet-availability.mughals989.workers.dev/";
+
+function lookupArea(info, label) {
+  var result = $("res");
+  if (!result) return;
+  result.hidden = false;
+  result.innerHTML = '<p class="nt">Finding the location and checking reported internet coverage…</p>';
+  var query = info.query
+    ? {q:info.query + ", United States"}
+    : {postalcode:info.zip, country:"United States"};
+
+  function usable(location) {
+    return location && isFinite(parseFloat(location.lat)) && isFinite(parseFloat(location.lon));
+  }
+  function showLookupError() {
+    result.innerHTML = '<div class="area"><h2>Address lookup is temporarily unavailable.</h2><p class="nt">The address service did not respond reliably. Please wait a moment and try again. You can also use ZIP-code search.</p></div>';
+  }
+  function showNoMatch() {
+    result.innerHTML = '<div class="area"><h2>We couldn’t match that exact U.S. address.</h2><p class="nt">Check the house number, street, city, state and ZIP code. If the address is correct, try the ZIP-code search instead. ZIP results represent reported coverage near the ZIP location, not a confirmed result for an individual home.</p></div>';
+  }
+
+  geo(query).then(function(outcome) {
+    if (usable(outcome.location)) {
+      showArea(info, outcome.location, label);
+      return;
+    }
+    if (outcome.error) {
+      showLookupError();
+      return;
+    }
+    if (!info.street) {
+      showNoMatch();
+      return;
+    }
+
+    // Retry a no-match street address as a single free-form query.
+    // Keep at least one second between public Nominatim requests.
+    result.innerHTML = '<p class="nt">Trying an alternate address match…</p>';
+    var fullAddress = [info.street, info.unit, info.city, info.state, info.zip, "United States"].filter(Boolean).join(", ");
+    setTimeout(function() {
+      geo({q:fullAddress}).then(function(fallback) {
+        if (usable(fallback.location)) {
+          showArea(info, fallback.location, label);
+        } else if (fallback.error) {
+          showLookupError();
+        } else {
+          showNoMatch();
+        }
+      });
+    }, 1100);
+  });
+}
+
+function providerWebsite(name) {
+  var n = String(name || "").toLowerCase();
+  var links = [
+    ["spectrum","https://www.spectrum.com/internet"],["xfinity","https://www.xfinity.com/learn/internet-service"],
+    ["comcast","https://www.xfinity.com/learn/internet-service"],["verizon","https://www.verizon.com/home/internet/"],
+    ["at&t","https://www.att.com/internet/"],["att","https://www.att.com/internet/"],
+    ["t-mobile","https://www.t-mobile.com/home-internet"],
+    ["skywire","https://skywirenetworks.com/residential-internet"],
+    ["starry","https://starry.com/"],
+    ["minternet","https://www.mintmobile.com/5g-home-internet/"],
+    ["starlink","https://www.starlink.com/"],
+    ["hughesnet","https://www.hughesnet.com/"],["viasat","https://www.viasat.com/"],
+    ["cox","https://www.cox.com/residential/internet.html"],["optimum","https://www.optimum.com/internet"],
+    ["frontier","https://www.frontier.com/"],["google fiber","https://fiber.google.com/"],
+    ["astound","https://www.astound.com/"],["windstream","https://www.windstream.com/"],
+    ["brightspeed","https://www.brightspeed.com/"]
+  ];
+  for (var i=0;i<links.length;i++) if (n.indexOf(links[i][0]) !== -1) return links[i][1];
+  return "";
+}
+
+function showArea(info, location, label) {
+  var address = location && location.address || {};
+  var stateCode = (address["ISO3166-2-lvl4"] || "").replace("US-", "");
+  var area = {
+    street:info.query ? [address.house_number, address.road].filter(Boolean).join(" ") : "",
+    city:address.city || address.town || address.village || address.hamlet || "",
+    county:address.county || "",
+    state:normalizeState(stateCode) || normalizeState(address.state),
+    zip:info.zip || address.postcode || "",
+    lat:parseFloat(location.lat),
+    lon:parseFloat(location.lon)
+  };
+  var stateName = STN[area.state] || "";
+  var place = [area.city, area.state].filter(Boolean).join(", ") || "ZIP " + area.zip;
+  var result = $("res");
+  var endpoint = AVAILABILITY_API + "?lat=" + encodeURIComponent(area.lat) + "&lng=" + encodeURIComponent(area.lon);
+
+  if (!isFinite(area.lat) || !isFinite(area.lon)) {
+    result.innerHTML = '<div class="area"><h2>We could not locate this address precisely.</h2><p class="nt">Please try the full street address or ZIP code again.</p></div>';
+    return;
+  }
+
+  fetch(endpoint, {headers:{"Accept":"application/json"}, cache:"no-store"})
+    .then(function(response) {
+      return response.text().then(function(body) {
+        var data = {};
+        try { data = JSON.parse(body); } catch(e) {}
+        if (!response.ok) {
+          var error = new Error(data.error || data.message || "Coverage service returned HTTP " + response.status);
+          error.status = response.status;
+          error.data = data;
+          throw error;
+        }
+        return data;
+      });
+    })
+    .then(function(data) {
+      var providers = Array.isArray(data.providers) ? data.providers : [];
+      if (!providers.length) {
+        result.innerHTML = '<div class="area"><h2>No provider listings were returned for this mapped location.</h2><p class="nt">This does not prove that internet service is unavailable. Check the address directly with providers or use the FCC National Broadband Map.</p><p><a href="https://broadbandmap.fcc.gov/home" target="_blank" rel="noopener">Open the FCC National Broadband Map</a></p></div>';
+        trackUciEvent("address_check_results", {lookup_type:info.query ? "full_address" : "zip_code",state:area.state || "unknown",provider_count:0,source:"broadbandmap_api"});
+        return;
+      }
+      var providerDirectory = D.filter(function(row){ return row[0] === "i"; });
+      var list = providers.map(function(p) {
+        var name = String(p.name || p.brand_name || "").trim();
+        var technology = String(p.technology || p.tech || "Internet");
+        var match = providerDirectory.find(function(row) {
+          var a = row[1].toLowerCase(), b = name.toLowerCase();
+          return a === b || a.indexOf(b) !== -1 || b.indexOf(a) !== -1;
+        });
+        var down = Number(p.max_download_mbps != null ? p.max_download_mbps : p.download_mbps);
+        var up = Number(p.max_upload_mbps != null ? p.max_upload_mbps : p.upload_mbps);
+        var speed = Number.isFinite(down) ? down + " Mbps down" + (Number.isFinite(up) ? " / " + up + " Mbps up" : "") : "Speed not reported";
+        return {
+          name:name || "Provider",
+          tech:technology,
+          speed:speed,
+          download:Number.isFinite(down) ? down : -1,
+          url:match ? match[2] : "",
+          category:"Internet service provider"
+        };
+      }).filter(function(p){ return p.name !== "Provider"; });
+
+      trackUciEvent("address_check_results", {lookup_type:info.query ? "full_address" : "zip_code",state:area.state || "unknown",provider_count:list.length,source:"broadbandmap_api"});
+      renderAvailability(
+        area, place, stateName, list,
+        "Provider listings are based on the Broadband Map coverage cell containing this search location. This is area-level reported coverage, not confirmation that a provider can connect the exact home.",
+        false
+      );
+    })
+    .catch(function(error) {
+      var status = error && error.status;
+      var message = status === 429
+        ? "The coverage data provider has reached its request limit. No provider results are being shown as available. Please try again later or check the FCC map directly."
+        : "We could not retrieve location-specific provider data right now. No generic provider list is being substituted.";
+      result.innerHTML = '<div class="area"><h2>Address-specific provider data is temporarily unavailable.</h2><p class="nt">' + esc(message) + '</p><p><a href="https://broadbandmap.fcc.gov/home" target="_blank" rel="noopener">Check this location on the FCC National Broadband Map</a></p></div>';
+      trackUciEvent("address_check_error", {lookup_type:info.query ? "full_address" : "zip_code",state:area.state || "unknown",status:status || 0});
+    });
+}
+
+function renderAvailability(area,place,stateName,list,note,isFallback) {
+  var rows = [["Address",area.street],["City",area.city],["County",area.county],["State",stateName ? stateName + " (" + area.state + ")" : area.state],["ZIP code",area.zip]];
+  var result = $("res");
+  var filters = [["all","All"],["Fiber","Fiber"],["Cable","Cable"],["Fixed Wireless","Fixed wireless"],["Satellite","Satellite"],["DSL","DSL"]];
+  result.innerHTML =
+    '<section class="area availability-summary"><div class="availability-summary-top"><div><span class="availability-eyebrow">YOUR LOCAL INTERNET REPORT</span><h2>Internet providers near ' + esc(place) + '</h2><p class="nt">' + esc(isFallback ? list.length + " provider websites to check — availability not verified." : list.length + " provider/technology listings found from FCC Broadband Map data.") + '</p></div><a class="fcc" href="https://broadbandmap.fcc.gov/home" target="_blank" rel="noopener">View FCC map ↗</a></div>' +
+    '<dl class="availability-location">' + rows.filter(function(row){return row[1];}).map(function(row){return '<div><dt>'+row[0]+'</dt><dd>'+esc(row[1])+'</dd></div>';}).join("") + '</dl>' +
+    '<p class="availability-disclaimer">' + esc(note) + ' Speeds are reported maximums for the mapped area, not guaranteed speeds at your home. Prices are not provided by this coverage dataset.</p></section>' +
+    '<section class="availability-list-section"><div class="availability-list-heading"><div><h2>Compare available provider options</h2><p>Filter by connection type and compare reported speeds.</p></div><label class="availability-sort-label">Sort by <select id="availability-sort"><option value="speed">Fastest reported speed</option><option value="name">Provider name</option><option value="technology">Connection type</option></select></label></div>' +
+    '<div class="chips rchips" aria-label="Filter providers by connection type">' +
+    filters.map(function(c,i){return '<button type="button" class="chip'+(i?"":" on")+'" data-f="'+c[0]+'" aria-pressed="'+(!i)+'">'+c[1]+'</button>';}).join("") +
+    '</div><p class="availability-count" id="availability-count" aria-live="polite"></p><div id="rlist" class="provider-results"></div></section>';
+
+  function draw(filter) {
+    var filtered=list.filter(function(p){
+      if(filter==="all") return true;
+      var tech=p.tech.toLowerCase();
+      if(filter==="fixed wireless") return tech.indexOf("wireless")!==-1;
+      if(filter==="satellite") return tech.indexOf("satellite")!==-1;
+      return tech.indexOf(filter.toLowerCase())!==-1;
+    });
+    // Keep the Cable tab useful even when FCC internet coverage data has no cable ISPs:
+    // DIRECTV and DISH are shown as TV choices, not misrepresented as cable internet.
+    if(filter==="Cable") {
+      filtered = filtered.concat([
+        {name:"DIRECTV",tech:"TV service (satellite / streaming)",speed:"TV packages — check current lineup",url:"https://www.directv.com/packages/",download:-1,category:"TV provider"},
+        {name:"DISH Network",tech:"TV service (satellite)",speed:"TV packages — check current lineup",url:"https://www.dish.com/",download:-1,category:"TV provider"}
+      ]);
+    }
+    var sort = $("availability-sort") ? $("availability-sort").value : "speed";
+    filtered.sort(function(a,b){
+      if(sort==="name") return a.name.localeCompare(b.name);
+      if(sort==="technology") return a.tech.localeCompare(b.tech) || b.download-a.download;
+      return b.download-a.download || a.name.localeCompare(b.name);
+    });
+    $("availability-count").textContent = "Showing " + filtered.length + " options (including TV providers where relevant)";
+    $("rlist").innerHTML=filtered.length?filtered.map(function(p,index){
+      var key=typeof logoKey==="function"?logoKey(p.name):"";
+      var logo=key&&typeof LOGOS!=="undefined"&&LOGOS[key]
+        ? '<img class="result-provider-logo" src="'+esc(LOGOS[key])+'" alt="'+esc(p.name)+' logo" loading="lazy" width="112" height="54">'
+        : '<span class="result-provider-mark" aria-hidden="true">'+esc(p.name.charAt(0).toUpperCase())+'</span>';
+      var isTv=p.category==="TV provider";
+      var speed=p.speed==="Speed not reported" ? "Not reported" : esc(p.speed);
+      var rank=!isTv&&index===0&&p.download>=0&&sort==="speed" ? '<span class="result-provider-rank">Fastest reported</span>' : "";
+      var official=p.url?'<a class="result-provider-cta" href="'+esc(p.url)+'" target="_blank" rel="noopener noreferrer">Check plans on provider site</a>':'<span class="result-provider-unavailable">Provider website not verified</span>';
+      var details='<details class="result-provider-details"><summary>Service and pricing details</summary><div class="result-provider-detail-body"><p><strong>Service:</strong> '+esc(p.tech)+'</p>'+(isTv?'':'<p><strong>'+(isFallback?'Availability check:':'Reported speed:')+'</strong> '+(isFallback?'Not verified — check directly with the provider.':esc(p.speed))+'</p>')+'<p><strong>Monthly price:</strong> Not supplied by the FCC coverage dataset. Check the provider for current address-specific offers, equipment fees and terms.</p>'+(isTv?'<p>TV service is listed as an additional option; it is not an internet connection and is not included in FCC internet coverage results.</p>':(isFallback?'<p>This is a general provider directory, not a result confirming service at this address. Use the provider’s own address checker before ordering.</p>':'<p>Coverage is reported for a nearby FCC map location. It does not confirm that the provider can connect this exact home.</p>'))+'</div></details>';
+      return '<article class="result-provider-card"><div class="result-provider-main"><div class="result-provider-brand">'+logo+'<div class="result-provider-name-wrap">'+rank+'<h3>'+esc(p.name)+'</h3><p class="result-provider-sub">'+esc(p.category || "Internet service provider")+'</p></div></div><div class="result-provider-metrics"><div><span class="result-provider-label">'+(isTv?'Service type':'Maximum reported download')+'</span><strong>'+(isTv?'TV service':speed)+'</strong></div><div><span class="result-provider-label">'+(isTv?'Delivery':'Network type')+'</span><strong>'+esc(p.tech)+'</strong></div><div><span class="result-provider-label">Monthly price</span><strong>Check provider</strong></div></div><div class="result-provider-actions">'+official+'</div></div>'+details+'</article>';
+    }).join(""):'<div class="availability-empty"><strong>No providers found for this connection type.</strong><p>Choose another filter to see the other reported options.</p></div>';
+  }
+  draw("all");
+  var sortControl=$("availability-sort");
+  if(sortControl) sortControl.addEventListener("change",function(){
+    var active=document.querySelector(".rchips .chip.on");
+    draw(active ? active.dataset.f : "all");
+  });
+  document.querySelectorAll(".rchips .chip").forEach(function(button){
+    button.onclick=function(){
+      document.querySelectorAll(".rchips .chip").forEach(function(item){
+        var active=item===button;
+        item.classList.toggle("on",active);
+        item.setAttribute("aria-pressed",active?"true":"false");
+      });
+      draw(button.dataset.f);
+    };
+  });
+}
+
+window.uciAddressCheckerReady = true;
+window.dispatchEvent(new Event("uci:address-checker-ready"));

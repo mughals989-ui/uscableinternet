@@ -28,6 +28,12 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: Validate page-aware JavaScript modules
+        run: |
+          node --check app.js
+          node --check address-checker.js
+          node --check speed-test.js
+          node --check provider-ui.js
       - name: Enrich every provider listing with provider-specific descriptions
         run: python3 scripts/enrich-provider-descriptions.py
 

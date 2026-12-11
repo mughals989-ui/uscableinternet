@@ -415,9 +415,9 @@ def main():
                 "terms.html: compensation wording must distinguish direct provider links "
                 "from qualifying phone/referral compensation"
             )
-    app_js = ROOT / "app.js"
-    if app_js.exists() and 'streetInput.setAttribute("role", "combobox")' not in app_js.read_text(encoding="utf-8", errors="replace"):
-        errors.append("app.js: address autocomplete input must use the combobox role")
+    address_js = ROOT / "address-checker.js"
+    if address_js.exists() and 'streetInput.setAttribute("role", "combobox")' not in address_js.read_text(encoding="utf-8", errors="replace"):
+        errors.append("address-checker.js: address autocomplete input must use the combobox role")
     tracking_js = ROOT / "tracking.js"
     if tracking_js.exists():
         tracking_text = tracking_js.read_text(encoding="utf-8", errors="replace")
@@ -425,11 +425,11 @@ def main():
             errors.append("tracking.js: CRM beacon must use credential-free simple CORS requests")
         if "navigator.sendBeacon" in tracking_text:
             errors.append("tracking.js: avoid credentialed sendBeacon requests to the cross-origin CRM collector")
-    app_js = ROOT / "app.js"
-    if app_js.exists():
-        js = app_js.read_text(encoding="utf-8", errors="replace")
+    address_js = ROOT / "address-checker.js"
+    if address_js.exists():
+        js = address_js.read_text(encoding="utf-8", errors="replace")
         if re.search(r"""rel\s*=\s*["'][^"']*\bsponsored\b""", js, re.I):
-            errors.append("app.js: dynamically generated provider links are marked sponsored despite linking directly to official provider websites")
+            errors.append("address-checker.js: dynamically generated provider links are marked sponsored despite linking directly to official provider websites")
     # The editorial blog is a first-class section: require its hub and launch articles.
     blog_hub = ROOT / "blog.html"
     blog_posts = (

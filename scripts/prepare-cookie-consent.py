@@ -82,8 +82,19 @@ def prepare(path: Path) -> tuple[bool, int]:
         html = re.sub(r"</head>", '  <link rel="icon" href="/favicon.svg" type="image/svg+xml">\n</head>', html, count=1, flags=re.IGNORECASE)
     def optimize_provider_logo(match: re.Match) -> str:
         tag = match.group(0)
-        if re.search(r"\bclass=['\"][^'\"]*provider-logo", tag, re.IGNORECASE) and not re.search(r"\bloading=", tag, re.IGNORECASE):
-            return tag[:-1] + ' loading="lazy" decoding="async">'
+        if not re.search(r"\bclass=['\"][^'\"]*\bprovider-logo\b", tag, re.IGNORECASE):
+            return tag
+        # Provider marks are small UI assets, not LCP content. Keep them lazy
+        # across every generated page, including legacy copies with eager hints.
+        if re.search(r"\bloading=['\"][^'\"]*['\"]", tag, re.IGNORECASE):
+            tag = re.sub(r"\bloading=['\"][^'\"]*['\"]", 'loading="lazy"', tag, count=1, flags=re.IGNORECASE)
+        else:
+            tag = tag[:-1] + ' loading="lazy">'
+        if re.search(r"\bdecoding=['\"][^'\"]*['\"]", tag, re.IGNORECASE):
+            tag = re.sub(r"\bdecoding=['\"][^'\"]*['\"]", 'decoding="async"', tag, count=1, flags=re.IGNORECASE)
+        else:
+            tag = tag[:-1] + ' decoding="async">'
+        tag = re.sub(r"\s+fetchpriority=['\"][^'\"]*['\"]", "", tag, flags=re.IGNORECASE)
         return tag
     html = re.sub(r"<img\b[^>]*>", optimize_provider_logo, html, flags=re.IGNORECASE)
     if html != original:
@@ -108,6 +119,12 @@ for file in ROOT.rglob("*.html"):
         failures.append(f"{file}: expected exactly one analytics bootstrap")
     if "cookie-consent.js" in html or "uci-cookie-banner" in html:
         failures.append(f"{file}: cookie banner code must not be present")
+    for image_tag in re.findall(r"<img\\b[^>]*>", html, flags=re.IGNORECASE):
+        if re.search(r"\\bclass=['\\"][^'\\"]*\\bprovider-logo\\b", image_tag, re.IGNORECASE):
+            loading = re.search(r"\\bloading=['\\"]([^'\\"]+)['\\"]", image_tag, re.IGNORECASE)
+            priority = re.search(r"\\bfetchpriority=['\\"]([^'\\"]+)['\\"]", image_tag, re.IGNORECASE)
+            if not loading or loading.group(1).lower() != "lazy" or priority:
+                failures.append(f"{file}: provider logos must be lazy-loaded without fetchpriority")
     if REGIONAL_CONSENT_MARKER not in html or 'analytics_storage: "granted"' not in html:
         failures.append(f"{file}: missing EEA/UK/CH regional consent defaults or global default")
 if failures:

@@ -161,18 +161,10 @@ def enrich_heading(match, html):
     return heading + paragraph(key)
 
 def enrich_row(match):
-    row = match.group(0)
-    if 'class="provider-description"' in row:
-        return row
-    cells = list(re.finditer(r"<td\b[^>]*>([\s\S]*?)</td>", row, re.I))
-    if len(cells) < 2:
-        return row
-    key = find_key(cells[0].group(1))
-    if not key:
-        return row
-    last = cells[-1]
-    return row[:last.end()-5] + paragraph(key) + row[last.end()-5:]
-
+    # Comparison-table cells already contain concise, column-specific guidance.
+    # Do not append long provider descriptions to the final cell: this creates
+    # clutter and duplicates content elsewhere on state and city pages.
+    return match.group(0)
 def process(html):
     html = re.sub(r"<article\b[^>]*>[\s\S]*?</article>", enrich_article, html, flags=re.I)
     heading_pattern = re.compile(r"<h[23]\b[^>]*>([\s\S]*?)</h[23]>", re.I)

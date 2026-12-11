@@ -119,10 +119,10 @@ for file in ROOT.rglob("*.html"):
         failures.append(f"{file}: expected exactly one analytics bootstrap")
     if "cookie-consent.js" in html or "uci-cookie-banner" in html:
         failures.append(f"{file}: cookie banner code must not be present")
-    for image_tag in re.findall(r"<img\b[^>]*>", html, flags=re.IGNORECASE):
-        if re.search(r"\bclass\s*=\s*['\"][^'\"]*\bprovider-logo\b", image_tag, re.IGNORECASE):
-            loading = re.search(r"\bloading\s*=\s*['\"]([^'\"]+)['\"]", image_tag, re.IGNORECASE)
-            priority = re.search(r"\bfetchpriority\s*=\s*['\"]([^'\"]+)['\"]", image_tag, re.IGNORECASE)
+    for image_tag in re.findall(r'<img\b[^>]*>', html, flags=re.IGNORECASE):
+        if re.search(r'\bclass\s*=\s*["\'][^"\']*\bprovider-logo\b', image_tag, re.IGNORECASE):
+            loading = re.search(r'\bloading\s*=\s*["\']([^"\']+)["\']', image_tag, re.IGNORECASE)
+            priority = re.search(r'\bfetchpriority\s*=\s*["\']([^"\']+)["\']', image_tag, re.IGNORECASE)
             if not loading or loading.group(1).lower() != "lazy" or priority:
                 failures.append(f"{file}: provider logos must be lazy-loaded without fetchpriority")
     if REGIONAL_CONSENT_MARKER not in html or 'analytics_storage: "granted"' not in html:

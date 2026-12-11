@@ -33,7 +33,7 @@ def is_streaming_page(page):
 
 def personalize_state_boilerplate(html, page):
     """Localize repeated state-guide advice without adding unverified coverage claims."""
-    if page.parent != Path(".") or not page.name.startswith("internet-providers-"):
+    if page.parent != ROOT or not page.name.startswith("internet-providers-"):
         return html
     state = page.stem.removeprefix("internet-providers-").replace("-", " ").title()
 

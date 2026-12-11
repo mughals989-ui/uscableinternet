@@ -5,7 +5,7 @@
 const fs = require("fs");
 const vm = require("vm");
 const source = fs.readFileSync("address-checker.js", "utf8");
-const start = source.indexOf("var PROVIDER_LINKS");
+const start = source.indexOf("function normalizeProviderName");
 const end = source.indexOf("function showArea", start);
 if (start < 0 || end < 0) throw new Error("Could not isolate provider matcher");
 

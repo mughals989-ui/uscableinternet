@@ -202,6 +202,9 @@ function setupAddressAutocomplete() {
   streetInput.setAttribute("aria-expanded", "false");
   streetInput.addEventListener("input", function() {
     if (timer) clearTimeout(timer);
+    // Never let keyboard selection use suggestions for the previous query.
+    current = [];
+    activeIndex = -1;
     var value = streetInput.value.trim();
     var query = value + ", United States";
     var thisRequest = ++requestNumber;
@@ -256,6 +259,8 @@ function setupAddressAutocomplete() {
 setupAddressAutocomplete();
 
 var AVAILABILITY_API = "https://uscableinternet-availability.mughals989.workers.dev/";
+// Each new submission invalidates every older geocoding or coverage response.
+var lookupSequence = 0;
 
 function loadAvailabilityRenderer() {
   if (typeof window.renderAvailability === "function") return Promise.resolve();
@@ -275,6 +280,7 @@ function loadAvailabilityRenderer() {
 }
 
 function lookupArea(info, label) {
+  var requestId = ++lookupSequence;
   var result = $("res");
   if (!result) return;
   result.hidden = false;
@@ -294,8 +300,9 @@ function lookupArea(info, label) {
   }
 
   geo(query).then(function(outcome) {
+    if (requestId !== lookupSequence) return;
     if (usable(outcome.location)) {
-      showArea(info, outcome.location, label);
+      showArea(info, outcome.location, label, requestId);
       return;
     }
     if (outcome.error) {
@@ -312,9 +319,11 @@ function lookupArea(info, label) {
     result.innerHTML = '<p class="nt">Trying an alternate address match…</p>';
     var fullAddress = [info.street, info.unit, info.city, info.state, info.zip, "United States"].filter(Boolean).join(", ");
     setTimeout(function() {
+      if (requestId !== lookupSequence) return;
       geo({q:fullAddress}).then(function(fallback) {
+        if (requestId !== lookupSequence) return;
         if (usable(fallback.location)) {
-          showArea(info, fallback.location, label);
+          showArea(info, fallback.location, label, requestId);
         } else if (fallback.error) {
           showLookupError();
         } else {
@@ -346,7 +355,7 @@ function providerWebsite(name) {
   return "";
 }
 
-function showArea(info, location, label) {
+function showArea(info, location, label, requestId) {
   var address = location && location.address || {};
   var stateCode = (address["ISO3166-2-lvl4"] || "").replace("US-", "");
   var area = {
@@ -373,6 +382,7 @@ function showArea(info, location, label) {
       return response.text().then(function(body) {
         var data = {};
         try { data = JSON.parse(body); } catch(e) {}
+        if (requestId !== lookupSequence) return null;
         if (!response.ok) {
           var error = new Error(data.error || data.message || "Coverage service returned HTTP " + response.status);
           error.status = response.status;
@@ -383,6 +393,7 @@ function showArea(info, location, label) {
       });
     })
     .then(function(data) {
+      if (requestId !== lookupSequence || !data) return;
       var providers = Array.isArray(data.providers) ? data.providers : [];
       if (!providers.length) {
         result.innerHTML = '<div class="area"><h2>No provider listings were returned for this mapped location.</h2><p class="nt">This does not prove that internet service is unavailable. Check the address directly with providers or use the FCC National Broadband Map.</p><p><a href="https://broadbandmap.fcc.gov/home" target="_blank" rel="noopener">Open the FCC National Broadband Map</a></p></div>';
@@ -397,21 +408,26 @@ function showArea(info, location, label) {
           var a = row[1].toLowerCase(), b = name.toLowerCase();
           return a === b || a.indexOf(b) !== -1 || b.indexOf(a) !== -1;
         });
-        var down = Number(p.max_download_mbps != null ? p.max_download_mbps : p.download_mbps);
-        var up = Number(p.max_upload_mbps != null ? p.max_upload_mbps : p.upload_mbps);
+        var downValue = p.max_download_mbps != null ? p.max_download_mbps : p.download_mbps;
+        var upValue = p.max_upload_mbps != null ? p.max_upload_mbps : p.upload_mbps;
+        // Missing/null values are unknown, not zero-Mbps service claims.
+        var down = downValue == null || downValue === "" ? NaN : Number(downValue);
+        var up = upValue == null || upValue === "" ? NaN : Number(upValue);
         var speed = Number.isFinite(down) ? down + " Mbps down" + (Number.isFinite(up) ? " / " + up + " Mbps up" : "") : "Speed not reported";
         return {
           name:name || "Provider",
           tech:technology,
           speed:speed,
           download:Number.isFinite(down) ? down : -1,
-          url:match ? match[2] : "",
+          // Use the explicit directory first, then the existing verified official-site map.
+          url:match ? match[2] : providerWebsite(name),
           category:"Internet service provider"
         };
       }).filter(function(p){ return p.name !== "Provider"; });
 
       trackUciEvent("address_check_results", {lookup_type:info.query ? "full_address" : "zip_code",state:area.state || "unknown",provider_count:list.length,source:"broadbandmap_api"});
       loadAvailabilityRenderer().then(function() {
+        if (requestId !== lookupSequence) return;
         window.renderAvailability(
           area, place, stateName, list,
           "Provider listings are based on the Broadband Map coverage cell containing this search location. This is area-level reported coverage, not confirmation that a provider can connect the exact home.",
@@ -422,6 +438,7 @@ function showArea(info, location, label) {
       });
     })
     .catch(function(error) {
+      if (requestId !== lookupSequence) return;
       var status = error && error.status;
       var message = status === 429
         ? "The coverage data provider has reached its request limit. No provider results are being shown as available. Please try again later or check the FCC map directly."

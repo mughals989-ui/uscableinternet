@@ -23,6 +23,7 @@ class PageParser(HTMLParser):
         self.svg_depth = 0
         self.images_missing_alt = 0
         self.images = []
+        self.content_image_count = 0
         self.image_attribute_issues = []
         self.mojibake = []
         self.canonicals = []
@@ -51,16 +52,22 @@ class PageParser(HTMLParser):
             self.images.append(a.get("src", ""))
             if "alt" not in a:
                 self.images_missing_alt += 1
-            image_number = len(self.images)
             if not a.get("width") or not a.get("height"):
-                self.image_attribute_issues.append(f"image {image_number} is missing intrinsic width/height")
+                self.image_attribute_issues.append(f"image {len(self.images)} is missing intrinsic width/height")
             if (a.get("decoding") or "").lower() != "async":
-                self.image_attribute_issues.append(f"image {image_number} is missing decoding=async")
-            expected_loading = "eager" if image_number == 1 else "lazy"
-            if (a.get("loading") or "").lower() != expected_loading:
-                self.image_attribute_issues.append(f"image {image_number} should use loading={expected_loading}")
-            if image_number == 1 and (a.get("fetchpriority") or "").lower() != "high":
-                self.image_attribute_issues.append("first content image should use fetchpriority=high")
+                self.image_attribute_issues.append(f"image {len(self.images)} is missing decoding=async")
+            # Provider logos are small interface marks, not editorial/content images.
+            # They should be lazy-loaded and must not be treated as the page's LCP image.
+            is_provider_logo = "provider-logo" in (a.get("class") or "").lower().split()
+            if not is_provider_logo:
+                self.content_image_count += 1
+                image_number = self.content_image_count
+                is_lcp_image = image_number == 1 and (a.get("fetchpriority") or "").lower() == "high"
+                expected_loading = "eager" if is_lcp_image else "lazy"
+                if (a.get("loading") or "").lower() != expected_loading:
+                    self.image_attribute_issues.append(f"content image {image_number} should use loading={expected_loading}")
+                if (a.get("fetchpriority") or "").lower() == "high" and (a.get("loading") or "").lower() != "eager":
+                    self.image_attribute_issues.append(f"content image {image_number} with fetchpriority=high must use loading=eager")
         if tag == "h1":
             self.h1 += 1
         if tag == "main":

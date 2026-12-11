@@ -70,7 +70,7 @@ def prepare(path: Path) -> tuple[bool, int]:
             return ""
         return match.group(0)
     html = re.sub(r"<script\b([^>]*)>([\s\S]*?)</script>", strip_legacy_config, html, flags=re.IGNORECASE)
-    html = TRACKING_SRC.sub(r"\g<1>4", html)
+    html = TRACKING_SRC.sub(r"\g<1>5", html)
     html = APP_SRC.sub(r"\g<1>27", html)
     if re.search(r"</head>", html, re.IGNORECASE):
         html = re.sub(r"</head>", BOOTSTRAP + "\n</head>", html, count=1, flags=re.IGNORECASE)

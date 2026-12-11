@@ -34,6 +34,7 @@ jobs:
           node --check address-checker.js
           node --check speed-test.js
           node --check provider-ui.js
+          node --check availability-renderer.js
       - name: Enrich every provider listing with provider-specific descriptions
         run: python3 scripts/enrich-provider-descriptions.py
 

@@ -19,6 +19,8 @@ class PageParser(HTMLParser):
         self.og_urls = []
         self.og_images = []
         self.in_title = False
+        self.in_head = False
+        self.svg_depth = 0
         self.images_missing_alt = 0
         self.images = []
         self.image_attribute_issues = []
@@ -33,7 +35,11 @@ class PageParser(HTMLParser):
         self.legacy_affiliate_disclosure = False
     def handle_starttag(self, tag, attrs):
         a = dict(attrs)
-        if tag == "title":
+        if tag == "head":
+            self.in_head = True
+        if tag == "svg":
+            self.svg_depth += 1
+        if tag == "title" and self.in_head and self.svg_depth == 0:
             self.in_title = True
         if tag == "meta" and (a.get("name") or "").lower() == "description":
             self.description.append((a.get("content") or "").strip())
@@ -70,8 +76,12 @@ class PageParser(HTMLParser):
             if "sponsored" in (a.get("rel") or "").lower().split():
                 self.sponsored_links += 1
     def handle_endtag(self, tag):
-        if tag == "title":
+        if tag == "title" and self.in_title:
             self.in_title = False
+        if tag == "svg" and self.svg_depth:
+            self.svg_depth -= 1
+        if tag == "head":
+            self.in_head = False
     def handle_data(self, data):
         if self.in_title:
             self.title.append(data)

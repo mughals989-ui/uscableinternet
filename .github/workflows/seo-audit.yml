@@ -38,6 +38,8 @@ jobs:
         run: python3 scripts/provider-content-audit.py
       - name: Validate address checker behavior and provider destinations
         run: python3 scripts/address-checker-audit.py
+      - name: Test FCC provider aliases
+        run: node scripts/test-provider-aliases.js
 
       - name: Synchronize clean provider routes before audit and build
         run: python3 scripts/sync-provider-routes.py

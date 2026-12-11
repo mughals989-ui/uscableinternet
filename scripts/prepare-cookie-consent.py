@@ -5,6 +5,7 @@ import re
 
 ROOT = Path(".")
 TRACKING_SRC = re.compile(r'(/tracking\.js\?v=)\d+', re.IGNORECASE)
+APP_SRC = re.compile(r'(/app\.js\?v=)\d+', re.IGNORECASE)
 REGIONAL_CONSENT_CODES = (
     "AT", "BE", "BG", "HR", "CY", "CZ", "DK", "EE", "FI", "FR", "DE", "GR",
     "HU", "IS", "IE", "IT", "LV", "LI", "LT", "LU", "MT", "NL", "NO", "PL",
@@ -70,6 +71,7 @@ def prepare(path: Path) -> tuple[bool, int]:
         return match.group(0)
     html = re.sub(r"<script\b([^>]*)>([\s\S]*?)</script>", strip_legacy_config, html, flags=re.IGNORECASE)
     html = TRACKING_SRC.sub(r"\g<1>4", html)
+    html = APP_SRC.sub(r"\g<1>27", html)
     if re.search(r"</head>", html, re.IGNORECASE):
         html = re.sub(r"</head>", BOOTSTRAP + "\n</head>", html, count=1, flags=re.IGNORECASE)
     elif re.search(r"<body\b", html, re.IGNORECASE):

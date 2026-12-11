@@ -418,13 +418,13 @@ def main():
     address_js = ROOT / "address-checker.js"
     if address_js.exists() and 'streetInput.setAttribute("role", "combobox")' not in address_js.read_text(encoding="utf-8", errors="replace"):
         errors.append("address-checker.js: address autocomplete input must use the combobox role")
-    tracking_js = ROOT / "tracking.js"
-    if tracking_js.exists():
-        tracking_text = tracking_js.read_text(encoding="utf-8", errors="replace")
-        if 'credentials: "omit"' not in tracking_text or 'text/plain;charset=UTF-8' not in tracking_text:
-            errors.append("tracking.js: CRM beacon must use credential-free simple CORS requests")
-        if "navigator.sendBeacon" in tracking_text:
-            errors.append("tracking.js: avoid credentialed sendBeacon requests to the cross-origin CRM collector")
+    crm_js = ROOT / "crm-tracking.js"
+    if crm_js.exists():
+        crm_text = crm_js.read_text(encoding="utf-8", errors="replace")
+        if 'credentials: "omit"' not in crm_text or 'text/plain;charset=UTF-8' not in crm_text:
+            errors.append("crm-tracking.js: CRM beacon must use credential-free simple CORS requests")
+        if "navigator.sendBeacon" in crm_text:
+            errors.append("crm-tracking.js: avoid credentialed sendBeacon requests to the cross-origin CRM collector")
     address_js = ROOT / "address-checker.js"
     if address_js.exists():
         js = address_js.read_text(encoding="utf-8", errors="replace")

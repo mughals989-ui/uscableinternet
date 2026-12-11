@@ -35,6 +35,7 @@ jobs:
           node --check speed-test.js
           node --check provider-ui.js
           node --check availability-renderer.js
+          node --check crm-tracking.js
       - name: Enrich every provider listing with provider-specific descriptions
         run: python3 scripts/enrich-provider-descriptions.py
 

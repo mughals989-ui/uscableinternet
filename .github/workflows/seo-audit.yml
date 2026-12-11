@@ -28,6 +28,7 @@ jobs:
           node --check speed-test.js
           node --check provider-ui.js
           node --check availability-renderer.js
+          node --check crm-tracking.js
       - name: Validate audit script syntax
         run: python -m py_compile scripts/seo-audit.py scripts/enrich-provider-descriptions.py scripts/prepare-cookie-consent.py
       - name: Enrich every provider listing with provider-specific descriptions

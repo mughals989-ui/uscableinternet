@@ -287,13 +287,15 @@
     var zip=input.value.trim();
     if(!/^\d{5}$/.test(zip)){error.hidden=false;output.hidden=true;return;}
     error.hidden=true;output.hidden=false;
-    output.innerHTML='<h3>Local channel guidance for ZIP '+zip+'</h3><p>We link directly to official provider websites and do not currently participate in affiliate programs. Calls to 888-630-3881, including certain DIRECTV inquiries, may be handled by an authorized DIRECTV dealer, and compensation may be received for qualifying sales. <a href="/affiliate-disclosure">Affiliate disclosure</a></p><p><strong>Local channels to look for:</strong> ABC · CBS · NBC · FOX · The CW · PBS · Telemundo · Univision · UniMás · MyNetworkTV · MeTV and other digital subchannels.</p>';
+    output.innerHTML='<h3>Local channel guidance for ZIP '+zip+'</h3><p><strong>Local channels to look for:</strong> ABC · CBS · NBC · FOX · The CW · PBS · Telemundo · Univision · UniMás · MyNetworkTV · MeTV and other digital subchannels.</p>';
     output.scrollIntoView({behavior:'smooth',block:'nearest'});
   });
 })();
 </script>
 
 <script src="/app.js?v=16"></script>
+
+
 
 
 

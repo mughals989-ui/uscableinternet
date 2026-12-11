@@ -10,6 +10,14 @@ BOOTSTRAP = r"""<script id="uci-analytics-bootstrap">
   var id = "G-ZPV8JCZYVZ";
   window.dataLayer = window.dataLayer || [];
   window.gtag = window.gtag || function () { window.dataLayer.push(arguments); };
+  // Advanced Consent Mode: deny analytics storage in the EEA, UK and Switzerland.
+  // Google applies this regional default to matching visitors, then uses the
+  // global default below for visitors in all other regions.
+  window.gtag("consent", "default", {
+    analytics_storage: "denied", ad_storage: "denied",
+    ad_user_data: "denied", ad_personalization: "denied",
+    region: ["AT","BE","BG","HR","CY","CZ","DK","EE","FI","FR","DE","GR","HU","IS","IE","IT","LV","LI","LT","LU","MT","NL","NO","PL","PT","RO","SK","SI","ES","SE","GB","CH"]
+  });
   window.gtag("consent", "default", {
     analytics_storage: "granted", ad_storage: "denied",
     ad_user_data: "denied", ad_personalization: "denied"

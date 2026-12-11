@@ -32,6 +32,12 @@ checker = read_required("address-checker.js")
 crm = read_required("crm-tracking.js")
 collector = read_required("cloudflare/uscableinternet-collector/collector.js")
 
+CRM_EVENT_TYPES = {
+    "address_check_home_submit", "address_check_submit", "address_check_results",
+    "address_check_error", "provider_click", "phone_click", "email_click",
+    "address_checker_click",
+}
+
 bootstrap_match = re.search(r'BOOTSTRAP\s*=\s*r?"""([\s\S]*?)"""', consent)
 if not bootstrap_match:
     fail("could not locate the generated analytics bootstrap")
@@ -58,6 +64,7 @@ required_tracking_events = {
     "address_check_start": 'send("address_check_start"',
     "provider_click": 'send("provider_click"',
     "phone_click": 'send("phone_click"',
+    "email_click": 'send("email_click"',
 }
 for event, marker in required_tracking_events.items():
     if marker not in tracking:
@@ -95,6 +102,12 @@ if 'u.pathname==="/status"' not in collector or "RESTRICTED" not in collector:
     fail("collector status endpoint or restricted-country list is missing")
 if 'cache-control":"no-store' not in collector:
     fail("collector responses must not be cached")
+
+for event in CRM_EVENT_TYPES:
+    if f'"{event}"' not in crm:
+        fail(f"CRM browser beacon is missing {event}")
+    if f'"{event}"' not in collector:
+        fail(f"Cloudflare collector does not accept {event}")
 
 html_files = [
     path for path in ROOT.rglob("*.html")

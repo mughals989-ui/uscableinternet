@@ -16,9 +16,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: "3.12"
       - name: Validate page-aware JavaScript modules
@@ -29,6 +29,7 @@ jobs:
           node --check provider-ui.js
           node --check availability-renderer.js
           node --check crm-tracking.js
+          node --check --input-type=module < cloudflare/uscableinternet-collector/collector.js
       - name: Validate audit script syntax
         run: python -m py_compile scripts/seo-audit.py scripts/enrich-provider-descriptions.py scripts/prepare-cookie-consent.py scripts/analytics-audit.py
       - name: Enrich every provider listing with provider-specific descriptions
@@ -60,7 +61,7 @@ jobs:
           destination: ./_site
       - name: Save audit report
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: seo-audit-report
           path: seo-audit-report.txt

@@ -202,6 +202,10 @@ function setupAddressAutocomplete() {
   streetInput.setAttribute("aria-expanded", "false");
   streetInput.addEventListener("input", function() {
     if (timer) clearTimeout(timer);
+    // Editing a new address invalidates any older lookup and hides stale results.
+    lookupSequence++;
+    var previousResults = $("res");
+    if (previousResults) previousResults.hidden = true;
     // Never let keyboard selection use suggestions for the previous query.
     current = [];
     activeIndex = -1;
@@ -347,6 +351,7 @@ function normalizeProviderName(value) {
 var PROVIDER_LINKS = [
   {aliases:["spectrum","charter communications","charter communications inc"],url:"https://www.spectrum.com/internet"},
   {aliases:["verizon","verizon fios","verizon communications"],url:"https://www.verizon.com/home/internet/"},
+  {aliases:["at and t mobility","att mobility","at t mobility","att mobility llc"],url:"https://www.att.com/internet/internet-air/"},
   {aliases:["at and t","att","at t","att internet"],url:"https://www.att.com/internet/"},
   {aliases:["t mobile","t mobile usa"],url:"https://www.t-mobile.com/home-internet/plans"},
   {aliases:["xfinity","comcast","comcast cable communications"],url:"https://www.xfinity.com/learn/internet-service"},
@@ -359,7 +364,6 @@ var PROVIDER_LINKS = [
   {aliases:["viasat","viasat inc"],url:"https://www.viasat.com/isg/availability/"},
   {aliases:["skywire","skywire networks"],url:"https://skywirenetworks.com/residential-internet"},
   {aliases:["starry","starry internet"],url:"https://starry.com/"},
-  {aliases:["mint internet","mint mobile"],url:"https://www.mintmobile.com/5g-home-internet/"},
   {aliases:["astound","astound broadband","rcn","wave broadband","grande communications"],url:"https://www.astound.com/"},
   {aliases:["windstream","windstream communications","kinetic"],url:"https://www.windstream.com/"},
   {aliases:["brightspeed","brightspeed llc"],url:"https://www.brightspeed.com/"}
@@ -378,11 +382,6 @@ function providerDirectoryMatch(name) {
     }
   }
   return null;
-}
-
-function providerWebsite(name) {
-  var match = providerDirectoryMatch(name);
-  return match ? match.url : "";
 }
 
 function showArea(info, location, label, requestId) {
@@ -446,7 +445,7 @@ function showArea(info, location, label, requestId) {
           speed:speed,
           download:Number.isFinite(down) ? down : -1,
           // Use the explicit directory first, then the existing verified official-site map.
-          url:match ? match.url : providerWebsite(name),
+          url:match ? match.url : "",
           category:"Internet service provider"
         };
       }).filter(function(p){ return p.name !== "Provider"; });

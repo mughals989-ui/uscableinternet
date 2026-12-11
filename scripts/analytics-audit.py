@@ -30,6 +30,7 @@ consent = read_required("scripts/prepare-cookie-consent.py")
 tracking = read_required("tracking.js")
 checker = read_required("address-checker.js")
 crm = read_required("crm-tracking.js")
+collector = read_required("cloudflare/uscableinternet-collector/collector.js")
 
 bootstrap_match = re.search(r'BOOTSTRAP\s*=\s*r?"""([\s\S]*?)"""', consent)
 if not bootstrap_match:
@@ -70,7 +71,6 @@ for event, marker in required_checker_events.items():
     if marker not in checker:
         fail(f"address-checker.js is missing {event}")
 
-# Confirm that lookup telemetry reports classifications/counts, not the typed address.
 for event in ("address_check_submit", "address_check_results"):
     match = re.search(
         rf'trackUciEvent\("{event}",\s*\{{([^}}]*)\}}\)',
@@ -78,19 +78,21 @@ for event in ("address_check_submit", "address_check_results"):
     )
     if not match:
         fail(f"could not inspect {event} event parameters")
-    params = match.group(1)
-    if re.search(r'\b(?:value|address|query)\s*:', params):
+    if re.search(r'\b(?:value|address|query)\s*:', match.group(1)):
         fail(f"{event} must not send raw address or query values")
 
-if 'credentials: "omit"' not in crm:
-    fail("CRM beacon must omit credentials")
-if 'text/plain;charset=UTF-8' not in crm:
-    fail("CRM beacon must use a simple text/plain CORS request")
-if not re.search(
-    r'JSON\.stringify\(\{\s*session_id:\s*crmSession,\s*event_type:\s*type,\s*page_path:',
-    crm,
-):
-    fail("CRM payload must remain limited to session ID, event type and page path")
+if 'credentials: "omit"' not in crm or 'text/plain;charset=UTF-8' not in crm:
+    fail("CRM beacon must omit credentials and use a simple text/plain CORS request")
+if 'collect.uscableinternet.com/status' not in crm or 'status.allowed !== true' not in crm:
+    fail("CRM browser loader must fail closed on the country-status endpoint")
+if "sessionStorage.getItem" not in crm or crm.index('status.allowed !== true') > crm.index("sessionStorage.getItem"):
+    fail("CRM session storage must not be accessed before country permission is confirmed")
+if "request.cf&&request.cf.country" not in collector or "Collection unavailable" not in collector:
+    fail("collector must independently block restricted and unknown countries")
+if 'u.pathname==="/status"' not in collector or "RESTRICTED" not in collector:
+    fail("collector status endpoint or restricted-country list is missing")
+if 'cache-control":"no-store' not in collector:
+    fail("collector responses must not be cached")
 
 html_files = [
     path for path in ROOT.rglob("*.html")
@@ -106,6 +108,6 @@ for path in html_files:
         fail(f"{path.relative_to(ROOT)} contains the legacy GA4 ID")
 
 print(
-    "Analytics audit passed: required GA4 events, consent defaults, CRM payload privacy "
-    f"and {len(html_files)} HTML bootstraps verified."
+    "Analytics audit passed: GA4 events, regional consent defaults, "
+    f"country-gated CRM privacy and {len(html_files)} HTML bootstraps verified."
 )

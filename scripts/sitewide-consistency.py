@@ -108,15 +108,24 @@ def ensure_social_metadata(html, page):
 
 
 def normalize_body_disclosures(html, page):
-    """Replace every secondary affiliate/compensation paragraph with the approved wording."""
+    """Standardize secondary disclosure copy and keep only one body paragraph per page."""
     if page.name == "affiliate-disclosure.html":
         return html
 
+    disclosure_seen = False
+
     def replace_disclosure(match):
+        nonlocal disclosure_seen
         opening, inner = match.group(1), match.group(2)
         visible = re.sub(r"<[^>]+>", " ", inner)
         if not re.search(r"affiliate|commission|compensation|authorized dealer|sales partner", visible, re.I):
             return match.group(0)
+        # The sitewide banner already carries the full disclosure. Keep at most
+        # one contextual body disclosure; repeated copies add clutter without
+        # adding information and can appear several times on state guides.
+        if disclosure_seen:
+            return ""
+        disclosure_seen = True
         link = re.search(
             r'<a\b(?=[^>]*href=["\']/affiliate-disclosure(?:[?#][^"\']*)?["\'])[^>]*>[\s\S]*?</a>',
             inner, flags=re.I

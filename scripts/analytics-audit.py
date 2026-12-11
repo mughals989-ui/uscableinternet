@@ -32,7 +32,7 @@ checker = read_required("address-checker.js")
 crm = read_required("crm-tracking.js")
 collector = read_required("cloudflare/uscableinternet-collector/collector.js")
 
-bootstrap_match = re.search(r'BOOTSTRAP\\s*=\\s*r?"""([\\s\\S]*?)"""', consent)
+bootstrap_match = re.search(r'BOOTSTRAP\s*=\s*r?"""([\s\S]*?)"""', consent)
 if not bootstrap_match:
     fail("could not locate the generated analytics bootstrap")
 bootstrap = bootstrap_match.group(1)
@@ -43,7 +43,7 @@ if LEGACY_MEASUREMENT_ID in bootstrap:
     fail("legacy GA4 measurement ID must not be restored")
 
 regional_default = re.search(
-    r'analytics_storage:\\s*"denied"[\\s\\S]*?region:\\s*\\[([^\\]]+)\\]',
+    r'analytics_storage:\s*"denied"[\s\S]*?region:\s*\[([^\]]+)\]',
     bootstrap,
 )
 if not regional_default:
@@ -51,7 +51,7 @@ if not regional_default:
 actual_regions = set(re.findall(r'"([A-Z]{2})"', regional_default.group(1)))
 if not EXPECTED_REGIONS.issubset(actual_regions):
     fail(f"regional consent list is incomplete: {sorted(EXPECTED_REGIONS - actual_regions)}")
-if not re.search(r'analytics_storage:\\s*"granted"', bootstrap):
+if not re.search(r'analytics_storage:\s*"granted"', bootstrap):
     fail("global analytics_storage granted default is missing")
 
 required_tracking_events = {
@@ -73,12 +73,12 @@ for event, marker in required_checker_events.items():
 
 for event in ("address_check_submit", "address_check_results"):
     match = re.search(
-        rf'trackUciEvent\\("{event}",\\s*\\{{([^}}]*)\\}}\\)',
+        rf'trackUciEvent\("{event}",\s*\{{([^}}]*)\}}\)',
         checker,
     )
     if not match:
         fail(f"could not inspect {event} event parameters")
-    if re.search(r'\\b(?:value|address|query)\\s*:', match.group(1)):
+    if re.search(r'\b(?:value|address|query)\s*:', match.group(1)):
         fail(f"{event} must not send raw address or query values")
 
 if 'credentials: "omit"' not in crm or 'text/plain;charset=UTF-8' not in crm:

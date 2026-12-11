@@ -5,6 +5,13 @@ import re
 
 ROOT = Path(".")
 TRACKING_SRC = re.compile(r'(/tracking\.js\?v=)\d+', re.IGNORECASE)
+REGIONAL_CONSENT_CODES = (
+    "AT", "BE", "BG", "HR", "CY", "CZ", "DK", "EE", "FI", "FR", "DE", "GR",
+    "HU", "IS", "IE", "IT", "LV", "LI", "LT", "LU", "MT", "NL", "NO", "PL",
+    "PT", "RO", "SK", "SI", "ES", "SE", "GB", "CH",
+)
+REGIONAL_CONSENT_MARKER = "region: [" + ",".join(f'"{code}"' for code in REGIONAL_CONSENT_CODES) + "]"
+
 BOOTSTRAP = r"""<script id="uci-analytics-bootstrap">
 (function () {
   var id = "G-ZPV8JCZYVZ";
@@ -101,6 +108,8 @@ for file in ROOT.rglob("*.html"):
         failures.append(f"{file}: expected exactly one analytics bootstrap")
     if "cookie-consent.js" in html or "uci-cookie-banner" in html:
         failures.append(f"{file}: cookie banner code must not be present")
+    if REGIONAL_CONSENT_MARKER not in html or 'analytics_storage: "granted"' not in html:
+        failures.append(f"{file}: missing EEA/UK/CH regional consent defaults or global default")
 if failures:
     raise SystemExit("\n".join(failures))
 print(f"Analytics preparation passed: {pages} HTML pages checked, {changed} updated, {removed} legacy GA4 blocks removed.")

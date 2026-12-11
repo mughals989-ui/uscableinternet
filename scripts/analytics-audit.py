@@ -83,7 +83,7 @@ for event in ("address_check_submit", "address_check_results"):
 
 if 'credentials: "omit"' not in crm or 'text/plain;charset=UTF-8' not in crm:
     fail("CRM beacon must omit credentials and use a simple text/plain CORS request")
-if '"/status"' not in crm or 'status.allowed !== true' not in crm:
+if 'collect.uscableinternet.com/status' not in crm or 'status.allowed !== true' not in crm:
     fail("CRM browser loader must fail closed on the country-status endpoint")
 if "sessionStorage.getItem" not in crm or crm.index('status.allowed !== true') > crm.index("sessionStorage.getItem"):
     fail("CRM session storage must not be accessed before country permission is confirmed")

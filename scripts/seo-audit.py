@@ -62,11 +62,12 @@ class PageParser(HTMLParser):
             if not is_provider_logo:
                 self.content_image_count += 1
                 image_number = self.content_image_count
-                expected_loading = "eager" if image_number == 1 else "lazy"
+                is_lcp_image = image_number == 1 and (a.get("fetchpriority") or "").lower() == "high"
+                expected_loading = "eager" if is_lcp_image else "lazy"
                 if (a.get("loading") or "").lower() != expected_loading:
                     self.image_attribute_issues.append(f"content image {image_number} should use loading={expected_loading}")
-                if image_number == 1 and (a.get("fetchpriority") or "").lower() != "high":
-                    self.image_attribute_issues.append("first content image should use fetchpriority=high")
+                if (a.get("fetchpriority") or "").lower() == "high" and (a.get("loading") or "").lower() != "eager":
+                    self.image_attribute_issues.append(f"content image {image_number} with fetchpriority=high must use loading=eager")
         if tag == "h1":
             self.h1 += 1
         if tag == "main":

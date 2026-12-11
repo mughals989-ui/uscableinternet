@@ -16,6 +16,52 @@ FOOTER = shared_footer()
 TRACKING = '<script defer src="/tracking.js?v=1"></script>'
 NAVIGATION = '<script defer src="/navigation.js?v=1"></script>'
 ACCESSIBILITY_STYLESHEET = '<link rel="stylesheet" href="/accessibility.css?v=1">'
+STREAMING_PAGE_NAMES = {
+    "apple-tv.html", "best-streaming-services-for-sports.html",
+    "best-streaming-services.html", "cheapest-streaming-services.html",
+    "disney-plus.html", "hbo-max-vs-paramount-plus.html", "hbo-max.html",
+    "how-much-does-streaming-cost.html", "hulu-vs-peacock.html", "hulu.html",
+    "netflix-vs-hbo-max.html", "netflix-vs-prime-video.html", "netflix.html",
+    "paramount-plus.html", "peacock.html", "prime-video.html",
+    "streaming-services-with-live-tv.html", "streaming-tv-vs-cable-tv.html",
+    "streaming.html",
+}
+
+def is_streaming_page(page):
+    return page.name in STREAMING_PAGE_NAMES
+
+
+def personalize_state_boilerplate(html, page):
+    """Localize repeated state-guide advice without adding unverified coverage claims."""
+    if page.parent != ROOT or not page.name.startswith("internet-providers-"):
+        return html
+    state = page.stem.removeprefix("internet-providers-").replace("-", " ").title()
+
+    # Keep the official FCC link while making the caveat specific to this state.
+    html = re.sub(
+        r"(The\s+(?:<a\b[^>]*>FCC National Broadband Map</a>|FCC National Broadband Map))"
+        r"\s+is useful for researching reported coverage, but it is not an order confirmation\.",
+        lambda match: match.group(1) + f" is a research reference for {state}, not an order confirmation; verify exact-address service directly with each provider.",
+        html,
+        flags=re.I,
+    )
+    html = html.replace(
+        "Compare internet options in neighboring states to see how provider choices and connection types differ by location.",
+        f"Compare nearby state guides to see how internet options differ around {state}.",
+    )
+    html = html.replace(
+        "The best option depends on the networks reaching the property. Compare any available wired service first, then check fixed wireless and satellite where cable or fiber is unavailable.",
+        f"For rural homes in {state}, compare any wired service that reaches the property first, then check fixed wireless and satellite options.",
+    )
+    html = html.replace(
+        "Compare the promotional price with the regular rate after the offer ends. Include equipment, installation, taxes, fees, required bundles or AutoPay, data limits and contract terms. Confirm the final quote directly with the provider because offers can change by address and order date.",
+        f"When comparing internet plans in {state}, check the regular rate after any promotion, plus equipment, installation, taxes, fees, required bundles or AutoPay, data limits and contract terms. Confirm the final quote directly with the provider because offers can change by address and order date.",
+    )
+    html = html.replace(
+        "Provider offers, speeds and eligibility vary by address. Confirm current terms directly with each provider.",
+        f"In {state}, provider offers, speeds and eligibility can vary by address. Confirm current terms directly with each provider.",
+    )
+    return html
 
 def set_one(html, pattern, replacement):
     matches = list(re.finditer(pattern, html, flags=re.I))
@@ -108,15 +154,24 @@ def ensure_social_metadata(html, page):
 
 
 def normalize_body_disclosures(html, page):
-    """Replace every secondary affiliate/compensation paragraph with the approved wording."""
+    """Standardize secondary disclosure copy and keep only one body paragraph per page."""
     if page.name == "affiliate-disclosure.html":
         return html
 
+    disclosure_seen = False
+
     def replace_disclosure(match):
+        nonlocal disclosure_seen
         opening, inner = match.group(1), match.group(2)
         visible = re.sub(r"<[^>]+>", " ", inner)
         if not re.search(r"affiliate|commission|compensation|authorized dealer|sales partner", visible, re.I):
             return match.group(0)
+        # The sitewide banner already carries the full disclosure. Keep at most
+        # one contextual body disclosure; repeated copies add clutter without
+        # adding information and can appear several times on state guides.
+        if disclosure_seen:
+            return ""
+        disclosure_seen = True
         link = re.search(
             r'<a\b(?=[^>]*href=["\']/affiliate-disclosure(?:[?#][^"\']*)?["\'])[^>]*>[\s\S]*?</a>',
             inner, flags=re.I
@@ -140,20 +195,27 @@ def main():
             "", original, flags=re.I
         )
         updated = re.sub(r'<meta\b[^>]*(?:skimlinks|skimresources)[^>]*>', "", updated, flags=re.I)
-        updated, has_banner = set_one(
-            updated,
-            r'<div\b(?=[^>]*\bclass\s*=\s*["\'][^"\']*\bdisc\b[^"\']*["\'])[^>]*>[\s\S]*?</div>',
-            BANNER
-        )
-        if not has_banner:
-            body = re.search(r"<body\b[^>]*>", updated, flags=re.I)
-            if not body:
-                errors.append(f"{path.relative_to(ROOT)}: missing body for disclosure banner")
-                continue
-            updated = updated[:body.end()] + "\n" + BANNER + updated[body.end():]
+        streaming_page = is_streaming_page(path)
+        # Streaming guides use their own accurate editorial disclaimer and
+        # service-specific footer links; preserve those instead of applying
+        # the cable/DIRECTV disclosure template to unrelated content.
+        if not streaming_page:
+            updated, has_banner = set_one(
+                updated,
+                r'<div\b(?=[^>]*\bclass\s*=\s*["\'][^"\']*\bdisc\b[^"\']*["\'])[^>]*>[\s\S]*?</div>',
+                BANNER
+            )
+            if not has_banner:
+                body = re.search(r"<body\b[^>]*>", updated, flags=re.I)
+                if not body:
+                    errors.append(f"{path.relative_to(ROOT)}: missing body for disclosure banner")
+                    continue
+                updated = updated[:body.end()] + "\n" + BANNER + updated[body.end():]
         # Complete missing social preview tags using this page's title, description, and canonical.
         updated = ensure_social_metadata(updated, path)
-        updated = normalize_body_disclosures(updated, path)
+        if not streaming_page:
+            updated = normalize_body_disclosures(updated, path)
+        updated = personalize_state_boilerplate(updated, path)
         if not re.search(r'<link\b[^>]*href=["\']/accessibility\.css(?:\?[^"\']*)?["\']', updated, re.I):
             head_end = re.search(r"</head\s*>", updated, flags=re.I)
             if not head_end:
@@ -169,13 +231,14 @@ def main():
             banner_end = updated.find("</div>", body.end())
             insertion = banner_end + 6 if banner_end >= 0 else body.end()
             updated = updated[:insertion] + "\n" + HEADER + updated[insertion:]
-        updated, has_footer = set_one(updated, r"<footer\b[^>]*>[\s\S]*?</footer>", FOOTER)
-        if not has_footer:
-            body_end = re.search(r"</body\s*>", updated, flags=re.I)
-            if not body_end:
-                errors.append(f"{path.relative_to(ROOT)}: missing body close for shared footer")
-                continue
-            updated = updated[:body_end.start()] + FOOTER + "\n" + updated[body_end.start():]
+        if not streaming_page:
+            updated, has_footer = set_one(updated, r"<footer\b[^>]*>[\s\S]*?</footer>", FOOTER)
+            if not has_footer:
+                body_end = re.search(r"</body\s*>", updated, flags=re.I)
+                if not body_end:
+                    errors.append(f"{path.relative_to(ROOT)}: missing body close for shared footer")
+                    continue
+                updated = updated[:body_end.start()] + FOOTER + "\n" + updated[body_end.start():]
         updated = re.sub(r'<script\b[^>]*src=["\']/tracking\.js(?:\?[^"\']*)?["\'][^>]*>\s*</script\s*>', "", updated, flags=re.I)
         updated = re.sub(r'<script\b[^>]*src=["\']/navigation\.js(?:\?[^"\']*)?["\'][^>]*>\s*</script\s*>', "", updated, flags=re.I)
         body_end = re.search(r"</body\s*>", updated, flags=re.I)

@@ -271,7 +271,7 @@ function loadAvailabilityRenderer() {
   if (window.__uciAvailabilityRendererPromise) return window.__uciAvailabilityRendererPromise;
   window.__uciAvailabilityRendererPromise = new Promise(function(resolve, reject) {
     var script = document.createElement("script");
-    script.src = "/availability-renderer.js?v=1";
+    script.src = "/availability-renderer.js?v=2";
     script.async = true;
     script.onload = resolve;
     script.onerror = function() {

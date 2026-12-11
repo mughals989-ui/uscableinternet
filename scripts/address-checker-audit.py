@@ -20,6 +20,7 @@ def read(path: str) -> str:
 
 source = read("address-checker.js")
 renderer = read("availability-renderer.js")
+check_page = read("check-address.html")
 
 start = source.find('streetInput.addEventListener("input", function() {')
 end = source.find('streetInput.addEventListener("keydown"', start)
@@ -47,6 +48,10 @@ if "mint mobile" in source.lower():
     fail("unverified Mint Mobile home-internet fallback must not be offered")
 if "Speed not reported" not in source or "area-level reported coverage" not in source:
     fail("unknown speed and area-level coverage disclosures must be preserved")
+if '/address-checker.js?v=2' not in check_page:
+    fail("check-address page must cache-bust the updated address checker")
+if '/availability-renderer.js?v=2' not in source:
+    fail("address checker must cache-bust the updated results renderer")
 if "DIRECTV" not in renderer or "DISH" not in renderer:
     fail("DIRECTV and DISH TV options must remain in the address-results renderer")
 

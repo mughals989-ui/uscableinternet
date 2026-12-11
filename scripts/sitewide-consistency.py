@@ -30,6 +30,39 @@ STREAMING_PAGE_NAMES = {
 def is_streaming_page(page):
     return page.name in STREAMING_PAGE_NAMES
 
+
+def personalize_state_boilerplate(html, page):
+    """Localize repeated state-guide advice without adding unverified coverage claims."""
+    if page.parent != Path(".") or not page.name.startswith("internet-providers-"):
+        return html
+    state = page.stem.removeprefix("internet-providers-").replace("-", " ").title()
+
+    # Keep the official FCC link while making the caveat specific to this state.
+    html = re.sub(
+        r"(The\\s+(?:<a\\b[^>]*>FCC National Broadband Map</a>|FCC National Broadband Map))"
+        r"\\s+is useful for researching reported coverage, but it is not an order confirmation\\.",
+        lambda match: match.group(1) + f" is a research reference for {state}, not an order confirmation; verify exact-address service directly with each provider.",
+        html,
+        flags=re.I,
+    )
+    html = html.replace(
+        "Compare internet options in neighboring states to see how provider choices and connection types differ by location.",
+        f"Compare nearby state guides to see how internet options differ around {state}.",
+    )
+    html = html.replace(
+        "The best option depends on the networks reaching the property. Compare any available wired service first, then check fixed wireless and satellite where cable or fiber is unavailable.",
+        f"For rural homes in {state}, compare any wired service that reaches the property first, then check fixed wireless and satellite options.",
+    )
+    html = html.replace(
+        "Compare the promotional price with the regular rate after the offer ends. Include equipment, installation, taxes, fees, required bundles or AutoPay, data limits and contract terms. Confirm the final quote directly with the provider because offers can change by address and order date.",
+        f"When comparing internet plans in {state}, check the regular rate after any promotion, plus equipment, installation, taxes, fees, required bundles or AutoPay, data limits and contract terms. Confirm the final quote directly with the provider because offers can change by address and order date.",
+    )
+    html = html.replace(
+        "Provider offers, speeds and eligibility vary by address. Confirm current terms directly with each provider.",
+        f"In {state}, provider offers, speeds and eligibility can vary by address. Confirm current terms directly with each provider.",
+    )
+    return html
+
 def set_one(html, pattern, replacement):
     matches = list(re.finditer(pattern, html, flags=re.I))
     if not matches:
@@ -182,6 +215,7 @@ def main():
         updated = ensure_social_metadata(updated, path)
         if not streaming_page:
             updated = normalize_body_disclosures(updated, path)
+        updated = personalize_state_boilerplate(updated, path)
         if not re.search(r'<link\b[^>]*href=["\']/accessibility\.css(?:\?[^"\']*)?["\']', updated, re.I):
             head_end = re.search(r"</head\s*>", updated, flags=re.I)
             if not head_end:

@@ -16,6 +16,19 @@ FOOTER = shared_footer()
 TRACKING = '<script defer src="/tracking.js?v=1"></script>'
 NAVIGATION = '<script defer src="/navigation.js?v=1"></script>'
 ACCESSIBILITY_STYLESHEET = '<link rel="stylesheet" href="/accessibility.css?v=1">'
+STREAMING_PAGE_NAMES = {
+    "apple-tv.html", "best-streaming-services-for-sports.html",
+    "best-streaming-services.html", "cheapest-streaming-services.html",
+    "disney-plus.html", "hbo-max-vs-paramount-plus.html", "hbo-max.html",
+    "how-much-does-streaming-cost.html", "hulu-vs-peacock.html", "hulu.html",
+    "netflix-vs-hbo-max.html", "netflix-vs-prime-video.html", "netflix.html",
+    "paramount-plus.html", "peacock.html", "prime-video.html",
+    "streaming-services-with-live-tv.html", "streaming-tv-vs-cable-tv.html",
+    "streaming.html",
+}
+
+def is_streaming_page(page):
+    return page.name in STREAMING_PAGE_NAMES
 
 def set_one(html, pattern, replacement):
     matches = list(re.finditer(pattern, html, flags=re.I))
@@ -149,20 +162,26 @@ def main():
             "", original, flags=re.I
         )
         updated = re.sub(r'<meta\b[^>]*(?:skimlinks|skimresources)[^>]*>', "", updated, flags=re.I)
-        updated, has_banner = set_one(
-            updated,
-            r'<div\b(?=[^>]*\bclass\s*=\s*["\'][^"\']*\bdisc\b[^"\']*["\'])[^>]*>[\s\S]*?</div>',
-            BANNER
-        )
-        if not has_banner:
-            body = re.search(r"<body\b[^>]*>", updated, flags=re.I)
-            if not body:
-                errors.append(f"{path.relative_to(ROOT)}: missing body for disclosure banner")
-                continue
-            updated = updated[:body.end()] + "\n" + BANNER + updated[body.end():]
+        streaming_page = is_streaming_page(path)
+        # Streaming guides use their own accurate editorial disclaimer and
+        # service-specific footer links; preserve those instead of applying
+        # the cable/DIRECTV disclosure template to unrelated content.
+        if not streaming_page:
+            updated, has_banner = set_one(
+                updated,
+                r'<div\b(?=[^>]*\bclass\s*=\s*["\'][^"\']*\bdisc\b[^"\']*["\'])[^>]*>[\s\S]*?</div>',
+                BANNER
+            )
+            if not has_banner:
+                body = re.search(r"<body\b[^>]*>", updated, flags=re.I)
+                if not body:
+                    errors.append(f"{path.relative_to(ROOT)}: missing body for disclosure banner")
+                    continue
+                updated = updated[:body.end()] + "\n" + BANNER + updated[body.end():]
         # Complete missing social preview tags using this page's title, description, and canonical.
         updated = ensure_social_metadata(updated, path)
-        updated = normalize_body_disclosures(updated, path)
+        if not streaming_page:
+            updated = normalize_body_disclosures(updated, path)
         if not re.search(r'<link\b[^>]*href=["\']/accessibility\.css(?:\?[^"\']*)?["\']', updated, re.I):
             head_end = re.search(r"</head\s*>", updated, flags=re.I)
             if not head_end:
@@ -178,13 +197,14 @@ def main():
             banner_end = updated.find("</div>", body.end())
             insertion = banner_end + 6 if banner_end >= 0 else body.end()
             updated = updated[:insertion] + "\n" + HEADER + updated[insertion:]
-        updated, has_footer = set_one(updated, r"<footer\b[^>]*>[\s\S]*?</footer>", FOOTER)
-        if not has_footer:
-            body_end = re.search(r"</body\s*>", updated, flags=re.I)
-            if not body_end:
-                errors.append(f"{path.relative_to(ROOT)}: missing body close for shared footer")
-                continue
-            updated = updated[:body_end.start()] + FOOTER + "\n" + updated[body_end.start():]
+        if not streaming_page:
+            updated, has_footer = set_one(updated, r"<footer\b[^>]*>[\s\S]*?</footer>", FOOTER)
+            if not has_footer:
+                body_end = re.search(r"</body\s*>", updated, flags=re.I)
+                if not body_end:
+                    errors.append(f"{path.relative_to(ROOT)}: missing body close for shared footer")
+                    continue
+                updated = updated[:body_end.start()] + FOOTER + "\n" + updated[body_end.start():]
         updated = re.sub(r'<script\b[^>]*src=["\']/tracking\.js(?:\?[^"\']*)?["\'][^>]*>\s*</script\s*>', "", updated, flags=re.I)
         updated = re.sub(r'<script\b[^>]*src=["\']/navigation\.js(?:\?[^"\']*)?["\'][^>]*>\s*</script\s*>', "", updated, flags=re.I)
         body_end = re.search(r"</body\s*>", updated, flags=re.I)

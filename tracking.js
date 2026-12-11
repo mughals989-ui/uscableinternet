@@ -82,7 +82,7 @@
     // Share this delegated listener with the CRM beacon instead of parsing every
     // click a second time in a separate document-level listener.
     if (crmType && typeof window.uciCrmEvent === "function") {
-      window.uciCrmEvent(crmType);
+      queueCrmEvent(crmType);
     }
   });
 
@@ -112,7 +112,7 @@
       lookup_type: zip ? "zip_code" : "full_address",
       form_id: form.id
     });
-    if (typeof window.uciCrmEvent === "function") window.uciCrmEvent("address_check_home_submit");
+    if (typeof window.uciCrmEvent === "function") queueCrmEvent("address_check_home_submit");
     try {
       sessionStorage.setItem("uci_pending_address_lookup", value);
       window.location.assign("/check-address");
@@ -125,47 +125,41 @@
     }
   });
 
-  // First-party CRM visitor beacon. Starts only when analytics consent is granted.
-  function startCrmBeacon() {
-    if (window.uciAnalyticsGranted !== true || window.uciCrmBeaconStarted) return;
-    window.uciCrmBeaconStarted = true;
-    try {
-      var crmSession = sessionStorage.getItem("uci_crm_session");
-      if (!crmSession) {
-        crmSession = (window.crypto && window.crypto.randomUUID)
-          ? window.crypto.randomUUID()
-          : "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, function (c) {
-              var r = Math.random() * 16 | 0;
-              return (c === "x" ? r : (r & 3 | 8)).toString(16);
-            });
-        sessionStorage.setItem("uci_crm_session", crmSession);
-      }
-      function crmBeacon(type) {
-        if (window.uciAnalyticsGranted !== true) return;
-        var payload = JSON.stringify({ session_id: crmSession, event_type: type, page_path: window.location.pathname.slice(0, 180) });
-        fetch("https://collect.uscableinternet.com/event", {
-          method: "POST",
-          mode: "cors",
-          credentials: "omit",
-          keepalive: true,
-          headers: { "content-type": "text/plain;charset=UTF-8" },
-          body: payload
-        }).catch(function () {});
-      }
-      window.uciCrmEvent = function (type) {
-        var allowed = [
-          "address_check_home_submit", "address_check_submit", "address_check_results", "address_check_error",
-          "provider_click", "phone_click", "email_click", "address_checker_click"
-        ];
-        if (allowed.indexOf(type) !== -1) crmBeacon(type);
-      };
-      crmBeacon("page_view");
-      window.setInterval(function () { crmBeacon("heartbeat"); }, 60000);
-      document.addEventListener("visibilitychange", function () { if (!document.hidden) crmBeacon("heartbeat"); });
-
-    } catch (error) {}
+  // CRM tracking is non-critical to the page's first interaction. Load it
+  // after the page load/idle period, while queueing events that happen first.
+  window.uciCrmQueue = window.uciCrmQueue || [];
+  function queueCrmEvent(type) {
+    if (typeof window.uciCrmEvent === "function") {
+      window.uciCrmEvent(type);
+      return;
+    }
+    if (window.uciCrmQueue.length < 40) window.uciCrmQueue.push(type);
   }
-  startCrmBeacon();
-  window.addEventListener("uci:analytics-consent-changed", startCrmBeacon);
+  window.addEventListener("uci:analytics-consent-changed", function () {
+    if (window.uciAnalyticsGranted === true) scheduleCrmTracking();
+  });
+
+  var crmLoadScheduled = false;
+  function loadCrmTracking() {
+    if (window.__uciCrmLoaderStarted) return;
+    window.__uciCrmLoaderStarted = true;
+    var script = document.createElement("script");
+    script.src = "/crm-tracking.js?v=1";
+    script.async = true;
+    script.onerror = function () { window.__uciCrmLoaderStarted = false; };
+    document.head.appendChild(script);
+  }
+  function scheduleCrmTracking() {
+    if (crmLoadScheduled || window.__uciCrmLoaderStarted) return;
+    crmLoadScheduled = true;
+    if (typeof window.requestIdleCallback === "function") {
+      window.requestIdleCallback(loadCrmTracking, { timeout: 1800 });
+    } else {
+      window.setTimeout(loadCrmTracking, 900);
+    }
+  }
+  if (document.readyState === "complete") scheduleCrmTracking();
+  else window.addEventListener("load", scheduleCrmTracking, { once: true });
+
 
 })();

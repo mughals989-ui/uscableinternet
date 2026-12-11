@@ -11,10 +11,6 @@
     window.gtag = function () { window.dataLayer.push(arguments); };
   }
 
-  var hasJsCommand = window.dataLayer.some(function (entry) {
-    return entry && entry[0] === "js";
-  });
-  if (!hasJsCommand) window.gtag("js", new Date());
 
 
   function send(name, params) {

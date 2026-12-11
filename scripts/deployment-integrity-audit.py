@@ -1,0 +1,38 @@
+#!/usr/bin/env python3
+"""Prevent temporary placeholder files from reaching the GitHub Pages artifact."""
+from pathlib import Path
+import sys
+
+ROOT = Path(__file__).resolve().parents[1]
+SOURCE_SUFFIXES = {
+    ".html", ".htm", ".css", ".js", ".mjs", ".cjs",
+    ".xml", ".json", ".txt", ".svg", ".webmanifest",
+}
+EXCLUDED_DIRS = {".git", "node_modules", ".venv", "__pycache__", "_site"}
+PLACEHOLDER_CONTENTS = {"PLACEHOLDER", "SEE_FILE"}
+
+def main() -> int:
+    scanned = 0
+    failures = []
+    for path in ROOT.rglob("*"):
+        if not path.is_file() or path.suffix.lower() not in SOURCE_SUFFIXES:
+            continue
+        if any(part in EXCLUDED_DIRS for part in path.relative_to(ROOT).parts):
+            continue
+        scanned += 1
+        try:
+            content = path.read_text(encoding="utf-8").strip()
+        except (UnicodeDecodeError, OSError):
+            continue
+        if content in PLACEHOLDER_CONTENTS:
+            failures.append(path.relative_to(ROOT).as_posix())
+    if failures:
+        print("ERROR: refusing to deploy temporary placeholder source files:")
+        for name in failures:
+            print(f"  - {name}")
+        return 1
+    print(f"Deployment integrity check passed: {scanned} source files scanned; no placeholder-only files found.")
+    return 0
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -81,9 +81,7 @@
 
     // Share this delegated listener with the CRM beacon instead of parsing every
     // click a second time in a separate document-level listener.
-    if (crmType && typeof window.uciCrmEvent === "function") {
-      queueCrmEvent(crmType);
-    }
+    if (crmType) queueCrmEvent(crmType);
   });
 
   var addressStartSent = false;
@@ -112,7 +110,7 @@
       lookup_type: zip ? "zip_code" : "full_address",
       form_id: form.id
     });
-    if (typeof window.uciCrmEvent === "function") queueCrmEvent("address_check_home_submit");
+    queueCrmEvent("address_check_home_submit");
     try {
       sessionStorage.setItem("uci_pending_address_lookup", value);
       window.location.assign("/check-address");

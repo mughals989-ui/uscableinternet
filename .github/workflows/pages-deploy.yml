@@ -43,6 +43,10 @@ jobs:
         run: python3 scripts/enrich-provider-descriptions.py
       - name: Validate provider copy and official destinations
         run: python3 scripts/provider-content-audit.py
+      - name: Validate address checker behavior and provider destinations
+        run: python3 scripts/address-checker-audit.py
+      - name: Test FCC provider aliases
+        run: node scripts/test-provider-aliases.js
 
       - name: Synchronize clean provider routes
         run: python3 scripts/sync-provider-routes.py

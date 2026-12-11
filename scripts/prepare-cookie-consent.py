@@ -31,11 +31,12 @@ BOOTSTRAP = r"""<script id="uci-analytics-bootstrap">
     ad_user_data: "denied", ad_personalization: "denied"
   });
   window.uciAnalyticsGranted = true;
+  // Queue GA4 initialization before interaction events; only the library download is delayed.
+  window.gtag("js", new Date());
+  window.gtag("config", id);
   function loadGoogleAnalytics() {
     if (window.__uciGaLoaderStarted) return;
     window.__uciGaLoaderStarted = true;
-    window.gtag("js", new Date());
-    window.gtag("config", id);
     var loader = document.createElement("script");
     loader.async = true;
     loader.src = "https://www.googletagmanager.com/gtag/js?id=" + id;
@@ -70,7 +71,7 @@ def prepare(path: Path) -> tuple[bool, int]:
             return ""
         return match.group(0)
     html = re.sub(r"<script\b([^>]*)>([\s\S]*?)</script>", strip_legacy_config, html, flags=re.IGNORECASE)
-    html = TRACKING_SRC.sub(r"\g<1>5", html)
+    html = TRACKING_SRC.sub(r"\g<1>6", html)
     html = APP_SRC.sub(r"\g<1>27", html)
     if re.search(r"</head>", html, re.IGNORECASE):
         html = re.sub(r"</head>", BOOTSTRAP + "\n</head>", html, count=1, flags=re.IGNORECASE)

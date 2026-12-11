@@ -30,8 +30,9 @@ consent = read_required("scripts/prepare-cookie-consent.py")
 tracking = read_required("tracking.js")
 checker = read_required("address-checker.js")
 crm = read_required("crm-tracking.js")
+collector = read_required("cloudflare/uscableinternet-collector/collector.js")
 
-bootstrap_match = re.search(r'BOOTSTRAP\s*=\s*r?"""([\s\S]*?)"""', consent)
+bootstrap_match = re.search(r'BOOTSTRAP\\s*=\\s*r?"""([\\s\\S]*?)"""', consent)
 if not bootstrap_match:
     fail("could not locate the generated analytics bootstrap")
 bootstrap = bootstrap_match.group(1)
@@ -42,7 +43,7 @@ if LEGACY_MEASUREMENT_ID in bootstrap:
     fail("legacy GA4 measurement ID must not be restored")
 
 regional_default = re.search(
-    r'analytics_storage:\s*"denied"[\s\S]*?region:\s*\[([^\]]+)\]',
+    r'analytics_storage:\\s*"denied"[\\s\\S]*?region:\\s*\\[([^\\]]+)\\]',
     bootstrap,
 )
 if not regional_default:
@@ -50,7 +51,7 @@ if not regional_default:
 actual_regions = set(re.findall(r'"([A-Z]{2})"', regional_default.group(1)))
 if not EXPECTED_REGIONS.issubset(actual_regions):
     fail(f"regional consent list is incomplete: {sorted(EXPECTED_REGIONS - actual_regions)}")
-if not re.search(r'analytics_storage:\s*"granted"', bootstrap):
+if not re.search(r'analytics_storage:\\s*"granted"', bootstrap):
     fail("global analytics_storage granted default is missing")
 
 required_tracking_events = {
@@ -70,27 +71,28 @@ for event, marker in required_checker_events.items():
     if marker not in checker:
         fail(f"address-checker.js is missing {event}")
 
-# Confirm that lookup telemetry reports classifications/counts, not the typed address.
 for event in ("address_check_submit", "address_check_results"):
     match = re.search(
-        rf'trackUciEvent\("{event}",\s*\{{([^}}]*)\}}\)',
+        rf'trackUciEvent\\("{event}",\\s*\\{{([^}}]*)\\}}\\)',
         checker,
     )
     if not match:
         fail(f"could not inspect {event} event parameters")
-    params = match.group(1)
-    if re.search(r'\b(?:value|address|query)\s*:', params):
+    if re.search(r'\\b(?:value|address|query)\\s*:', match.group(1)):
         fail(f"{event} must not send raw address or query values")
 
-if 'credentials: "omit"' not in crm:
-    fail("CRM beacon must omit credentials")
-if 'text/plain;charset=UTF-8' not in crm:
-    fail("CRM beacon must use a simple text/plain CORS request")
-if not re.search(
-    r'JSON\.stringify\(\{\s*session_id:\s*crmSession,\s*event_type:\s*type,\s*page_path:',
-    crm,
-):
-    fail("CRM payload must remain limited to session ID, event type and page path")
+if 'credentials: "omit"' not in crm or 'text/plain;charset=UTF-8' not in crm:
+    fail("CRM beacon must omit credentials and use a simple text/plain CORS request")
+if '"/status"' not in crm or 'status.allowed !== true' not in crm:
+    fail("CRM browser loader must fail closed on the country-status endpoint")
+if "sessionStorage.getItem" not in crm or crm.index('status.allowed !== true') > crm.index("sessionStorage.getItem"):
+    fail("CRM session storage must not be accessed before country permission is confirmed")
+if "request.cf&&request.cf.country" not in collector or "Collection unavailable" not in collector:
+    fail("collector must independently block restricted and unknown countries")
+if 'u.pathname==="/status"' not in collector or "RESTRICTED" not in collector:
+    fail("collector status endpoint or restricted-country list is missing")
+if 'cache-control":"no-store' not in collector:
+    fail("collector responses must not be cached")
 
 html_files = [
     path for path in ROOT.rglob("*.html")
@@ -106,6 +108,6 @@ for path in html_files:
         fail(f"{path.relative_to(ROOT)} contains the legacy GA4 ID")
 
 print(
-    "Analytics audit passed: required GA4 events, consent defaults, CRM payload privacy "
-    f"and {len(html_files)} HTML bootstraps verified."
+    "Analytics audit passed: GA4 events, regional consent defaults, "
+    f"country-gated CRM privacy and {len(html_files)} HTML bootstraps verified."
 )

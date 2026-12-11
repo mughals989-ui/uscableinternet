@@ -25,7 +25,7 @@
 .streaming-service-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
 .streaming-service-card{background:#fff;border:1px solid #dfe7ef;border-radius:16px;padding:22px;box-shadow:0 7px 24px #0f172a0a;display:flex;flex-direction:column;min-height:250px}
 .streaming-wordmark{display:inline-flex;align-items:center;justify-content:center;align-self:flex-start;min-width:100px;min-height:42px;padding:6px 13px;border-radius:9px;background:#101827;color:#fff;font-size:1.15rem;font-weight:900;letter-spacing:-.04em;margin-bottom:15px}
-.brand-netflix{background:#e50914}.brand-hbo-max{background:#32127a}.brand-paramount-plus{background:#0064a8}.brand-prime-video{background:#172c43}.brand-disney-plus{background:#101a42}.brand-hulu{background:#102f20;color:#3ce783}.brand-peacock{background:#171717}.brand-apple-tv{background:#151515}
+.brand-netflix{background:#e50914}.brand-hbo-max{background:#32127a}.brand-paramount-plus{background:#0064a8}.brand-hbo-max img{filter:brightness(0) invert(1)}.brand-prime-video{background:#172c43}.brand-disney-plus{background:#101a42}.brand-hulu{background:#102f20;color:#3ce783}.brand-peacock{background:#171717}.brand-apple-tv{background:#151515}
 .streaming-card-kicker{font-size:.7rem;color:#64748b;text-transform:uppercase;letter-spacing:.07em;margin:0 0 6px}
 .streaming-service-card h3{font-size:1.1rem;margin:0 0 8px;color:#132945}
 .streaming-service-card h3 a{color:inherit;text-decoration:none}

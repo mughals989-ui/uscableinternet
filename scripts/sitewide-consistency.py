@@ -39,8 +39,8 @@ def personalize_state_boilerplate(html, page):
 
     # Keep the official FCC link while making the caveat specific to this state.
     html = re.sub(
-        r"(The\\s+(?:<a\\b[^>]*>FCC National Broadband Map</a>|FCC National Broadband Map))"
-        r"\\s+is useful for researching reported coverage, but it is not an order confirmation\\.",
+        r"(The\s+(?:<a\b[^>]*>FCC National Broadband Map</a>|FCC National Broadband Map))"
+        r"\s+is useful for researching reported coverage, but it is not an order confirmation\.",
         lambda match: match.group(1) + f" is a research reference for {state}, not an order confirmation; verify exact-address service directly with each provider.",
         html,
         flags=re.I,

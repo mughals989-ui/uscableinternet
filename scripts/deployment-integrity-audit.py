@@ -21,6 +21,20 @@ def main() -> int:
     expected_group = "group: github-pages-${{ github.event_name == 'pull_request' && github.event.pull_request.number || 'production' }}"
     if expected_group not in workflow_text:
         failures.append(".github/workflows/pages-deploy.yml: PR builds must not share production deployment concurrency")
+    availability_worker = ROOT / "cloudflare/uscableinternet-availability/worker.js"
+    if not availability_worker.is_file():
+        failures.append("cloudflare/uscableinternet-availability/worker.js: source of truth is missing")
+    else:
+        worker_text = availability_worker.read_text(encoding="utf-8")
+        required_worker_guards = (
+            "request.cf && request.cf.country",
+            'request.headers.get("CF-Connecting-IP")',
+            'country !== "US" && !ADMIN_IPS.has(clientIp)',
+            "if (!origin || !allowedOrigins.includes(origin))",
+        )
+        for guard in required_worker_guards:
+            if guard not in worker_text:
+                failures.append("availability Worker is missing required security guard: " + guard)
     for path in ROOT.rglob("*"):
         if not path.is_file():
             continue

@@ -45,7 +45,18 @@ jobs:
       - name: Install Lighthouse
         run: npm install --global lighthouse
 
+      - name: Detect runner country for the U.S.-restricted address checker
+        id: runner-location
+        if: matrix.page == 'check-address'
+        run: |
+          trace="$(curl --silent --show-error --max-time 10 https://www.cloudflare.com/cdn-cgi/trace || true)"
+          country="$(printf '%s\n' "$trace" | sed -n 's/^loc=//p' | head -n 1)"
+          if [ -z "$country" ]; then country="unknown"; fi
+          echo "country=$country" >> "$GITHUB_OUTPUT"
+          echo "Lighthouse runner country: $country"
+
       - name: Audit mobile experience
+        if: matrix.page != 'check-address' || steps.runner-location.outputs.country == 'US'
         run: |
           mkdir -p lighthouse-reports
           lighthouse "https://uscableinternet.com${{ matrix.path }}" \
@@ -56,6 +67,7 @@ jobs:
             --output-path="./lighthouse-reports/${{ matrix.page }}-mobile" --quiet
 
       - name: Audit desktop experience
+        if: matrix.page != 'check-address' || steps.runner-location.outputs.country == 'US'
         run: |
           lighthouse "https://uscableinternet.com${{ matrix.path }}" \
             --preset=desktop \
@@ -64,6 +76,11 @@ jobs:
             --max-wait-for-load=45000 --max-wait-for-fcp=30000 \
             --output=json --output=html \
             --output-path="./lighthouse-reports/${{ matrix.page }}-desktop" --quiet
+
+      - name: Explain U.S.-only address-checker test skip
+        if: matrix.page == 'check-address' && steps.runner-location.outputs.country != 'US'
+        run: |
+          echo "::notice title=Address checker Lighthouse skipped::This runner is outside the United States (country: ${{ steps.runner-location.outputs.country }}). The site's U.S.-only protection is intentionally preserved; run this check from a U.S.-based runner."
 
       - name: Summarize Lighthouse scores
         if: always()

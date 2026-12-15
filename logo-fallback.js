@@ -4,7 +4,7 @@
   function replaceWithName(img) {
     if (!img || img.dataset.logoFallbackApplied === "true") return;
     img.dataset.logoFallbackApplied = "true";
-    var name = (img.getAttribute("alt") || "Provider").replace(/\\s+(official\\s+)?logo$/i, "").trim();
+    var name = (img.getAttribute("alt") || "Provider").replace(/\s+(official\s+)?logo$/i, "").trim();
     var fallback = document.createElement("span");
     fallback.className = "provider-logo-fallback";
     fallback.setAttribute("role", "img");

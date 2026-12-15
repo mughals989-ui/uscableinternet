@@ -56,7 +56,7 @@ export default {
     const interval = "-" + days + " days";
     try {
       const db = env.DB;
-      const [summary, daily, pages, referrers, trafficSources, eventCounts, visitors, activity, leads, cities, states, postalCodes] = await Promise.all([
+      const [summary, daily, pages, referrers, trafficSources, eventCounts, visitors, activity, leads, cities, states, postalCodes, addressFunnel, providerClicks, phoneClicks, landingPages, exitPages] = await Promise.all([
         db.prepare("SELECT (SELECT COUNT(*) FROM visitor_events WHERE event_type='page_view' AND created_at >= datetime('now', ?)) AS pageViews, (SELECT COUNT(DISTINCT session_id) FROM visitor_events WHERE created_at >= datetime('now', ?)) AS uniqueVisitors, (SELECT COUNT(*) FROM visitor_sessions WHERE last_seen >= datetime('now','-5 minutes')) AS liveVisitors, (SELECT COUNT(*) FROM visitor_sessions WHERE first_seen >= datetime('now', ?)) AS sessions, (SELECT COUNT(*) FROM visitor_events WHERE event_type='page_view' AND created_at >= datetime('now','-1 day') ) AS pageViews24h, (SELECT COUNT(*) FROM leads) AS totalLeads, (SELECT COUNT(*) FROM leads WHERE date(created_at) >= date('now','-30 days')) AS leads30d").bind(interval, interval, interval).first(),
         db.prepare("SELECT date(created_at) AS day, COUNT(*) AS views, COUNT(DISTINCT session_id) AS visitors FROM visitor_events WHERE event_type='page_view' AND created_at >= datetime('now', ?) GROUP BY date(created_at) ORDER BY day").bind(interval).all(),
         db.prepare("SELECT page_path, COUNT(*) AS views, COUNT(DISTINCT session_id) AS visitors FROM visitor_events WHERE event_type='page_view' AND created_at >= datetime('now', ?) GROUP BY page_path ORDER BY views DESC LIMIT 12").bind(interval).all(),
@@ -68,7 +68,12 @@ export default {
         db.prepare("SELECT status, COUNT(*) AS total FROM leads GROUP BY status ORDER BY total DESC").all(),
         db.prepare("SELECT s.city, s.region AS state, COUNT(*) AS visitors FROM visitor_sessions s WHERE s.city IS NOT NULL AND EXISTS (SELECT 1 FROM visitor_events e WHERE e.session_id=s.session_id AND e.event_type='page_view' AND e.created_at >= datetime('now', ?)) GROUP BY s.city, s.region ORDER BY visitors DESC, city LIMIT 20").bind(interval).all(),
         db.prepare("SELECT s.region AS state, COUNT(*) AS visitors FROM visitor_sessions s WHERE s.region IS NOT NULL AND EXISTS (SELECT 1 FROM visitor_events e WHERE e.session_id=s.session_id AND e.event_type='page_view' AND e.created_at >= datetime('now', ?)) GROUP BY s.region ORDER BY visitors DESC, state LIMIT 20").bind(interval).all(),
-        db.prepare("SELECT s.postal_code AS zip, s.city, s.region AS state, COUNT(*) AS visitors FROM visitor_sessions s WHERE s.postal_code IS NOT NULL AND EXISTS (SELECT 1 FROM visitor_events e WHERE e.session_id=s.session_id AND e.event_type='page_view' AND e.created_at >= datetime('now', ?)) GROUP BY s.postal_code, s.city, s.region ORDER BY visitors DESC, zip LIMIT 30").bind(interval).all()
+        db.prepare("SELECT s.postal_code AS zip, s.city, s.region AS state, COUNT(*) AS visitors FROM visitor_sessions s WHERE s.postal_code IS NOT NULL AND EXISTS (SELECT 1 FROM visitor_events e WHERE e.session_id=s.session_id AND e.event_type='page_view' AND e.created_at >= datetime('now', ?)) GROUP BY s.postal_code, s.city, s.region ORDER BY visitors DESC, zip LIMIT 30").bind(interval).all(),
+        db.prepare("SELECT event_type, COUNT(*) AS total FROM visitor_events WHERE event_type IN ('address_check_start','address_check_submit','address_check_results') AND created_at >= datetime('now', ?) GROUP BY event_type ORDER BY CASE event_type WHEN 'address_check_start' THEN 1 WHEN 'address_check_submit' THEN 2 ELSE 3 END").bind(interval).all(),
+        db.prepare("SELECT page_path, COUNT(*) AS clicks, COUNT(DISTINCT session_id) AS visitors FROM visitor_events WHERE event_type='provider_click' AND created_at >= datetime('now', ?) GROUP BY page_path ORDER BY clicks DESC LIMIT 15").bind(interval).all(),
+        db.prepare("SELECT page_path, COUNT(*) AS clicks, COUNT(DISTINCT session_id) AS visitors FROM visitor_events WHERE event_type='phone_click' AND created_at >= datetime('now', ?) GROUP BY page_path ORDER BY clicks DESC LIMIT 15").bind(interval).all(),
+        db.prepare("WITH ranked AS (SELECT session_id, page_path, ROW_NUMBER() OVER (PARTITION BY session_id ORDER BY created_at ASC, id ASC) AS rn FROM visitor_events WHERE event_type='page_view' AND created_at >= datetime('now', ?)) SELECT page_path, COUNT(*) AS sessions FROM ranked WHERE rn=1 GROUP BY page_path ORDER BY sessions DESC LIMIT 15").bind(interval).all(),
+        db.prepare("WITH ranked AS (SELECT session_id, page_path, ROW_NUMBER() OVER (PARTITION BY session_id ORDER BY created_at DESC, id DESC) AS rn FROM visitor_events WHERE event_type='page_view' AND created_at >= datetime('now', ?)) SELECT page_path, COUNT(*) AS sessions FROM ranked WHERE rn=1 GROUP BY page_path ORDER BY sessions DESC LIMIT 15").bind(interval).all()
       ]);
       return json({
         rangeDays: days,
@@ -84,7 +89,12 @@ export default {
         leadStatuses: leads.results || [],
         visitorCities: cities.results || [],
         visitorStates: states.results || [],
-        visitorPostalCodes: postalCodes.results || []
+        visitorPostalCodes: postalCodes.results || [],
+        addressFunnel: addressFunnel.results || [],
+        providerClicks: providerClicks.results || [],
+        phoneClicks: phoneClicks.results || [],
+        landingPages: landingPages.results || [],
+        exitPages: exitPages.results || []
       });
     } catch (error) {
       return json({ error: "Unable to load dashboard data", detail: String(error?.message || error).slice(0, 240) }, 500);

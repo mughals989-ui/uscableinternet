@@ -66,7 +66,6 @@
     else useProviderIcon(img);
   }, true);
   document.querySelectorAll("img.provider-logo, img.streaming-brand-image").forEach(function (img) {
-    img.addEventListener("error", function () { useProviderIcon(img); }, { once: true });
     if (img.complete && img.naturalWidth === 0) useProviderIcon(img);
   });
   document.querySelectorAll(".streaming-brand-label").forEach(function (label) {
@@ -79,7 +78,6 @@
     img.alt = name + " logo"; img.width = 64; img.height = 48; img.loading = "lazy"; img.decoding = "async";
     img.dataset.brandDomain = domain; img.src = "https://" + domain + "/apple-touch-icon.png";
     label.textContent = ""; label.appendChild(img);
-    img.addEventListener("error", function () { useProviderIcon(img); }, { once: true });
   });
   document.querySelectorAll(".tv-providers-section .card, .provider-card").forEach(function (card) {
     if (card.querySelector("img.provider-logo, .provider-logo-fallback")) return;

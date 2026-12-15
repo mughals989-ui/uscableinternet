@@ -1,0 +1,41 @@
+name: Technical health monitoring
+
+on:
+  schedule:
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: technical-health-monitor
+  cancel-in-progress: true
+
+jobs:
+  monitor:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+      - name: Install Playwright
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Check uptime, HTTP status, response time, JavaScript errors and broken assets
+        run: node scripts/technical-health-monitor.cjs
+        env:
+          SITE_URL: https://uscableinternet.com
+      - name: Upload machine-readable monitoring report
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: technical-health-report
+          path: monitoring-results/technical-health.json
+          if-no-files-found: warn
+          retention-days: 30

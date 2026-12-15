@@ -475,3 +475,6 @@ footer .cols a:hover{color:#70e1d2}
 
 /* Metronet official wordmark sizing on provider cards. */
 .provider-card .metronet-official-logo{width:145px;max-width:145px;height:36px;object-fit:contain;object-position:left center}
+
+img.provider-logo.site-brand-icon{width:64px!important;height:48px!important;max-width:64px!important;object-fit:contain!important;object-position:left center!important;}
+.provider-logo-fallback{display:inline-flex;align-items:center;min-height:42px;padding:0 4px;color:#26364b;font-weight:800;letter-spacing:-.02em;}

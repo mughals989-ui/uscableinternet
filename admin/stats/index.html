@@ -104,7 +104,20 @@ footer{max-width:1440px;margin:auto;padding:0 22px 28px;color:var(--muted);font-
       <p><a href="https://app.openseo.so/e/pBFOr612jkquO1vbOdMmlECvX5q2RPIY" target="_blank" rel="noopener noreferrer">Open the live OpenSEO Overview in a new tab</a></p>
       <p class="muted">This embedded view is read-only. Your first-party visitor, address-checker and event reports remain in their existing dashboard tabs.</p>
     </div>
-    <div class="panel wide" data-tab-panel="technical"><h2>Technical monitoring integration</h2><p class="muted">Uptime, HTTP status codes, JavaScript errors, API latency, Core Web Vitals and broken asset checks require a monitoring source. They are not available in the current first-party event database, so no health score is fabricated here.</p></div>
+    <div class="panel wide" data-tab-panel="technical">
+      <h2>Technical health monitoring</h2>
+      <p class="muted">Automated checks run every 30 minutes against key public pages. The report checks HTTP status, page response time, browser JavaScript errors and broken same-origin assets. It does not change visitor analytics or store visitor IP addresses.</p>
+      <div id="technicalMonitor" class="metric" style="min-height:0;margin:12px 0"><div class="metric-label">Latest scheduled check</div><div class="metric-value" id="technicalStatus" style="font-size:20px">Loading…</div><p class="muted" id="technicalDetails">Retrieving the latest monitoring run.</p><p><a id="technicalRunLink" href="https://github.com/mughals989-ui/uscableinternet/actions/workflows/technical-monitor.yml" target="_blank" rel="noopener noreferrer">Open monitoring history and downloadable reports</a></p></div>
+      <div class="table-wrap"><table><thead><tr><th>Check</th><th>Coverage</th><th>Source</th></tr></thead><tbody>
+        <tr><td>Uptime and HTTP status</td><td>Monitored · key public pages</td><td>Scheduled browser checks</td></tr>
+        <tr><td>Page response time</td><td>Monitored · average across checked pages</td><td>Scheduled browser checks</td></tr>
+        <tr><td>JavaScript errors</td><td>Monitored · homepage browser session</td><td>Playwright</td></tr>
+        <tr><td>Broken assets</td><td>Monitored · same-origin requests during homepage load</td><td>Playwright</td></tr>
+        <tr><td>Core Web Vitals</td><td>Separate lab audits; not real-user field data</td><td><a href="https://github.com/mughals989-ui/uscableinternet/actions/workflows/lighthouse-audit.yml" target="_blank" rel="noopener noreferrer">Lighthouse workflow</a></td></tr>
+        <tr><td>Availability API latency</td><td>Not monitored · requires an authorized U.S. test session</td><td>Not currently collected</td></tr>
+      </tbody></table></div>
+      <p class="muted">No combined health score is calculated. Failed checks are visible in the workflow report; Core Web Vitals remain separate Lighthouse lab measurements.</p>
+    </div>
     <div class="panel wide" data-tab-panel="revenue"><h2>Ad revenue integration</h2><p class="muted">AdSense reporting is not connected. Revenue, ad impressions, page RPM and earnings will remain unavailable until the AdSense site is approved and an authorized reporting connection is configured. This dashboard does not collect or report individual ad clicks.</p></div>
   </section>
   <div id="updated" aria-live="polite">Loading dashboard data…</div>
@@ -135,6 +148,23 @@ footer{max-width:1440px;margin:auto;padding:0 22px 28px;color:var(--muted);font-
   }
   document.querySelectorAll("[data-tab-button]").forEach(button=>button.addEventListener("click",()=>activateTab(button.dataset.tabButton)));
   activateTab("overview");
+  async function loadTechnicalMonitor() {
+    const status = $("technicalStatus"), details = $("technicalDetails"), link = $("technicalRunLink");
+    if (!status || !details || !link) return;
+    try {
+      const response = await fetch("https://api.github.com/repos/mughals989-ui/uscableinternet/actions/workflows/technical-monitor.yml/runs?per_page=1", {headers:{Accept:"application/vnd.github+json"},cache:"no-store"});
+      if (!response.ok) throw new Error("GitHub Actions status unavailable ("+response.status+").");
+      const data = await response.json(), run = data.workflow_runs && data.workflow_runs[0];
+      if (!run) { status.textContent = "Awaiting first run"; details.textContent = "The first scheduled check has not completed yet."; return; }
+      const state = run.status === "completed" ? (run.conclusion === "success" ? "Checks passed" : "Checks need attention") : "Check in progress";
+      status.textContent = state;
+      details.textContent = "Last run: "+new Date(run.updated_at || run.created_at).toLocaleString()+" · "+run.event.replaceAll("_"," ");
+      link.href = run.html_url;
+    } catch (error) {
+      status.textContent = "Status unavailable";
+      details.textContent = error.message || "Could not retrieve monitoring status.";
+    }
+  }
   async function load() {
     $("error").hidden=true;
     $("refresh").disabled=true;

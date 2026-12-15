@@ -141,6 +141,7 @@ footer{max-width:1480px;padding:0 26px 30px;color:#8793a7}
     <button type="button" class="tab-button" data-tab-button="technical" aria-pressed="false">Technical Health</button>
     <button type="button" class="tab-button" data-tab-button="revenue" aria-pressed="false">Revenue</button>
     <button type="button" class="tab-button" data-tab-button="leads" aria-pressed="false">Lead Analytics</button>\n    <button type="button" class="tab-button" data-tab-button="crm" aria-pressed="false">CRM Workspace</button>
+    <button type="button" class="tab-button" data-tab-button="email" aria-pressed="false">Email Center</button>
     <button type="button" class="tab-button" data-tab-button="live" aria-pressed="false">Live Activity</button>
     <button type="button" class="tab-button" data-tab-button="reports" aria-pressed="false">Reports</button>
   </nav>
@@ -194,7 +195,7 @@ footer{max-width:1480px;padding:0 26px 30px;color:#8793a7}
       <div id="crmLeadTable" class="table-wrap"><div class="empty">Loading leads…</div></div>
     </div>
     <div class="panel wide" id="crmDetail" hidden>
-      <div class="crm-heading"><div><h2 id="crmDetailTitle">Lead details</h2><p class="muted" id="crmDetailMeta"></p></div><button type="button" id="crmCloseDetail">Close</button></div>
+      <div class="crm-heading"><div><h2 id="crmDetailTitle">Lead details</h2><p class="muted" id="crmDetailMeta"></p></div><div><button type="button" id="crmEmailLead">Email this lead</button> <button type="button" id="crmCloseDetail">Close</button></div></div>
       <form id="crmEditForm" class="crm-form">
         <input type="hidden" name="id">
         <div class="crm-fields">
@@ -217,6 +218,20 @@ footer{max-width:1480px;padding:0 26px 30px;color:#8793a7}
       </div>
     </div>
   </section>
+  <section class="panels" data-tab-panel="email" aria-label="Business email center">
+<div class="panel wide"><div class="crm-heading"><div><h2>Send a business email</h2><p class="muted">Send one-to-one customer and lead messages through your verified Brevo sender. Bulk recipients, campaigns, attachments and marketing blasts are not supported here.</p></div><span class="crm-stage">Cable Internet US · info@uscableinternet.com</span></div>
+<form id="emailComposeForm" class="crm-form"><div class="crm-fields">
+<label>Recipient name<input name="recipient_name" maxlength="120" placeholder="Customer name"></label>
+<label>Recipient email<input name="recipient_email" type="email" maxlength="254" required placeholder="customer@example.com"></label>
+<label class="crm-full">Subject<input name="subject" maxlength="180" required placeholder="How can we help?"></label></div>
+<label class="crm-full">Message<textarea name="message" rows="9" maxlength="5000" required placeholder="Write your message…"></textarea></label>
+<label class="crm-consent"><input id="emailContactConfirm" type="checkbox" required> I confirm this is an appropriate individual business/customer-service email to this recipient.</label>
+<p class="muted">Messages are sent as plain text with safe formatting. Only recipient, subject, send time and Brevo message reference are saved in CRM history; message content is not stored. “Accepted” means Brevo accepted the request, not that inbox delivery is confirmed.</p>
+<button class="crm-primary" id="emailSendButton" type="submit">Review and send email</button><span id="emailSendMessage" class="muted" role="status" aria-live="polite"></span></form></div>
+<div class="panel wide"><div class="crm-heading"><div><h2>Email history</h2><p class="muted">Recent individual emails sent from this admin portal.</p></div><button id="emailReload" type="button">Refresh history</button></div><div id="emailHistory" class="table-wrap"><div class="empty">Loading email history…</div></div></div>
+</section>
+
+
 \n  <section class="panels" aria-label="Additional dashboard reports">
     <div class="panel wide" data-tab-panel="address"><h2>Address checker funnel</h2><p class="muted">Counts use the existing address_check_start, address_check_submit and address_check_results events. This shows engagement volume, not verified lookup success or provider availability.</p><div id="addressFunnel" class="table-wrap"><div class="empty">Loading…</div></div></div>
     <div class="panel" data-tab-panel="providers"><h2>Provider clicks by page</h2><p class="muted">Provider click events grouped by the page where the click happened. Provider names are not shown because the current event store does not retain a verified provider label.</p><div id="providerClicks" class="table-wrap"><div class="empty">Loading…</div></div></div>
@@ -295,6 +310,13 @@ footer{max-width:1480px;padding:0 26px 30px;color:#8793a7}
   }
 
   let selectedLeadId=null;
+  async function loadEmails(){
+    const target=$("emailHistory");if(!target)return;
+    target.innerHTML='<div class="empty">Loading email history…</div>';
+    try{const data=await crmRequest("/admin/stats/api/emails"),rows=data.emails||[];
+      target.innerHTML=rows.length?'<table class="crm-table"><thead><tr><th>Recipient</th><th>Subject</th><th>Sent</th><th>Status</th><th>Brevo reference</th></tr></thead><tbody>'+rows.map(item=>'<tr><td>'+escapeHtml(item.recipient_name||"")+'<br><small>'+escapeHtml(item.recipient_email)+'</small></td><td>'+escapeHtml(item.subject)+'</td><td>'+escapeHtml(item.sent_at?new Date(item.sent_at+"Z").toLocaleString():"—")+'</td><td><span class="crm-stage">'+escapeHtml(item.status==="accepted"?"Accepted by Brevo":item.status)+'</span></td><td><small>'+escapeHtml(item.message_id||"—")+'</small></td></tr>').join("")+'</tbody></table>':'<div class="empty">No emails have been sent from this portal yet.</div>';
+    }catch(error){target.innerHTML='<div class="empty">'+escapeHtml(error.message)+'</div>';}
+  }
   async function crmRequest(path,options={}) {
     const response=await fetch(path,{credentials:"same-origin",cache:"no-store",headers:{Accept:"application/json",...(options.body?{"Content-Type":"application/json"}:{})},...options});
     const data=await response.json().catch(()=>({error:"Unexpected server response."}));
@@ -344,6 +366,25 @@ footer{max-width:1480px;padding:0 26px 30px;color:#8793a7}
   });
   $("crmLeadTable").addEventListener("click",event=>{const button=event.target.closest("[data-crm-open]");if(button)openCrmLead(Number(button.dataset.crmOpen));});
   $("crmSearch").addEventListener("input",loadCrm);$("crmStatusFilter").addEventListener("change",loadCrm);$("crmReload").addEventListener("click",loadCrm);
+  document.querySelector('[data-tab-button="email"]').addEventListener("click",loadEmails);
+  $("emailReload").addEventListener("click",loadEmails);
+  $("crmEmailLead").addEventListener("click",()=>{
+    const form=$("crmEditForm");
+    $("emailComposeForm").elements.recipient_name.value=form.elements.name.value||"";
+    $("emailComposeForm").elements.recipient_email.value=form.elements.email.value||"";
+    activateTab("email");$("emailComposeForm").elements.subject.focus();
+  });
+  $("emailComposeForm").addEventListener("submit",async event=>{
+    event.preventDefault();const form=event.currentTarget;
+    const payload={recipient_email:form.elements.recipient_email.value.trim(),recipient_name:form.elements.recipient_name.value.trim(),subject:form.elements.subject.value.trim(),message:form.elements.message.value.trim(),confirm_individual:true};
+    if(!form.reportValidity()||!$("emailContactConfirm").checked)return;
+    if(!window.confirm("Send this email to "+payload.recipient_email+" from info@uscableinternet.com?"))return;
+    const button=$("emailSendButton");button.disabled=true;$("emailSendMessage").textContent="Sending…";
+    try{await crmRequest("/admin/stats/api/emails",{method:"POST",body:JSON.stringify(payload)});
+      $("emailSendMessage").textContent="Brevo accepted the email request. Final inbox delivery is not yet confirmed.";
+      form.elements.subject.value="";form.elements.message.value="";$("emailContactConfirm").checked=false;await loadEmails();
+    }catch(error){$("emailSendMessage").textContent=error.message;}finally{button.disabled=false;}
+  });
   $("crmCloseDetail").addEventListener("click",()=>{$("crmDetail").hidden=true;selectedLeadId=null;});
   $("crmNoteForm").addEventListener("submit",async event=>{event.preventDefault();const form=event.currentTarget,details=form.elements.details.value.trim();if(!selectedLeadId||!details)return;try{await crmRequest("/admin/stats/api/leads/"+selectedLeadId+"/activity",{method:"POST",body:JSON.stringify({details})});form.reset();await loadCrmActivity();}catch(error){$("crmActivity").textContent=error.message;}});
   $("crmTaskForm").addEventListener("submit",async event=>{event.preventDefault();const form=event.currentTarget;try{await crmRequest("/admin/stats/api/tasks",{method:"POST",body:JSON.stringify({lead_id:selectedLeadId,title:form.elements.title.value,due_at:isoDateValue(form.elements.due_at.value)})});form.reset();await loadCrmActivity();await loadCrm();}catch(error){$("crmTasks").textContent=error.message;}});

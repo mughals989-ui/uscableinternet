@@ -1,5 +1,49 @@
 /* Address-checker results UI. Loaded only after provider data is returned. */
 window.renderAvailability = function(area,place,stateName,list,note,isFallback) {
+/* Self-hosted provider logos for address-checker results. Unknown providers
+   retain the accessible initial mark rather than showing a guessed logo. */
+var PROVIDER_RESULT_LOGOS = {
+  "spectrum":"/spectrum.png","charter communications":"/spectrum.png",
+  "verizon":"/verizon.png","verizon fios":"/verizon.png",
+  "at t":"/att.png","att":"/att.png","at t fiber":"/assets/provider-logos/att-fiber.png",
+  "t mobile":"/tmobile.png","xfinity":"/xfinity.png","comcast":"/xfinity.png",
+  "hughesnet":"/hughesnet.png","cox":"/Cox.png","cox communications":"/Cox.png",
+  "optimum":"/Optimum.png","altice":"/Optimum.png","frontier":"/Frontier.png",
+  "frontier fiber":"/assets/provider-logos/frontier-fiber.png",
+  "google fiber":"/Google%20Fiber.png","starlink":"/Starlink.png","viasat":"/Viasat.png",
+  "brightspeed":"/Brightspeed.png","kinetic":"/kinetic-windstream.png",
+  "windstream":"/windstream.png","astound":"/assets/astound-broadband-logo.png",
+  "astound broadband":"/assets/provider-logos/astound-broadband.png",
+  "sparklight":"/assets/sparklight.png","wow":"/assets/wow.png","wideopenwest":"/assets/wow.png",
+  "ziply fiber":"/assets/ziply-fiber.png","metronet":"/assets/provider-logos/metronet.png",
+  "fidium":"/assets/provider-logos/fidium-fiber.png","fidium fiber":"/assets/provider-logos/fidium-fiber.png",
+  "consolidated communications":"/assets/consolidated-communications.png",
+  "gonetspeed":"/assets/gonetspeed.png","go net speed":"/assets/gonetspeed.png",
+  "minternet":"/assets/minternet-logo.png","skywire":"/assets/skywire-networks-logo.png",
+  "skywire networks":"/assets/skywire-networks-logo.png",
+  "starry":"/assets/starry-internet-logo.png","starry internet":"/assets/starry-internet-logo.png",
+  "smartway communications":"/assets/smart-way-communications.png",
+  "bluepeak":"/assets/provider-logos/bluepeak.png",
+  "clearwave fiber":"/assets/provider-logos/clearwave-fiber.png",
+  "c spire":"/assets/provider-logos/cspire-fiber.png",
+  "dobson fiber":"/assets/provider-logos/dobson-fiber.png",
+  "earthlink":"/assets/provider-logos/earthlink-fiber.png",
+  "epb":"/assets/provider-logos/epb-fiber.png","ezee fiber":"/assets/provider-logos/ezee-fiber.png",
+  "glo fiber":"/assets/provider-logos/glo-fiber.png",
+  "greenlight networks":"/assets/provider-logos/greenlight-networks.png",
+  "hawaiian telcom":"/assets/provider-logos/hawaiian-telcom.png",
+  "iq fiber":"/assets/provider-logos/iq-fiber.png","lumos":"/assets/provider-logos/lumos.png",
+  "ripple fiber":"/assets/provider-logos/ripple-fiber.png",
+  "vexus fiber":"/assets/provider-logos/vexus-fiber.png",
+  "wyyerd fiber":"/assets/provider-logos/wyyerd-fiber.png"
+};
+
+function resultProviderLogo(name) {
+  var key = String(name || "").toLowerCase()
+    .replace(/&/g, " and ").replace(/[^a-z0-9]+/g, " ").trim().replace(/\s+/g, " ");
+  return PROVIDER_RESULT_LOGOS[key] || "";
+}
+
   var rows = [["Address",area.street],["City",area.city],["County",area.county],["State",stateName ? stateName + " (" + area.state + ")" : area.state],["ZIP code",area.zip]];
   var result = $("res");
   var filters = [["all","All"],["Fiber","Fiber"],["Cable","Cable"],["Fixed Wireless","Fixed wireless"],["Satellite","Satellite"],["DSL","DSL"]];
@@ -36,9 +80,9 @@ window.renderAvailability = function(area,place,stateName,list,note,isFallback) 
     });
     $("availability-count").textContent = "Showing " + filtered.length + " options (including TV providers where relevant)";
     $("rlist").innerHTML=filtered.length?filtered.map(function(p,index){
-      var key=typeof logoKey==="function"?logoKey(p.name):"";
-      var logo=key&&typeof LOGOS!=="undefined"&&LOGOS[key]
-        ? '<img class="result-provider-logo" src="'+esc(LOGOS[key])+'" alt="'+esc(p.name)+' logo" loading="lazy" width="112" height="54">'
+      var logoPath=resultProviderLogo(p.name);
+      var logo=logoPath
+        ? '<img class="result-provider-logo" src="'+esc(logoPath)+'" alt="'+esc(p.name)+' logo" loading="lazy" width="112" height="54">'
         : '<span class="result-provider-mark" aria-hidden="true">'+esc(p.name.charAt(0).toUpperCase())+'</span>';
       var isTv=p.category==="TV provider";
       var speed=p.speed==="Speed not reported" ? "Not reported" : esc(p.speed);

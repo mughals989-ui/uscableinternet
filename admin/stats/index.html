@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<title>Private Website Stats Dashboard | US Cable Internet</title>
+<meta name="description" content="Private, access-protected website statistics dashboard for US Cable Internet administrators.">
+<link rel="canonical" href="https://uscableinternet.com/admin/stats/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/accessibility.css">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Private Website Stats Dashboard | US Cable Internet">
+<meta property="og:description" content="Private website statistics for US Cable Internet administrators.">
+<meta property="og:url" content="https://uscableinternet.com/admin/stats/">
+<meta property="og:image" content="https://uscableinternet.com/assets/og-us-cable-internet.png">
+<meta property="og:site_name" content="US Cable Internet">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Private Website Stats Dashboard | US Cable Internet">
+<meta name="twitter:description" content="Private website statistics for US Cable Internet administrators.">
+<meta name="twitter:image" content="https://uscableinternet.com/assets/og-us-cable-internet.png">
+<style>
+:root{color-scheme:light;--ink:#14213d;--muted:#718096;--blue:#2864c8;--line:#e5eaf2;--bg:#f4f7fb}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px system-ui,-apple-system,"Segoe UI",sans-serif}
+.skip-link{position:absolute;left:-9999px;top:8px;background:#fff;padding:10px;z-index:99}.skip-link:focus{left:8px}
+header{background:linear-gradient(110deg,#101d38,#1b477f);color:#fff;padding:18px max(20px,calc((100vw - 1440px)/2));display:flex;align-items:center;justify-content:space-between;gap:16px}
+.brand{font-size:17px;font-weight:800}.brand small{display:block;color:#d1dced;font-size:12px;font-weight:500;margin-top:3px}
+.nav-toggle{display:none;background:#fff;color:#173c70;border:0;border-radius:8px;padding:9px 12px;font-weight:700}
+#primary-navigation{display:flex;gap:12px;align-items:center}#primary-navigation a{color:#e8effa;text-decoration:none;font-size:12px}
+main{max-width:1440px;margin:0 auto;padding:28px 22px 60px}.heading{display:flex;justify-content:space-between;align-items:flex-end;gap:15px;flex-wrap:wrap}
+h1{font-size:28px;letter-spacing:-.6px;margin:0 0 6px}h2{font-size:16px;margin:0 0 14px}.muted{color:var(--muted);line-height:1.5}
+.controls{display:flex;gap:8px;align-items:center}select,button{font:inherit;border:1px solid #d8e1ed;border-radius:9px;padding:9px 12px;background:#fff;color:var(--ink)}button{cursor:pointer;font-weight:700}button:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid #8bb8ff;outline-offset:2px}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:22px 0}.metric,.panel{background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 5px 18px #172b4d08}
+.metric{padding:17px;min-height:108px}.metric-label{color:var(--muted);font-size:12px;font-weight:650}.metric-value{font-size:30px;font-weight:800;letter-spacing:-1px;margin-top:9px}
+.panels{display:grid;grid-template-columns:1fr 1fr;gap:15px}.panel{padding:19px;min-width:0}.wide{grid-column:1/-1}
+.chart{height:190px;display:flex;align-items:flex-end;gap:8px;padding:10px 2px 0}.bar-item{flex:1;min-width:0;text-align:center;color:var(--muted);font-size:10px}.bar{display:block;width:min(100%,34px);margin:0 auto 7px;background:linear-gradient(180deg,#7aabf5,#2e68c4);border-radius:5px 5px 0 0;min-height:2px}.bar-value{display:block;color:#42536d;font-weight:700;margin-bottom:3px}
+.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:11px 9px;border-bottom:1px solid #edf0f5;font-size:12px}th{color:#748198;text-transform:uppercase;font-size:10px;letter-spacing:.04em;background:#fafbfd}td:first-child{overflow-wrap:anywhere}.empty{padding:20px;color:var(--muted);text-align:center}.status{display:inline-block;border-radius:20px;padding:4px 8px;background:#edf4ff;color:#2457a4;font-size:11px;font-weight:700}
+#updated{font-size:11px;color:var(--muted);margin-top:14px}.error{background:#fff2f0;color:#a42d20;border:1px solid #f2c9c3;border-radius:10px;padding:12px;margin-top:14px}
+footer{max-width:1440px;margin:auto;padding:0 22px 28px;color:var(--muted);font-size:11px}
+@media(max-width:850px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.panels{grid-template-columns:1fr}}
+@media(max-width:600px){header{padding:15px 16px}.nav-toggle{display:block}#primary-navigation{display:none;position:absolute;top:62px;left:0;right:0;background:#142c50;padding:14px 18px;z-index:10;flex-direction:column;align-items:flex-start}#primary-navigation.is-open{display:flex}header{position:relative}main{padding:22px 14px 40px}h1{font-size:24px}.grid{gap:8px;margin:17px 0}.metric{padding:13px;min-height:94px}.metric-value{font-size:25px}.panel{padding:14px}.chart{gap:3px;height:160px}}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to content</a>
+<header>
+  <div class="brand">US Cable Internet <small>Private administrator dashboard</small></div>
+  <button class="nav-toggle" type="button" aria-controls="primary-navigation" aria-expanded="false">Menu</button>
+  <nav id="primary-navigation" aria-label="Primary navigation"><a href="/">Public website</a><a href="/admin/stats/">Stats dashboard</a></nav>
+</header>
+<main id="main-content">
+  <div class="heading">
+    <div><h1>Website statistics</h1><div class="muted">First-party visitor activity collected by the website analytics Worker.</div></div>
+    <div class="controls"><label for="range">Date range</label><select id="range"><option value="7">Last 7 days</option><option value="30">Last 30 days</option><option value="90">Last 90 days</option></select><button id="refresh" type="button">Refresh</button></div>
+  </div>
+  <div id="error" class="error" hidden role="alert"></div>
+  <section class="grid" aria-label="Key metrics">
+    <div class="metric"><div class="metric-label">Page views</div><div class="metric-value" id="pageViews">—</div></div>
+    <div class="metric"><div class="metric-label">Unique visitors / sessions</div><div class="metric-value" id="uniqueVisitors">—</div></div>
+    <div class="metric"><div class="metric-label">Active visitors now</div><div class="metric-value" id="liveVisitors">—</div></div>
+    <div class="metric"><div class="metric-label">Page views · last 24 hours</div><div class="metric-value" id="pageViews24h">—</div></div>
+    <div class="metric"><div class="metric-label">Sessions in selected range</div><div class="metric-value" id="sessions">—</div></div>
+    <div class="metric"><div class="metric-label">Lead records</div><div class="metric-value" id="totalLeads">—</div></div>
+    <div class="metric"><div class="metric-label">Lead records · last 30 days</div><div class="metric-value" id="leads30d">—</div></div>
+    <div class="metric"><div class="metric-label">Reporting period</div><div class="metric-value" id="rangeLabel">7 days</div></div>
+  </section>
+  <section class="panels">
+    <div class="panel wide"><h2>Daily traffic</h2><div id="daily" class="chart" aria-label="Daily page views chart"><div class="empty">Loading traffic…</div></div></div>
+    <div class="panel"><h2>Top pages</h2><div id="pages" class="table-wrap"><div class="empty">Loading…</div></div></div>
+    <div class="panel"><h2>Referring sources</h2><div id="referrers" class="table-wrap"><div class="empty">Loading…</div></div></div>
+    <div class="panel"><h2>Tracked events</h2><div id="events" class="table-wrap"><div class="empty">Loading…</div></div></div>
+    <div class="panel"><h2>Lead status</h2><div id="leads" class="table-wrap"><div class="empty">Loading…</div></div></div>
+    <div class="panel wide"><h2>Currently active visitors</h2><p class="muted">Anonymous session activity seen within the last five minutes. No IP addresses, names, or email addresses are displayed.</p><div id="visitors" class="table-wrap"><div class="empty">Loading…</div></div></div>
+  </section>
+  <div id="updated" aria-live="polite">Loading dashboard data…</div>
+</main>
+<footer>Private dashboard · Access restricted to the authorized administrator. Data is sourced from existing first-party event and lead records.</footer>
+<script defer src="/navigation.js?v=1"></script>
+<script>
+(function(){
+  "use strict";
+  const $ = id => document.getElementById(id);
+  const number = value => Number(value || 0).toLocaleString();
+  const escapeHtml = value => String(value == null ? "" : value).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  function table(rows, headers, render) {
+    if (!rows || !rows.length) return '<div class="empty">No data for this period.</div>';
+    return '<table><thead><tr>'+headers.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+rows.map(render).join('')+'</tbody></table>';
+  }
+  function drawDaily(rows) {
+    const values = rows || [], max = Math.max(1,...values.map(x=>Number(x.views||0)));
+    if (!values.length) { $("daily").innerHTML='<div class="empty">No page views in this period.</div>'; return; }
+    $("daily").innerHTML=values.map(x=>{
+      const views=Number(x.views||0), height=Math.max(2,views/max*125);
+      return '<div class="bar-item" title="'+escapeHtml(x.day)+': '+number(views)+' views"><span class="bar-value">'+number(views)+'</span><i class="bar" style="height:'+height+'px"></i>'+escapeHtml(x.day.slice(5))+'</div>';
+    }).join("");
+  }
+  async function load() {
+    $("error").hidden=true;
+    $("refresh").disabled=true;
+    try {
+      const days=Number($("range").value);
+      const response=await fetch("/admin/stats/api/data?days="+days,{method:"GET",credentials:"same-origin",cache:"no-store",headers:{Accept:"application/json"}});
+      if(!response.ok) throw new Error(response.status===401||response.status===403?"Your secure session expired. Reload this page and sign in again.":"Dashboard request failed ("+response.status+").");
+      const data=await response.json(), s=data.summary||{};
+      ["pageViews","uniqueVisitors","liveVisitors","sessions","pageViews24h","totalLeads","leads30d"].forEach(k=>$(k).textContent=number(s[k]));
+      $("rangeLabel").textContent=days+" days";
+      drawDaily(data.daily);
+      $("pages").innerHTML=table(data.topPages,["Page","Views","Visitors"],x=>'<tr><td>'+escapeHtml(x.page_path)+'</td><td>'+number(x.views)+'</td><td>'+number(x.visitors)+'</td></tr>');
+      $("referrers").innerHTML=table(data.referrers,["Source","Visits","Visitors"],x=>'<tr><td>'+escapeHtml(x.referrer)+'</td><td>'+number(x.visits)+'</td><td>'+number(x.visitors)+'</td></tr>');
+      $("events").innerHTML=table(data.events,["Event","Count"],x=>'<tr><td>'+escapeHtml(x.event_type.replaceAll("_"," "))+'</td><td>'+number(x.total)+'</td></tr>');
+      $("leads").innerHTML=table(data.leadStatuses,["Status","Records"],x=>'<tr><td><span class="status">'+escapeHtml(x.status)+'</span></td><td>'+number(x.total)+'</td></tr>');
+      $("visitors").innerHTML=table(data.liveVisitors,["Current page","Page views","Last seen"],x=>'<tr><td>'+escapeHtml(x.current_path||"/")+'</td><td>'+number(x.page_views)+'</td><td>'+escapeHtml(x.last_seen||"—")+'</td></tr>');
+      $("updated").textContent="Last updated: "+new Date(data.generatedAt).toLocaleString()+" · Refreshes automatically every 30 seconds.";
+    } catch(error) {
+      $("error").textContent=error.message||"Unable to load dashboard data.";
+      $("error").hidden=false;
+      $("updated").textContent="Dashboard data could not be refreshed.";
+    } finally { $("refresh").disabled=false; }
+  }
+  $("range").addEventListener("change",load);
+  $("refresh").addEventListener("click",load);
+  load();
+  window.setInterval(load,30000);
+})();
+</script>
+</body>
+</html>

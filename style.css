@@ -461,3 +461,8 @@ footer .cols a:hover{color:#70e1d2}
 .guide-faq article h3{margin:0 0 7px;color:#18243b;font-size:1.04rem;font-weight:750;letter-spacing:-.01em}
 .guide-faq article p{max-width:82ch;margin:0;color:#526078;line-height:1.7}
 @media(max-width:640px){.guide-faq{margin:22px 0;padding:20px 17px;border-radius:16px}.guide-faq article{padding:15px 0}}
+
+
+/* Accessible text fallback when a verified provider logo cannot be loaded. */
+.provider-logo-fallback{display:flex;align-items:center;justify-content:flex-start;min-height:42px;max-width:150px;margin:0 0 12px;color:#26364b;font-size:15px;font-weight:800;letter-spacing:-.025em;line-height:1.2;overflow-wrap:anywhere}
+@media(max-width:620px){.provider-logo-fallback{min-height:36px;max-width:125px;margin-bottom:9px;font-size:14px}}

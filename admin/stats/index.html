@@ -349,7 +349,7 @@ footer{max-width:1480px;padding:0 26px 30px;color:#8793a7}
   $("crmTaskForm").addEventListener("submit",async event=>{event.preventDefault();const form=event.currentTarget;try{await crmRequest("/admin/stats/api/tasks",{method:"POST",body:JSON.stringify({lead_id:selectedLeadId,title:form.elements.title.value,due_at:isoDateValue(form.elements.due_at.value)})});form.reset();await loadCrmActivity();await loadCrm();}catch(error){$("crmTasks").textContent=error.message;}});
   $("crmTasks").addEventListener("click",async event=>{const button=event.target.closest("[data-crm-task]");if(!button)return;try{await crmRequest("/admin/stats/api/tasks/"+Number(button.dataset.crmTask),{method:"PATCH",body:JSON.stringify({status:"completed"})});await loadCrmActivity();await loadCrm();}catch(error){$("crmTasks").textContent=error.message;}});
   document.querySelector('[data-tab-button="crm"]').addEventListener("click",loadCrm);
-\n  async function load() {
+  async function load() {
     $("error").hidden=true;
     $("refresh").disabled=true;
     try {

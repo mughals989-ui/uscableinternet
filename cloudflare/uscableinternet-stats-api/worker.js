@@ -1,0 +1,83 @@
+const ISSUER = "https://twilight-bread-9f85.cloudflareaccess.com";
+const AUDIENCE = "17e757229e056098262923e380cca0a0112b0a81c98df14840ba74c7c0917b02";
+let jwksCache = null, jwksFetchedAt = 0;
+function decode64url(value) {
+  const raw = atob(value.replace(/-/g, "+").replace(/_/g, "/").padEnd(Math.ceil(value.length / 4) * 4, "="));
+  return Uint8Array.from(raw, c => c.charCodeAt(0));
+}
+async function authorized(request) {
+  try {
+    const token = request.headers.get("Cf-Access-Jwt-Assertion");
+    if (!token) return false;
+    const parts = token.split(".");
+    if (parts.length !== 3) return false;
+    const header = JSON.parse(new TextDecoder().decode(decode64url(parts[0])));
+    const claims = JSON.parse(new TextDecoder().decode(decode64url(parts[1])));
+    const now = Date.now() / 1000;
+    const audiences = Array.isArray(claims.aud) ? claims.aud : [claims.aud];
+    if (header.alg !== "RS256" || claims.iss !== ISSUER || claims.exp < now ||
+        (claims.nbf && claims.nbf > now) || claims.email !== "info@uscableinternet.com" ||
+        !audiences.includes(AUDIENCE)) return false;
+    if (!jwksCache || Date.now() - jwksFetchedAt > 3600000) {
+      const response = await fetch(ISSUER + "/cdn-cgi/access/certs");
+      if (!response.ok) return false;
+      jwksCache = await response.json();
+      jwksFetchedAt = Date.now();
+    }
+    const jwk = jwksCache.keys.find(key => key.kid === header.kid);
+    if (!jwk) return false;
+    const key = await crypto.subtle.importKey("jwk", jwk,
+      { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" }, false, ["verify"]);
+    return await crypto.subtle.verify("RSASSA-PKCS1-v1_5", key, decode64url(parts[2]),
+      new TextEncoder().encode(parts[0] + "." + parts[1]));
+  } catch {
+    return false;
+  }
+}
+const json = (data, status = 200) => Response.json(data, {
+  status,
+  headers: {
+    "cache-control": "no-store",
+    "x-content-type-options": "nosniff",
+    "referrer-policy": "no-referrer",
+    "content-security-policy": "default-src 'none'; frame-ancestors 'none'"
+  }
+});
+export default {
+  async fetch(request, env) {
+    const url = new URL(request.url);
+    if (!url.pathname.startsWith("/admin/stats/api/")) return new Response("Not found", { status: 404 });
+    if (request.method !== "GET") return json({ error: "Method not allowed" }, 405);
+    if (!await authorized(request)) {
+      return new Response("Unauthorized", { status: 401, headers: { "cache-control": "no-store" } });
+    }
+    if (url.pathname !== "/admin/stats/api/data") return new Response("Not found", { status: 404 });
+    const days = Math.max(1, Math.min(90, Number.parseInt(url.searchParams.get("days") || "7", 10) || 7));
+    const interval = "-" + days + " days";
+    try {
+      const db = env.DB;
+      const [summary, daily, pages, referrers, eventCounts, visitors, leads] = await Promise.all([
+        db.prepare("SELECT (SELECT COUNT(*) FROM visitor_events WHERE event_type='page_view' AND created_at >= datetime('now', ?)) AS pageViews, (SELECT COUNT(DISTINCT session_id) FROM visitor_events WHERE created_at >= datetime('now', ?)) AS uniqueVisitors, (SELECT COUNT(*) FROM visitor_sessions WHERE last_seen >= datetime('now','-5 minutes')) AS liveVisitors, (SELECT COUNT(*) FROM visitor_sessions WHERE first_seen >= datetime('now', ?)) AS sessions, (SELECT COUNT(*) FROM visitor_events WHERE event_type='page_view' AND created_at >= datetime('now','-1 day') ) AS pageViews24h, (SELECT COUNT(*) FROM leads) AS totalLeads, (SELECT COUNT(*) FROM leads WHERE date(created_at) >= date('now','-30 days')) AS leads30d").bind(interval, interval, interval).first(),
+        db.prepare("SELECT date(created_at) AS day, COUNT(*) AS views, COUNT(DISTINCT session_id) AS visitors FROM visitor_events WHERE event_type='page_view' AND created_at >= datetime('now', ?) GROUP BY date(created_at) ORDER BY day").bind(interval).all(),
+        db.prepare("SELECT page_path, COUNT(*) AS views, COUNT(DISTINCT session_id) AS visitors FROM visitor_events WHERE event_type='page_view' AND created_at >= datetime('now', ?) GROUP BY page_path ORDER BY views DESC LIMIT 12").bind(interval).all(),
+        db.prepare("SELECT COALESCE(NULLIF(referrer_host,''),'Direct / unknown') AS referrer, COUNT(*) AS visits, COUNT(DISTINCT session_id) AS visitors FROM visitor_events WHERE event_type='page_view' AND created_at >= datetime('now', ?) GROUP BY COALESCE(NULLIF(referrer_host,''),'Direct / unknown') ORDER BY visits DESC LIMIT 12").bind(interval).all(),
+        db.prepare("SELECT event_type, COUNT(*) AS total FROM visitor_events WHERE created_at >= datetime('now', ?) GROUP BY event_type ORDER BY total DESC").bind(interval).all(),
+        db.prepare("SELECT current_path, page_views, first_seen, last_seen FROM visitor_sessions WHERE last_seen >= datetime('now','-5 minutes') ORDER BY last_seen DESC LIMIT 20").all(),
+        db.prepare("SELECT status, COUNT(*) AS total FROM leads GROUP BY status ORDER BY total DESC").all()
+      ]);
+      return json({
+        rangeDays: days,
+        generatedAt: new Date().toISOString(),
+        summary,
+        daily: daily.results || [],
+        topPages: pages.results || [],
+        referrers: referrers.results || [],
+        events: eventCounts.results || [],
+        liveVisitors: visitors.results || [],
+        leadStatuses: leads.results || []
+      });
+    } catch (error) {
+      return json({ error: "Unable to load dashboard data", detail: String(error?.message || error).slice(0, 240) }, 500);
+    }
+  }
+};

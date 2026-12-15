@@ -1,0 +1,8 @@
+name = "uscableinternet-stats-api"
+main = "worker.js"
+compatibility_date = "2026-12-15"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "uscableinternet-crm"
+database_id = "31fac38b-d9b2-4336-a144-276ecccf2101"

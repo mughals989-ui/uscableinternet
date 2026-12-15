@@ -67,6 +67,7 @@ footer{max-width:1440px;margin:auto;padding:0 22px 28px;color:var(--muted);font-
   <section class="panels">
     <div class="panel wide"><h2>Daily traffic</h2><div id="daily" class="chart" aria-label="Daily page views chart"><div class="empty">Loading traffic…</div></div></div>
     <div class="panel"><h2>Top pages</h2><div id="pages" class="table-wrap"><div class="empty">Loading…</div></div></div>
+    <div class="panel"><h2>Traffic acquisition</h2><p class="muted">Sessions grouped by their first recorded landing source in the selected period.</p><div id="trafficSources" class="table-wrap"><div class="empty">Loading…</div></div></div>
     <div class="panel"><h2>Referring sources</h2><div id="referrers" class="table-wrap"><div class="empty">Loading…</div></div></div>
     <div class="panel"><h2>Tracked events</h2><div id="events" class="table-wrap"><div class="empty">Loading…</div></div></div>
     <div class="panel"><h2>Lead status</h2><div id="leads" class="table-wrap"><div class="empty">Loading…</div></div></div>
@@ -104,10 +105,11 @@ footer{max-width:1440px;margin:auto;padding:0 22px 28px;color:var(--muted);font-
       if(!response.ok) throw new Error(response.status===401||response.status===403?"Your secure session expired. Reload this page and sign in again.":"Dashboard request failed ("+response.status+").");
       const data=await response.json(), s=data.summary||{};
       ["pageViews","uniqueVisitors","liveVisitors","sessions","pageViews24h","totalLeads","leads30d"].forEach(k=>$(k).textContent=number(s[k]));
-      $("rangeLabel").textContent=days+" days";
+      $("rangeLabel").textContent=(days===1?"24 hours":days+" days");
       drawDaily(data.daily);
       $("pages").innerHTML=table(data.topPages,["Page","Views","Visitors"],x=>'<tr><td>'+escapeHtml(x.page_path)+'</td><td>'+number(x.views)+'</td><td>'+number(x.visitors)+'</td></tr>');
       $("referrers").innerHTML=table(data.referrers,["Source","Visits","Visitors"],x=>'<tr><td>'+escapeHtml(x.referrer)+'</td><td>'+number(x.visits)+'</td><td>'+number(x.visitors)+'</td></tr>');
+      $("trafficSources").innerHTML=table(data.trafficSources,["Traffic source","Sessions"],x=>'<tr><td>'+escapeHtml(x.source)+'</td><td>'+number(x.sessions)+'</td></tr>');
       $("events").innerHTML=table(data.events,["Event","Count"],x=>'<tr><td>'+escapeHtml(x.event_type.replaceAll("_"," "))+'</td><td>'+number(x.total)+'</td></tr>');
       $("leads").innerHTML=table(data.leadStatuses,["Status","Records"],x=>'<tr><td><span class="status">'+escapeHtml(x.status)+'</span></td><td>'+number(x.total)+'</td></tr>');
       $("visitors").innerHTML=table(data.liveVisitors,["Current page","Page views","Last seen"],x=>'<tr><td>'+escapeHtml(x.current_path||"/")+'</td><td>'+number(x.page_views)+'</td><td>'+escapeHtml(x.last_seen||"—")+'</td></tr>');

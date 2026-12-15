@@ -69,10 +69,13 @@ footer{max-width:1440px;margin:auto;padding:0 22px 28px;color:var(--muted);font-
     <div class="panel"><h2>Top pages</h2><div id="pages" class="table-wrap"><div class="empty">Loading…</div></div></div>
     <div class="panel"><h2>Traffic acquisition</h2><p class="muted">Sessions grouped by their first recorded landing source in the selected period.</p><div id="trafficSources" class="table-wrap"><div class="empty">Loading…</div></div></div>
     <div class="panel"><h2>Referring sources</h2><div id="referrers" class="table-wrap"><div class="empty">Loading…</div></div></div>
+    <div class="panel"><h2>Visitors by city</h2><p class="muted">Approximate U.S. IP-based location.</p><div id="visitorCities" class="table-wrap"><div class="empty">Loading…</div></div></div>
+    <div class="panel"><h2>Visitors by state</h2><p class="muted">Approximate U.S. IP-based location.</p><div id="visitorStates" class="table-wrap"><div class="empty">Loading…</div></div></div>
+    <div class="panel"><h2>Visitors by ZIP code</h2><p class="muted">Approximate U.S. IP-based location.</p><div id="visitorPostalCodes" class="table-wrap"><div class="empty">Loading…</div></div></div>
     <div class="panel"><h2>Tracked events</h2><div id="events" class="table-wrap"><div class="empty">Loading…</div></div></div>
     <div class="panel"><h2>Lead status</h2><div id="leads" class="table-wrap"><div class="empty">Loading…</div></div></div>
     <div class="panel wide"><h2><span class="live-dot" aria-hidden="true"></span>Live activity · last 15 minutes</h2><p class="muted">Recent anonymous page and event activity. Updates every 10 seconds.</p><div id="activity" class="table-wrap"><div class="empty">Loading…</div></div></div>
-    <div class="panel wide"><h2><span class="live-dot" aria-hidden="true"></span>Currently active visitors</h2><p class="muted">Anonymous session activity seen within the last five minutes. No IP addresses, names, or email addresses are displayed.</p><div id="visitors" class="table-wrap"><div class="empty">Loading…</div></div></div>
+    <div class="panel wide"><h2><span class="live-dot" aria-hidden="true"></span>Currently active visitors</h2><p class="muted">Anonymous session activity seen within the last five minutes. City, state and ZIP are approximate IP-based estimates for U.S. visitors; raw IP addresses are not stored in this analytics database.</p><div id="visitors" class="table-wrap"><div class="empty">Loading…</div></div></div>
   </section>
   <div id="updated" aria-live="polite">Loading dashboard data…</div>
 </main>
@@ -112,7 +115,10 @@ footer{max-width:1440px;margin:auto;padding:0 22px 28px;color:var(--muted);font-
       $("trafficSources").innerHTML=table(data.trafficSources,["Traffic source","Sessions"],x=>'<tr><td>'+escapeHtml(x.source)+'</td><td>'+number(x.sessions)+'</td></tr>');
       $("events").innerHTML=table(data.events,["Event","Count"],x=>'<tr><td>'+escapeHtml(x.event_type.replaceAll("_"," "))+'</td><td>'+number(x.total)+'</td></tr>');
       $("leads").innerHTML=table(data.leadStatuses,["Status","Records"],x=>'<tr><td><span class="status">'+escapeHtml(x.status)+'</span></td><td>'+number(x.total)+'</td></tr>');
-      $("visitors").innerHTML=table(data.liveVisitors,["Current page","Page views","Last seen"],x=>'<tr><td>'+escapeHtml(x.current_path||"/")+'</td><td>'+number(x.page_views)+'</td><td>'+escapeHtml(x.last_seen||"—")+'</td></tr>');
+      $("visitorCities").innerHTML=table(data.visitorCities,["City","State","Visitors"],x=>'<tr><td>'+escapeHtml(x.city)+'</td><td>'+escapeHtml(x.state||"—")+'</td><td>'+number(x.visitors)+'</td></tr>');
+      $("visitorStates").innerHTML=table(data.visitorStates,["State","Visitors"],x=>'<tr><td>'+escapeHtml(x.state)+'</td><td>'+number(x.visitors)+'</td></tr>');
+      $("visitorPostalCodes").innerHTML=table(data.visitorPostalCodes,["ZIP","City","State","Visitors"],x=>'<tr><td>'+escapeHtml(x.zip)+'</td><td>'+escapeHtml(x.city||"—")+'</td><td>'+escapeHtml(x.state||"—")+'</td><td>'+number(x.visitors)+'</td></tr>');
+      $("visitors").innerHTML=table(data.liveVisitors,["Current page","City","State","ZIP","Page views","Last seen"],x=>'<tr><td>'+escapeHtml(x.current_path||"/")+'</td><td>'+escapeHtml(x.city||"—")+'</td><td>'+escapeHtml(x.state||"—")+'</td><td>'+escapeHtml(x.zip||"—")+'</td><td>'+number(x.page_views)+'</td><td>'+escapeHtml(x.last_seen||"—")+'</td></tr>');
       $("activity").innerHTML=table(data.recentActivity,["Activity","Page","Time"],x=>'<tr><td>'+escapeHtml(String(x.event_type||"activity").replaceAll("_"," ")) +'</td><td>'+escapeHtml(x.page_path||"/")+'</td><td>'+escapeHtml(x.created_at||"—")+'</td></tr>');
       $("updated").textContent="Last updated: "+new Date(data.generatedAt).toLocaleString()+" · Refreshes automatically every 10 seconds.";
     } catch(error) {

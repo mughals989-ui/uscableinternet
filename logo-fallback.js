@@ -49,7 +49,7 @@
     var img = event.target;
     if (!img || img.tagName !== "IMG") return;
     if (img.classList.contains("provider-logo")) fallbackText(img);
-    if (img.classList.contains("streaming-brand-image")) img.remove();
+    if (img.classList.contains("streaming-brand-image")) {\n      var parent = img.parentElement;\n      if (parent && parent.classList.contains("streaming-brand-label") && !parent.textContent.trim()) {\n        var fallbackName = (img.alt || "").replace(/\\s+(official\\s+)?logo$/i, "").trim();\n        if (fallbackName) parent.appendChild(document.createTextNode(fallbackName));\n      }\n      img.remove();\n    }
   }, true);
   document.querySelectorAll("img.provider-logo").forEach(function (img) {
     if (img.complete && img.naturalWidth === 0) fallbackText(img);

@@ -34,7 +34,7 @@ h1{font-size:28px;letter-spacing:-.6px;margin:0 0 6px}h2{font-size:16px;margin:0
 .metric{padding:17px;min-height:108px}.metric-label{color:var(--muted);font-size:12px;font-weight:650}.metric-value{font-size:30px;font-weight:800;letter-spacing:-1px;margin-top:9px}
 .panels{display:grid;grid-template-columns:1fr 1fr;gap:15px}.panel{padding:19px;min-width:0}.wide{grid-column:1/-1}
 .chart{height:190px;display:flex;align-items:flex-end;gap:8px;padding:10px 2px 0}.bar-item{flex:1;min-width:0;text-align:center;color:var(--muted);font-size:10px}.bar{display:block;width:min(100%,34px);margin:0 auto 7px;background:linear-gradient(180deg,#7aabf5,#2e68c4);border-radius:5px 5px 0 0;min-height:2px}.bar-value{display:block;color:#42536d;font-weight:700;margin-bottom:3px}
-.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:11px 9px;border-bottom:1px solid #edf0f5;font-size:12px}th{color:#748198;text-transform:uppercase;font-size:10px;letter-spacing:.04em;background:#fafbfd}td:first-child{overflow-wrap:anywhere}.empty{padding:20px;color:var(--muted);text-align:center}.status{display:inline-block;border-radius:20px;padding:4px 8px;background:#edf4ff;color:#2457a4;font-size:11px;font-weight:700}
+.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:11px 9px;border-bottom:1px solid #edf0f5;font-size:12px}th{color:#748198;text-transform:uppercase;font-size:10px;letter-spacing:.04em;background:#fafbfd}td:first-child{overflow-wrap:anywhere}.empty{padding:20px;color:var(--muted);text-align:center}.live-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#16a34a;margin-right:7px;box-shadow:0 0 0 4px #16a34a20;vertical-align:middle}.status{display:inline-block;border-radius:20px;padding:4px 8px;background:#edf4ff;color:#2457a4;font-size:11px;font-weight:700}
 #updated{font-size:11px;color:var(--muted);margin-top:14px}.error{background:#fff2f0;color:#a42d20;border:1px solid #f2c9c3;border-radius:10px;padding:12px;margin-top:14px}
 footer{max-width:1440px;margin:auto;padding:0 22px 28px;color:var(--muted);font-size:11px}
 @media(max-width:850px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.panels{grid-template-columns:1fr}}
@@ -51,7 +51,7 @@ footer{max-width:1440px;margin:auto;padding:0 22px 28px;color:var(--muted);font-
 <main id="main-content">
   <div class="heading">
     <div><h1>Website statistics</h1><div class="muted">First-party visitor activity collected by the website analytics Worker.</div></div>
-    <div class="controls"><label for="range">Date range</label><select id="range"><option value="7">Last 7 days</option><option value="30">Last 30 days</option><option value="90">Last 90 days</option></select><button id="refresh" type="button">Refresh</button></div>
+    <div class="controls"><label for="range">Date range</label><select id="range"><option value="1">Last 24 hours</option><option value="7">Last 7 days</option><option value="30">Last 30 days</option><option value="90">Last 90 days</option></select><button id="refresh" type="button">Refresh</button></div>
   </div>
   <div id="error" class="error" hidden role="alert"></div>
   <section class="grid" aria-label="Key metrics">
@@ -70,7 +70,8 @@ footer{max-width:1440px;margin:auto;padding:0 22px 28px;color:var(--muted);font-
     <div class="panel"><h2>Referring sources</h2><div id="referrers" class="table-wrap"><div class="empty">Loading…</div></div></div>
     <div class="panel"><h2>Tracked events</h2><div id="events" class="table-wrap"><div class="empty">Loading…</div></div></div>
     <div class="panel"><h2>Lead status</h2><div id="leads" class="table-wrap"><div class="empty">Loading…</div></div></div>
-    <div class="panel wide"><h2>Currently active visitors</h2><p class="muted">Anonymous session activity seen within the last five minutes. No IP addresses, names, or email addresses are displayed.</p><div id="visitors" class="table-wrap"><div class="empty">Loading…</div></div></div>
+    <div class="panel wide"><h2><span class="live-dot" aria-hidden="true"></span>Live activity · last 15 minutes</h2><p class="muted">Recent anonymous page and event activity. Updates every 10 seconds.</p><div id="activity" class="table-wrap"><div class="empty">Loading…</div></div></div>
+    <div class="panel wide"><h2><span class="live-dot" aria-hidden="true"></span>Currently active visitors</h2><p class="muted">Anonymous session activity seen within the last five minutes. No IP addresses, names, or email addresses are displayed.</p><div id="visitors" class="table-wrap"><div class="empty">Loading…</div></div></div>
   </section>
   <div id="updated" aria-live="polite">Loading dashboard data…</div>
 </main>
@@ -110,7 +111,8 @@ footer{max-width:1440px;margin:auto;padding:0 22px 28px;color:var(--muted);font-
       $("events").innerHTML=table(data.events,["Event","Count"],x=>'<tr><td>'+escapeHtml(x.event_type.replaceAll("_"," "))+'</td><td>'+number(x.total)+'</td></tr>');
       $("leads").innerHTML=table(data.leadStatuses,["Status","Records"],x=>'<tr><td><span class="status">'+escapeHtml(x.status)+'</span></td><td>'+number(x.total)+'</td></tr>');
       $("visitors").innerHTML=table(data.liveVisitors,["Current page","Page views","Last seen"],x=>'<tr><td>'+escapeHtml(x.current_path||"/")+'</td><td>'+number(x.page_views)+'</td><td>'+escapeHtml(x.last_seen||"—")+'</td></tr>');
-      $("updated").textContent="Last updated: "+new Date(data.generatedAt).toLocaleString()+" · Refreshes automatically every 30 seconds.";
+      $("activity").innerHTML=table(data.recentActivity,["Activity","Page","Time"],x=>'<tr><td>'+escapeHtml(String(x.event_type||"activity").replaceAll("_"," ")) +'</td><td>'+escapeHtml(x.page_path||"/")+'</td><td>'+escapeHtml(x.created_at||"—")+'</td></tr>');
+      $("updated").textContent="Last updated: "+new Date(data.generatedAt).toLocaleString()+" · Refreshes automatically every 10 seconds.";
     } catch(error) {
       $("error").textContent=error.message||"Unable to load dashboard data.";
       $("error").hidden=false;
@@ -120,7 +122,7 @@ footer{max-width:1440px;margin:auto;padding:0 22px 28px;color:var(--muted);font-
   $("range").addEventListener("change",load);
   $("refresh").addEventListener("click",load);
   load();
-  window.setInterval(load,30000);
+  window.setInterval(load,10000);
 })();
 </script>
 </body>

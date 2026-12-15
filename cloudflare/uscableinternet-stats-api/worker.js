@@ -57,6 +57,38 @@ async function crmRoute(request, env, url) {
   const idMatch=path.match(/^\/admin\/stats\/api\/leads\/(\d+)(?:\/(activity))?$/);
   const taskMatch=path.match(/^\/admin\/stats\/api\/tasks\/(\d+)$/);
   const body=async()=>{if(Number(request.headers.get("content-length")||0)>20000)throw new Error("Request too large.");try{return await request.json();}catch{throw new Error("Invalid JSON body.");}};
+  if(path==="/admin/stats/api/emails"&&method==="GET"){
+    const result=await db.prepare("SELECT id,recipient_email,recipient_name,subject,message_id,status,sent_at FROM email_logs ORDER BY id DESC LIMIT 100").all();
+    return json({emails:result.results||[]});
+  }
+  if(path==="/admin/stats/api/emails"&&method==="POST"){
+    const b=await body();
+    const recipient=cleanText(b.recipient_email,254)?.toLowerCase();
+    const recipientName=cleanText(b.recipient_name,120);
+    const subject=cleanText(b.subject,180);
+    const message=b.message==null?"":String(b.message).replace(/\r\n?/g,"\n").trim();
+    if(b.confirm_individual!==true)return json({error:"Confirm that this is an appropriate individual business email."},400);
+    if(!recipient||recipient.length>254||!/^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/.test(recipient))return json({error:"Enter one valid recipient email address."},400);
+    if(!subject||/[\r\n]/.test(subject))return json({error:"A valid email subject is required."},400);
+    if(!message||message.length>5000)return json({error:"Message must contain 1–5,000 characters."},400);
+    if(!env.BREVO_API_KEY)return json({error:"Email sending is not configured yet. Add the BREVO_API_KEY secret to this Cloudflare Worker."},503);
+    const html=message.split("\n").map(line=>"<p>"+line.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;")+"</p>").join("");
+    let response;
+    try{
+      response=await fetch("https://api.brevo.com/v3/smtp/email",{method:"POST",headers:{"api-key":env.BREVO_API_KEY,"accept":"application/json","content-type":"application/json"},body:JSON.stringify({sender:{name:"Cable Internet US",email:"info@uscableinternet.com"},to:[{email:recipient,...(recipientName?{name:recipientName}:{})}],replyTo:{email:"info@uscableinternet.com",name:"Cable Internet US"},subject,textContent:message,htmlContent:html}),signal:AbortSignal.timeout(15000)});
+    }catch{return json({error:"Brevo could not be reached. No send confirmation was received; check email history before retrying."},502);}
+    if(!response.ok){
+      const detail=await response.text().catch(()=>"");
+      return json({error:"Brevo did not accept this email request.",detail:detail.slice(0,300)},502);
+    }
+    const result=await response.json().catch(()=>({}));
+    try{
+      await db.prepare("INSERT INTO email_logs(recipient_email,recipient_name,subject,message_id,status) VALUES(?,?,?,?,'accepted')").bind(recipient,recipientName,subject,cleanText(result.messageId,180)).run();
+      return json({ok:true,message_id:result.messageId||null,history_saved:true},201);
+    }catch{
+      return json({ok:true,message_id:result.messageId||null,history_saved:false,warning:"Brevo accepted the email, but the CRM history could not be saved."},201);
+    }
+  }
   if(path==="/admin/stats/api/leads"&&method==="GET"){
     const status=cleanText(url.searchParams.get("status"),30),search=cleanText(url.searchParams.get("q"),100),clauses=[],params=[];
     if(status&&status!=="all"){clauses.push("l.status = ?");params.push(status);}
@@ -143,7 +175,7 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     if (!url.pathname.startsWith("/admin/stats/api/")) return new Response("Not found", { status: 404 });
-    if (request.method !== "GET") return json({ error: "Method not allowed" }, 405);
+    if (!["GET","POST","PATCH"].includes(request.method)) return json({ error: "Method not allowed" }, 405);
     if (!await authorized(request)) {
       return new Response("Unauthorized", { status: 401, headers: { "cache-control": "no-store" } });
     }

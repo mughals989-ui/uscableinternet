@@ -14,9 +14,9 @@
   }
   document.addEventListener("error", function (event) {
     var img = event.target;
-    if (img && img.tagName === "IMG" && img.classList.contains("provider-logo")) replaceWithName(img);
+    if (img && img.tagName === "IMG" && (img.classList.contains("provider-logo") || img.classList.contains("streaming-brand-image"))) replaceWithName(img);
   }, true);
-  document.querySelectorAll("img.provider-logo").forEach(function (img) {
+  document.querySelectorAll("img.provider-logo, img.streaming-brand-image").forEach(function (img) {
     img.addEventListener("error", function () { replaceWithName(img); }, { once: true });
     if (img.complete && img.naturalWidth === 0) replaceWithName(img);
   });

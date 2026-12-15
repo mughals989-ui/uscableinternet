@@ -66,9 +66,9 @@ export default {
         db.prepare("SELECT current_path, page_views, first_seen, last_seen, city, region AS state, postal_code AS zip FROM visitor_sessions WHERE last_seen >= datetime('now','-5 minutes') ORDER BY last_seen DESC LIMIT 20").all(),
         db.prepare("SELECT event_type, page_path, created_at FROM visitor_events WHERE created_at >= datetime('now','-15 minutes') ORDER BY created_at DESC LIMIT 30").all(),
         db.prepare("SELECT status, COUNT(*) AS total FROM leads GROUP BY status ORDER BY total DESC").all(),
-        db.prepare("SELECT city, region AS state, COUNT(*) AS visitors FROM visitor_sessions WHERE first_seen >= datetime('now', ?) AND city IS NOT NULL GROUP BY city, region ORDER BY visitors DESC, city LIMIT 20").bind(interval).all(),
-        db.prepare("SELECT region AS state, COUNT(*) AS visitors FROM visitor_sessions WHERE first_seen >= datetime('now', ?) AND region IS NOT NULL GROUP BY region ORDER BY visitors DESC, state LIMIT 20").bind(interval).all(),
-        db.prepare("SELECT postal_code AS zip, city, region AS state, COUNT(*) AS visitors FROM visitor_sessions WHERE first_seen >= datetime('now', ?) AND postal_code IS NOT NULL GROUP BY postal_code, city, region ORDER BY visitors DESC, zip LIMIT 30").bind(interval).all()
+        db.prepare("SELECT s.city, s.region AS state, COUNT(*) AS visitors FROM visitor_sessions s WHERE s.city IS NOT NULL AND EXISTS (SELECT 1 FROM visitor_events e WHERE e.session_id=s.session_id AND e.event_type='page_view' AND e.created_at >= datetime('now', ?)) GROUP BY s.city, s.region ORDER BY visitors DESC, city LIMIT 20").bind(interval).all(),
+        db.prepare("SELECT s.region AS state, COUNT(*) AS visitors FROM visitor_sessions s WHERE s.region IS NOT NULL AND EXISTS (SELECT 1 FROM visitor_events e WHERE e.session_id=s.session_id AND e.event_type='page_view' AND e.created_at >= datetime('now', ?)) GROUP BY s.region ORDER BY visitors DESC, state LIMIT 20").bind(interval).all(),
+        db.prepare("SELECT s.postal_code AS zip, s.city, s.region AS state, COUNT(*) AS visitors FROM visitor_sessions s WHERE s.postal_code IS NOT NULL AND EXISTS (SELECT 1 FROM visitor_events e WHERE e.session_id=s.session_id AND e.event_type='page_view' AND e.created_at >= datetime('now', ?)) GROUP BY s.postal_code, s.city, s.region ORDER BY visitors DESC, zip LIMIT 30").bind(interval).all()
       ]);
       return json({
         rangeDays: days,

@@ -143,7 +143,7 @@ async function crmRoute(request, env, url) {
     if (!await authorized(request)) {
       return new Response("Unauthorized", { status: 401, headers: { "cache-control": "no-store" } });
     }
-    if (url.pathname !== "/admin/stats/api/data") {\n      try { return await crmRoute(request, env, url); } catch (error) { return json({ error: String(error?.message || error).slice(0,200) }, 400); }\n    }\n    if (request.method !== "GET") return json({ error: "Method not allowed" }, 405);
+    if (url.pathname !== "/admin/stats/api/data") {\n      try { return await crmRoute(request, env, url); } catch (error) { return json({ error: String(error?.message || error).slice(0,200) }, 500); }\n    }\n    if (request.method !== "GET") return json({ error: "Method not allowed" }, 405);
     const days = Math.max(1, Math.min(90, Number.parseInt(url.searchParams.get("days") || "7", 10) || 7));
     const interval = "-" + days + " days";
     try {

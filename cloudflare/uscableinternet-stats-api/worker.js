@@ -56,16 +56,19 @@ export default {
     const interval = "-" + days + " days";
     try {
       const db = env.DB;
-      const [summary, daily, pages, referrers, trafficSources, eventCounts, visitors, activity, leads] = await Promise.all([
+      const [summary, daily, pages, referrers, trafficSources, eventCounts, visitors, activity, leads, cities, states, postalCodes] = await Promise.all([
         db.prepare("SELECT (SELECT COUNT(*) FROM visitor_events WHERE event_type='page_view' AND created_at >= datetime('now', ?)) AS pageViews, (SELECT COUNT(DISTINCT session_id) FROM visitor_events WHERE created_at >= datetime('now', ?)) AS uniqueVisitors, (SELECT COUNT(*) FROM visitor_sessions WHERE last_seen >= datetime('now','-5 minutes')) AS liveVisitors, (SELECT COUNT(*) FROM visitor_sessions WHERE first_seen >= datetime('now', ?)) AS sessions, (SELECT COUNT(*) FROM visitor_events WHERE event_type='page_view' AND created_at >= datetime('now','-1 day') ) AS pageViews24h, (SELECT COUNT(*) FROM leads) AS totalLeads, (SELECT COUNT(*) FROM leads WHERE date(created_at) >= date('now','-30 days')) AS leads30d").bind(interval, interval, interval).first(),
         db.prepare("SELECT date(created_at) AS day, COUNT(*) AS views, COUNT(DISTINCT session_id) AS visitors FROM visitor_events WHERE event_type='page_view' AND created_at >= datetime('now', ?) GROUP BY date(created_at) ORDER BY day").bind(interval).all(),
         db.prepare("SELECT page_path, COUNT(*) AS views, COUNT(DISTINCT session_id) AS visitors FROM visitor_events WHERE event_type='page_view' AND created_at >= datetime('now', ?) GROUP BY page_path ORDER BY views DESC LIMIT 12").bind(interval).all(),
         db.prepare("SELECT CASE WHEN referrer_host IS NULL OR trim(referrer_host)='' THEN 'Direct' WHEN referrer_host IN ('uscableinternet.com','www.uscableinternet.com') THEN 'Legacy / unknown' ELSE referrer_host END AS referrer, COUNT(*) AS visits, COUNT(DISTINCT session_id) AS visitors FROM visitor_events WHERE event_type='page_view' AND created_at >= datetime('now', ?) GROUP BY CASE WHEN referrer_host IS NULL OR trim(referrer_host)='' THEN 'Direct' WHEN referrer_host IN ('uscableinternet.com','www.uscableinternet.com') THEN 'Legacy / unknown' ELSE referrer_host END ORDER BY visits DESC LIMIT 12").bind(interval).all(),
         db.prepare("WITH ranked AS (SELECT session_id, referrer_host, ROW_NUMBER() OVER (PARTITION BY session_id ORDER BY created_at ASC, id ASC) AS rn FROM visitor_events WHERE event_type='page_view' AND created_at >= datetime('now', ?)), classified AS (SELECT session_id, CASE WHEN referrer_host IS NULL OR trim(referrer_host)='' THEN 'Direct' WHEN referrer_host IN ('uscableinternet.com','www.uscableinternet.com') THEN 'Legacy / unknown' WHEN lower(referrer_host) LIKE '%google.%' OR lower(referrer_host) LIKE '%bing.com' OR lower(referrer_host) LIKE '%yahoo.%' OR lower(referrer_host) LIKE '%duckduckgo.%' OR lower(referrer_host) LIKE '%ecosia.org' OR lower(referrer_host) LIKE '%search.brave.com' OR lower(referrer_host) LIKE '%yandex.%' OR lower(referrer_host) LIKE '%baidu.com' OR lower(referrer_host) LIKE '%startpage.com' OR lower(referrer_host) LIKE '%search.aol.com' THEN 'Organic search' ELSE 'Referral' END AS source FROM ranked WHERE rn=1) SELECT source, COUNT(*) AS sessions FROM classified GROUP BY source ORDER BY CASE source WHEN 'Organic search' THEN 1 WHEN 'Direct' THEN 2 WHEN 'Referral' THEN 3 ELSE 4 END").bind(interval).all(),
         db.prepare("SELECT event_type, COUNT(*) AS total FROM visitor_events WHERE created_at >= datetime('now', ?) GROUP BY event_type ORDER BY total DESC").bind(interval).all(),
-        db.prepare("SELECT current_path, page_views, first_seen, last_seen FROM visitor_sessions WHERE last_seen >= datetime('now','-5 minutes') ORDER BY last_seen DESC LIMIT 20").all(),
+        db.prepare("SELECT current_path, page_views, first_seen, last_seen, city, region AS state, postal_code AS zip FROM visitor_sessions WHERE last_seen >= datetime('now','-5 minutes') ORDER BY last_seen DESC LIMIT 20").all(),
         db.prepare("SELECT event_type, page_path, created_at FROM visitor_events WHERE created_at >= datetime('now','-15 minutes') ORDER BY created_at DESC LIMIT 30").all(),
-        db.prepare("SELECT status, COUNT(*) AS total FROM leads GROUP BY status ORDER BY total DESC").all()
+        db.prepare("SELECT status, COUNT(*) AS total FROM leads GROUP BY status ORDER BY total DESC").all(),
+        db.prepare("SELECT city, region AS state, COUNT(*) AS visitors FROM visitor_sessions WHERE first_seen >= datetime('now', ?) AND city IS NOT NULL GROUP BY city, region ORDER BY visitors DESC, city LIMIT 20").bind(interval).all(),
+        db.prepare("SELECT region AS state, COUNT(*) AS visitors FROM visitor_sessions WHERE first_seen >= datetime('now', ?) AND region IS NOT NULL GROUP BY region ORDER BY visitors DESC, state LIMIT 20").bind(interval).all(),
+        db.prepare("SELECT postal_code AS zip, city, region AS state, COUNT(*) AS visitors FROM visitor_sessions WHERE first_seen >= datetime('now', ?) AND postal_code IS NOT NULL GROUP BY postal_code, city, region ORDER BY visitors DESC, zip LIMIT 30").bind(interval).all()
       ]);
       return json({
         rangeDays: days,
@@ -78,7 +81,10 @@ export default {
         events: eventCounts.results || [],
         liveVisitors: visitors.results || [],
         recentActivity: activity.results || [],
-        leadStatuses: leads.results || []
+        leadStatuses: leads.results || [],
+        visitorCities: cities.results || [],
+        visitorStates: states.results || [],
+        visitorPostalCodes: postalCodes.results || []
       });
     } catch (error) {
       return json({ error: "Unable to load dashboard data", detail: String(error?.message || error).slice(0, 240) }, 500);

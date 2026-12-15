@@ -93,7 +93,31 @@ footer{max-width:1480px;padding:0 26px 30px;color:#8793a7}
 @media(max-width:600px){header{padding:13px 15px}.brand:before{width:36px;height:36px}.heading{align-items:flex-start;gap:16px}.controls{width:100%;flex-wrap:wrap}.controls select{flex:1}.tabbar{margin-left:-2px;margin-right:-2px}.tab-button{padding:10px 12px}.metric{border-radius:13px}.panel{padding:16px}footer{padding:0 16px 24px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important}}
 
-</style>
+
+/* Private CRM lead-management workspace */
+.crm-workspace{display:grid;grid-template-columns:1fr;gap:16px}
+.crm-heading{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.crm-heading h2{margin-bottom:5px}
+.crm-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:18px 0}
+.crm-kpis>div{display:flex;flex-direction:column;gap:5px;background:#f5f8ff;border:1px solid #e7edf8;border-radius:12px;padding:14px}
+.crm-kpis strong{font-size:23px;color:#19365f}.crm-kpis span{font-size:11px;color:#78869b}
+.crm-form{margin-top:18px;padding:18px;background:#f8faff;border:1px solid #e7edf7;border-radius:13px}
+.crm-form h3,.crm-detail-grid h3{margin:0 0 14px;font-size:14px;color:#1b3151}
+.crm-fields{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.crm-form label{display:flex;flex-direction:column;gap:6px;color:#65748c;font-size:11px;font-weight:700}
+.crm-form input,.crm-form select,.crm-form textarea,.crm-filters input,.crm-filters select,.crm-inline-form input{width:100%;min-width:0;border:1px solid #dce4f0;border-radius:8px;padding:10px;background:#fff;color:#263754;font:inherit;font-size:12px}
+.crm-full{margin-top:12px}.crm-consent{display:flex!important;flex-direction:row!important;align-items:center;margin:12px 0}.crm-consent input{width:auto}
+.crm-primary{background:#315ee8;color:white;border-color:#315ee8}.crm-filters{display:flex;gap:8px;min-width:min(100%,420px)}.crm-filters input{flex:1}
+.crm-table{min-width:720px}.crm-table td{vertical-align:middle}.crm-table button{padding:6px 9px;font-size:11px}
+.crm-stage{display:inline-block;padding:5px 8px;border-radius:20px;background:#edf2fb;color:#36547d;font-size:10px;font-weight:750;text-transform:capitalize}
+.crm-priority{font-weight:800;text-transform:capitalize}.crm-priority.high{color:#c34b48}.crm-priority.low{color:#7a8798}
+.crm-detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:22px;padding-top:20px;border-top:1px solid #e9edf4}
+.crm-inline-form{display:flex;gap:7px;margin:10px 0 14px}.crm-inline-form button{white-space:nowrap;background:#edf3ff;color:#2851a0}
+.crm-timeline,.crm-tasks{display:grid;gap:8px}.crm-activity-item,.crm-task-item{border:1px solid #e8edf5;border-radius:10px;padding:11px;background:white;font-size:11px}.crm-activity-item small,.crm-task-item small{display:block;color:#8793a6;margin-top:5px}
+.crm-task-item{display:flex;align-items:center;justify-content:space-between;gap:10px}.crm-task-item button{font-size:10px;padding:6px 8px}
+@media(max-width:850px){.crm-fields{grid-template-columns:repeat(2,minmax(0,1fr))}.crm-detail-grid{grid-template-columns:1fr}}
+@media(max-width:600px){.crm-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.crm-fields{grid-template-columns:1fr}.crm-filters{width:100%;min-width:0}.crm-inline-form{flex-wrap:wrap}.crm-inline-form input{flex:1 1 100%}}
+\n</style>
 </head>
 <body>
 <a class="skip-link" href="#main-content">Skip to content</a>
@@ -116,7 +140,7 @@ footer{max-width:1480px;padding:0 26px 30px;color:#8793a7}
     <button type="button" class="tab-button" data-tab-button="seo" aria-pressed="false">SEO &amp; Search</button>
     <button type="button" class="tab-button" data-tab-button="technical" aria-pressed="false">Technical Health</button>
     <button type="button" class="tab-button" data-tab-button="revenue" aria-pressed="false">Revenue</button>
-    <button type="button" class="tab-button" data-tab-button="leads" aria-pressed="false">Leads</button>
+    <button type="button" class="tab-button" data-tab-button="leads" aria-pressed="false">Lead Analytics</button>\n    <button type="button" class="tab-button" data-tab-button="crm" aria-pressed="false">CRM Workspace</button>
     <button type="button" class="tab-button" data-tab-button="live" aria-pressed="false">Live Activity</button>
     <button type="button" class="tab-button" data-tab-button="reports" aria-pressed="false">Reports</button>
   </nav>
@@ -143,7 +167,57 @@ footer{max-width:1480px;padding:0 26px 30px;color:#8793a7}
     <div class="panel wide" data-tab-panel="live"><h2><span class="live-dot" aria-hidden="true"></span>Live activity · last 15 minutes</h2><p class="muted">Recent anonymous page and event activity. Updates every 10 seconds.</p><div id="activity" class="table-wrap"><div class="empty">Loading…</div></div></div>
     <div class="panel wide" data-tab-panel="live"><h2><span class="live-dot" aria-hidden="true"></span>Currently active visitors</h2><p class="muted">Anonymous session activity seen within the last five minutes. City, state and ZIP are approximate IP-based estimates for U.S. visitors; raw IP addresses are not stored in this analytics database.</p><div id="visitors" class="table-wrap"><div class="empty">Loading…</div></div></div>
   </section>
-  <section class="panels" aria-label="Additional dashboard reports">
+
+  <section class="panels crm-workspace" data-tab-panel="crm" aria-label="Lead management workspace">
+    <div class="panel wide">
+      <div class="crm-heading"><div><h2>Lead management</h2><p class="muted">Manage customer enquiries, sales stages, follow-ups and internal notes. This workspace is private and Access-protected.</p></div><button id="crmReload" type="button">Refresh leads</button></div>
+      <div class="crm-kpis" id="crmKpis"><div><strong id="crmTotal">—</strong><span>Total leads</span></div><div><strong id="crmOpen">—</strong><span>Scheduled follow-ups</span></div><div><strong id="crmDue">—</strong><span>Overdue tasks</span></div><div><strong id="crmWon">—</strong><span>Won deals</span></div></div>
+      <form id="crmCreateForm" class="crm-form">
+        <h3>Add a lead</h3>
+        <div class="crm-fields">
+          <label>Full name<input name="name" maxlength="120" required placeholder="Customer name"></label>
+          <label>Email<input name="email" type="email" maxlength="180" placeholder="name@example.com"></label>
+          <label>Phone<input name="phone" maxlength="50" placeholder="+1 ..."></label>
+          <label>Company<input name="company" maxlength="120" placeholder="Optional"></label>
+          <label>Lead source<input name="source" maxlength="80" placeholder="Website, phone, referral…"></label>
+          <label>Priority<select name="priority"><option value="normal">Normal</option><option value="high">High</option><option value="low">Low</option></select></label>
+          <label>Initial status<select name="status"><option value="new">New</option><option value="contacted">Contacted</option><option value="qualified">Qualified</option><option value="proposal">Proposal</option></select></label>
+          <label>Follow-up date<input name="follow_up_at" type="datetime-local"></label>
+        </div>
+        <label class="crm-full">Initial notes<textarea name="notes" rows="2" maxlength="4000" placeholder="Enquiry details, requirements, context…"></textarea></label>
+        <label class="crm-consent"><input name="email_consent" type="checkbox"> Customer has explicitly consented to email marketing</label>
+        <button class="crm-primary" type="submit">Create lead</button><span id="crmCreateMessage" class="muted" role="status"></span>
+      </form>
+    </div>
+    <div class="panel wide">
+      <div class="crm-heading"><h2>Sales pipeline</h2><div class="crm-filters"><input id="crmSearch" type="search" placeholder="Search name, email, phone…" aria-label="Search leads"><select id="crmStatusFilter" aria-label="Filter leads by status"><option value="all">All stages</option><option value="new">New</option><option value="contacted">Contacted</option><option value="qualified">Qualified</option><option value="proposal">Proposal</option><option value="won">Won</option><option value="lost">Lost</option></select></div></div>
+      <div id="crmLeadTable" class="table-wrap"><div class="empty">Loading leads…</div></div>
+    </div>
+    <div class="panel wide" id="crmDetail" hidden>
+      <div class="crm-heading"><div><h2 id="crmDetailTitle">Lead details</h2><p class="muted" id="crmDetailMeta"></p></div><button type="button" id="crmCloseDetail">Close</button></div>
+      <form id="crmEditForm" class="crm-form">
+        <input type="hidden" name="id">
+        <div class="crm-fields">
+          <label>Full name<input name="name" maxlength="120" required></label>
+          <label>Email<input name="email" type="email" maxlength="180"></label>
+          <label>Phone<input name="phone" maxlength="50"></label>
+          <label>Company<input name="company" maxlength="120"></label>
+          <label>Source<input name="source" maxlength="80"></label>
+          <label>Status<select name="status"><option value="new">New</option><option value="contacted">Contacted</option><option value="qualified">Qualified</option><option value="proposal">Proposal</option><option value="won">Won</option><option value="lost">Lost</option></select></label>
+          <label>Priority<select name="priority"><option value="low">Low</option><option value="normal">Normal</option><option value="high">High</option></select></label>
+          <label>Follow-up date<input name="follow_up_at" type="datetime-local"></label>
+        </div>
+        <label class="crm-full">Notes<textarea name="notes" rows="3" maxlength="4000"></textarea></label>
+        <label class="crm-consent"><input name="email_consent" type="checkbox"> Explicit email marketing consent recorded</label>
+        <button class="crm-primary" type="submit">Save lead changes</button><span id="crmEditMessage" class="muted" role="status"></span>
+      </form>
+      <div class="crm-detail-grid">
+        <div><h3>Activity &amp; notes</h3><form id="crmNoteForm" class="crm-inline-form"><input name="details" maxlength="2000" required placeholder="Add a call note or update…"><button type="submit">Add note</button></form><div id="crmActivity" class="crm-timeline"></div></div>
+        <div><h3>Follow-up tasks</h3><form id="crmTaskForm" class="crm-inline-form"><input name="title" maxlength="160" required placeholder="e.g. Call customer"><input name="due_at" type="datetime-local" aria-label="Task due date"><button type="submit">Add task</button></form><div id="crmTasks" class="crm-tasks"></div></div>
+      </div>
+    </div>
+  </section>
+\n  <section class="panels" aria-label="Additional dashboard reports">
     <div class="panel wide" data-tab-panel="address"><h2>Address checker funnel</h2><p class="muted">Counts use the existing address_check_start, address_check_submit and address_check_results events. This shows engagement volume, not verified lookup success or provider availability.</p><div id="addressFunnel" class="table-wrap"><div class="empty">Loading…</div></div></div>
     <div class="panel" data-tab-panel="providers"><h2>Provider clicks by page</h2><p class="muted">Provider click events grouped by the page where the click happened. Provider names are not shown because the current event store does not retain a verified provider label.</p><div id="providerClicks" class="table-wrap"><div class="empty">Loading…</div></div></div>
     <div class="panel" data-tab-panel="providers"><h2>Phone clicks by page</h2><div id="phoneClicks" class="table-wrap"><div class="empty">Loading…</div></div></div>
@@ -219,6 +293,62 @@ footer{max-width:1480px;padding:0 26px 30px;color:#8793a7}
       details.textContent = error.message || "Could not retrieve monitoring status.";
     }
   }
+
+  let selectedLeadId=null;
+  async function crmRequest(path,options={}) {
+    const response=await fetch(path,{credentials:"same-origin",cache:"no-store",headers:{Accept:"application/json",...(options.body?{"Content-Type":"application/json"}:{})},...options});
+    const data=await response.json().catch(()=>({error:"Unexpected server response."}));
+    if(!response.ok)throw new Error(data.error||"CRM request failed ("+response.status+").");
+    return data;
+  }
+  const localDateValue=value=>{if(!value)return "";const date=new Date(value);if(Number.isNaN(date.getTime()))return "";const offset=date.getTimezoneOffset();return new Date(date.getTime()-offset*60000).toISOString().slice(0,16);};
+  const isoDateValue=value=>value?new Date(value).toISOString():null;
+  async function loadCrm(){
+    const q=$("crmSearch").value.trim(),status=$("crmStatusFilter").value;
+    $("crmLeadTable").innerHTML='<div class="empty">Loading leads…</div>';
+    try{
+      const data=await crmRequest("/admin/stats/api/leads?q="+encodeURIComponent(q)+"&status="+encodeURIComponent(status));
+      const leads=data.leads||[];
+      $("crmLeadTable").innerHTML=leads.length?'<table class="crm-table"><thead><tr><th>Lead</th><th>Contact</th><th>Stage</th><th>Priority</th><th>Follow-up</th><th>Tasks</th><th></th></tr></thead><tbody>'+leads.map(l=>'<tr><td><strong>'+escapeHtml(l.name)+'</strong><br><small>'+escapeHtml(l.company||l.source||"")+'</small></td><td>'+escapeHtml(l.email||"—")+'<br>'+escapeHtml(l.phone||"")+'</td><td><span class="crm-stage">'+escapeHtml(l.status)+'</span></td><td><span class="crm-priority '+escapeHtml(l.priority)+'">'+escapeHtml(l.priority)+'</span></td><td>'+escapeHtml(l.follow_up_at?new Date(l.follow_up_at).toLocaleString():"—")+'</td><td>'+number(l.open_tasks)+'</td><td><button type="button" data-crm-open="'+Number(l.id)+'">Open</button></td></tr>').join("")+'</tbody></table>':'<div class="empty">No leads found. Add your first lead above.</div>';
+      $("crmTotal").textContent=number(leads.length);
+      $("crmOpen").textContent=number(leads.filter(l=>l.follow_up_at&&new Date(l.follow_up_at)>=new Date()&&l.status!=="won"&&l.status!=="lost").length);
+      $("crmWon").textContent=number(leads.filter(l=>l.status==="won").length);
+      $("crmDue").textContent=number(leads.filter(l=>Number(l.open_tasks)>0&&l.follow_up_at&&new Date(l.follow_up_at)<new Date()).length);
+    }catch(error){$("crmLeadTable").innerHTML='<div class="empty">'+escapeHtml(error.message)+'</div>';}
+  }
+  async function openCrmLead(id){
+    try{
+      const data=await crmRequest("/admin/stats/api/leads/"+id),lead=data.lead;
+      if(!lead)throw new Error("Lead not found.");
+      selectedLeadId=id;$("crmDetail").hidden=false;$("crmDetailTitle").textContent=lead.name;$("crmDetailMeta").textContent="Lead #"+lead.id+" · Created "+new Date(lead.created_at).toLocaleString();
+      const form=$("crmEditForm");
+      Object.entries(lead).forEach(([key,value])=>{const field=form.elements.namedItem(key);if(!field)return;if(field.type==="checkbox")field.checked=!!value;else if(field.type==="datetime-local")field.value=localDateValue(value);else field.value=value??"";});
+      await loadCrmActivity();$("crmDetail").scrollIntoView({behavior:"smooth",block:"start"});
+    }catch(error){$("crmEditMessage").textContent=error.message;}
+  }
+  async function loadCrmActivity(){
+    if(!selectedLeadId)return;
+    const data=await crmRequest("/admin/stats/api/leads/"+selectedLeadId+"/activity");
+    $("crmActivity").innerHTML=(data.activities||[]).length?data.activities.map(a=>'<div class="crm-activity-item"><strong>'+escapeHtml(String(a.activity_type).replaceAll("_"," "))+'</strong><div>'+escapeHtml(a.details||"")+'</div><small>'+escapeHtml(new Date(a.created_at).toLocaleString())+'</small></div>').join(""):'<div class="empty">No activity recorded yet.</div>';
+    $("crmTasks").innerHTML=(data.tasks||[]).length?data.tasks.map(t=>'<div class="crm-task-item"><div><strong>'+escapeHtml(t.title)+'</strong><small>'+escapeHtml(t.due_at?new Date(t.due_at).toLocaleString():"No due date")+' · '+escapeHtml(t.status)+'</small></div>'+(t.status==="open"?'<button type="button" data-crm-task="'+Number(t.id)+'">Complete</button>':'')+'</div>').join(""):'<div class="empty">No follow-up tasks yet.</div>';
+  }
+  $("crmCreateForm").addEventListener("submit",async event=>{
+    event.preventDefault();const form=event.currentTarget,data=Object.fromEntries(new FormData(form).entries());
+    data.email_consent=form.elements.email_consent.checked;data.follow_up_at=isoDateValue(data.follow_up_at);
+    try{await crmRequest("/admin/stats/api/leads",{method:"POST",body:JSON.stringify(data)});form.reset();$("crmCreateMessage").textContent="Lead created.";await loadCrm();}catch(error){$("crmCreateMessage").textContent=error.message;}
+  });
+  $("crmEditForm").addEventListener("submit",async event=>{
+    event.preventDefault();const form=event.currentTarget,id=selectedLeadId,data=Object.fromEntries(new FormData(form).entries());
+    data.email_consent=form.elements.email_consent.checked;delete data.id;data.follow_up_at=isoDateValue(data.follow_up_at);
+    try{await crmRequest("/admin/stats/api/leads/"+id,{method:"PATCH",body:JSON.stringify(data)});$("crmEditMessage").textContent="Changes saved.";await loadCrm();await openCrmLead(id);}catch(error){$("crmEditMessage").textContent=error.message;}
+  });
+  $("crmLeadTable").addEventListener("click",event=>{const button=event.target.closest("[data-crm-open]");if(button)openCrmLead(Number(button.dataset.crmOpen));});
+  $("crmSearch").addEventListener("input",loadCrm);$("crmStatusFilter").addEventListener("change",loadCrm);$("crmReload").addEventListener("click",loadCrm);
+  $("crmCloseDetail").addEventListener("click",()=>{$("crmDetail").hidden=true;selectedLeadId=null;});
+  $("crmNoteForm").addEventListener("submit",async event=>{event.preventDefault();const form=event.currentTarget,details=form.elements.details.value.trim();if(!selectedLeadId||!details)return;try{await crmRequest("/admin/stats/api/leads/"+selectedLeadId+"/activity",{method:"POST",body:JSON.stringify({details})});form.reset();await loadCrmActivity();}catch(error){$("crmActivity").textContent=error.message;}});
+  $("crmTaskForm").addEventListener("submit",async event=>{event.preventDefault();const form=event.currentTarget;try{await crmRequest("/admin/stats/api/tasks",{method:"POST",body:JSON.stringify({lead_id:selectedLeadId,title:form.elements.title.value,due_at:isoDateValue(form.elements.due_at.value)})});form.reset();await loadCrmActivity();await loadCrm();}catch(error){$("crmTasks").textContent=error.message;}});
+  $("crmTasks").addEventListener("click",async event=>{const button=event.target.closest("[data-crm-task]");if(!button)return;try{await crmRequest("/admin/stats/api/tasks/"+Number(button.dataset.crmTask),{method:"PATCH",body:JSON.stringify({status:"completed"})});await loadCrmActivity();await loadCrm();}catch(error){$("crmTasks").textContent=error.message;}});
+  document.querySelector('[data-tab-button="crm"]').addEventListener("click",loadCrm);
   async function load() {
     $("error").hidden=true;
     $("refresh").disabled=true;

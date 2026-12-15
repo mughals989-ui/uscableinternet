@@ -43,6 +43,102 @@ const json = (data, status = 200) => Response.json(data, {
     "content-security-policy": "default-src 'none'; frame-ancestors 'none'"
   }
 });
+
+const CRM_STATUSES = new Set(["new","contacted","qualified","proposal","won","lost"]);
+const CRM_PRIORITIES = new Set(["low","normal","high"]);
+const cleanText = (value, max=500) => value == null ? null : String(value).replace(/[\u0000-\u001f\u007f]/g," ").trim().slice(0,max) || null;
+const validDate = value => {
+  if (value == null || value === "") return null;
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? undefined : date.toISOString();
+};
+async function crmRoute(request, env, url) {
+  const db=env.DB,path=url.pathname,method=request.method;
+  const idMatch=path.match(/^\/admin\/stats\/api\/leads\/(\d+)(?:\/(activity))?$/);
+  const taskMatch=path.match(/^\/admin\/stats\/api\/tasks\/(\d+)$/);
+  const body=async()=>{if(Number(request.headers.get("content-length")||0)>20000)throw new Error("Request too large.");try{return await request.json();}catch{throw new Error("Invalid JSON body.");}};
+  if(path==="/admin/stats/api/leads"&&method==="GET"){
+    const status=cleanText(url.searchParams.get("status"),30),search=cleanText(url.searchParams.get("q"),100),clauses=[],params=[];
+    if(status&&status!=="all"){clauses.push("l.status = ?");params.push(status);}
+    if(search){clauses.push("(l.name LIKE ? OR l.email LIKE ? OR l.phone LIKE ? OR l.company LIKE ?)");params.push("%"+search+"%","%"+search+"%","%"+search+"%","%"+search+"%");}
+    const where=clauses.length?"WHERE "+clauses.join(" AND "):"";
+    const [result,summary]=await Promise.all([
+      db.prepare("SELECT l.id,l.name,l.email,l.phone,l.source,l.status,l.notes,l.created_at,l.updated_at,l.company,l.priority,l.follow_up_at,l.email_consent,(SELECT COUNT(*) FROM tasks t WHERE t.lead_id=l.id AND t.status='open') AS open_tasks FROM leads l "+where+" ORDER BY CASE l.priority WHEN 'high' THEN 0 WHEN 'normal' THEN 1 ELSE 2 END,COALESCE(l.follow_up_at,'9999-12-31'),l.updated_at DESC LIMIT 200").bind(...params).all(),
+      db.prepare("SELECT (SELECT COUNT(*) FROM leads) AS total,(SELECT COUNT(*) FROM leads WHERE follow_up_at IS NOT NULL AND status NOT IN ('won','lost')) AS scheduled_followups,(SELECT COUNT(*) FROM tasks WHERE status='open' AND due_at IS NOT NULL AND datetime(due_at) < CURRENT_TIMESTAMP) AS overdue_tasks,(SELECT COUNT(*) FROM leads WHERE status='won') AS won").first()
+    ]);
+    return json({leads:result.results||[],summary});
+  }
+  if(path==="/admin/stats/api/leads"&&method==="POST"){
+    const b=await body(),name=cleanText(b.name,120),status=CRM_STATUSES.has(b.status)?b.status:"new",priority=CRM_PRIORITIES.has(b.priority)?b.priority:"normal",follow=validDate(b.follow_up_at);
+    if(!name)return json({error:"A lead name is required."},400);
+    if(follow===undefined)return json({error:"Follow-up date is invalid."},400);
+    const result=await db.prepare("INSERT INTO leads(name,email,phone,source,status,notes,company,priority,follow_up_at,email_consent,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?,CURRENT_TIMESTAMP)").bind(name,cleanText(b.email,180),cleanText(b.phone,50),cleanText(b.source,80),status,cleanText(b.notes,4000),cleanText(b.company,120),priority,follow,b.email_consent===true?1:0).run();
+    const leadId=result.meta?.last_row_id;
+    await db.prepare("INSERT INTO lead_activity(lead_id,activity_type,details) VALUES(?,?,?)").bind(leadId,"created","Lead created").run();
+    return json({lead:await db.prepare("SELECT * FROM leads WHERE id=?").bind(leadId).first()},201);
+  }
+  if(idMatch){
+    const leadId=Number(idMatch[1]);
+    if(idMatch[2]==="activity"&&method==="GET"){
+      const [activities,tasks]=await Promise.all([
+        db.prepare("SELECT id,activity_type,details,created_at FROM lead_activity WHERE lead_id=? ORDER BY created_at DESC,id DESC LIMIT 100").bind(leadId).all(),
+        db.prepare("SELECT id,title,due_at,status,created_at,completed_at FROM tasks WHERE lead_id=? ORDER BY CASE status WHEN 'open' THEN 0 ELSE 1 END,COALESCE(due_at,'9999-12-31') LIMIT 100").bind(leadId).all()
+      ]);
+      return json({activities:activities.results||[],tasks:tasks.results||[]});
+    }
+    if(idMatch[2]==="activity"&&method==="POST"){
+      const b=await body(),details=cleanText(b.details,2000);
+      if(!details)return json({error:"Activity note cannot be empty."},400);
+      if(!await db.prepare("SELECT id FROM leads WHERE id=?").bind(leadId).first())return json({error:"Lead not found."},404);
+      await db.prepare("INSERT INTO lead_activity(lead_id,activity_type,details) VALUES(?,?,?)").bind(leadId,"note",details).run();
+      return json({ok:true});
+    }
+    if(method==="PATCH"){
+      const b=await body(),fields={name:"name",email:"email",phone:"phone",source:"source",status:"status",notes:"notes",company:"company",priority:"priority",follow_up_at:"follow_up_at",email_consent:"email_consent"},updates=[],values=[];
+      for(const [key,column] of Object.entries(fields)){
+        if(!(key in b))continue;
+        let value=b[key];
+        if(key==="name"){value=cleanText(value,120);if(!value)return json({error:"Lead name cannot be empty."},400);}
+        else if(key==="status"){if(!CRM_STATUSES.has(value))return json({error:"Invalid lead status."},400);}
+        else if(key==="priority"){if(!CRM_PRIORITIES.has(value))return json({error:"Invalid priority."},400);}
+        else if(key==="follow_up_at"){value=validDate(value);if(value===undefined)return json({error:"Follow-up date is invalid."},400);}
+        else if(key==="email_consent")value=value===true||value===1?1:0;
+        else value=cleanText(value,key==="notes"?4000:key==="email"?180:key==="phone"?50:120);
+        updates.push(column+"=?");values.push(value);
+      }
+      if(!updates.length)return json({error:"No supported fields supplied."},400);
+      const previous=await db.prepare("SELECT id,status FROM leads WHERE id=?").bind(leadId).first();
+      if(!previous)return json({error:"Lead not found."},404);
+      updates.push("updated_at=CURRENT_TIMESTAMP");
+      await db.prepare("UPDATE leads SET "+updates.join(",")+" WHERE id=?").bind(...values,leadId).run();
+      if(b.status&&b.status!==previous.status)await db.prepare("INSERT INTO lead_activity(lead_id,activity_type,details) VALUES(?,?,?)").bind(leadId,"status_change","Status changed from "+previous.status+" to "+b.status).run();
+      return json({lead:await db.prepare("SELECT * FROM leads WHERE id=?").bind(leadId).first()});
+    }
+    if(method==="GET"){const lead=await db.prepare("SELECT * FROM leads WHERE id=?").bind(leadId).first();return lead?json({lead}):json({error:"Lead not found."},404);}
+  }
+  if(path==="/admin/stats/api/tasks"&&method==="POST"){
+    const b=await body(),title=cleanText(b.title,160),due=validDate(b.due_at);
+    if(!title)return json({error:"Task title is required."},400);
+    if(due===undefined)return json({error:"Task due date is invalid."},400);
+    const leadId=b.lead_id==null||b.lead_id===""?null:Number(b.lead_id);
+    if(leadId!==null&&(!Number.isInteger(leadId)||leadId<1))return json({error:"Invalid lead reference."},400);
+    if(leadId!==null&&!await db.prepare("SELECT id FROM leads WHERE id=?").bind(leadId).first())return json({error:"Lead not found."},404);
+    const result=await db.prepare("INSERT INTO tasks(lead_id,title,due_at,status) VALUES(?,?,?,'open')").bind(leadId,title,due).run();
+    if(leadId!==null)await db.prepare("INSERT INTO lead_activity(lead_id,activity_type,details) VALUES(?,?,?)").bind(leadId,"task_created",title).run();
+    return json({task:await db.prepare("SELECT * FROM tasks WHERE id=?").bind(result.meta?.last_row_id).first()},201);
+  }
+  if(taskMatch&&method==="PATCH"){
+    const taskId=Number(taskMatch[1]),b=await body();
+    if(!["open","completed","cancelled"].includes(b.status))return json({error:"Invalid task status."},400);
+    const task=await db.prepare("SELECT id,lead_id FROM tasks WHERE id=?").bind(taskId).first();
+    if(!task)return json({error:"Task not found."},404);
+    await db.prepare("UPDATE tasks SET status=?,completed_at=CASE WHEN ?='completed' THEN CURRENT_TIMESTAMP ELSE NULL END WHERE id=?").bind(b.status,b.status,taskId).run();
+    if(task.lead_id!==null)await db.prepare("INSERT INTO lead_activity(lead_id,activity_type,details) VALUES(?,?,?)").bind(task.lead_id,"task_"+b.status,"Task "+b.status).run();
+    return json({ok:true});
+  }
+  return json({error:"Not found."},404);
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -51,7 +147,10 @@ export default {
     if (!await authorized(request)) {
       return new Response("Unauthorized", { status: 401, headers: { "cache-control": "no-store" } });
     }
-    if (url.pathname !== "/admin/stats/api/data") return new Response("Not found", { status: 404 });
+    if (url.pathname !== "/admin/stats/api/data") {
+      try { return await crmRoute(request, env, url); } catch (error) { return json({ error: String(error?.message || error).slice(0,200) }, 500); }
+    }
+    if (request.method !== "GET") return json({ error: "Method not allowed" }, 405);
     const days = Math.max(1, Math.min(90, Number.parseInt(url.searchParams.get("days") || "7", 10) || 7));
     const interval = "-" + days + " days";
     try {

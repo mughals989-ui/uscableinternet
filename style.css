@@ -472,3 +472,6 @@ footer .cols a:hover{color:#70e1d2}
 .provider-card .provider-logo-lockup .provider-logo-starlink{width:42px;height:42px;max-width:42px;object-fit:contain;object-position:center;margin:0}
 .provider-logo-wordmark{color:#111827;font-size:17px;font-weight:800;letter-spacing:.12em;line-height:1}
 @media(max-width:620px){.provider-logo-lockup{min-height:36px}.provider-card .provider-logo-lockup .provider-logo-starlink{width:36px;height:36px;max-width:36px}.provider-logo-wordmark{font-size:15px}}
+
+/* Metronet official wordmark sizing on provider cards. */
+.provider-card .metronet-official-logo{width:145px;max-width:145px;height:36px;object-fit:contain;object-position:left center}

@@ -79,13 +79,16 @@
     img.dataset.brandDomain = domain; img.src = "https://" + domain + "/apple-touch-icon.png";
     label.textContent = ""; label.appendChild(img);
   });
-  document.querySelectorAll(".tv-providers-section .card, .provider-card").forEach(function (card) {
-    if (card.querySelector("img.provider-logo, .provider-logo-fallback")) return;
-    var heading = card.querySelector("h3"), domain = heading && domainFor(heading.textContent);
+  document.querySelectorAll(".grid > .card, .provider-card").forEach(function (card) {
+    if (card.querySelector("img.provider-logo")) return;
+    var heading = card.querySelector("h3"), fallback = card.querySelector(".provider-logo-fallback");
+    var name = heading ? heading.textContent.trim() : (fallback ? fallback.textContent.trim() : "");
+    var domain = domainFor(name);
     if (!domain) return;
     var img = document.createElement("img");
-    img.className = "provider-logo site-brand-icon"; img.alt = heading.textContent.trim() + " logo";
+    img.className = "provider-logo site-brand-icon"; img.alt = name + " logo";
     img.width = 64; img.height = 48; img.loading = "lazy"; img.decoding = "async"; img.dataset.brandDomain = domain;
-    img.src = "https://" + domain + "/apple-touch-icon.png"; card.insertBefore(img, card.firstChild);
+    img.src = "https://" + domain + "/apple-touch-icon.png";
+    if (fallback) fallback.replaceWith(img); else card.insertBefore(img, card.firstChild);
   });
 })();

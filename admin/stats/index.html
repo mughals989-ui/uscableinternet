@@ -39,6 +39,60 @@ h1{font-size:28px;letter-spacing:-.6px;margin:0 0 6px}h2{font-size:16px;margin:0
 footer{max-width:1440px;margin:auto;padding:0 22px 28px;color:var(--muted);font-size:11px}
 @media(max-width:850px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.panels{grid-template-columns:1fr}}
 @media(max-width:600px){header{padding:15px 16px}.nav-toggle{display:block}#primary-navigation{display:none;position:absolute;top:62px;left:0;right:0;background:#142c50;padding:14px 18px;z-index:10;flex-direction:column;align-items:flex-start}#primary-navigation.is-open{display:flex}header{position:relative}main{padding:22px 14px 40px}h1{font-size:24px}.grid{gap:8px;margin:17px 0}.metric{padding:13px;min-height:94px}.metric-value{font-size:25px}.panel{padding:14px}.chart{gap:3px;height:160px}}
+
+/* Premium CRM / analytics workspace refresh */
+:root{color-scheme:light;--ink:#12213a;--muted:#718096;--blue:#315ee8;--line:#e6ebf3;--bg:#f5f7fc;--surface:#fff;--navy:#101c35;--teal:#13b8a6}
+body{background:radial-gradient(ellipse at 85% -10%,#e7efff 0,transparent 38%),#f5f7fc;color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:-.01em}
+header{min-height:78px;background:rgba(15,29,55,.97);padding:16px max(24px,calc((100vw - 1480px)/2));box-shadow:0 8px 30px #10203b1c}
+.brand{display:flex;align-items:center;gap:12px;font-size:16px;letter-spacing:-.3px}
+.brand:before{content:"US";display:grid;place-items:center;width:42px;height:42px;border-radius:13px;background:linear-gradient(145deg,#5d8cff,#3154d9);box-shadow:0 5px 16px #315ee855;color:white;font-size:14px;font-weight:900;letter-spacing:-1px}
+.brand small{font-size:11px;letter-spacing:.02em;color:#aebdd5}
+#primary-navigation a{padding:9px 12px;border:1px solid #ffffff24;border-radius:9px;background:#ffffff0a}
+main{max-width:1480px;padding:34px 26px 64px}
+.heading{align-items:center;background:linear-gradient(120deg,#fff 0%,#f7f9ff 100%);border:1px solid #e5eaf4;border-radius:20px;padding:25px 26px;box-shadow:0 12px 35px #1c37610a}
+.heading>div:first-child:before{content:"BUSINESS INTELLIGENCE  /  WORKSPACE";display:block;color:#5472c7;font-size:10px;font-weight:850;letter-spacing:.15em;margin-bottom:10px}
+h1{font-size:29px;letter-spacing:-1.1px;margin:0 0 7px;font-weight:800}
+.heading .muted{font-size:13px}
+.controls{padding:8px;background:#f2f5fb;border:1px solid #e7ecf5;border-radius:13px;gap:9px}
+.controls label{font-size:11px;color:#65748c;font-weight:750;padding-left:5px}
+select,button{border:1px solid #dfe6f1;border-radius:9px;padding:10px 13px;background:#fff;color:#263754;font-size:12px}
+#refresh{background:#315ee8;color:white;border-color:#315ee8;box-shadow:0 4px 12px #315ee833}
+#refresh:hover{background:#244bc5}
+.tabbar{display:flex;gap:6px;overflow-x:auto;padding:8px;margin:20px 0 16px;background:#eaf0fa;border:1px solid #e0e7f2;border-radius:15px;scrollbar-width:thin}
+.tab-button{border:0;background:transparent;color:#596a83;border-radius:10px;padding:11px 14px;font-size:11px;font-weight:750;transition:background .18s,color .18s,box-shadow .18s}
+.tab-button:hover{background:#fff;color:#254a9c}
+.tab-button.is-active{background:#fff;color:#244fca;box-shadow:0 3px 12px #1c37611c}
+.grid{gap:14px;margin:0 0 16px}
+.metric{position:relative;overflow:hidden;padding:19px 20px;min-height:125px;border:1px solid #e6ebf4;border-radius:16px;box-shadow:0 8px 24px #1c37610a;transition:transform .18s,box-shadow .18s}
+.metric:hover{transform:translateY(-2px);box-shadow:0 12px 28px #1c376114}
+.metric:after{content:"";position:absolute;width:78px;height:78px;right:-25px;top:-27px;border-radius:50%;background:linear-gradient(135deg,#e9efff,#f6f8ff)}
+.metric-label{position:relative;z-index:1;font-size:11px;text-transform:uppercase;letter-spacing:.07em;font-weight:800;color:#75839a}
+.metric-value{position:relative;z-index:1;font-size:32px;letter-spacing:-1.4px;margin-top:15px;color:#172b4b}
+.panels{gap:16px}
+.panel{padding:22px;border:1px solid #e6ebf4;border-radius:17px;box-shadow:0 8px 26px #1c37610a}
+.panel h2{font-size:14px;font-weight:800;letter-spacing:-.2px;margin:0 0 15px;color:#1a2c49}
+.panel .muted{font-size:11px;color:#8491a5}
+.table-wrap{border:1px solid #edf0f6;border-radius:11px}
+table{border-collapse:separate;border-spacing:0}
+th{background:#f6f8fc;color:#7b879b;font-size:9px;letter-spacing:.09em;padding:12px 13px}
+td{font-size:11px;padding:12px 13px;color:#34445d;background:#fff}
+tbody tr:last-child td{border-bottom:0}
+tbody tr:hover td{background:#f8faff}
+.chart{height:210px;gap:10px;padding:15px 4px 0}
+.bar{width:min(100%,38px);background:linear-gradient(180deg,#7ea4ff,#345fe2);border-radius:7px 7px 3px 3px;box-shadow:0 3px 8px #345fe222}
+.bar-value{font-size:10px;color:#334c7d}
+.bar-item{font-size:10px}
+.status{background:#eaf7f3;color:#16836e;padding:5px 9px}
+.live-dot{background:#12b886;box-shadow:0 0 0 4px #12b88620}
+#updated{display:flex;align-items:center;gap:8px;padding:12px 3px;font-size:10px;color:#8491a5}
+#updated:before{content:"";width:7px;height:7px;border-radius:50%;background:#18b58c;box-shadow:0 0 0 3px #18b58c20}
+.error{border-radius:12px}
+footer{max-width:1480px;padding:0 26px 30px;color:#8793a7}
+#technicalMonitor{background:#f7f9ff;border:1px solid #e7ecf6;border-radius:13px;padding:17px!important;box-shadow:none}
+@media(max-width:850px){main{padding:22px 16px 48px}.heading{padding:20px}.panels{grid-template-columns:1fr}.tabbar{margin-top:14px}}
+@media(max-width:600px){header{padding:13px 15px}.brand:before{width:36px;height:36px}.heading{align-items:flex-start;gap:16px}.controls{width:100%;flex-wrap:wrap}.controls select{flex:1}.tabbar{margin-left:-2px;margin-right:-2px}.tab-button{padding:10px 12px}.metric{border-radius:13px}.panel{padding:16px}footer{padding:0 16px 24px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important}}
+
 </style>
 </head>
 <body>
@@ -201,7 +255,9 @@ footer{max-width:1440px;margin:auto;padding:0 22px 28px;color:var(--muted);font-
   $("range").addEventListener("change",load);
   $("refresh").addEventListener("click",load);
   load();
+  loadTechnicalMonitor();
   window.setInterval(load,10000);
+  window.setInterval(loadTechnicalMonitor,300000);
 })();
 </script>
 </body>

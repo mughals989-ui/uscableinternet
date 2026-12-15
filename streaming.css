@@ -123,3 +123,11 @@
 
 /* Plain brand-name labels are used instead of favicons or recreated marks. */
 .streaming-brand-label{display:inline-flex;align-items:center;justify-content:center;align-self:flex-start;min-width:112px;min-height:48px;padding:8px 14px;margin-bottom:15px;border:1px solid #e1e7ef;border-radius:9px;background:#f3f6fa;color:#26364b;font-size:1rem;font-weight:800;letter-spacing:-.025em;line-height:1.2}
+
+/* Verified provider/streaming brand artwork. */
+.streaming-brand-label.has-logo{display:flex;align-items:center;justify-content:flex-start;min-width:0;min-height:54px;padding:0;margin-bottom:15px;border:0;background:transparent;border-radius:0}
+.streaming-brand-image{display:block;width:auto;max-width:158px;height:48px;object-fit:contain;object-position:left center}
+.streaming-brand-image.prime-video-logo{max-width:158px;height:44px}
+.streaming-brand-image.disney-plus-logo{width:158px;height:52px;max-width:158px;object-fit:contain}
+.streaming-brand-image.nfl-service-logo{width:66px;height:54px;max-width:66px;object-fit:contain;object-position:left center}
+.metronet-official-logo{width:145px;max-width:145px;height:36px;object-fit:contain;object-position:left center}

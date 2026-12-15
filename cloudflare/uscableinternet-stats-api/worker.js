@@ -56,11 +56,11 @@ export default {
     const interval = "-" + days + " days";
     try {
       const db = env.DB;
-      const [summary, daily, pages, referrers, eventCounts, visitors, activity, leads] = await Promise.all([
+      const [summary, daily, pages, referrers, trafficSources, eventCounts, visitors, activity, leads] = await Promise.all([
         db.prepare("SELECT (SELECT COUNT(*) FROM visitor_events WHERE event_type='page_view' AND created_at >= datetime('now', ?)) AS pageViews, (SELECT COUNT(DISTINCT session_id) FROM visitor_events WHERE created_at >= datetime('now', ?)) AS uniqueVisitors, (SELECT COUNT(*) FROM visitor_sessions WHERE last_seen >= datetime('now','-5 minutes')) AS liveVisitors, (SELECT COUNT(*) FROM visitor_sessions WHERE first_seen >= datetime('now', ?)) AS sessions, (SELECT COUNT(*) FROM visitor_events WHERE event_type='page_view' AND created_at >= datetime('now','-1 day') ) AS pageViews24h, (SELECT COUNT(*) FROM leads) AS totalLeads, (SELECT COUNT(*) FROM leads WHERE date(created_at) >= date('now','-30 days')) AS leads30d").bind(interval, interval, interval).first(),
         db.prepare("SELECT date(created_at) AS day, COUNT(*) AS views, COUNT(DISTINCT session_id) AS visitors FROM visitor_events WHERE event_type='page_view' AND created_at >= datetime('now', ?) GROUP BY date(created_at) ORDER BY day").bind(interval).all(),
         db.prepare("SELECT page_path, COUNT(*) AS views, COUNT(DISTINCT session_id) AS visitors FROM visitor_events WHERE event_type='page_view' AND created_at >= datetime('now', ?) GROUP BY page_path ORDER BY views DESC LIMIT 12").bind(interval).all(),
-        db.prepare("SELECT COALESCE(NULLIF(referrer_host,''),'Direct / unknown') AS referrer, COUNT(*) AS visits, COUNT(DISTINCT session_id) AS visitors FROM visitor_events WHERE event_type='page_view' AND created_at >= datetime('now', ?) GROUP BY COALESCE(NULLIF(referrer_host,''),'Direct / unknown') ORDER BY visits DESC LIMIT 12").bind(interval).all(),
+        db.prepare("SELECT CASE WHEN referrer_host IS NULL OR referrer_host IN ('uscableinternet.com','www.uscableinternet.com') THEN 'Direct / unknown' ELSE referrer_host END AS referrer, COUNT(*) AS visits, COUNT(DISTINCT session_id) AS visitors FROM visitor_events WHERE event_type='page_view' AND created_at >= datetime('now', ?) GROUP BY CASE WHEN referrer_host IS NULL OR referrer_host IN ('uscableinternet.com','www.uscableinternet.com') THEN 'Direct / unknown' ELSE referrer_host END ORDER BY visits DESC LIMIT 12").bind(interval).all(),
         db.prepare("SELECT event_type, COUNT(*) AS total FROM visitor_events WHERE created_at >= datetime('now', ?) GROUP BY event_type ORDER BY total DESC").bind(interval).all(),
         db.prepare("SELECT current_path, page_views, first_seen, last_seen FROM visitor_sessions WHERE last_seen >= datetime('now','-5 minutes') ORDER BY last_seen DESC LIMIT 20").all(),
         db.prepare("SELECT event_type, page_path, created_at FROM visitor_events WHERE created_at >= datetime('now','-15 minutes') ORDER BY created_at DESC LIMIT 30").all(),
@@ -73,6 +73,7 @@ export default {
         daily: daily.results || [],
         topPages: pages.results || [],
         referrers: referrers.results || [],
+        trafficSources: trafficSources.results || [],
         events: eventCounts.results || [],
         liveVisitors: visitors.results || [],
         recentActivity: activity.results || [],

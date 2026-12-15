@@ -62,8 +62,11 @@ async function crmRoute(request, env, url) {
     if(status&&status!=="all"){clauses.push("l.status = ?");params.push(status);}
     if(search){clauses.push("(l.name LIKE ? OR l.email LIKE ? OR l.phone LIKE ? OR l.company LIKE ?)");params.push("%"+search+"%","%"+search+"%","%"+search+"%","%"+search+"%");}
     const where=clauses.length?"WHERE "+clauses.join(" AND "):"";
-    const result=await db.prepare("SELECT l.id,l.name,l.email,l.phone,l.source,l.status,l.notes,l.created_at,l.updated_at,l.company,l.priority,l.follow_up_at,l.email_consent,(SELECT COUNT(*) FROM tasks t WHERE t.lead_id=l.id AND t.status='open') AS open_tasks FROM leads l "+where+" ORDER BY CASE l.priority WHEN 'high' THEN 0 WHEN 'normal' THEN 1 ELSE 2 END,COALESCE(l.follow_up_at,'9999-12-31'),l.updated_at DESC LIMIT 200").bind(...params).all();
-    return json({leads:result.results||[]});
+    const [result,summary]=await Promise.all([
+      db.prepare("SELECT l.id,l.name,l.email,l.phone,l.source,l.status,l.notes,l.created_at,l.updated_at,l.company,l.priority,l.follow_up_at,l.email_consent,(SELECT COUNT(*) FROM tasks t WHERE t.lead_id=l.id AND t.status='open') AS open_tasks FROM leads l "+where+" ORDER BY CASE l.priority WHEN 'high' THEN 0 WHEN 'normal' THEN 1 ELSE 2 END,COALESCE(l.follow_up_at,'9999-12-31'),l.updated_at DESC LIMIT 200").bind(...params).all(),
+      db.prepare("SELECT (SELECT COUNT(*) FROM leads) AS total,(SELECT COUNT(*) FROM leads WHERE follow_up_at IS NOT NULL AND status NOT IN ('won','lost')) AS scheduled_followups,(SELECT COUNT(*) FROM tasks WHERE status='open' AND due_at IS NOT NULL AND due_at < CURRENT_TIMESTAMP) AS overdue_tasks,(SELECT COUNT(*) FROM leads WHERE status='won') AS won").first()
+    ]);
+    return json({leads:result.results||[],summary});
   }
   if(path==="/admin/stats/api/leads"&&method==="POST"){
     const b=await body(),name=cleanText(b.name,120),status=CRM_STATUSES.has(b.status)?b.status:"new",priority=CRM_PRIORITIES.has(b.priority)?b.priority:"normal",follow=validDate(b.follow_up_at);

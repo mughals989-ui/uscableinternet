@@ -32,7 +32,15 @@
         }
         function crmBeacon(type) {
           if (window.uciAnalyticsGranted !== true) return;
-          var payload = JSON.stringify({ session_id: crmSession, event_type: type, page_path: window.location.pathname.slice(0, 180) });
+          var referrerHost = "";
+          if (type === "page_view") {
+            try {
+              var sourceUrl = document.referrer ? new URL(document.referrer) : null;
+              var sourceHost = sourceUrl ? sourceUrl.hostname.toLowerCase() : "";
+              if (sourceHost && sourceHost !== "uscableinternet.com" && sourceHost !== "www.uscableinternet.com") referrerHost = sourceHost.slice(0, 180);
+            } catch (error) {}
+          }
+          var payload = JSON.stringify({ session_id: crmSession, event_type: type, page_path: window.location.pathname.slice(0, 180), referrer_host: referrerHost || null });
           fetch("https://collect.uscableinternet.com/event", {
             method: "POST", mode: "cors", credentials: "omit", keepalive: true,
             headers: { "content-type": "text/plain;charset=UTF-8" }, body: payload

@@ -112,16 +112,18 @@ jobs:
               if count != 1:
                   failures.append(f"{page}: expected exactly one tracking.js include, found {count}")
           tracker = (root / "tracking.js").read_text(encoding="utf-8")
-          for event in ("address_check_start", "address_check_submit", "provider_click", "phone_click"):
+          for event in ("address_check_start", "provider_click", "phone_click"):
               if event not in tracker:
                   failures.append(f"tracking.js missing {event}")
-          app = (root / "app.js").read_text(encoding="utf-8")
-          if "address_check_results" not in app:
-              failures.append("app.js missing address_check_results")
+          # Submit and results events belong to the address-checker engine.
+          checker = (root / "address-checker.js").read_text(encoding="utf-8")
+          for event in ("address_check_submit", "address_check_results"):
+              if event not in checker:
+                  failures.append(f"address-checker.js missing {event}")
           if failures:
               print("\n".join(failures))
               raise SystemExit(1)
-          print(f"Verified shared tracking include on {len(pages)} HTML files and all five requested events.")
+          print(f"Verified shared tracking include on {len(pages)} HTML files and all five requested events across shared tracking and address checker modules.")
           PY
       - name: Run required SEO audit
         run: python3 scripts/seo-audit.py

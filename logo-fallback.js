@@ -87,6 +87,5 @@
     img.className = "provider-logo site-brand-icon"; img.alt = heading.textContent.trim() + " logo";
     img.width = 64; img.height = 48; img.loading = "lazy"; img.decoding = "async"; img.dataset.brandDomain = domain;
     img.src = "https://" + domain + "/apple-touch-icon.png"; card.insertBefore(img, card.firstChild);
-    img.addEventListener("error", function () { useProviderIcon(img); }, { once: true });
   });
 })();

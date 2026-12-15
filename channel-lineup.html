@@ -147,6 +147,99 @@
 <p class="cl-note">Channel numbers can vary by market. Confirm on DIRECTV’s official site for your address.</p>
 </div>
 
+
+<section class="provider-block" id="directv-genre-packs">
+  <h2>DIRECTV Genre Packs: Complete Channel Lineup</h2>
+  <p class="lead">Compare the newer DIRECTV Genre Packs, including MySports, MyNews, MyEntertainment, MyKids and MiEspañol. Lineup data supplied for November 1, 2026.</p>
+  <div class="genre-summary-grid">
+    <article><strong>25</strong><span>MySports</span><small>ESPN+</small></article>
+    <article><strong>39</strong><span>MySports + MyNews Duo</span><small>ESPN+</small></article>
+    <article><strong>30</strong><span>MySports Original</span><small>Grandfathered · ESPN+</small></article>
+    <article><strong>68</strong><span>MyEntertainment</span><small>Disney+, Hulu, HBO Max, AMC+</small></article>
+    <article><strong>18</strong><span>MyNews</span><small>No included app listed</small></article>
+    <article><strong>80</strong><span>MyEntertainment + MyNews Duo</span><small>Disney+, Hulu, HBO Max, AMC+</small></article>
+    <article><strong>13</strong><span>MyKids</span><small>Disney+</small></article>
+    <article><strong>63</strong><span>MiEspañol</span><small>ViX Premium</small></article>
+  </div>
+  <div class="genre-tools">
+    <label for="genre-pack-select">Choose a Genre Pack</label>
+    <select id="genre-pack-select">
+      <option value="all">All Genre Packs</option>
+      <option value="sports">MySports</option><option value="sportsnews">MySports + MyNews Duo</option>
+      <option value="sportsold">MySports Original (Grandfathered)</option><option value="ent">MyEntertainment</option>
+      <option value="news">MyNews</option><option value="entnews">MyEntertainment + MyNews Duo</option>
+      <option value="kids">MyKids</option><option value="spanish">MiEspañol</option>
+    </select>
+    <label for="genre-channel-search">Find a channel</label>
+    <input id="genre-channel-search" type="search" placeholder="Search channel name or number">
+    <span id="genre-result-count" aria-live="polite">Loading channels…</span>
+  </div>
+  <div class="tw" style="overflow-x:auto">
+    <table class="cl-table genre-channel-table">
+      <thead><tr><th>Channel</th><th>Channel #</th><th>Included in selected pack</th></tr></thead>
+      <tbody id="genre-channel-rows"></tbody>
+    </table>
+  </div>
+  <p class="cl-note">Local network availability depends on market. Telemundo is listed as an opt-in for MiEspañol. A dash in the source matrix means the channel is not included in that pack.</p>
+  <h3>Optional DIRECTV Mini Pack Add-ons</h3>
+  <p>Mini Packs require an eligible base Genre Pack. Regional sports availability, team games and blackouts vary by ZIP code.</p>
+  <div class="tw" style="overflow-x:auto">
+    <table class="cl-table">
+      <thead><tr><th>Channel</th><th>Channel #</th><th>Mini Pack</th><th>Pack size</th><th>Eligible base pack</th></tr></thead>
+      <tbody id="genre-addon-rows"></tbody>
+    </table>
+  </div>
+  <p class="cl-note">Source: user-provided DIRECTV Genre Pack and Mini Pack lineup, marked current as of 11/1/2026. Channel availability and local stations can vary by ZIP code; confirm the lineup for the service address with DIRECTV before ordering.</p>
+</section>
+<style>
+.genre-summary-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:20px 0}
+.genre-summary-grid article{background:var(--card,#f7f9fc);border:1px solid var(--border,#dce3ec);border-radius:13px;padding:15px;display:flex;flex-direction:column;gap:5px}
+.genre-summary-grid strong{font-size:1.65rem;line-height:1.1;color:var(--text,#14243a)}
+.genre-summary-grid span{font-weight:700}.genre-summary-grid small{color:var(--muted,#64748b);font-size:.82rem}
+.genre-tools{display:grid;grid-template-columns:auto minmax(190px,1fr) auto minmax(190px,1fr) auto;align-items:center;gap:10px;margin:20px 0;padding:14px;background:var(--card,#f7f9fc);border:1px solid var(--border,#dce3ec);border-radius:12px}
+.genre-tools label{font-weight:700}.genre-tools select,.genre-tools input{min-width:0;width:100%;padding:10px 12px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;color:#172033;font:inherit}
+.genre-tools #genre-result-count{font-size:.85rem;color:var(--muted,#64748b);white-space:nowrap}
+.genre-channel-table td:last-child{font-weight:700;color:#16804a}
+.genre-channel-table tr[hidden]{display:none}
+@media(max-width:850px){.genre-summary-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.genre-tools{grid-template-columns:1fr 1fr}.genre-tools label{align-self:end}.genre-tools #genre-result-count{grid-column:1/-1}}
+@media(max-width:480px){.genre-summary-grid{gap:8px}.genre-summary-grid article{padding:11px}.genre-summary-grid strong{font-size:1.35rem}.genre-tools{grid-template-columns:1fr}.genre-tools #genre-result-count{grid-column:auto}}
+</style>
+<script>
+(function(){
+ const packs={sports:"MySports",sportsnews:"MySports + MyNews Duo",sportsold:"MySports Original (Grandfathered)",ent:"MyEntertainment",news:"MyNews",entnews:"MyEntertainment + MyNews Duo",kids:"MyKids",spanish:"MiEspañol"};
+ const rows=[];
+ const add=(names,number,packKeys)=>names.split("|").forEach(name=>rows.push({name,number,keys:packKeys}));
+ add("ABC|CBS|FOX|NBC","Local",["sports","sportsnews","sportsold","news","entnews"]);
+ add("Telemundo – Opt-ins","Local",["spanish"]);
+ add("¡Hola! TV","430",["spanish"]);add("A3Series","420",["spanish"]);add("Antena 3","458",["spanish"]);add("Atres Cine","459",["spanish"]);
+ add("BabyFirst TV","293",["kids"]);add("Bandamax","433",["spanish"]);add("BBC World News","346",["sportsnews","news","entnews"]);
+ add("Canal 22","446",["spanish"]);add("Canal Once","447",["spanish"]);add("Caracol TV","417",["spanish"]);add("Cartoon Network","296",["kids"]);
+ add("Centroamérica TV","428",["spanish"]);add("Cine Estelar","422",["spanish"]);add("Cine Mexicano","462",["spanish"]);add("Cine Nostalgia","424",["spanish"]);add("Cinelatino","423",["spanish"]);add("Cinema Dinamita","450",["spanish"]);
+ add("CNN en Español","419",["spanish"]);add("Daystar Español","463",["spanish"]);add("De Película","451",["spanish"]);add("De Película Clásico","452",["spanish"]);
+ add("Discovery en Español","413",["spanish"]);add("Discovery Familia","436",["spanish"]);add("Disney Channel","290",["kids"]);add("Disney Junior","289",["kids"]);add("Disney XD","292",["kids"]);
+ add("Ecuavisa","438",["spanish"]);add("Enlace","448",["spanish"]);add("ESPN Deportes","466",["spanish"]);add("Estrella News","473",["spanish"]);add("Estrella TV","442",["spanish"]);add("EWTN Español","475",["spanish"]);
+ add("Fanatiz1","468",["spanish"]);add("FOX Deportes","465",["spanish"]);add("Galavisión","404",["spanish"]);add("HISTORY en Español","443",["spanish"]);add("HITN","461",["spanish"]);add("HOGAR de HGTV","434",["spanish"]);
+ add("LooLoo Kids","308",["kids"]);add("MeTV Toons","295",["kids"]);add("Nick Jr.","301",["kids"]);add("Nickelodeon","299",["kids"]);add("Nicktoons","302",["kids"]);add("TeenNick","303",["kids"]);
+ add("Mega TV","405",["spanish"]);add("Meganoticias","474",["spanish"]);add("Multimedios","412",["spanish"]);add("N+ FORO","453",["spanish"]);add("Nat Geo Mundo","435",["spanish"]);add("NTN24","418",["spanish"]);
+ add("Nuestra Tele","416",["spanish"]);add("Nuestra Vision","472",["spanish"]);add("Pasiones","444",["spanish"]);add("PX Sports","471",["spanish"]);add("Sony Cine","449",["spanish"]);add("SUR Perú","439",["spanish"]);
+ add("TC Internacional","457",["spanish"]);add("Telecentro","429",["spanish"]);add("Telefe","411",["spanish"]);add("Telemundo","406",["spanish"]);add("Tr3s","445",["spanish"]);add("TUDN","464",["spanish"]);
+ add("TV Chile","437",["spanish"]);add("TVE","460",["spanish"]);add("TyC Sports","469",["spanish"]);add("UniMás","408",["spanish"]);add("UNIVERSO","410",["spanish"]);add("Univision","402",["spanish"]);add("Univision tlnovelas","454",["spanish"]);add("VePlus","409",["spanish"]);add("Videorola","415",["spanish"]);add("Vme","440",["spanish"]);add("WAPA América","414",["spanish"]);add("ZooMoo","432",["spanish"]);
+ add("ACC Network|Big Ten Network|CBS Sports Network|DIRECTV 4K: Sports|ESPN|ESPN2|ESPNEWS|ESPNU|FS1|FS2|GOLF Channel|MLB Network®|NBA TV|NFL Network|NHL NetworkTM|SEC Network|TBS|Tennis Channel|TNT|truTV|USA Network","",["sports","sportsnews","sportsold"]);
+ add("A&E","265",["ent","entnews"]);add("Adult Swim","296",["ent","entnews"]);add("AMC","254",["ent","entnews"]);add("American Heroes","287",["ent","entnews"]);add("Animal Planet","282",["ent","entnews"]);add("Aspire","381",["ent","entnews"]);add("BBC America","264",["ent","entnews"]);add("BET","329",["ent","entnews"]);add("Bounce","82",["ent","entnews"]);add("Bravo","237",["ent","entnews"]);add("Comedy Central","249",["ent","entnews"]);add("Cooking Channel","232",["ent","entnews"]);add("Cozi","80",["ent","entnews"]);add("Destination America","286",["ent","entnews"]);add("Discovery","278",["ent","entnews"]);add("Discovery Life","261",["ent","entnews"]);add("E!","236",["ent","entnews"]);add("EarthX","267",["ent","entnews"]);add("FETV","323",["ent","entnews"]);add("Food Network","231",["ent","entnews"]);add("Freeform","311",["ent","entnews"]);add("FX","248",["ent","entnews"]);add("FXM","258",["ent","entnews"]);add("FXX","259",["ent"]);add("fyi,","266",["ent","entnews"]);add("Game Show Network","233",["ent","entnews"]);add("Get TV","83",["ent","entnews"]);add("Hallmark","312",["ent","entnews"]);add("Heroes & Icons","385",["ent","entnews"]);add("HGTV","229",["ent","entnews"]);add("HISTORY® Channel, The","269",["ent","entnews"]);add("HLN","204",["ent","entnews"]);add("IFC","333",["ent","entnews"]);add("Investigation Discovery","285",["ent","entnews"]);add("ION","305",["ent","entnews"]);add("ION Mystery","88",["ent","entnews"]);add("Lifetime","252",["ent","entnews"]);add("Magnolia Network","230",["ent","entnews"]);add("MeTV","77",["ent","entnews"]);add("MTV","331",["ent","entnews"]);add("MTV2","332",["ent","entnews"]);add("Nat Geo Wild","283",["ent","entnews"]);add("National Geographic","276",["ent","entnews"]);add("Ovation","274",["ent","entnews"]);add("OWN","279",["ent","entnews"]);add("Oxygen True Crime","251",["ent","entnews"]);add("Paramount Network","241",["ent","entnews"]);add("Pop","273",["ent","entnews"]);add("Science","284",["ent","entnews"]);add("Shudder TV","557",["ent","entnews"]);add("Start TV","84",["ent","entnews"]);add("Sundance","239",["ent","entnews"]);add("Syfy","244",["ent","entnews"]);add("TLC","280",["ent","entnews"]);add("Travel Channel","277",["ent","entnews"]);add("TV Land","304",["ent","entnews"]);add("UPTV","338",["ent","entnews"]);add("VH1","335",["ent","entnews"]);add("Vice TV","271",["ent","entnews"]);add("The Walking Dead Channel","4227",["ent","entnews"]);add("WE tv","260",["ent","entnews"]);
+ add("Bloomberg TV","353",["sportsnews","news","entnews"]);add("CNBC World","357",["sportsnews","news","entnews"]);add("CNNi","358",["sportsnews","news","entnews"]);add("C-SPAN","350",["sportsnews","news","entnews"]);add("C-SPAN2","351",["sportsnews","news","entnews"]);add("C-SPAN3","352",["sportsnews","news","entnews"]);add("i24 News","343",["sportsnews","news","entnews"]);add("Newsmax","349",["sportsnews","news","entnews"]);
+ add("CNBC","355",["sportsnews","sportsold","ent","news","entnews"]);add("CNN","202",["sportsnews","sportsold","ent","news","entnews"]);add("FOX Business Network","359",["sportsnews","sportsold","ent","news","entnews"]);add("FOX News Channel","360",["sportsnews","sportsold","ent","news","entnews"]);add("MS NOW","356",["sportsnews","sportsold","ent","news","entnews"]);
+ const tbody=document.getElementById("genre-channel-rows"),select=document.getElementById("genre-pack-select"),search=document.getElementById("genre-channel-search"),count=document.getElementById("genre-result-count");
+ function render(){const pack=select.value,q=search.value.trim().toLowerCase();const filtered=rows.filter(r=>(pack==="all"||r.keys.includes(pack))&&(!q||(r.name+" "+r.number).toLowerCase().includes(q)));tbody.innerHTML=filtered.map(r=>'<tr><td>'+r.name.replace(/&/g,"&amp;").replace(/</g,"&lt;")+'</td><td>'+r.number+'</td><td>'+(pack==="all"?r.keys.map(k=>packs[k]).join(", "):packs[pack])+'</td></tr>').join("");count.textContent=filtered.length+" channels shown";}
+ select.addEventListener("change",render);search.addEventListener("input",render);render();
+ const addons=[
+ ["Cowboy Channel","603","MySports Extra","8+ channels","MySports Base Pack"],["Fan Duel TV","602","MySports Extra","8+ channels","MySports Base Pack"],["MLB Strike Zone","719","MySports Extra","8+ channels","MySports Base Pack"],["MotorTrend","281","MySports Extra","8+ channels","MySports Base Pack"],["NFL RedZone","211","MySports Extra","8+ channels","MySports Base Pack"],["Outdoor Channel","606","MySports Extra","8+ channels","MySports Base Pack"],["Pursuit Channel","604","MySports Extra","8+ channels","MySports Base Pack"],["Racer Network","214","MySports Extra","8+ channels","MySports Base Pack"],["Sportsman Channel","605","MySports Extra","8+ channels","MySports Base Pack"],["Willow","625","MySports Extra","8+ channels","MySports Base Pack"],
+ ["Family Movie Classics","314","MyCinema","10+ channels","MySports, MyEntertainment or MyNews"],["Great American Family","326","MyCinema","10+ channels","MySports, MyEntertainment or MyNews"],["GRIT","81","MyCinema","10+ channels","MySports, MyEntertainment or MyNews"],["Hallmark Family","564","MyCinema","10+ channels","MySports, MyEntertainment or MyNews"],["Hallmark Mysteries","565","MyCinema","10+ channels","MySports, MyEntertainment or MyNews"],["INSP","364","MyCinema","10+ channels","MySports, MyEntertainment or MyNews"],["LMN","253","MyCinema","10+ channels","MySports, MyEntertainment or MyNews"],["Shorts TV","573","MyCinema","10+ channels","MySports, MyEntertainment or MyNews"],["Shudder","557","MyCinema","10+ channels","MySports, MyEntertainment or MyNews"],["Sony Movies","568","MyCinema","10+ channels","MySports, MyEntertainment or MyNews"],["TCM","256","MyCinema","10+ channels","MySports, MyEntertainment or MyNews"],["The Smithsonian Channel","570","MyCinema","10+ channels","MySports, MyEntertainment or MyNews"],
+ ["Altitude Sports†","681","MyHome Team","Regional / Team RSNs","MySports Base Pack"],["Angels Broadcast Television†","692","MyHome Team","Regional / Team RSNs","MySports Base Pack"],["BravesVision†","645","MyHome Team","Regional / Team RSNs","MySports Base Pack"],["Chicago Sports Network†","665","MyHome Team","Regional / Team RSNs","MySports Base Pack"],["Detroit SportsNet†","663","MyHome Team","Regional / Team RSNs","MySports Base Pack"],["Marquee Sports Network†","664","MyHome Team","Regional / Team RSNs","MySports Base Pack"],["MLB Arizona Diamondbacks†","686","MyHome Team","Regional / Team RSNs","MySports Base Pack"],["MLB Cincinnati Reds†","661","MyHome Team","Regional / Team RSNs","MySports Base Pack"],["MLB Cleveland Guardians†","662","MyHome Team","Regional / Team RSNs","MySports Base Pack"],["MLB Colorado Rockies†","683","MyHome Team","Regional / Team RSNs","MySports Base Pack"],["MLB Kansas City Royals†","671","MyHome Team","Regional / Team RSNs","MySports Base Pack"],["MLB Miami Marlins†","655","MyHome Team","Regional / Team RSNs","MySports Base Pack"],["MLB Milwaukee Brewers†","670","MyHome Team","Regional / Team RSNs","MySports Base Pack"],["MLB Minnesota Twins†","668","MyHome Team","Regional / Team RSNs","MySports Base Pack"],["MLB San Diego Padres†","694","MyHome Team","Regional / Team RSNs","MySports Base Pack"],["MLB Seattle Mariners†","687","MyHome Team","Regional / Team RSNs","MySports Base Pack"],["MLB St Louis Cardinals†","672","MyHome Team","Regional / Team RSNs","MySports Base Pack"],["MLB Tampa Bay Rays†","652","MyHome Team","Regional / Team RSNs","MySports Base Pack"],["MLB Washington Nationals†","641","MyHome Team","Regional / Team RSNs","MySports Base Pack"],["Monumental Sports Network†","642","MyHome Team","Regional / Team RSNs","MySports Base Pack"],["Spectrum Sports Net†","691","MyHome Team","Regional / Team RSNs","MySports Base Pack"],["Spectrum Sports Net LA†","690","MyHome Team","Regional / Team RSNs","MySports Base Pack"]
+ ];
+ document.getElementById("genre-addon-rows").innerHTML=addons.map(r=>"<tr>"+r.map(v=>"<td>"+v+"</td>").join("")+"</tr>").join("");
+})();
+</script>
+
 <div class="provider-block" id="spectrum">
 <h2>Spectrum Channel Lineup (Typical)</h2>
 <p class="lead">Typical packages: TV Lite, Stream TV Signature, Stream TV Pro / VIP.</p>

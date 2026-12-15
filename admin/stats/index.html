@@ -32,7 +32,7 @@ h1{font-size:28px;letter-spacing:-.6px;margin:0 0 6px}h2{font-size:16px;margin:0
 .controls{display:flex;gap:8px;align-items:center}select,button{font:inherit;border:1px solid #d8e1ed;border-radius:9px;padding:9px 12px;background:#fff;color:var(--ink)}button{cursor:pointer;font-weight:700}button:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid #8bb8ff;outline-offset:2px}
 .grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:22px 0}.metric,.panel{background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 5px 18px #172b4d08}
 .metric{padding:17px;min-height:108px}.metric-label{color:var(--muted);font-size:12px;font-weight:650}.metric-value{font-size:30px;font-weight:800;letter-spacing:-1px;margin-top:9px}
-.panels{display:grid;grid-template-columns:1fr 1fr;gap:15px}.panel{padding:19px;min-width:0}.wide{grid-column:1/-1}
+.tabbar{display:flex;gap:7px;overflow-x:auto;padding:4px 0 12px;margin-top:17px;scrollbar-width:thin}.tab-button{white-space:nowrap;border:1px solid #d8e1ed;background:#fff;color:#30435f;border-radius:9px;padding:9px 12px;font-size:12px}.tab-button.is-active{background:#1d4f91;color:#fff;border-color:#1d4f91}.panels{display:grid;grid-template-columns:1fr 1fr;gap:15px}.panel{padding:19px;min-width:0}.panel[hidden]{display:none}.wide{grid-column:1/-1}
 .chart{height:190px;display:flex;align-items:flex-end;gap:8px;padding:10px 2px 0}.bar-item{flex:1;min-width:0;text-align:center;color:var(--muted);font-size:10px}.bar{display:block;width:min(100%,34px);margin:0 auto 7px;background:linear-gradient(180deg,#7aabf5,#2e68c4);border-radius:5px 5px 0 0;min-height:2px}.bar-value{display:block;color:#42536d;font-weight:700;margin-bottom:3px}
 .table-wrap{overflow:auto}table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:11px 9px;border-bottom:1px solid #edf0f5;font-size:12px}th{color:#748198;text-transform:uppercase;font-size:10px;letter-spacing:.04em;background:#fafbfd}td:first-child{overflow-wrap:anywhere}.empty{padding:20px;color:var(--muted);text-align:center}.live-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#16a34a;margin-right:7px;box-shadow:0 0 0 4px #16a34a20;vertical-align:middle}.status{display:inline-block;border-radius:20px;padding:4px 8px;background:#edf4ff;color:#2457a4;font-size:11px;font-weight:700}
 #updated{font-size:11px;color:var(--muted);margin-top:14px}.error{background:#fff2f0;color:#a42d20;border:1px solid #f2c9c3;border-radius:10px;padding:12px;margin-top:14px}
@@ -54,6 +54,18 @@ footer{max-width:1440px;margin:auto;padding:0 22px 28px;color:var(--muted);font-
     <div class="controls"><label for="range">Date range</label><select id="range"><option value="1">Last 24 hours</option><option value="7">Last 7 days</option><option value="30">Last 30 days</option><option value="90">Last 90 days</option></select><button id="refresh" type="button">Refresh</button></div>
   </div>
   <div id="error" class="error" hidden role="alert"></div>
+  <nav class="tabbar" aria-label="Dashboard sections">
+    <button type="button" class="tab-button is-active" data-tab-button="overview" aria-pressed="true">Overview</button>
+    <button type="button" class="tab-button" data-tab-button="audience" aria-pressed="false">Audience</button>
+    <button type="button" class="tab-button" data-tab-button="address" aria-pressed="false">Address Checker</button>
+    <button type="button" class="tab-button" data-tab-button="providers" aria-pressed="false">Providers</button>
+    <button type="button" class="tab-button" data-tab-button="seo" aria-pressed="false">SEO &amp; Search</button>
+    <button type="button" class="tab-button" data-tab-button="technical" aria-pressed="false">Technical Health</button>
+    <button type="button" class="tab-button" data-tab-button="revenue" aria-pressed="false">Revenue</button>
+    <button type="button" class="tab-button" data-tab-button="leads" aria-pressed="false">Leads</button>
+    <button type="button" class="tab-button" data-tab-button="live" aria-pressed="false">Live Activity</button>
+    <button type="button" class="tab-button" data-tab-button="reports" aria-pressed="false">Reports</button>
+  </nav>
   <section class="grid" aria-label="Key metrics">
     <div class="metric"><div class="metric-label">Page views</div><div class="metric-value" id="pageViews">—</div></div>
     <div class="metric"><div class="metric-label">Unique visitors / sessions</div><div class="metric-value" id="uniqueVisitors">—</div></div>
@@ -65,18 +77,26 @@ footer{max-width:1440px;margin:auto;padding:0 22px 28px;color:var(--muted);font-
     <div class="metric"><div class="metric-label">Reporting period</div><div class="metric-value" id="rangeLabel">7 days</div></div>
   </section>
   <section class="panels">
-    <div class="panel wide"><h2>Daily traffic</h2><div id="daily" class="chart" aria-label="Daily page views chart"><div class="empty">Loading traffic…</div></div></div>
-    <div class="panel"><h2>Top pages</h2><div id="pages" class="table-wrap"><div class="empty">Loading…</div></div></div>
-    <div class="panel"><h2>Traffic acquisition</h2><p class="muted">Sessions grouped by their first recorded landing source in the selected period.</p><div id="trafficSources" class="table-wrap"><div class="empty">Loading…</div></div></div>
-    <div class="panel"><h2>Referring sources</h2><div id="referrers" class="table-wrap"><div class="empty">Loading…</div></div></div>
-    <div class="panel"><h2>Visitors by city</h2><p class="muted">Approximate U.S. IP-based location.</p><div id="visitorCities" class="table-wrap"><div class="empty">Loading…</div></div></div>
-    <div class="panel"><h2>Visitors by state</h2><p class="muted">Approximate U.S. IP-based location.</p><div id="visitorStates" class="table-wrap"><div class="empty">Loading…</div></div></div>
-    <div class="panel"><h2>Visitors by ZIP code</h2><p class="muted">Approximate U.S. IP-based location.</p><div id="visitorPostalCodes" class="table-wrap"><div class="empty">Loading…</div></div></div>
-    <div class="panel"><h2>Tracked events</h2><div id="events" class="table-wrap"><div class="empty">Loading…</div></div></div>
-    <div class="panel"><h2>Lead status</h2><div id="leads" class="table-wrap"><div class="empty">Loading…</div></div></div>
-    <div class="panel wide"><h2><span class="live-dot" aria-hidden="true"></span>Live activity · last 15 minutes</h2><p class="muted">Recent anonymous page and event activity. Updates every 10 seconds.</p><div id="activity" class="table-wrap"><div class="empty">Loading…</div></div></div>
-    <div class="panel wide"><h2><span class="live-dot" aria-hidden="true"></span>Currently active visitors</h2><p class="muted">Anonymous session activity seen within the last five minutes. City, state and ZIP are approximate IP-based estimates for U.S. visitors; raw IP addresses are not stored in this analytics database.</p><div id="visitors" class="table-wrap"><div class="empty">Loading…</div></div></div>
+    <div class="panel wide" data-tab-panel="overview"><h2>Daily traffic</h2><div id="daily" class="chart" aria-label="Daily page views chart"><div class="empty">Loading traffic…</div></div></div>
+    <div class="panel" data-tab-panel="reports"><h2>Top pages</h2><div id="pages" class="table-wrap"><div class="empty">Loading…</div></div></div>
+    <div class="panel" data-tab-panel="audience"><h2>Traffic acquisition</h2><p class="muted">Sessions grouped by their first recorded landing source in the selected period.</p><div id="trafficSources" class="table-wrap"><div class="empty">Loading…</div></div></div>
+    <div class="panel" data-tab-panel="audience"><h2>Referring sources</h2><div id="referrers" class="table-wrap"><div class="empty">Loading…</div></div></div>
+    <div class="panel" data-tab-panel="audience"><h2>Visitors by city</h2><p class="muted">Approximate U.S. IP-based location.</p><div id="visitorCities" class="table-wrap"><div class="empty">Loading…</div></div></div>
+    <div class="panel" data-tab-panel="audience"><h2>Visitors by state</h2><p class="muted">Approximate U.S. IP-based location.</p><div id="visitorStates" class="table-wrap"><div class="empty">Loading…</div></div></div>
+    <div class="panel" data-tab-panel="audience"><h2>Visitors by ZIP code</h2><p class="muted">Approximate U.S. IP-based location.</p><div id="visitorPostalCodes" class="table-wrap"><div class="empty">Loading…</div></div></div>
+    <div class="panel" data-tab-panel="overview"><h2>Tracked events</h2><div id="events" class="table-wrap"><div class="empty">Loading…</div></div></div>
+    <div class="panel" data-tab-panel="leads"><h2>Lead status</h2><div id="leads" class="table-wrap"><div class="empty">Loading…</div></div></div>
+    <div class="panel wide" data-tab-panel="live"><h2><span class="live-dot" aria-hidden="true"></span>Live activity · last 15 minutes</h2><p class="muted">Recent anonymous page and event activity. Updates every 10 seconds.</p><div id="activity" class="table-wrap"><div class="empty">Loading…</div></div></div>
+    <div class="panel wide" data-tab-panel="live"><h2><span class="live-dot" aria-hidden="true"></span>Currently active visitors</h2><p class="muted">Anonymous session activity seen within the last five minutes. City, state and ZIP are approximate IP-based estimates for U.S. visitors; raw IP addresses are not stored in this analytics database.</p><div id="visitors" class="table-wrap"><div class="empty">Loading…</div></div></div>
   </section>
+    <div class="panel wide" data-tab-panel="address"><h2>Address checker funnel</h2><p class="muted">Counts use the existing address_check_start, address_check_submit and address_check_results events. This shows engagement volume, not verified lookup success or provider availability.</p><div id="addressFunnel" class="table-wrap"><div class="empty">Loading…</div></div></div>
+    <div class="panel" data-tab-panel="providers"><h2>Provider clicks by page</h2><p class="muted">Provider click events grouped by the page where the click happened. Provider names are not shown because the current event store does not retain a verified provider label.</p><div id="providerClicks" class="table-wrap"><div class="empty">Loading…</div></div></div>
+    <div class="panel" data-tab-panel="providers"><h2>Phone clicks by page</h2><div id="phoneClicks" class="table-wrap"><div class="empty">Loading…</div></div></div>
+    <div class="panel" data-tab-panel="reports"><h2>Top landing pages</h2><p class="muted">First page view recorded per session within the selected period.</p><div id="landingPages" class="table-wrap"><div class="empty">Loading…</div></div></div>
+    <div class="panel" data-tab-panel="reports"><h2>Top exit pages</h2><p class="muted">Last page view recorded per session within the selected period; not a full cross-domain exit measurement.</p><div id="exitPages" class="table-wrap"><div class="empty">Loading…</div></div></div>
+    <div class="panel wide" data-tab-panel="seo"><h2>Search performance integration</h2><p class="muted">Google Search Console data is not currently connected to this dashboard. Search clicks, impressions, CTR, average position, queries, page indexing and sitemap status are intentionally not estimated from first-party visits. Connect an authorized Search Console data source before displaying these metrics.</p></div>
+    <div class="panel wide" data-tab-panel="technical"><h2>Technical monitoring integration</h2><p class="muted">Uptime, HTTP status codes, JavaScript errors, API latency, Core Web Vitals and broken asset checks require a monitoring source. They are not available in the current first-party event database, so no health score is fabricated here.</p></div>
+    <div class="panel wide" data-tab-panel="revenue"><h2>Ad revenue integration</h2><p class="muted">AdSense reporting is not connected. Revenue, ad impressions, page RPM and earnings will remain unavailable until the AdSense site is approved and an authorized reporting connection is configured. This dashboard does not collect or report individual ad clicks.</p></div>
   <div id="updated" aria-live="polite">Loading dashboard data…</div>
 </main>
 <footer>Private dashboard · Access restricted to the authorized administrator. Data is sourced from existing first-party event and lead records.</footer>
@@ -99,6 +119,12 @@ footer{max-width:1440px;margin:auto;padding:0 22px 28px;color:var(--muted);font-
       return '<div class="bar-item" title="'+escapeHtml(x.day)+': '+number(views)+' views"><span class="bar-value">'+number(views)+'</span><i class="bar" style="height:'+height+'px"></i>'+escapeHtml(x.day.slice(5))+'</div>';
     }).join("");
   }
+  function activateTab(name) {
+    document.querySelectorAll("[data-tab-panel]").forEach(panel=>{panel.hidden=panel.dataset.tabPanel!==name;});
+    document.querySelectorAll("[data-tab-button]").forEach(button=>{const active=button.dataset.tabButton===name;button.classList.toggle("is-active",active);button.setAttribute("aria-pressed",String(active));});
+  }
+  document.querySelectorAll("[data-tab-button]").forEach(button=>button.addEventListener("click",()=>activateTab(button.dataset.tabButton)));
+  activateTab("overview");
   async function load() {
     $("error").hidden=true;
     $("refresh").disabled=true;
@@ -114,6 +140,11 @@ footer{max-width:1440px;margin:auto;padding:0 22px 28px;color:var(--muted);font-
       $("referrers").innerHTML=table(data.referrers,["Source","Visits","Visitors"],x=>'<tr><td>'+escapeHtml(x.referrer)+'</td><td>'+number(x.visits)+'</td><td>'+number(x.visitors)+'</td></tr>');
       $("trafficSources").innerHTML=table(data.trafficSources,["Traffic source","Sessions"],x=>'<tr><td>'+escapeHtml(x.source)+'</td><td>'+number(x.sessions)+'</td></tr>');
       $("events").innerHTML=table(data.events,["Event","Count"],x=>'<tr><td>'+escapeHtml(x.event_type.replaceAll("_"," "))+'</td><td>'+number(x.total)+'</td></tr>');
+      $("addressFunnel").innerHTML=table(data.addressFunnel,["Address checker step","Events"],x=>'<tr><td>'+escapeHtml(String(x.event_type||"").replaceAll("_"," "))+'</td><td>'+number(x.total)+'</td></tr>');
+      $("providerClicks").innerHTML=table(data.providerClicks,["Page","Clicks","Visitors"],x=>'<tr><td>'+escapeHtml(x.page_path||"/")+'</td><td>'+number(x.clicks)+'</td><td>'+number(x.visitors)+'</td></tr>');
+      $("phoneClicks").innerHTML=table(data.phoneClicks,["Page","Phone clicks","Visitors"],x=>'<tr><td>'+escapeHtml(x.page_path||"/")+'</td><td>'+number(x.clicks)+'</td><td>'+number(x.visitors)+'</td></tr>');
+      $("landingPages").innerHTML=table(data.landingPages,["Landing page","Sessions"],x=>'<tr><td>'+escapeHtml(x.page_path||"/")+'</td><td>'+number(x.sessions)+'</td></tr>');
+      $("exitPages").innerHTML=table(data.exitPages,["Last page viewed","Sessions"],x=>'<tr><td>'+escapeHtml(x.page_path||"/")+'</td><td>'+number(x.sessions)+'</td></tr>');
       $("leads").innerHTML=table(data.leadStatuses,["Status","Records"],x=>'<tr><td><span class="status">'+escapeHtml(x.status)+'</span></td><td>'+number(x.total)+'</td></tr>');
       $("visitorCities").innerHTML=table(data.visitorCities,["City","State","Visitors"],x=>'<tr><td>'+escapeHtml(x.city)+'</td><td>'+escapeHtml(x.state||"—")+'</td><td>'+number(x.visitors)+'</td></tr>');
       $("visitorStates").innerHTML=table(data.visitorStates,["State","Visitors"],x=>'<tr><td>'+escapeHtml(x.state)+'</td><td>'+number(x.visitors)+'</td></tr>');

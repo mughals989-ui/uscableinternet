@@ -9,11 +9,11 @@
     "tds":"tdstelecom.com","google fiber":"fiber.google.com","metronet":"metronet.com","mediacom":"mediacomcable.com",
     "wow":"wowway.com","directv":"directv.com","dish":"dish.com","hughesnet":"hughesnet.com","viasat":"viasat.com",
     "starlink":"starlink.com","breezeline":"breezeline.com","windstream":"windstream.com",
-    "netflix":"netflix.com","hbo max":"max.com","paramount+":"paramountplus.com","prime video":"primevideo.com",
+    "netflix":"netflix.com","hbo max":"hbomax.com","paramount+":"paramountplus.com","prime video":"primevideo.com",
     "disney+":"disneyplus.com","hulu":"hulu.com","peacock":"peacocktv.com","apple tv":"tv.apple.com",
     "espn":"espn.com","fox one":"fox.com","dazn":"dazn.com","nfl+":"nfl.com",
     "nfl sunday ticket":"tv.youtube.com","nba league pass":"nba.com","mlb.tv":"mlb.com",
-    "nhl power play":"espn.com","ufc fight pass":"ufcfightpass.com","youtube tv":"tv.youtube.com",
+    "nhl power play":"nhl.com","ufc fight pass":"ufcfightpass.com","youtube tv":"tv.youtube.com",
     "hulu + live tv":"hulu.com","sling tv":"sling.com","fubo":"fubo.tv","directv stream":"directv.com",
     "pluto tv":"pluto.tv","the roku channel":"therokuchannel.roku.com","xumo play":"xumo.com"
   };

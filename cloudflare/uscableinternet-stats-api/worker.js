@@ -160,8 +160,10 @@ async function crmRoute(request, env, url) {
   if(chatConversationMatch){
     const conversationId=chatConversationMatch[1],action=chatConversationMatch[2]||"";
     if(action==="messages"&&method==="GET"){
-      const result=await db.prepare("SELECT id,sender,message,created_at FROM chat_messages WHERE conversation_id=? ORDER BY id ASC LIMIT 100").bind(conversationId).all();
-      return json({messages:result.results||[]});
+      const result=await db.prepare("SELECT c.visitor_name,c.visitor_email,c.status,m.id,m.sender,m.message,m.created_at FROM chat_conversations c LEFT JOIN chat_messages m ON m.conversation_id=c.id WHERE c.id=? ORDER BY m.id ASC LIMIT 100").bind(conversationId).all();
+      const rows=result.results||[];
+      if(!rows.length)return json({error:"Conversation not found."},404);
+      return json({conversation:{visitor_name:rows[0].visitor_name,visitor_email:rows[0].visitor_email,status:rows[0].status},messages:rows.filter(row=>row.id!==null).map(row=>({id:row.id,sender:row.sender,message:row.message,created_at:row.created_at}))});
     }
     if(action==="read"&&method==="POST"){
       await db.prepare("UPDATE chat_conversations SET unread_for_admin=0,updated_at=CURRENT_TIMESTAMP WHERE id=?").bind(conversationId).run();

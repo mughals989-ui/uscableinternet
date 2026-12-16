@@ -11,6 +11,7 @@
   var selectedStatus = "open";
   var loading = false;
   var refreshTimer = null;
+  var listRefreshTimer = null;
   var lastLoadedMessageId = 0;
   var $ = function (id) { return document.getElementById(id); };
   function escapeHtml(value) {
@@ -163,10 +164,11 @@
     loadConversations();
     if (!refreshTimer) {
       refreshTimer = window.setInterval(function () {
-        if (!tab.classList.contains("is-active")) return;
-        loadConversations();
-        if (selectedId) loadMessages();
-      }, 25000);
+        if (tab.classList.contains("is-active") && selectedId) loadMessages();
+      }, 30000);
+      listRefreshTimer = window.setInterval(function () {
+        if (tab.classList.contains("is-active")) loadConversations();
+      }, 120000);
     }
   });
 })();

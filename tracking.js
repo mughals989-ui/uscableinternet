@@ -157,4 +157,18 @@
   else window.addEventListener("load", scheduleCrmTracking, { once: true });
 
 
+  // Customer chat is independent of analytics consent. It loads after the page
+  // finishes so the support control does not compete with page rendering.
+  function loadLiveChatWidget() {
+    if (window.__uciLiveChatLoaderStarted) return;
+    window.__uciLiveChatLoaderStarted = true;
+    var chatScript = document.createElement("script");
+    chatScript.src = "/live-chat.js?v=1";
+    chatScript.async = true;
+    chatScript.onerror = function () { window.__uciLiveChatLoaderStarted = false; };
+    document.head.appendChild(chatScript);
+  }
+  if (document.readyState === "complete") loadLiveChatWidget();
+  else window.addEventListener("load", loadLiveChatWidget, { once: true });
+
 })();

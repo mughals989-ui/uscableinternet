@@ -44,6 +44,98 @@ const json = (data, status = 200) => Response.json(data, {
   }
 });
 
+
+const CHAT_ORIGINS = new Set(["https://uscableinternet.com","https://www.uscableinternet.com"]);
+const chatJson = (data, status, origin) => Response.json(data, {
+  status: status || 200,
+  headers: {
+    "access-control-allow-origin": origin,
+    "access-control-allow-methods": "POST,OPTIONS",
+    "access-control-allow-headers": "content-type",
+    "access-control-max-age": "86400",
+    "vary": "Origin",
+    "cache-control": "no-store",
+    "x-content-type-options": "nosniff",
+    "referrer-policy": "no-referrer"
+  }
+});
+const chatClean = (value, max) => String(value == null ? "" : value).replace(/[\u0000-\u001f\u007f]/g, " ").trim().slice(0, max);
+async function chatTokenHash(token) {
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(token));
+  return Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, "0")).join("");
+}
+function chatToken() {
+  const bytes = crypto.getRandomValues(new Uint8Array(32));
+  return btoa(Array.from(bytes, byte => String.fromCharCode(byte)).join("")).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
+}
+async function publicChatRoute(request, env, url) {
+  const origin = request.headers.get("Origin") || "";
+  if (!CHAT_ORIGINS.has(origin)) return new Response("Forbidden", { status: 403, headers: { "cache-control": "no-store" } });
+  if (request.method === "OPTIONS") return new Response(null, { headers: {
+    "access-control-allow-origin": origin,
+    "access-control-allow-methods": "POST,OPTIONS",
+    "access-control-allow-headers": "content-type",
+    "access-control-max-age": "86400",
+    "vary": "Origin"
+  }});
+  if (request.method !== "POST") return chatJson({ error: "Method not allowed." }, 405, origin);
+  if (Number(request.headers.get("content-length") || 0) > 7000) return chatJson({ error: "Message is too large." }, 413, origin);
+  let body;
+  try { body = await request.json(); } catch { return chatJson({ error: "Invalid request." }, 400, origin); }
+  const db = env.DB;
+  if (url.pathname === "/chat-api/start") {
+    if (chatClean(body.website, 200)) return chatJson({ error: "Unable to start this chat." }, 400, origin);
+    const name = chatClean(body.name, 80) || null;
+    const email = chatClean(body.email, 254).toLowerCase() || null;
+    const message = chatClean(body.message, 1500);
+    if (!message) return chatJson({ error: "Please enter a message." }, 400, origin);
+    if (email && !/^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/.test(email)) return chatJson({ error: "Enter a valid email address or leave it blank." }, 400, origin);
+    const id = crypto.randomUUID();
+    const token = chatToken();
+    const tokenHash = await chatTokenHash(token);
+    const created = await db.prepare("INSERT INTO chat_conversations (id,token_hash,visitor_name,visitor_email,status,unread_for_admin,last_message,last_sender,last_message_at,last_visitor_message_at) VALUES (?,?,?,?,'open',1,?,'visitor',CURRENT_TIMESTAMP,CURRENT_TIMESTAMP)")
+      .bind(id, tokenHash, name, email, message).run();
+    if (!created.meta || created.meta.changes !== 1) return chatJson({ error: "Chat could not be started. Please try again." }, 503, origin);
+    const saved = await db.prepare("INSERT INTO chat_messages (conversation_id,sender,message) VALUES (?,'visitor',?)").bind(id, message).run();
+    return chatJson({
+      ok: true,
+      conversation_id: id,
+      token,
+      last_message_id: saved.meta && saved.meta.last_row_id || 0,
+      message: { id: saved.meta && saved.meta.last_row_id || 0, sender: "visitor", message, created_at: new Date().toISOString() }
+    }, 201, origin);
+  }
+  if (url.pathname === "/chat-api/messages") {
+    const id = chatClean(body.conversation_id, 64);
+    const token = chatClean(body.token, 100);
+    const after = Math.max(0, Math.min(Number.MAX_SAFE_INTEGER, Number.parseInt(body.after, 10) || 0));
+    if (!/^[0-9a-f-]{36}$/i.test(id) || token.length < 40) return chatJson({ error: "Chat session not found." }, 404, origin);
+    const tokenHash = await chatTokenHash(token);
+    const result = await db.prepare("SELECT c.status,m.id,m.sender,m.message,m.created_at FROM chat_conversations c LEFT JOIN chat_messages m ON m.conversation_id=c.id AND m.id>? WHERE c.id=? AND c.token_hash=? ORDER BY m.id ASC LIMIT 51")
+      .bind(after, id, tokenHash).all();
+    const rows = result.results || [];
+    if (!rows.length) return chatJson({ error: "Chat session not found." }, 404, origin);
+    return chatJson({
+      status: rows[0].status,
+      messages: rows.filter(row => row.id !== null).map(row => ({ id: row.id, sender: row.sender, message: row.message, created_at: row.created_at }))
+    }, 200, origin);
+  }
+  if (url.pathname === "/chat-api/message") {
+    const id = chatClean(body.conversation_id, 64);
+    const token = chatClean(body.token, 100);
+    const message = chatClean(body.message, 1500);
+    if (!/^[0-9a-f-]{36}$/i.test(id) || token.length < 40) return chatJson({ error: "Chat session not found." }, 404, origin);
+    if (!message) return chatJson({ error: "Please enter a message." }, 400, origin);
+    const tokenHash = await chatTokenHash(token);
+    const gate = await db.prepare("UPDATE chat_conversations SET unread_for_admin=1,last_message=?,last_sender='visitor',last_message_at=CURRENT_TIMESTAMP,updated_at=CURRENT_TIMESTAMP,last_visitor_message_at=CURRENT_TIMESTAMP,status='open' WHERE id=? AND token_hash=? AND (last_visitor_message_at IS NULL OR last_visitor_message_at<=datetime('now','-4 seconds'))")
+      .bind(message, id, tokenHash).run();
+    if (!gate.meta || gate.meta.changes !== 1) return chatJson({ error: "Please wait a few seconds before sending another message." }, 429, origin);
+    const saved = await db.prepare("INSERT INTO chat_messages (conversation_id,sender,message) VALUES (?,'visitor',?)").bind(id, message).run();
+    return chatJson({ ok: true, message: { id: saved.meta && saved.meta.last_row_id || 0, sender: "visitor", message, created_at: new Date().toISOString() } }, 201, origin);
+  }
+  return chatJson({ error: "Not found." }, 404, origin);
+}
+
 const CRM_STATUSES = new Set(["new","contacted","qualified","proposal","won","lost"]);
 const CRM_PRIORITIES = new Set(["low","normal","high"]);
 const cleanText = (value, max=500) => value == null ? null : String(value).replace(/[\u0000-\u001f\u007f]/g," ").trim().slice(0,max) || null;
@@ -57,6 +149,42 @@ async function crmRoute(request, env, url) {
   const idMatch=path.match(/^\/admin\/stats\/api\/leads\/(\d+)(?:\/(activity))?$/);
   const taskMatch=path.match(/^\/admin\/stats\/api\/tasks\/(\d+)$/);
   const body=async()=>{if(Number(request.headers.get("content-length")||0)>20000)throw new Error("Request too large.");try{return await request.json();}catch{throw new Error("Invalid JSON body.");}};
+
+  const chatConversationMatch=path.match(/^\/admin\/stats\/api\/chat\/conversations\/([0-9a-f-]{36})(?:\/(messages|reply|read|status))?$/i);
+  if(path==="/admin/stats/api/chat/conversations"&&method==="GET"){
+    const status=cleanText(url.searchParams.get("status"),10)||"open";
+    if(!["open","closed","all"].includes(status))return json({error:"Invalid conversation filter."},400);
+    const result=await db.prepare("SELECT id,visitor_name,visitor_email,status,unread_for_admin,last_message,last_sender,last_message_at,created_at FROM chat_conversations "+(status==="all"?"":"WHERE status=? ")+"ORDER BY last_message_at DESC LIMIT 50").bind(...(status==="all"?[]:[status])).all();
+    return json({conversations:result.results||[]});
+  }
+  if(chatConversationMatch){
+    const conversationId=chatConversationMatch[1],action=chatConversationMatch[2]||"";
+    if(action==="messages"&&method==="GET"){
+      const result=await db.prepare("SELECT id,sender,message,created_at FROM chat_messages WHERE conversation_id=? ORDER BY id ASC LIMIT 100").bind(conversationId).all();
+      return json({messages:result.results||[]});
+    }
+    if(action==="read"&&method==="POST"){
+      await db.prepare("UPDATE chat_conversations SET unread_for_admin=0,updated_at=CURRENT_TIMESTAMP WHERE id=?").bind(conversationId).run();
+      return json({ok:true});
+    }
+    if(action==="reply"&&method==="POST"){
+      const b=await body(),message=cleanText(b.message,2000);
+      if(!message)return json({error:"Reply cannot be empty."},400);
+      const exists=await db.prepare("SELECT id FROM chat_conversations WHERE id=?").bind(conversationId).first();
+      if(!exists)return json({error:"Conversation not found."},404);
+      const saved=await db.prepare("INSERT INTO chat_messages (conversation_id,sender,message) VALUES (?,'admin',?)").bind(conversationId,message).run();
+      await db.prepare("UPDATE chat_conversations SET last_message=?,last_sender='admin',unread_for_admin=0,last_message_at=CURRENT_TIMESTAMP,updated_at=CURRENT_TIMESTAMP WHERE id=?").bind(message,conversationId).run();
+      return json({ok:true,message:{id:saved.meta&&saved.meta.last_row_id||0,sender:"admin",message,created_at:new Date().toISOString()}},201);
+    }
+    if(action==="status"&&method==="PATCH"){
+      const b=await body();
+      if(!["open","closed"].includes(b.status))return json({error:"Invalid conversation status."},400);
+      const updated=await db.prepare("UPDATE chat_conversations SET status=?,updated_at=CURRENT_TIMESTAMP WHERE id=?").bind(b.status,conversationId).run();
+      if(!updated.meta||updated.meta.changes!==1)return json({error:"Conversation not found."},404);
+      return json({ok:true,status:b.status});
+    }
+  }
+
   if(path==="/admin/stats/api/emails"&&method==="GET"){
     const result=await db.prepare("SELECT id,recipient_email,recipient_name,subject,message_id,status,sent_at FROM email_logs ORDER BY id DESC LIMIT 100").all();
     return json({emails:result.results||[]});
@@ -184,6 +312,7 @@ async function crmRoute(request, env, url) {
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    if (url.pathname.startsWith("/chat-api/")) { try { return await publicChatRoute(request, env, url); } catch (error) { return new Response("Chat is temporarily unavailable.", { status: 503, headers: { "cache-control": "no-store" } }); } }
     if (!url.pathname.startsWith("/admin/stats/api/")) return new Response("Not found", { status: 404 });
     if (!["GET","POST","PATCH","DELETE"].includes(request.method)) return json({ error: "Method not allowed" }, 405);
     if (!await authorized(request)) {

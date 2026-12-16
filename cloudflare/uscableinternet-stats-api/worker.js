@@ -156,7 +156,7 @@ async function crmRoute(request, env, url) {
   if(path==="/admin/stats/api/chat/conversations"&&method==="GET"){
     const status=cleanText(url.searchParams.get("status"),10)||"open";
     if(!["open","closed","all"].includes(status))return json({error:"Invalid conversation filter."},400);
-    const result=await db.prepare("SELECT id,visitor_name,visitor_email,status,unread_for_admin,last_message,last_sender,last_message_at,created_at FROM chat_conversations "+(status==="all"?"":"WHERE status=? ")+"ORDER BY last_message_at DESC LIMIT 50").bind(...(status==="all"?[]:[status])).all();
+    const result=await db.prepare("SELECT id,visitor_name,visitor_email,status,unread_for_admin,last_message,last_sender,last_message_at,created_at FROM chat_conversations "+(status==="all"?"":"WHERE status=? ")+"ORDER BY last_message_at DESC LIMIT 20").bind(...(status==="all"?[]:[status])).all();
     return json({conversations:result.results||[]});
   }
   if(chatConversationMatch){

@@ -16,12 +16,13 @@ def disclosure_banner():
 def header():
     return f'''<header><a class="skip-link" href="#main-content">Skip to content</a><div class="w bar"><a class="logo" href="/">US Cable Internet</a>
 <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="primary-navigation"><span class="nav-toggle-bars" aria-hidden="true"></span><span>Menu</span></button>
-<nav id="primary-navigation" aria-label="Main navigation"><a href="/internet">Internet</a><a href="/fiber">Fiber</a><a href="/tv">TV</a><a href="/streaming">Streaming</a><a href="/wireless">5G Wireless</a><a href="/check-address">Check Address</a><a href="/states">By State</a><a href="/guides">Guides</a><a href="/blog">Blog</a><a href="/about">About</a><a href="/contact">Contact</a><a class="nav-call" href="tel:{PHONE_TEL}" aria-label="Call {PHONE_DISPLAY}">Call</a></nav></div></header>'''
+<nav id="primary-navigation" aria-label="Main navigation"><a href="/internet">Internet</a><a href="/fiber">Fiber</a><a href="/tv">TV</a><a href="/streaming">Streaming</a><a href="/wireless">5G Wireless</a><a href="/check-address">Check Address</a></nav></div></header>'''
 
 def footer():
     return f'''<footer><div class="w"><div class="cols">
-<div><h4>Compare</h4><a href="/internet">Internet Plans</a><a href="/fiber">Fiber Internet</a><a href="/tv">TV Packages</a><a href="/streaming">Streaming Services</a><a href="/wireless">5G Home Internet</a></div>
-<div><h4>Tools</h4><a href="/check-address">Check Address</a><a href="/states">Internet by State</a><a href="/guides">Guides</a><a href="/blog">Blog</a></div>
-<div><h4>Company</h4><a href="/about">About Us</a><a href="/about#methodology">Methodology</a><a href="/contact">Contact Us</a><a href="tel:{PHONE_TEL}">Call {PHONE_DISPLAY}</a></div>
+<div><h4>Compare</h4><a href="/internet">Internet</a><a href="/fiber">Fiber</a><a href="/tv">TV</a><a href="/streaming">Streaming</a><a href="/wireless">5G Wireless</a></div>
+<div><h4>Home Services</h4><a href="/rural-internet/">Rural Internet</a><a href="/moving/">Moving</a><a href="/home-security/">Home Security</a><a href="/utilities/">Utilities</a></div>
+<div><h4>Tools &amp; Guides</h4><a href="/check-address">Check Address</a><a href="/states">By State</a><a href="/guides">Guides</a><a href="/blog">Blog</a></div>
+<div><h4>Company</h4><a href="/about">About</a><a href="/contact">Contact</a><a href="tel:{PHONE_TEL}">Call {PHONE_DISPLAY}</a></div>
 <div><h4>Legal</h4><a href="/privacy">Privacy Policy</a><a href="/terms">Terms of Use</a><a href="/affiliate-disclosure">Affiliate Disclosure</a><a href="/privacy#do-not-sell">Do Not Sell My Info</a></div>
 </div><p style="margin-top:24px">© 2026 USCableInternet.com. {DISCLOSURE} <a href="tel:{PHONE_TEL}">{PHONE_DISPLAY}</a></p></div></footer>'''

@@ -10,6 +10,8 @@ import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[1]
 SITE_HOSTS = {"uscableinternet.com", "www.uscableinternet.com"}
+# These section hubs are generated during the GitHub Pages build, after the standalone SEO workflow checks source HTML.
+GENERATED_ROOT_ROUTES = {"/rural-internet/", "/moving/", "/home-security/", "/utilities/"}
 
 class PageParser(HTMLParser):
     def __init__(self):
@@ -358,6 +360,9 @@ def main():
             # Empty paths such as href="#plans" point to this page, not the homepage.
             target = path if not pathpart else url_to_file(pathpart)
             if not target.is_file():
+                normalized_path = "/" + pathpart.strip("/") + "/" if pathpart else "/"
+                if normalized_path in GENERATED_ROOT_ROUTES:
+                    continue
                 errors.append(f"{name}: internal link target missing: {href}")
                 continue
             if u.fragment:

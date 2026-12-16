@@ -116,7 +116,7 @@
       });
       (data.messages || []).forEach(appendMessage);
       if (data.status === "closed") status.textContent = "This conversation is closed. Sending another message will reopen it.";
-      else if (!status.textContent) status.textContent = "Our team will reply here when available.";
+      else status.textContent = "Our team will reply here when available.";
     } catch (error) {
       if (/not found/i.test(error.message)) {
         state.id = ""; state.token = ""; state.lastId = 0;
@@ -129,6 +129,9 @@
   function startPolling() {
     stopPolling();
     if (state.id && state.token) {
+      state.lastId = 0;
+      saveSession();
+      thread.innerHTML = '<div class="uci-chat-note">Loading your conversation…</div>';
       showConversation();
       poll();
       state.polling = window.setInterval(poll, 15000);

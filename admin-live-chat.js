@@ -63,18 +63,27 @@
       loading = false;
     }
   }
-  async function loadMessages() {
+  async function loadMessages(incremental) {
     if (!selectedId) return;
     try {
-      var data = await api("/conversations/" + encodeURIComponent(selectedId) + "/messages");
+      var after = incremental ? lastLoadedMessageId : 0;
+      var endpoint = "/conversations/" + encodeURIComponent(selectedId) + "/messages" + (after ? "?after=" + after : "");
+      var data = await api(endpoint);
       var rows = data.messages || [];
-      lastLoadedMessageId = rows.reduce(function (max, item) { return Math.max(max, Number(item.id) || 0); }, 0);
-      thread.innerHTML = rows.length ? rows.map(function (item) {
+      var html = rows.map(function (item) {
         var admin = item.sender === "admin";
         return '<article class="chat-message ' + (admin ? "chat-message-admin" : "chat-message-visitor") + '">' +
           '<strong>' + (admin ? "You · Support" : "Customer") + '</strong>' +
           '<p>' + escapeHtml(item.message) + '</p><small>' + escapeHtml(dateLabel(item.created_at)) + '</small></article>';
-      }).join("") : '<div class="empty">No messages in this conversation.</div>';
+      }).join("");
+      if (incremental) {
+        var empty = thread.querySelector(".empty");
+        if (empty) thread.innerHTML = "";
+        if (html) thread.insertAdjacentHTML("beforeend", html);
+      } else {
+        thread.innerHTML = html || '<div class="empty">No messages in this conversation.</div>';
+      }
+      lastLoadedMessageId = rows.reduce(function (max, item) { return Math.max(max, Number(item.id) || 0); }, lastLoadedMessageId);
       thread.scrollTop = thread.scrollHeight;
       $("chatReplyForm").hidden = false;
       return data;
@@ -88,8 +97,9 @@
     $("chatSelectedMeta").textContent = "Loading customer details…";
     $("chatConversationActions").hidden = false;
     replyForm.hidden = true;
+    lastLoadedMessageId = 0;
     try {
-      var data = await loadMessages();
+      var data = await loadMessages(false);
       await api("/conversations/" + encodeURIComponent(id) + "/read", { method: "POST" });
       await loadConversations();
       var item = data && data.conversation;
@@ -116,7 +126,7 @@
   });
   $("chatReload").addEventListener("click", function () {
     loadConversations();
-    if (selectedId) loadMessages();
+    if (selectedId) loadMessages(false);
   });
   replyForm.addEventListener("submit", async function (event) {
     event.preventDefault();
@@ -133,7 +143,7 @@
       });
       replyForm.reset();
       $("chatStatusMessage").textContent = "Reply sent in chat. No email was sent.";
-      await loadMessages();
+      await loadMessages(true);
       await loadConversations();
     } catch (error) {
       $("chatStatusMessage").textContent = error.message;
@@ -164,7 +174,7 @@
     loadConversations();
     if (!refreshTimer) {
       refreshTimer = window.setInterval(function () {
-        if (tab.classList.contains("is-active") && selectedId) loadMessages();
+        if (tab.classList.contains("is-active") && selectedId) loadMessages(true);
       }, 30000);
       listRefreshTimer = window.setInterval(function () {
         if (tab.classList.contains("is-active")) loadConversations();

@@ -127,7 +127,12 @@ def provider_button(key,label=None):
     href=affiliate or cfg.get("official_url") or p["official"]
     rel="sponsored nofollow noopener" if affiliate else "noopener noreferrer"
     marker=' data-affiliate="true"' if affiliate else ' data-provider-button="true"'
-    return f'<a class="rural-btn"{marker} href="{escape(href,quote=True)}" target="_blank" rel="{rel}">{escape(label or ("Visit "+p["name"]))}</a>'
+    button=f'<a class="rural-btn"{marker} href="{escape(href,quote=True)}" target="_blank" rel="{rel}">{escape(label or ("Visit "+p["name"]))}</a>'
+    promo=cfg.get("promo_code")
+    if promo:
+        note=escape(cfg.get("promo_code_note") or f"Use promo code {promo} when ordering.")
+        button+=f'<p class="rural-promo-code"><strong>{escape(p["name"])} promo code: {escape(promo)}</strong> — {note}</p>'
+    return button
 def city_links(c):
     s=c["slug"]
     return f'<div class="rural-grid"><a class="rural-card" href="/internet?city={s}"><strong>Internet in {escape(c["city"])}</strong><p>Compare home internet options and check address-level availability.</p></a><a class="rural-card" href="/tv?city={s}"><strong>TV in {escape(c["city"])}</strong><p>Explore TV and DIRECTV information for your move.</p></a><a class="rural-card" href="/home-security/{s}/"><strong>Home security in {escape(c["city"])}</strong><p>Compare home security options for local homes.</p></a><a class="rural-card" href="/utilities/{s}/"><strong>Utilities in {escape(c["city"])}</strong><p>Find official utility contacts and setup steps.</p></a></div>'

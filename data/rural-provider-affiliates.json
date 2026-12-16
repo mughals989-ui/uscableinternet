@@ -1,0 +1,22 @@
+{
+  "starlink": {
+    "official_url": "https://www.starlink.com/",
+    "affiliate_url": null
+  },
+  "tmobile-home-internet": {
+    "official_url": "https://www.t-mobile.com/home-internet",
+    "affiliate_url": null
+  },
+  "verizon-home-internet": {
+    "official_url": "https://www.verizon.com/home/internet/",
+    "affiliate_url": null
+  },
+  "hughesnet": {
+    "official_url": "https://www.hughesnet.com/",
+    "affiliate_url": null
+  },
+  "viasat": {
+    "official_url": "https://www.viasat.com/",
+    "affiliate_url": null
+  }
+}

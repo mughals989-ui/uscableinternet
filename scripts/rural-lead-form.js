@@ -1,0 +1,25 @@
+/* Rural lead capture: submits only after explicit consent. */
+(function(){
+  document.addEventListener("submit",async function(event){
+    const form=event.target;
+    if(!form.matches("[data-rural-lead]")) return;
+    event.preventDefault();
+    const status=form.querySelector('[role="status"]');
+    const button=form.querySelector('button[type="submit"]');
+    const data=Object.fromEntries(new FormData(form).entries());
+    if(data.consent!=="yes"){status.textContent="Please confirm contact permission.";return;}
+    button.disabled=true; status.textContent="Sending your request…";
+    try{
+      const response=await fetch("https://collect.uscableinternet.com/lead",{
+        method:"POST",mode:"cors",credentials:"omit",
+        headers:{"content-type":"application/json"},
+        body:JSON.stringify(data)
+      });
+      if(!response.ok) throw new Error("Request could not be saved");
+      form.reset(); status.textContent="Thank you. Your request has been received.";
+      if(typeof gtag==="function") gtag("event","generate_lead",{form_name:"rural_internet_lead",lead_context:data.context||""});
+      if(typeof window.uciCrmEvent==="function") window.uciCrmEvent("rural_lead_submit");
+    }catch(error){status.textContent="We could not submit your request right now. Please call 888-630-3881."; }
+    finally{button.disabled=false;}
+  });
+})();

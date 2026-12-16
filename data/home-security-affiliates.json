@@ -1,0 +1,32 @@
+{
+  "simplisafe": {
+    "name": "SimpliSafe",
+    "official_url": "https://simplisafe.com/",
+    "affiliate_url": ""
+  },
+  "vivint": {
+    "name": "Vivint",
+    "official_url": "https://www.vivint.com/",
+    "affiliate_url": ""
+  },
+  "brinks-home": {
+    "name": "Brinks Home",
+    "official_url": "https://brinkshome.com/",
+    "affiliate_url": ""
+  },
+  "frontpoint": {
+    "name": "Frontpoint",
+    "official_url": "https://www.frontpointsecurity.com/",
+    "affiliate_url": ""
+  },
+  "adt": {
+    "name": "ADT",
+    "official_url": "https://www.adt.com/",
+    "affiliate_url": ""
+  },
+  "ring": {
+    "name": "Ring",
+    "official_url": "https://ring.com/",
+    "affiliate_url": ""
+  }
+}

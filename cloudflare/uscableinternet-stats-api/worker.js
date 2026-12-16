@@ -162,7 +162,8 @@ async function crmRoute(request, env, url) {
   if(chatConversationMatch){
     const conversationId=chatConversationMatch[1],action=chatConversationMatch[2]||"";
     if(action==="messages"&&method==="GET"){
-      const result=await db.prepare("SELECT c.visitor_name,c.visitor_email,c.status,m.id,m.sender,m.message,m.created_at FROM chat_conversations c LEFT JOIN chat_messages m ON m.conversation_id=c.id WHERE c.id=? ORDER BY m.id ASC LIMIT 100").bind(conversationId).all();
+      const after=Math.max(0,Number.parseInt(url.searchParams.get("after")||"0",10)||0);
+      const result=await db.prepare("SELECT c.visitor_name,c.visitor_email,c.status,m.id,m.sender,m.message,m.created_at FROM chat_conversations c LEFT JOIN chat_messages m ON m.conversation_id=c.id AND m.id>? WHERE c.id=? ORDER BY m.id ASC LIMIT 100").bind(after,conversationId).all();
       const rows=result.results||[];
       if(!rows.length)return json({error:"Conversation not found."},404);
       return json({conversation:{visitor_name:rows[0].visitor_name,visitor_email:rows[0].visitor_email,status:rows[0].status},messages:rows.filter(row=>row.id!==null).map(row=>({id:row.id,sender:row.sender,message:row.message,created_at:row.created_at}))});

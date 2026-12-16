@@ -125,8 +125,7 @@ def build():
   if f.name in {"index.html","internet.html","tv.html"} and "</main>" in text and 'aria-label="Rural internet resources"' not in text:
    block='<section aria-label="Rural internet resources" style="max-width:1100px;margin:32px auto;padding:20px"><h2>Rural Internet Options</h2><p>Compare rural broadband technologies, explore state and county guides, and check availability at your address.</p><a href="/rural-internet/">Explore Rural Internet</a></section>'
    text=text.replace("</main>",block+"</main>",1)
-  if "</footer>" in text and "Rural Internet guides" not in text:
-   text=text.replace("</footer>",'<div class="w" style="padding:10px 20px"><a href="/rural-internet/">Rural Internet guides</a></div></footer>',1)
+  # Shared footer already contains Rural Internet; do not append a duplicate link strip.
   f.write_text(text,encoding="utf-8")
  # Merge sitemap entries; never remove current URLs.
  sitemap=ROOT/"sitemap.xml"; tree=ET.parse(sitemap); root=tree.getroot(); ns="{http://www.sitemaps.org/schemas/sitemap/0.9}"

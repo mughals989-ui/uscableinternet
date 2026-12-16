@@ -36,6 +36,9 @@ jobs:
           node --check provider-ui.js
           node --check availability-renderer.js
           node --check crm-tracking.js
+          node --check live-chat.js
+          node --check admin-live-chat.js
+          node --check --input-type=module < cloudflare/uscableinternet-stats-api/worker.js
           node --check --input-type=module < cloudflare/uscableinternet-collector/collector.js
       - name: Block placeholder source files from deployment
         run: python3 scripts/deployment-integrity-audit.py

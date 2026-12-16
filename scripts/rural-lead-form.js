@@ -4,7 +4,9 @@
     const link=event.target.closest('a[href^="tel:"]');
     if(link){if(typeof gtag==="function")gtag("event","phone_click",{link_url:link.href});if(window.dataLayer)window.dataLayer.push({event:"rural_phone_click"});}
     const affiliate=event.target.closest('a[data-affiliate="true"]');
-    if(affiliate){if(typeof gtag==="function")gtag("event","affiliate_click",{link_url:affiliate.href});if(window.dataLayer)window.dataLayer.push({event:"rural_affiliate_click"});}
+    if(affiliate){if(typeof gtag==="function")gtag("event","affiliate_click",{link_url:affiliate.href,provider_button:true});if(window.dataLayer)window.dataLayer.push({event:"rural_affiliate_click"});}
+    const provider=event.target.closest('a[data-provider-button="true"]');
+    if(provider){if(typeof gtag==="function")gtag("event","provider_button_click",{link_url:provider.href,link_type:"official"});if(window.dataLayer)window.dataLayer.push({event:"provider_button_click"});}
   });
   document.addEventListener("submit",async function(event){
     const form=event.target;
@@ -23,8 +25,10 @@
       });
       if(!response.ok) throw new Error("Request could not be saved");
       form.reset(); status.textContent="Thank you. Your request has been received.";
-      if(typeof gtag==="function") gtag("event","generate_lead",{form_name:"rural_internet_lead",lead_context:data.context||""});
-      if(window.dataLayer) window.dataLayer.push({event:"rural_lead_submit",lead_context:data.context||""});
+      if(typeof gtag==="function") gtag("event","generate_lead",{form_name:data.source||"rural_internet_lead",lead_context:data.context||""});
+      if(window.dataLayer) window.dataLayer.push({event:"rural_lead_submit",lead_context:data.context||"",form_source:data.source||"rural-internet"});
+      if(data.source==="moving"&&window.dataLayer)window.dataLayer.push({event:"moving_lead_submit",lead_context:data.context||""});
+      if(data.source==="home-security"&&window.dataLayer)window.dataLayer.push({event:"security_lead_submit",lead_context:data.context||""});
       if(typeof window.uciCrmEvent==="function") window.uciCrmEvent("rural_lead_submit");
     }catch(error){status.textContent="We could not submit your request right now. Please call 888-630-3881."; }
     finally{button.disabled=false;}

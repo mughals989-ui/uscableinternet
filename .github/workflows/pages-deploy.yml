@@ -68,6 +68,9 @@ jobs:
       - name: Validate rural lead form JavaScript
         run: node --check scripts/rural-lead-form.js
 
+      - name: Generate Moving, Home Security and Utilities sections
+        run: python3 scripts/generate-moving-security-utilities.py
+
       - name: Run SEO audit
         run: python3 scripts/seo-audit.py
 

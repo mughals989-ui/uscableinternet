@@ -82,6 +82,7 @@ async function publicChatRoute(request, env, url) {
   if (Number(request.headers.get("content-length") || 0) > 7000) return chatJson({ error: "Message is too large." }, 413, origin);
   let body;
   try { body = await request.json(); } catch { return chatJson({ error: "Invalid request." }, 400, origin); }
+  if (!body || typeof body !== "object" || Array.isArray(body)) return chatJson({ error: "Invalid request." }, 400, origin);
   const db = env.DB;
   if (url.pathname === "/chat-api/start") {
     if (chatClean(body.website, 200)) return chatJson({ error: "Unable to start this chat." }, 400, origin);
@@ -93,10 +94,11 @@ async function publicChatRoute(request, env, url) {
     const id = crypto.randomUUID();
     const token = chatToken();
     const tokenHash = await chatTokenHash(token);
-    const created = await db.prepare("INSERT INTO chat_conversations (id,token_hash,visitor_name,visitor_email,status,unread_for_admin,last_message,last_sender,last_message_at,last_visitor_message_at) VALUES (?,?,?,?,'open',1,?,'visitor',CURRENT_TIMESTAMP,CURRENT_TIMESTAMP)")
-      .bind(id, tokenHash, name, email, message).run();
-    if (!created.meta || created.meta.changes !== 1) return chatJson({ error: "Chat could not be started. Please try again." }, 503, origin);
-    const saved = await db.prepare("INSERT INTO chat_messages (conversation_id,sender,message) VALUES (?,'visitor',?)").bind(id, message).run();
+    const savedResults = await db.batch([
+      db.prepare("INSERT INTO chat_conversations (id,token_hash,visitor_name,visitor_email,status,unread_for_admin,last_message,last_sender,last_message_at,last_visitor_message_at) VALUES (?,?,?,?,'open',1,?,'visitor',CURRENT_TIMESTAMP,CURRENT_TIMESTAMP)").bind(id, tokenHash, name, email, message),
+      db.prepare("INSERT INTO chat_messages (conversation_id,sender,message) VALUES (?,'visitor',?)").bind(id, message)
+    ]);
+    const saved = savedResults[1];
     return chatJson({
       ok: true,
       conversation_id: id,

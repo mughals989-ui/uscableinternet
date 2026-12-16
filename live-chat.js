@@ -134,7 +134,7 @@
       thread.innerHTML = '<div class="uci-chat-note">Loading your conversation…</div>';
       showConversation();
       poll();
-      state.polling = window.setInterval(poll, 15000);
+      state.polling = window.setInterval(poll, 30000);
     }
   }
   function stopPolling() {

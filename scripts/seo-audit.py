@@ -415,7 +415,9 @@ def main():
     if terms_page.exists():
         terms_text = terms_page.read_text(encoding="utf-8", errors="replace").lower()
         required_terms_disclosure = (
-            "do not currently participate in affiliate programs",
+            "frontpoint consumer affiliate program",
+            "qualifying new system purchases",
+            "30-day risk-free trial",
             "authorized directv dealer",
             "compensation may be received for qualifying sales",
             "calls to 888-630-3881",

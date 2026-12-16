@@ -12,6 +12,10 @@ zone_name = "uscableinternet.com"
 pattern = "uscableinternet.com/chat-api/*"
 zone_name = "uscableinternet.com"
 
+[[routes]]
+pattern = "www.uscableinternet.com/chat-api/*"
+zone_name = "uscableinternet.com"
+
 [[d1_databases]]
 binding = "DB"
 database_name = "uscableinternet-crm"

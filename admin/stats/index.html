@@ -331,7 +331,7 @@ footer{max-width:1480px;padding:0 26px 30px;color:#8793a7}
     try{
       const data=await crmRequest("/admin/stats/api/leads?q="+encodeURIComponent(q)+"&status="+encodeURIComponent(status));
       const leads=data.leads||[];
-      $("crmLeadTable").innerHTML=leads.length?'<table class="crm-table"><thead><tr><th>Lead</th><th>Contact</th><th>Stage</th><th>Priority</th><th>Follow-up</th><th>Tasks</th><th></th></tr></thead><tbody>'+leads.map(l=>'<tr><td><strong>'+escapeHtml(l.name)+'</strong><br><small>'+escapeHtml(l.company||l.source||"")+'</small></td><td>'+escapeHtml(l.email||"—")+'<br>'+escapeHtml(l.phone||"")+'</td><td><span class="crm-stage">'+escapeHtml(l.status)+'</span></td><td><span class="crm-priority '+escapeHtml(l.priority)+'">'+escapeHtml(l.priority)+'</span></td><td>'+escapeHtml(l.follow_up_at?new Date(l.follow_up_at).toLocaleString():"—")+'</td><td>'+number(l.open_tasks)+'</td><td><button type="button" data-crm-open="'+Number(l.id)+'">Open</button></td></tr>').join("")+'</tbody></table>':'<div class="empty">No leads found. Add your first lead above.</div>';
+      $("crmLeadTable").innerHTML=leads.length?'<table class="crm-table"><thead><tr><th>Lead</th><th>Contact</th><th>Stage</th><th>Priority</th><th>Follow-up</th><th>Tasks</th><th></th></tr></thead><tbody>'+leads.map(l=>'<tr><td><strong>'+escapeHtml(l.name)+'</strong><br><small>'+escapeHtml(l.company||l.source||"")+'</small></td><td>'+escapeHtml(l.email||"—")+'<br>'+escapeHtml(l.phone||"")+'</td><td><span class="crm-stage">'+escapeHtml(l.status)+'</span></td><td><span class="crm-priority '+escapeHtml(l.priority)+'">'+escapeHtml(l.priority)+'</span></td><td>'+escapeHtml(l.follow_up_at?new Date(l.follow_up_at).toLocaleString():"—")+'</td><td>'+number(l.open_tasks)+'</td><td><button type="button" data-crm-open="'+Number(l.id)+'">Open</button> <button type="button" data-crm-delete="'+Number(l.id)+'">Delete</button></td></tr>').join("")+'</tbody></table>':'<div class="empty">No leads found. Add your first lead above.</div>';
       $("crmTotal").textContent=number(leads.length);
       $("crmOpen").textContent=number(leads.filter(l=>l.follow_up_at&&new Date(l.follow_up_at)>=new Date()&&l.status!=="won"&&l.status!=="lost").length);
       $("crmWon").textContent=number(leads.filter(l=>l.status==="won").length);
@@ -364,7 +364,22 @@ footer{max-width:1480px;padding:0 26px 30px;color:#8793a7}
     data.email_consent=form.elements.email_consent.checked;delete data.id;data.follow_up_at=isoDateValue(data.follow_up_at);
     try{await crmRequest("/admin/stats/api/leads/"+id,{method:"PATCH",body:JSON.stringify(data)});$("crmEditMessage").textContent="Changes saved.";await loadCrm();await openCrmLead(id);}catch(error){$("crmEditMessage").textContent=error.message;}
   });
-  $("crmLeadTable").addEventListener("click",event=>{const button=event.target.closest("[data-crm-open]");if(button)openCrmLead(Number(button.dataset.crmOpen));});
+  $("crmLeadTable").addEventListener("click",async event=>{
+    const remove=event.target.closest("[data-crm-delete]");
+    if(remove){
+      const id=Number(remove.dataset.crmDelete);
+      if(!Number.isInteger(id)||id<1||!window.confirm("Permanently delete lead #"+id+" and its related tasks and activity notes? This cannot be undone."))return;
+      remove.disabled=true;
+      try{
+        await crmRequest("/admin/stats/api/leads/"+id,{method:"DELETE"});
+        if(selectedLeadId===id){$("crmDetail").hidden=true;selectedLeadId=null;}
+        await loadCrm();
+      }catch(error){window.alert(error.message||"Could not delete this lead.");remove.disabled=false;}
+      return;
+    }
+    const button=event.target.closest("[data-crm-open]");
+    if(button)openCrmLead(Number(button.dataset.crmOpen));
+  });
   $("crmSearch").addEventListener("input",loadCrm);$("crmStatusFilter").addEventListener("change",loadCrm);$("crmReload").addEventListener("click",loadCrm);
   document.querySelector('[data-tab-button="email"]').addEventListener("click",loadEmails);
   $("emailReload").addEventListener("click",loadEmails);
@@ -390,14 +405,18 @@ footer{max-width:1480px;padding:0 26px 30px;color:#8793a7}
   $("crmTaskForm").addEventListener("submit",async event=>{event.preventDefault();const form=event.currentTarget;try{await crmRequest("/admin/stats/api/tasks",{method:"POST",body:JSON.stringify({lead_id:selectedLeadId,title:form.elements.title.value,due_at:isoDateValue(form.elements.due_at.value)})});form.reset();await loadCrmActivity();await loadCrm();}catch(error){$("crmTasks").textContent=error.message;}});
   $("crmTasks").addEventListener("click",async event=>{const button=event.target.closest("[data-crm-task]");if(!button)return;try{await crmRequest("/admin/stats/api/tasks/"+Number(button.dataset.crmTask),{method:"PATCH",body:JSON.stringify({status:"completed"})});await loadCrmActivity();await loadCrm();}catch(error){$("crmTasks").textContent=error.message;}});
   document.querySelector('[data-tab-button="crm"]').addEventListener("click",loadCrm);
+  let dashboardLoading=false;
   async function load() {
+    if(dashboardLoading)return;
+    dashboardLoading=true;
     $("error").hidden=true;
     $("refresh").disabled=true;
     try {
       const days=Number($("range").value);
       const response=await fetch("/admin/stats/api/data?days="+days,{method:"GET",credentials:"same-origin",cache:"no-store",headers:{Accept:"application/json"}});
-      if(!response.ok) throw new Error(response.status===401||response.status===403?"Your secure session expired. Reload this page and sign in again.":"Dashboard request failed ("+response.status+").");
-      const data=await response.json(), s=data.summary||{};
+      const data=await response.json().catch(()=>({}));
+      if(!response.ok) throw new Error(response.status===401||response.status===403?"Your secure session expired. Reload this page and sign in again.":data.error||data.detail||"Dashboard request failed ("+response.status+").");
+      const s=data.summary||{};
       ["pageViews","uniqueVisitors","liveVisitors","sessions","pageViews24h","totalLeads","leads30d"].forEach(k=>$(k).textContent=number(s[k]));
       $("rangeLabel").textContent=(days===1?"24 hours":days+" days");
       drawDaily(data.daily);
@@ -416,18 +435,18 @@ footer{max-width:1480px;padding:0 26px 30px;color:#8793a7}
       $("visitorPostalCodes").innerHTML=table(data.visitorPostalCodes,["ZIP","City","State","Visitors"],x=>'<tr><td>'+escapeHtml(x.zip)+'</td><td>'+escapeHtml(x.city||"—")+'</td><td>'+escapeHtml(x.state||"—")+'</td><td>'+number(x.visitors)+'</td></tr>');
       $("visitors").innerHTML=table(data.liveVisitors,["Current page","City","State","ZIP","Page views","Last seen"],x=>'<tr><td>'+escapeHtml(x.current_path||"/")+'</td><td>'+escapeHtml(x.city||"—")+'</td><td>'+escapeHtml(x.state||"—")+'</td><td>'+escapeHtml(x.zip||"—")+'</td><td>'+number(x.page_views)+'</td><td>'+escapeHtml(x.last_seen||"—")+'</td></tr>');
       $("activity").innerHTML=table(data.recentActivity,["Activity","Page","Time"],x=>'<tr><td>'+escapeHtml(String(x.event_type||"activity").replaceAll("_"," ")) +'</td><td>'+escapeHtml(x.page_path||"/")+'</td><td>'+escapeHtml(x.created_at||"—")+'</td></tr>');
-      $("updated").textContent="Last updated: "+new Date(data.generatedAt).toLocaleString()+" · Refreshes automatically every 10 seconds.";
+      $("updated").textContent="Last updated: "+new Date(data.generatedAt).toLocaleString()+" · Refreshes automatically every 5 minutes.";
     } catch(error) {
       $("error").textContent=error.message||"Unable to load dashboard data.";
       $("error").hidden=false;
       $("updated").textContent="Dashboard data could not be refreshed.";
-    } finally { $("refresh").disabled=false; }
+    } finally { dashboardLoading=false; $("refresh").disabled=false; }
   }
   $("range").addEventListener("change",load);
   $("refresh").addEventListener("click",load);
   load();
   loadTechnicalMonitor();
-  window.setInterval(load,10000);
+  window.setInterval(load,300000);
   window.setInterval(loadTechnicalMonitor,300000);
 })();
 </script>

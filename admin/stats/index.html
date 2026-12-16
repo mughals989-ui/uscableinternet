@@ -117,7 +117,39 @@ footer{max-width:1480px;padding:0 26px 30px;color:#8793a7}
 .crm-task-item{display:flex;align-items:center;justify-content:space-between;gap:10px}.crm-task-item button{font-size:10px;padding:6px 8px}
 @media(max-width:850px){.crm-fields{grid-template-columns:repeat(2,minmax(0,1fr))}.crm-detail-grid{grid-template-columns:1fr}}
 @media(max-width:600px){.crm-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.crm-fields{grid-template-columns:1fr}.crm-filters{width:100%;min-width:0}.crm-inline-form{flex-wrap:wrap}.crm-inline-form input{flex:1 1 100%}}
-\n</style>
+\n
+/* Live chat inbox */
+.chat-toolbar{display:flex;align-items:center;justify-content:flex-end;gap:9px;margin:0 0 14px}
+.chat-toolbar label{display:flex;align-items:center;gap:8px;color:#687891;font-size:11px;font-weight:700}
+.chat-layout{display:grid;grid-template-columns:minmax(245px,340px) minmax(0,1fr);gap:14px;min-height:430px}
+.chat-conversation-list{display:grid;align-content:start;gap:7px;max-height:560px;overflow:auto;padding-right:2px}
+.chat-conversation{display:block;width:100%;padding:12px;text-align:left;border:1px solid #e4eaf3;border-radius:11px;background:#fff;cursor:pointer}
+.chat-conversation:hover,.chat-conversation.is-selected{border-color:#8eacee;background:#f5f8ff}
+.chat-conversation-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.chat-conversation-top strong{font-size:12px;color:#243b5d}
+.chat-conversation-preview{display:block;margin-top:6px;color:#52647e;font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chat-conversation-meta{display:block;margin-top:6px;color:#8793a6;font-size:10px}
+.chat-unread{display:inline-block;border-radius:20px;padding:3px 7px;background:#e7f0ff;color:#2759ad;font-size:9px;font-weight:800}
+.chat-detail{display:flex;flex-direction:column;min-width:0;border:1px solid #e6ebf4;border-radius:13px;overflow:hidden;background:#fff}
+.chat-detail-head{padding:13px 15px;border-bottom:1px solid #e9edf4}
+.chat-detail-head h3{margin:0 0 4px;font-size:14px;color:#1c3150}
+.chat-thread{flex:1;min-height:280px;max-height:430px;overflow:auto;padding:14px;background:#f7f9fd;display:flex;flex-direction:column;gap:9px}
+.chat-message{max-width:86%;padding:10px 12px;border:1px solid #e3eaf4;border-radius:12px;background:#fff}
+.chat-message-admin{align-self:flex-end;background:#eaf1ff;border-color:#d9e5ff}
+.chat-message-visitor{align-self:flex-start}
+.chat-message strong{display:block;color:#4d6383;font-size:10px}
+.chat-message p{margin:5px 0;white-space:pre-wrap;overflow-wrap:anywhere;color:#263a59;font-size:12px}
+.chat-message small{color:#8793a6;font-size:9px}
+.chat-reply-form{padding:12px;border-top:1px solid #e9edf4}
+.chat-reply-form[hidden]{display:none}
+.chat-reply-form textarea{width:100%;min-height:76px;resize:vertical;border:1px solid #dce4f0;border-radius:9px;padding:10px;font:12px system-ui;color:#263754}
+.chat-reply-actions{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px}
+.chat-reply-actions button{background:#315ee8;color:#fff;border-color:#315ee8}
+#chatUnreadBadge{display:inline-block;margin-left:5px;padding:2px 6px;border-radius:20px;background:#dce9ff;color:#214f9f;font-size:9px}
+#chatUnreadBadge[hidden]{display:none}
+@media(max-width:760px){.chat-layout{grid-template-columns:1fr}.chat-conversation-list{max-height:240px}.chat-thread{min-height:220px;max-height:360px}.chat-toolbar{justify-content:flex-start;flex-wrap:wrap}}
+
+</style>
 </head>
 <body>
 <a class="skip-link" href="#main-content">Skip to content</a>
@@ -141,6 +173,7 @@ footer{max-width:1480px;padding:0 26px 30px;color:#8793a7}
     <button type="button" class="tab-button" data-tab-button="technical" aria-pressed="false">Technical Health</button>
     <button type="button" class="tab-button" data-tab-button="revenue" aria-pressed="false">Revenue</button>
     <button type="button" class="tab-button" data-tab-button="leads" aria-pressed="false">Lead Analytics</button>\n    <button type="button" class="tab-button" data-tab-button="crm" aria-pressed="false">CRM Workspace</button>
+    <button type="button" class="tab-button" data-tab-button="chat" aria-pressed="false">Live Chat <span id="chatUnreadBadge" hidden>0</span></button>
     <button type="button" class="tab-button" data-tab-button="email" aria-pressed="false">Email Center</button>
     <button type="button" class="tab-button" data-tab-button="live" aria-pressed="false">Live Activity</button>
     <button type="button" class="tab-button" data-tab-button="reports" aria-pressed="false">Reports</button>
@@ -218,6 +251,20 @@ footer{max-width:1480px;padding:0 26px 30px;color:#8793a7}
       </div>
     </div>
   </section>
+  <section class="panels crm-workspace" data-tab-panel="chat" aria-label="Live customer chat">
+    <div class="panel wide">
+      <div class="crm-heading"><div><h2>Live customer chat</h2><p class="muted">Read and answer website visitors here. Replies stay inside chat; this feature does not send email or change your Brevo setup.</p></div><button id="chatReload" type="button">Refresh inbox</button></div>
+      <div class="chat-toolbar"><label for="chatStatusFilter">Conversations <select id="chatStatusFilter"><option value="open">Open</option><option value="all">All</option><option value="closed">Closed</option></select></label></div>
+      <div class="chat-layout">
+        <div id="chatConversationList" class="chat-conversation-list" aria-label="Customer conversations"><div class="empty">Open Live Chat to load conversations.</div></div>
+        <section class="chat-detail" aria-label="Selected conversation">
+          <div class="chat-detail-head"><div class="crm-heading"><div><h3 id="chatSelectedTitle">Select a conversation</h3><p id="chatSelectedMeta" class="muted">Customer messages will appear here.</p></div><div id="chatConversationActions" hidden><button id="chatCloseConversation" type="button">Close conversation</button></div></div></div>
+          <div id="chatThread" class="chat-thread" role="log" aria-live="polite"><div class="empty">Select a conversation to read and reply.</div></div>
+          <form id="chatReplyForm" class="chat-reply-form" hidden><textarea name="message" maxlength="2000" required placeholder="Write your reply…"></textarea><div class="chat-reply-actions"><span id="chatStatusMessage" class="muted" role="status" aria-live="polite">Replies are sent only in this chat.</span><button class="crm-primary" type="submit">Send reply</button></div></form>
+        </section>
+      </div>
+    </div>
+  </section>
   <section class="panels" data-tab-panel="email" aria-label="Business email center">
 <div class="panel wide"><div class="crm-heading"><div><h2>Send a business email</h2><p class="muted">Send one-to-one customer and lead messages through your verified Brevo sender. Bulk recipients, campaigns, attachments and marketing blasts are not supported here.</p></div><span class="crm-stage">Cable Internet US · info@uscableinternet.com</span></div>
 <form id="emailComposeForm" class="crm-form"><div class="crm-fields">
@@ -267,6 +314,7 @@ footer{max-width:1480px;padding:0 26px 30px;color:#8793a7}
 </main>
 <footer>Private dashboard · Access restricted to the authorized administrator. Data is sourced from existing first-party event and lead records.</footer>
 <script defer src="/navigation.js?v=1"></script>
+<script defer src="/admin-live-chat.js?v=1"></script>
 <script>
 (function(){
   "use strict";

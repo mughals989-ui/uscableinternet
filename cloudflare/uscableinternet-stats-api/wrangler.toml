@@ -2,6 +2,14 @@ name = "uscableinternet-stats-api"
 main = "worker.js"
 compatibility_date = "2026-12-15"
 
+[[routes]]
+pattern = "uscableinternet.com/admin/stats/api/*"
+zone_name = "uscableinternet.com"
+
+[[routes]]
+pattern = "uscableinternet.com/chat-api/*"
+zone_name = "uscableinternet.com"
+
 [[d1_databases]]
 binding = "DB"
 database_name = "uscableinternet-crm"

@@ -76,6 +76,7 @@
       }).join("") : '<div class="empty">No messages in this conversation.</div>';
       thread.scrollTop = thread.scrollHeight;
       $("chatReplyForm").hidden = false;
+      return data;
     } catch (error) {
       showError(thread, error);
     }
@@ -86,11 +87,11 @@
     $("chatSelectedMeta").textContent = "Loading customer details…";
     $("chatConversationActions").hidden = false;
     replyForm.hidden = true;
-    await loadMessages();
     try {
+      var data = await loadMessages();
       await api("/conversations/" + encodeURIComponent(id) + "/read", { method: "POST" });
       await loadConversations();
-      var item = (await api("/conversations?status=all")).conversations.find(function (row) { return row.id === id; });
+      var item = data && data.conversation;
       if (item) {
         $("chatSelectedTitle").textContent = item.visitor_name || "Website visitor";
         $("chatSelectedMeta").textContent = (item.visitor_email || "No email provided") + " · " + item.status;

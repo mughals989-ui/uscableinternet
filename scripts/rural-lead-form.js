@@ -23,8 +23,12 @@
         headers:{"content-type":"application/json"},
         body:JSON.stringify(data)
       });
+      const result=await response.json().catch(()=>({}));
       if(!response.ok) throw new Error("Request could not be saved");
-      form.reset(); status.textContent="Thank you. Your request has been received.";
+      form.reset();
+      status.textContent=result.customer_email==="accepted"
+        ?"Thank you. Your request has been received. A confirmation email has been sent."
+        :"Thank you. Your request has been received. Our team will follow up. If you do not receive a confirmation email, please call 888-630-3881.";
       if(typeof gtag==="function") gtag("event","generate_lead",{form_name:data.source||"rural_internet_lead",lead_context:data.context||""});
       if(window.dataLayer) window.dataLayer.push({event:"rural_lead_submit",lead_context:data.context||"",form_source:data.source||"rural-internet"});
       if(data.source==="moving"&&window.dataLayer)window.dataLayer.push({event:"moving_lead_submit",lead_context:data.context||""});

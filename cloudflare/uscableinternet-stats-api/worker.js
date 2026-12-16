@@ -111,6 +111,16 @@ async function crmRoute(request, env, url) {
   }
   if(idMatch){
     const leadId=Number(idMatch[1]);
+    if(method==="DELETE"&&!idMatch[2]){
+      const existing=await db.prepare("SELECT id FROM leads WHERE id=?").bind(leadId).first();
+      if(!existing)return json({error:"Lead not found."},404);
+      await db.batch([
+        db.prepare("DELETE FROM tasks WHERE lead_id=?").bind(leadId),
+        db.prepare("DELETE FROM lead_activity WHERE lead_id=?").bind(leadId),
+        db.prepare("DELETE FROM leads WHERE id=?").bind(leadId)
+      ]);
+      return json({ok:true,deleted:true});
+    }
     if(idMatch[2]==="activity"&&method==="GET"){
       const [activities,tasks]=await Promise.all([
         db.prepare("SELECT id,activity_type,details,created_at FROM lead_activity WHERE lead_id=? ORDER BY created_at DESC,id DESC LIMIT 100").bind(leadId).all(),
@@ -175,12 +185,16 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     if (!url.pathname.startsWith("/admin/stats/api/")) return new Response("Not found", { status: 404 });
-    if (!["GET","POST","PATCH"].includes(request.method)) return json({ error: "Method not allowed" }, 405);
+    if (!["GET","POST","PATCH","DELETE"].includes(request.method)) return json({ error: "Method not allowed" }, 405);
     if (!await authorized(request)) {
       return new Response("Unauthorized", { status: 401, headers: { "cache-control": "no-store" } });
     }
     if (url.pathname !== "/admin/stats/api/data") {
-      try { return await crmRoute(request, env, url); } catch (error) { return json({ error: String(error?.message || error).slice(0,200) }, 500); }
+      try { return await crmRoute(request, env, url); } catch (error) {
+        const detail=String(error?.message||error);
+        const quota=/7500|free tier daily row read limit/i.test(detail);
+        return json({error:quota?"Cloudflare D1's free daily row-read allowance has been reached. It resets at midnight UTC.":detail.slice(0,200)},quota?503:500);
+      }
     }
     if (request.method !== "GET") return json({ error: "Method not allowed" }, 405);
     const days = Math.max(1, Math.min(90, Number.parseInt(url.searchParams.get("days") || "7", 10) || 7));
@@ -228,7 +242,12 @@ export default {
         exitPages: exitPages.results || []
       });
     } catch (error) {
-      return json({ error: "Unable to load dashboard data", detail: String(error?.message || error).slice(0, 240) }, 500);
+      const detail=String(error?.message||error);
+      const quota=/7500|free tier daily row read limit/i.test(detail);
+      return json({
+        error:quota?"Cloudflare D1's free daily row-read allowance has been reached. Analytics will be available again after midnight UTC.":"Unable to load dashboard data.",
+        detail:detail.slice(0,240)
+      },quota?503:500);
     }
   }
 };

@@ -43,6 +43,61 @@
     syncViewport();
   }
 
+  // Some provider-logo files were saved as HTML documents instead of images.
+  // Replace failed self-hosted provider logos with an accessible text lockup,
+  // including images that failed before this deferred script executed.
+  function replaceUnavailableProviderLogo(image) {
+    if (!(image instanceof HTMLImageElement) ||
+        !image.matches('img[src*="/assets/provider-logos/"]') ||
+        image.dataset.logoFallbackApplied === "true") return;
+
+    var label = String(image.alt || "Provider").replace(/\s+logo$/i, "").trim() || "Provider";
+    var fallback = document.createElement("span");
+    fallback.className = "provider-logo-fallback";
+    fallback.setAttribute("role", "img");
+    fallback.setAttribute("aria-label", label + " logo unavailable");
+    fallback.textContent = label;
+    fallback.style.cssText = [
+      "display:inline-flex",
+      "align-items:center",
+      "justify-content:center",
+      "min-height:36px",
+      "min-width:44px",
+      "max-width:100%",
+      "padding:4px 10px",
+      "border:1px solid #e2e8f0",
+      "border-radius:6px",
+      "background:#f8fafc",
+      "color:#334155",
+      "font-weight:700",
+      "font-size:13px",
+      "line-height:1.2",
+      "white-space:normal",
+      "overflow-wrap:anywhere"
+    ].join(";");
+
+    image.dataset.logoFallbackApplied = "true";
+    image.replaceWith(fallback);
+  }
+
+  document.addEventListener("error", function (event) {
+    replaceUnavailableProviderLogo(event.target);
+  }, true);
+
+  function scanUnavailableProviderLogos() {
+    document.querySelectorAll('img[src*="/assets/provider-logos/"]').forEach(function (image) {
+      if (image.complete && image.naturalWidth === 0) {
+        replaceUnavailableProviderLogo(image);
+      }
+    });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", scanUnavailableProviderLogos, { once: true });
+  } else {
+    scanUnavailableProviderLogos();
+  }
+
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", initializeMobileNavigation);
   } else {

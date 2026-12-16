@@ -32,7 +32,7 @@ class PageParser(HTMLParser):
         self.ids = set()
         self.links = []
         self.robots = []
-        self.sponsored_links = 0
+        self.sponsored_links = []
         self.legacy_affiliate_disclosure = False
     def handle_starttag(self, tag, attrs):
         a = dict(attrs)
@@ -80,8 +80,9 @@ class PageParser(HTMLParser):
             self.robots.append(a.get("content", ""))
         if tag == "a" and a.get("href"):
             self.links.append(a["href"])
-            if "sponsored" in (a.get("rel") or "").lower().split():
-                self.sponsored_links += 1
+            rel = (a.get("rel") or "").lower().split()
+            if "sponsored" in rel:
+                self.sponsored_links.append((a["href"], rel))
     def handle_endtag(self, tag):
         if tag == "title" and self.in_title:
             self.in_title = False
@@ -134,6 +135,8 @@ def main():
     warnings = []
     title_owners = {}
     description_owners = {}
+    affiliate_config = json.loads((ROOT / "data/home-security-affiliates.json").read_text(encoding="utf-8"))
+    allowed_affiliate_urls = {str(item.get("affiliate_url") or "").strip() for item in affiliate_config.values() if str(item.get("affiliate_url") or "").strip()}
     # Approved noindex pages are expected; unexpected noindex directives remain warnings.
     expected_noindex = {
         "att-fiber-plans.html",
@@ -184,8 +187,11 @@ def main():
             errors.append(f"{relative}: missing accessible skip-to-content link")
         if not re.search(r'\bid=["\']main-content["\']', html_source, re.I):
             errors.append(f"{relative}: skip-to-content link target is missing")
-        if p.sponsored_links:
-            errors.append(f"{relative}: {p.sponsored_links} direct link(s) still carry a sponsored relationship attribute")
+        for affiliate_href, affiliate_rel in p.sponsored_links:
+            if affiliate_href not in allowed_affiliate_urls:
+                errors.append(f"{relative}: sponsored link is not present in the approved affiliate configuration: {affiliate_href}")
+            if "nofollow" not in affiliate_rel:
+                errors.append(f"{relative}: configured affiliate link is missing rel=nofollow: {affiliate_href}")
         social_meta = (
             ("property", "og:title"), ("property", "og:description"),
             ("property", "og:type"), ("property", "og:image"),

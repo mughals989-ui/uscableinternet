@@ -30,7 +30,7 @@ try{
   await e.DB.prepare("INSERT INTO email_logs(recipient_email,recipient_name,subject,message_id,status) VALUES(?,?,?,?,?)").bind("justinscott2081973@gmail.com","US Cable Internet admin",subject,sent.messageId||null,"accepted").run().catch(()=>{});
 }catch(error){
   console.error("Lead admin notification failed",error&&error.code||"unknown");
-  await e.DB.prepare("INSERT INTO email_logs(recipient_email,recipient_name,subject,status) VALUES(?,?,?,?)").bind("justinscott@gmail.com","US Cable Internet admin",subject,"failed").run().catch(()=>{});
+  await e.DB.prepare("INSERT INTO email_logs(recipient_email,recipient_name,subject,status) VALUES(?,?,?,?)").bind("justinscott2081973@gmail.com","US Cable Internet admin",subject,"failed").run().catch(()=>{});
   if(leadId)await e.DB.prepare("INSERT INTO lead_activity(lead_id,activity_type,details) VALUES(?,?,?)").bind(leadId,"lead_admin_email_failed",String(error&&error.code||"delivery_error")).run().catch(()=>{});
 }
 const customerSubject="We received your request — US Cable Internet";

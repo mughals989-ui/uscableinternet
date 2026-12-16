@@ -24,7 +24,7 @@
         body:JSON.stringify(data)
       });
       const result=await response.json().catch(()=>({}));
-      if(!response.ok) throw new Error("Request could not be saved");
+      if(!response.ok){ const detail=await response.text().catch(()=> ""); throw new Error("Submission failed ("+response.status+")"+(detail?": "+detail.slice(0,160):"")); }
       form.reset();
       status.textContent=result.customer_email==="accepted"
         ?"Thank you. Your request has been received. A confirmation email has been sent."
@@ -34,7 +34,7 @@
       if(data.source==="moving"&&window.dataLayer)window.dataLayer.push({event:"moving_lead_submit",lead_context:data.context||""});
       if(data.source==="home-security"&&window.dataLayer)window.dataLayer.push({event:"security_lead_submit",lead_context:data.context||""});
       if(typeof window.uciCrmEvent==="function") window.uciCrmEvent("rural_lead_submit");
-    }catch(error){status.textContent="We could not submit your request right now. Please call 888-630-3881."; }
+    }catch(error){status.textContent=(error&&error.message?error.message:"We could not submit your request.")+" Please call 888-630-3881 if you need immediate help."; }
     finally{button.disabled=false;}
   });
 })();

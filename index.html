@@ -83,6 +83,23 @@
 .home-address-form input{flex:1;padding:14px 14px;border:1px solid #cbd5e1;border-radius:10px;font-size:1.05rem}
 .home-address-form button{background:#0f766e;color:#fff;border:0;padding:14px 22px;border-radius:10px;font-weight:700;cursor:pointer;white-space:nowrap}
 .home-address-form button:hover{background:#0d9488}
+
+.home-recommendation{padding:42px 22px;background:#fff}
+.home-recommendation-inner{max-width:1120px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(280px,.75fr);gap:34px;align-items:center;padding:clamp(24px,4vw,42px);border:1px solid #dbe7ed;border-radius:20px;background:linear-gradient(135deg,#f0fbfa 0%,#f8fafc 58%,#eef4fb 100%)}
+.home-recommendation-kicker{color:#087d77;font-size:.72rem;font-weight:850;letter-spacing:.13em}
+.home-recommendation-copy h2{max-width:620px;margin:10px 0 10px;color:#10213b;font-size:clamp(1.55rem,3vw,2.15rem);line-height:1.15;letter-spacing:-.03em}
+.home-recommendation-copy p{max-width:650px;margin:0 0 18px;color:#526174;font-size:.98rem;line-height:1.65}
+.home-recommendation-cta{display:inline-flex;align-items:center;gap:10px;padding:13px 19px;border-radius:10px;background:#0c7772;color:#fff!important;text-decoration:none;font-weight:800}
+.home-recommendation-cta:hover{background:#095e5a}
+.home-recommendation-copy>small{display:block;margin-top:11px;color:#64748b;font-size:.76rem;line-height:1.5}
+.home-recommendation-points{display:grid;gap:15px}
+.home-recommendation-points>div{display:flex;align-items:center;gap:12px}
+.home-recommendation-points>div>b{display:grid;place-items:center;flex:0 0 34px;height:34px;border-radius:50%;background:#d5f4ef;color:#087d77;font-size:.9rem}
+.home-recommendation-points strong,.home-recommendation-points small{display:block}
+.home-recommendation-points strong{color:#17304b;font-size:.88rem}
+.home-recommendation-points small{margin-top:2px;color:#64748b;font-size:.78rem;line-height:1.4}
+@media(max-width:700px){.home-recommendation{padding:28px 15px}.home-recommendation-inner{grid-template-columns:1fr;gap:24px;padding:23px}.home-recommendation-copy h2{font-size:1.65rem}}
+
 .providers-section{padding:56px 0 40px}
 .providers-section h2{text-align:center;font-size:clamp(1.6rem,3vw,2.2rem);margin:0 0 8px}
 .providers-section .sub{text-align:center;color:#5f6b7a;max-width:640px;margin:0 auto 32px}
@@ -215,6 +232,23 @@
 </form>
 <p id="home-address-status" class="home-address-hint" role="status" aria-live="polite" hidden></p>
 </div>
+</section>
+
+<section class="home-recommendation" aria-labelledby="home-recommendation-title">
+  <div class="home-recommendation-inner">
+    <div class="home-recommendation-copy">
+      <span class="home-recommendation-kicker">PERSONALIZED HELP</span>
+      <h2 id="home-recommendation-title">Not sure which service is right for your home?</h2>
+      <p>Tell us where you live by entering your ZIP code or address. We’ll show internet options reported in your area so you can decide which providers to contact.</p>
+      <a class="home-recommendation-cta" href="/check-address">Get My Recommendation <span aria-hidden="true">→</span></a>
+      <small>Free to use · No commitment · Confirm availability and pricing with the provider</small>
+    </div>
+    <div class="home-recommendation-points" aria-label="How it works">
+      <div><b>1</b><span><strong>Enter your ZIP code</strong><small>Start with your U.S. location.</small></span></div>
+      <div><b>2</b><span><strong>Explore local options</strong><small>Compare connection types and reported coverage.</small></span></div>
+      <div><b>3</b><span><strong>Choose what fits</strong><small>Verify final plans and terms with the provider.</small></span></div>
+    </div>
+  </div>
 </section>
 
 <section class="providers-section">

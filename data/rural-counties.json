@@ -1,0 +1,422 @@
+[
+  {
+    "state": "texas",
+    "stateName": "Texas",
+    "county": "Bastrop",
+    "population": 97216,
+    "populationYear": 2020,
+    "towns": [
+      "Bastrop",
+      "Elgin",
+      "Smithville"
+    ],
+    "terrain": "post oak savanna, rolling prairie and Colorado River bottomlands",
+    "serviceOutlook": "Central Texas growth is expanding wired and fixed-wireless footprints near towns; outlying acreage can have fewer wired choices."
+  },
+  {
+    "state": "texas",
+    "stateName": "Texas",
+    "county": "Burnet",
+    "population": 49697,
+    "populationYear": 2020,
+    "towns": [
+      "Burnet",
+      "Marble Falls",
+      "Bertram"
+    ],
+    "terrain": "Hill Country ridges, lakes and rocky uplands",
+    "serviceOutlook": "Hilly terrain and scattered homes make line-of-sight fixed wireless and satellite useful where cable or fiber stops."
+  },
+  {
+    "state": "texas",
+    "stateName": "Texas",
+    "county": "Cherokee",
+    "population": 50845,
+    "populationYear": 2020,
+    "towns": [
+      "Rusk",
+      "Jacksonville",
+      "Alto"
+    ],
+    "terrain": "Piney Woods, wooded hills and river valleys",
+    "serviceOutlook": "Tree cover and dispersed communities can complicate fixed wireless links; check wired options in town and satellite for remote properties."
+  },
+  {
+    "state": "texas",
+    "stateName": "Texas",
+    "county": "Erath",
+    "population": 42455,
+    "populationYear": 2020,
+    "towns": [
+      "Stephenville",
+      "Dublin",
+      "Bluff Dale"
+    ],
+    "terrain": "Cross Timbers prairie, ranchland and rolling limestone hills",
+    "serviceOutlook": "Stephenville has the strongest concentration of wired choices; ranch properties outside town should compare fixed wireless, 5G and satellite."
+  },
+  {
+    "state": "texas",
+    "stateName": "Texas",
+    "county": "Wise",
+    "population": 68632,
+    "populationYear": 2020,
+    "towns": [
+      "Decatur",
+      "Bridgeport",
+      "Rhome"
+    ],
+    "terrain": "Cross Timbers grassland, creeks and rolling ranch country",
+    "serviceOutlook": "Growth around Decatur and Rhome supports expanding wired networks, but rural roads may depend on fixed wireless or satellite."
+  },
+  {
+    "state": "georgia",
+    "stateName": "Georgia",
+    "county": "Barrow",
+    "population": 83405,
+    "populationYear": 2020,
+    "towns": [
+      "Winder",
+      "Auburn",
+      "Bethlehem"
+    ],
+    "terrain": "Piedmont hills, creeks and fast-growing exurban communities",
+    "serviceOutlook": "Growth around Winder brings cable and fiber expansion, while homes beyond subdivisions may need fixed wireless or 5G."
+  },
+  {
+    "state": "georgia",
+    "stateName": "Georgia",
+    "county": "Gilmer",
+    "population": 30967,
+    "populationYear": 2020,
+    "towns": [
+      "Ellijay",
+      "East Ellijay",
+      "Cherry Log"
+    ],
+    "terrain": "Blue Ridge mountains, steep wooded slopes and valleys",
+    "serviceOutlook": "Mountain ridges and tree cover make address-level line of sight important; valley towns may have wired service while remote cabins use satellite."
+  },
+  {
+    "state": "georgia",
+    "stateName": "Georgia",
+    "county": "Habersham",
+    "population": 42914,
+    "populationYear": 2020,
+    "towns": [
+      "Cornelia",
+      "Clarkesville",
+      "Demorest"
+    ],
+    "terrain": "Blue Ridge foothills, forested ridges and river valleys",
+    "serviceOutlook": "Foothill terrain creates uneven wired coverage; compare town-based cable or fiber with fixed wireless and satellite outside town."
+  },
+  {
+    "state": "georgia",
+    "stateName": "Georgia",
+    "county": "Jackson",
+    "population": 75172,
+    "populationYear": 2020,
+    "towns": [
+      "Jefferson",
+      "Commerce",
+      "Braselton"
+    ],
+    "terrain": "Piedmont farmland, rolling hills and expanding suburban corridors",
+    "serviceOutlook": "New development along major corridors can attract fiber and cable, but farms between towns may have fewer choices."
+  },
+  {
+    "state": "georgia",
+    "stateName": "Georgia",
+    "county": "Troup",
+    "population": 69620,
+    "populationYear": 2020,
+    "towns": [
+      "LaGrange",
+      "Hogansville",
+      "West Point"
+    ],
+    "terrain": "Piedmont rolling hills, lakes and wooded countryside",
+    "serviceOutlook": "LaGrange and West Point have the broadest provider choices; remote homes should check fixed wireless and satellite availability."
+  },
+  {
+    "state": "tennessee",
+    "stateName": "Tennessee",
+    "county": "Anderson",
+    "population": 77123,
+    "populationYear": 2020,
+    "towns": [
+      "Oak Ridge",
+      "Clinton",
+      "Norris"
+    ],
+    "terrain": "Ridge-and-valley terrain, wooded hills and Clinch River valleys",
+    "serviceOutlook": "Oak Ridge and Clinton have more wired choices than rural hollows; terrain and distance can favor fixed wireless or satellite."
+  },
+  {
+    "state": "tennessee",
+    "stateName": "Tennessee",
+    "county": "Bedford",
+    "population": 50457,
+    "populationYear": 2020,
+    "towns": [
+      "Shelbyville",
+      "Bell Buckle",
+      "Wartrace"
+    ],
+    "terrain": "Central Basin farmland, low ridges and open pasture",
+    "serviceOutlook": "Shelbyville has the best chance of cable or fiber; farms beyond town should compare local fixed wireless, 5G and satellite."
+  },
+  {
+    "state": "tennessee",
+    "stateName": "Tennessee",
+    "county": "Carter",
+    "population": 56703,
+    "populationYear": 2020,
+    "towns": [
+      "Elizabethton",
+      "Hampton",
+      "Roan Mountain"
+    ],
+    "terrain": "Blue Ridge mountains, steep valleys and forest",
+    "serviceOutlook": "Mountain slopes and narrow valleys can block terrestrial signals; check fiber or cable in town and satellite for isolated homes."
+  },
+  {
+    "state": "tennessee",
+    "stateName": "Tennessee",
+    "county": "Maury",
+    "population": 100974,
+    "populationYear": 2020,
+    "towns": [
+      "Columbia",
+      "Spring Hill",
+      "Mount Pleasant"
+    ],
+    "terrain": "Rolling Highland Rim and Central Basin farmland",
+    "serviceOutlook": "Columbia and Spring Hill growth supports wired expansion, while outlying farms may need fixed wireless or satellite."
+  },
+  {
+    "state": "tennessee",
+    "stateName": "Tennessee",
+    "county": "Sevier",
+    "population": 98889,
+    "populationYear": 2020,
+    "towns": [
+      "Sevierville",
+      "Pigeon Forge",
+      "Gatlinburg"
+    ],
+    "terrain": "Smoky Mountain foothills, wooded slopes and tourism corridors",
+    "serviceOutlook": "Tourism corridors have more wired options, but steep mountain properties can be difficult to reach with cable or fixed wireless."
+  },
+  {
+    "state": "missouri",
+    "stateName": "Missouri",
+    "county": "Boone",
+    "population": 183610,
+    "populationYear": 2020,
+    "towns": [
+      "Columbia",
+      "Ashland",
+      "Centralia"
+    ],
+    "terrain": "Rolling prairie, wooded creek valleys and college-town suburbs",
+    "serviceOutlook": "Columbia has the strongest wired choice density; homes outside town should compare rural co-ops, fixed wireless and satellite."
+  },
+  {
+    "state": "missouri",
+    "stateName": "Missouri",
+    "county": "Callaway",
+    "population": 44983,
+    "populationYear": 2020,
+    "towns": [
+      "Fulton",
+      "Holts Summit",
+      "New Bloomfield"
+    ],
+    "terrain": "Missouri River bluffs, wooded hills and farmland",
+    "serviceOutlook": "Fulton and Holts Summit have more wired options than dispersed farms; hilly areas can affect fixed-wireless line of sight."
+  },
+  {
+    "state": "missouri",
+    "stateName": "Missouri",
+    "county": "Christian",
+    "population": 88410,
+    "populationYear": 2020,
+    "towns": [
+      "Ozark",
+      "Nixa",
+      "Clever"
+    ],
+    "terrain": "Ozark hills, wooded ridges and rapidly growing communities",
+    "serviceOutlook": "Growth near Ozark and Nixa attracts cable and fiber, while rural ridges may rely on fixed wireless or satellite."
+  },
+  {
+    "state": "missouri",
+    "stateName": "Missouri",
+    "county": "Franklin",
+    "population": 104682,
+    "populationYear": 2020,
+    "towns": [
+      "Washington",
+      "Union",
+      "Sullivan"
+    ],
+    "terrain": "Ozark edge, wooded hills and Meramec River valleys",
+    "serviceOutlook": "Towns along major routes have better wired prospects; rural valleys and hills should check local fixed wireless and satellite."
+  },
+  {
+    "state": "missouri",
+    "stateName": "Missouri",
+    "county": "Taney",
+    "population": 56323,
+    "populationYear": 2020,
+    "towns": [
+      "Branson",
+      "Hollister",
+      "Forsyth"
+    ],
+    "terrain": "Ozark Plateau, wooded hills, lakes and tourism communities",
+    "serviceOutlook": "Branson and Hollister have more wired competition; remote lake and hillside homes should compare satellite and fixed wireless."
+  },
+  {
+    "state": "kentucky",
+    "stateName": "Kentucky",
+    "county": "Bullitt",
+    "population": 82217,
+    "populationYear": 2020,
+    "towns": [
+      "Shepherdsville",
+      "Mount Washington",
+      "Lebanon Junction"
+    ],
+    "terrain": "Bluegrass edge, rolling farmland and wooded knobs",
+    "serviceOutlook": "Suburban growth near Louisville supports cable and fiber, while properties farther from town may have fewer wired options."
+  },
+  {
+    "state": "kentucky",
+    "stateName": "Kentucky",
+    "county": "Laurel",
+    "population": 62535,
+    "populationYear": 2020,
+    "towns": [
+      "London",
+      "Corbin",
+      "East Bernstadt"
+    ],
+    "terrain": "Cumberland Plateau foothills, forested ridges and valleys",
+    "serviceOutlook": "London and Corbin offer the best chance of wired networks; hollows and wooded slopes can favor satellite or fixed wireless."
+  },
+  {
+    "state": "kentucky",
+    "stateName": "Kentucky",
+    "county": "Madison",
+    "population": 92901,
+    "populationYear": 2020,
+    "towns": [
+      "Richmond",
+      "Berea",
+      "Big Hill"
+    ],
+    "terrain": "Bluegrass farmland, knobs and rolling hills",
+    "serviceOutlook": "Richmond and Berea have stronger wired coverage; outlying farms should compare local fiber co-ops, fixed wireless and satellite."
+  },
+  {
+    "state": "kentucky",
+    "stateName": "Kentucky",
+    "county": "Pulaski",
+    "population": 65034,
+    "populationYear": 2020,
+    "towns": [
+      "Somerset",
+      "Burnside",
+      "Science Hill"
+    ],
+    "terrain": "Lake Cumberland shoreline, ridges and rolling plateau",
+    "serviceOutlook": "Somerset has the widest provider mix; shoreline and rural ridge properties should verify line of sight and satellite options."
+  },
+  {
+    "state": "kentucky",
+    "stateName": "Kentucky",
+    "county": "Warren",
+    "population": 134554,
+    "populationYear": 2020,
+    "towns": [
+      "Bowling Green",
+      "Smiths Grove",
+      "Oakland"
+    ],
+    "terrain": "Western Pennyroyal plains, karst terrain and farmland",
+    "serviceOutlook": "Bowling Green has the most wired competition; rural communities around it should compare fixed wireless and 5G before satellite."
+  },
+  {
+    "state": "arkansas",
+    "stateName": "Arkansas",
+    "county": "Benton",
+    "population": 284333,
+    "populationYear": 2020,
+    "towns": [
+      "Bentonville",
+      "Rogers",
+      "Bella Vista"
+    ],
+    "terrain": "Ozark foothills, wooded hills and growing urban corridors",
+    "serviceOutlook": "The northwest growth corridor has expanding fiber and cable, but remote Ozark properties may need fixed wireless or satellite."
+  },
+  {
+    "state": "arkansas",
+    "stateName": "Arkansas",
+    "county": "Faulkner",
+    "population": 123498,
+    "populationYear": 2020,
+    "towns": [
+      "Conway",
+      "Greenbrier",
+      "Vilonia"
+    ],
+    "terrain": "Arkansas Valley farmland, rolling hills and wooded ridges",
+    "serviceOutlook": "Conway has the strongest wired choices; farms and wooded communities outside it should compare local fixed wireless and satellite."
+  },
+  {
+    "state": "arkansas",
+    "stateName": "Arkansas",
+    "county": "Garland",
+    "population": 100180,
+    "populationYear": 2020,
+    "towns": [
+      "Hot Springs",
+      "Hot Springs Village",
+      "Mountain Pine"
+    ],
+    "terrain": "Ouachita Mountains, forested slopes, lakes and valleys",
+    "serviceOutlook": "Hot Springs and village communities have wired choices, while steep wooded lots can limit terrestrial signals."
+  },
+  {
+    "state": "arkansas",
+    "stateName": "Arkansas",
+    "county": "Saline",
+    "population": 123416,
+    "populationYear": 2020,
+    "towns": [
+      "Benton",
+      "Bryant",
+      "Haskell"
+    ],
+    "terrain": "Arkansas Valley, rolling Ouachita foothills and suburban growth",
+    "serviceOutlook": "Benton and Bryant have more cable and fiber competition; rural southern areas should check fixed wireless and satellite."
+  },
+  {
+    "state": "arkansas",
+    "stateName": "Arkansas",
+    "county": "White",
+    "population": 76822,
+    "populationYear": 2020,
+    "towns": [
+      "Searcy",
+      "Beebe",
+      "Bald Knob"
+    ],
+    "terrain": "Arkansas Delta transition, open farmland and river lowlands",
+    "serviceOutlook": "Searcy and Beebe have the best wired prospects; open farmland can suit fixed wireless when a nearby tower has line of sight."
+  }
+]

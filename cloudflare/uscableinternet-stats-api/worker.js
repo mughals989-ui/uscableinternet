@@ -225,15 +225,16 @@ async function pushSendOne(env,subscription,payload){
   return response.status;
 }
 async function pushNotify(env,payload){
-  if(!env.VAPID_PRIVATE_JWK||!env.VAPID_PUBLIC_KEY)return;
-  try{
-    const result=await env.DB.prepare("SELECT endpoint,p256dh,auth FROM push_subscriptions").all();
-    for(const row of result.results||[]){
-      try{const status=await pushSendOne(env,{endpoint:row.endpoint,keys:{p256dh:row.p256dh,auth:row.auth}},payload);
-        if(status===404||status===410)await env.DB.prepare("DELETE FROM push_subscriptions WHERE endpoint=?").bind(row.endpoint).run();
-      }catch{}
-    }
-  }catch{}
+  if(!env.VAPID_PRIVATE_JWK||!env.VAPID_PUBLIC_KEY)return {configured:false,attempted:0,sent:0,failed:0};
+  const result=await env.DB.prepare("SELECT endpoint,p256dh,auth FROM push_subscriptions").all();
+  const rows=result.results||[];let sent=0,failed=0,removed=0;
+  for(const row of rows){
+    try{
+      const status=await pushSendOne(env,{endpoint:row.endpoint,keys:{p256dh:row.p256dh,auth:row.auth}},payload);
+      if(status>=200&&status<300)sent++;else{failed++;if(status===404||status===410){await env.DB.prepare("DELETE FROM push_subscriptions WHERE endpoint=?").bind(row.endpoint).run();removed++;}}
+    }catch{failed++;}
+  }
+  return {configured:true,attempted:rows.length,sent,failed,removed};
 }
 
 async function crmRoute(request, env, url) {
@@ -243,6 +244,7 @@ async function crmRoute(request, env, url) {
   const body=async()=>{if(Number(request.headers.get("content-length")||0)>20000)throw new Error("Request too large.");try{return await request.json();}catch{throw new Error("Invalid JSON body.");}};
 
   if(path==="/admin/stats/api/push/config"&&method==="GET")return json({publicKey:env.VAPID_PUBLIC_KEY||""});
+  if(path==="/admin/stats/api/push/test"&&method==="POST"){const result=await pushNotify(env,{title:"US Cable CRM test alert",body:"Your phone push notifications are connected.",url:"/admin/stats/"});return json({ok:result.sent>0,...result},result.configured?200:503);}
   if(path==="/admin/stats/api/push/subscriptions"&&method==="POST"){
     const b=await body(),endpoint=String(b.endpoint||""),p256dh=String(b.keys&&b.keys.p256dh||""),auth=String(b.keys&&b.keys.auth||"");
     let parsed;try{parsed=new URL(endpoint);}catch{return json({error:"Invalid push endpoint."},400);}

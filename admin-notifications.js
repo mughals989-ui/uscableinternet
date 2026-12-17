@@ -2,7 +2,7 @@
 (function () {
   "use strict";
   var button = document.getElementById("crmEnableNotifications");
-  var status = document.getElementById("crmNotificationStatus");
+  var status = document.getElementById("crmBrowserNotificationStatus");
   if (!button || !status) return;
 
   var STORAGE_KEY = "uci_crm_notification_state_v1";

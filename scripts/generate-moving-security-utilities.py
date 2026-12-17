@@ -262,6 +262,8 @@ def build():
     for path,title,desc,content in pages:
         if path == "moving":
             content=content.replace("</main>", '<section aria-label="Moving guide resources"><h2>More moving resources</h2><p><a href="/moving/about/">About our moving guides</a> · <a href="/moving/internet-tv-security-bundle/">Internet, TV &amp; Security moving bundle</a></p></section></main>', 1)
+        if path == "home-security":
+            content=content.replace("</main>", '<section aria-label="Home security comparisons"><h2>Compare home security providers</h2><ul><li><a href="/home-security/compare/brinks-home-vs-adt/">Brinks Home vs ADT</a></li><li><a href="/home-security/compare/frontpoint-vs-simplisafe/">Frontpoint vs SimpliSafe</a></li><li><a href="/home-security/compare/simplisafe-vs-ring/">SimpliSafe vs Ring</a></li><li><a href="/home-security/compare/simplisafe-vs-vivint/">SimpliSafe vs Vivint</a></li><li><a href="/home-security/compare/vivint-vs-adt/">Vivint vs ADT</a></li></ul></section></main>', 1)
         target=ROOT/path/"index.html"; target.parent.mkdir(parents=True,exist_ok=True); target.write_text(content,encoding="utf-8")
     # Add section navigation and internal link blocks to root pages at build time only.
     nav_added=0; links_added=0

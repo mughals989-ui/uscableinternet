@@ -59,14 +59,10 @@ jobs:
       - name: Synchronize clean provider routes
         run: python3 scripts/sync-provider-routes.py
 
-      - name: Prepare all pages for deferred analytics without a cookie banner
-        run: python3 scripts/prepare-cookie-consent.py
 
       - name: Add AdSense verification code to content pages
         run: python3 scripts/prepare-adsense.py
 
-      - name: Validate GA4 and CRM event instrumentation
-        run: python3 scripts/analytics-audit.py
 
       - name: Generate Rural Internet section and county pages
         run: python3 scripts/generate-rural-internet.py
@@ -76,6 +72,11 @@ jobs:
 
       - name: Generate Moving, Home Security and Utilities sections
         run: python3 scripts/generate-moving-security-utilities.py
+
+      - name: Prepare all pages for deferred analytics without a cookie banner
+        run: python3 scripts/prepare-cookie-consent.py
+      - name: Validate GA4 and CRM event instrumentation
+        run: python3 scripts/analytics-audit.py
       - name: Validate app script deferral syntax
         run: python3 -m py_compile scripts/defer-app-scripts.py
       - name: Defer shared app bundle on generated and existing pages

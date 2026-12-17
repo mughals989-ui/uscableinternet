@@ -472,7 +472,7 @@ footer{max-width:1480px;padding:0 26px 30px;color:#8793a7}
     event.preventDefault();if(!selectedEmailId)return;
     const form=event.currentTarget,message=form.elements.message.value.trim();if(!message)return;
     const button=$("emailReplyButton");button.disabled=true;$("emailReplyMessage").textContent="Sending reply…";
-    try{await crmRequest("/admin/stats/api/emails/"+selectedEmailId+"/reply",{method:"POST",body:JSON.stringify({message})});form.reset();$("emailReplyMessage").textContent="Reply accepted by Brevo.";await loadEmails();await openEmail(selectedEmailId);}
+    try{const result=await crmRequest("/admin/stats/api/emails/"+selectedEmailId+"/reply",{method:"POST",body:JSON.stringify({message})});form.reset();$("emailReplyMessage").textContent=result.history_saved===false?(result.warning||"Brevo accepted the reply, but CRM history was not saved."):"Reply accepted by Brevo.";await loadEmails();await openEmail(selectedEmailId);}
     catch(error){$("emailReplyMessage").textContent=error.message;}finally{button.disabled=false;}
   });
   $("crmEmailLead").addEventListener("click",()=>{
@@ -487,8 +487,8 @@ footer{max-width:1480px;padding:0 26px 30px;color:#8793a7}
     if(!form.reportValidity()||!$("emailContactConfirm").checked)return;
     if(!window.confirm("Send this email to "+payload.recipient_email+" from info@uscableinternet.com?"))return;
     const button=$("emailSendButton");button.disabled=true;$("emailSendMessage").textContent="Sending…";
-    try{await crmRequest("/admin/stats/api/emails",{method:"POST",body:JSON.stringify(payload)});
-      $("emailSendMessage").textContent="Brevo accepted the email request. Final inbox delivery is not yet confirmed.";
+    try{const result=await crmRequest("/admin/stats/api/emails",{method:"POST",body:JSON.stringify(payload)});
+      $("emailSendMessage").textContent=result.history_saved===false?(result.warning||"Brevo accepted the email, but CRM history was not saved."):"Brevo accepted the email request. Final inbox delivery is not yet confirmed.";
       form.elements.subject.value="";form.elements.message.value="";$("emailContactConfirm").checked=false;await loadEmails();
     }catch(error){$("emailSendMessage").textContent=error.message;}finally{button.disabled=false;}
   });

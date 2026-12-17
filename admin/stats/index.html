@@ -180,7 +180,7 @@ footer{max-width:1480px;padding:0 26px 30px;color:#8793a7}
 <main id="main-content">
   <div class="heading">
     <div><h1>Website statistics</h1><div class="muted">First-party visitor activity collected by the website analytics Worker.</div></div>
-    <div class="controls"><div class="notification-controls"><button id="crmEnableNotifications" type="button">Enable notifications</button><span id="crmNotificationStatus" role="status" aria-live="polite">Browser alerts are off</span></div><label for="range">Date range</label><select id="range"><option value="1">Last 24 hours</option><option value="7">Last 7 days</option><option value="30">Last 30 days</option><option value="90">Last 90 days</option></select><button id="refresh" type="button">Refresh</button></div>
+    <div class="controls"><div class="notification-controls"><button id="crmEnableNotifications" type="button">Enable browser alerts</button><button id="crmEnablePush" type="button">Enable phone push</button><span id="crmNotificationStatus" role="status" aria-live="polite">Browser alerts are off</span></div><label for="range">Date range</label><select id="range"><option value="1">Last 24 hours</option><option value="7">Last 7 days</option><option value="30">Last 30 days</option><option value="90">Last 90 days</option></select><button id="refresh" type="button">Refresh</button></div>
   </div>
   <div id="error" class="error" hidden role="alert"></div>
   <nav class="tabbar" aria-label="Dashboard sections">
@@ -344,6 +344,7 @@ footer{max-width:1480px;padding:0 26px 30px;color:#8793a7}
 <footer>Private dashboard · Access restricted to the authorized administrator. Data is sourced from existing first-party event and lead records.</footer>
 <script defer src="/navigation.js?v=1"></script>
 <script defer src="/admin-live-chat.js?v=1"></script>
+<script defer src="/admin-push.js?v=1"></script>
 <script>
 (function(){
   "use strict";

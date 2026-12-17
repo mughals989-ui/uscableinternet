@@ -115,7 +115,6 @@ def parse_page(path):
     return p
 
 LEGACY_REDIRECTS = {
-    "internet.html": "https://uscableinternet.com/internet",
     "wireless.html": "https://uscableinternet.com/wireless",
 }
 
@@ -173,6 +172,15 @@ def main():
         name = path.name
         relative = path.relative_to(ROOT)
         html_source = path.read_text(encoding="utf-8", errors="replace")
+        footer_blocks = re.findall(r"<footer\\b[^>]*>[\\s\\S]*?</footer\\s*>", html_source, re.I)
+        for footer_number, footer_html in enumerate(footer_blocks, start=1):
+            if re.search(r"<h4\\b", footer_html, re.I):
+                errors.append(f"{relative}: footer {footer_number} still contains an H4; use H2.footer-heading")
+            for heading in re.findall(r"<h2\\b([^>]*)>", footer_html, re.I):
+                if not re.search(r"""\\bclass\\s*=\\s*["'][^"']*\\bfooter-heading\\b""", heading, re.I):
+                    errors.append(f"{relative}: footer H2 must use class=footer-heading")
+        if relative.as_posix() == "internet.html" and (ROOT / "internet" / "index.html").is_file():
+            errors.append("internet.html conflicts with the clean /internet directory route; remove the legacy stub")
         if relative.as_posix() in LEGACY_REDIRECTS:
             target_url = LEGACY_REDIRECTS[relative.as_posix()]
             target_path = urlparse(target_url).path

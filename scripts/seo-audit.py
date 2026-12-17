@@ -158,6 +158,8 @@ def main():
     allowed_affiliate_urls = {str(item.get("affiliate_url") or "").strip() for item in affiliate_config.values() if str(item.get("affiliate_url") or "").strip()}
     # Approved noindex pages are expected; unexpected noindex directives remain warnings.
     expected_noindex = {
+        "admin/stats/index.html",
+        "recommendation-request/index.html",
         "att-fiber-plans.html",
         "xfinity-internet-plans.html",
         "internet-providers-montgomery-al.html",

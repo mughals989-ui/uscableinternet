@@ -5,7 +5,7 @@ import re
 
 ROOT = Path(__file__).resolve().parents[1]
 TOKEN_RE = re.compile(
-    r"(<footer\b[^>]*>|</footer\s*>|<h4\b[^>]*>|<h2\b[^>]*>|</h4\s*>)",
+    r"(<footer\b[^>]*>|</footer\s*>|<h[1-6]\b[^>]*>|</h[1-6]\s*>)",
     re.I,
 )
 CLASS_RE = re.compile(r"""\bclass\s*=\s*(["'])(.*?)\1""", re.I)
@@ -35,14 +35,12 @@ def normalize(html):
         elif low.startswith("</footer"):
             in_footer = False
             output.append(token)
-        elif in_footer and low.startswith("<h4"):
-            output.append(footer_heading_tag(re.sub(r"^<h4", "<h2", token, flags=re.I)))
-            changed += 1
-        elif in_footer and low.startswith("<h2"):
-            normalized = footer_heading_tag(token)
+        elif in_footer and re.match(r"<h[1-6]\b", low):
+            normalized_tag = re.sub(r"^<h[1-6]", "<h2", token, flags=re.I)
+            normalized = footer_heading_tag(normalized_tag)
             output.append(normalized)
             changed += normalized != token
-        elif in_footer and low.startswith("</h4"):
+        elif in_footer and re.match(r"</h[1-6]", low):
             output.append("</h2>")
             changed += 1
         else:

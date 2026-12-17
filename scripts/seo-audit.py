@@ -186,11 +186,9 @@ def main():
         html_source = path.read_text(encoding="utf-8", errors="replace")
         footer_blocks = re.findall(r"<footer\b[^>]*>[\s\S]*?</footer\s*>", html_source, re.I)
         for footer_number, footer_html in enumerate(footer_blocks, start=1):
-            if re.search(r"<h4\b", footer_html, re.I):
-                errors.append(f"{relative}: footer {footer_number} still contains an H4; use H2.footer-heading")
-            for heading in re.findall(r"<h2\b([^>]*)>", footer_html, re.I):
-                if not re.search(r"""\bclass\s*=\s*["'][^"']*\bfooter-heading\b""", heading, re.I):
-                    errors.append(f"{relative}: footer H2 must use class=footer-heading")
+            for level, attrs in re.findall(r"<h([1-6])\b([^>]*)>", footer_html, re.I):
+                if level != "2" or not re.search(r"""\bclass\s*=\s*["'][^"']*\bfooter-heading\b""", attrs, re.I):
+                    errors.append(f"{relative}: footer {footer_number} headings must all be H2.footer-heading")
         if relative.as_posix() == "internet.html" and (ROOT / "internet" / "index.html").is_file():
             errors.append("internet.html conflicts with the clean /internet directory route; remove the legacy stub")
         if relative.as_posix() in LEGACY_REDIRECTS:

@@ -27,13 +27,13 @@ jobs:
           - page: home
             path: /
           - page: internet
-            path: /internet
+            path: /internet/
           - page: fiber
-            path: /fiber
+            path: /fiber/
           - page: tv
-            path: /tv
+            path: /tv/
           - page: wireless
-            path: /wireless
+            path: /wireless/
           - page: check-address
             path: /check-address
     steps:

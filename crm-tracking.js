@@ -56,7 +56,8 @@
         crmBeacon("page_view");
         var queued = Array.isArray(window.uciCrmQueue) ? window.uciCrmQueue.splice(0, 40) : [];
         queued.forEach(function (type) { window.uciCrmEvent(type); });
-        window.setInterval(function () { crmBeacon("heartbeat"); }, 60000);
+        // A four-minute heartbeat keeps the five-minute live-visitor window accurate without excessive D1 writes.
+        window.setInterval(function () { crmBeacon("heartbeat"); }, 240000);
         document.addEventListener("visibilitychange", function () {
           if (!document.hidden) crmBeacon("heartbeat");
         });

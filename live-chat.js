@@ -39,6 +39,7 @@
     "#uci-live-chat input,#uci-live-chat textarea,#uci-live-chat select{display:block;width:100%;border:1px solid #d9e2ee;border-radius:9px;padding:10px 11px;margin:0 0 8px;font:13px system-ui;color:#172b4d;background:#fff}","#uci-live-chat .uci-chat-field-label{display:block;margin:5px 0 4px;color:#43536b;font-size:11px;font-weight:650}","#uci-chat-tv-questions[hidden]{display:none}",
     "#uci-live-chat textarea{min-height:76px;resize:vertical}",
     "#uci-live-chat button[type=submit]{width:100%;border:0;border-radius:9px;padding:11px;background:#2864c8;color:#fff;font:700 13px system-ui;cursor:pointer}",
+    "#uci-chat-live-agent{width:100%;border:1px solid #2864c8;border-radius:9px;padding:10px;margin:0 0 10px;background:#fff;color:#2057a5;font:700 13px system-ui;cursor:pointer}",
     "#uci-live-chat button[disabled]{opacity:.6;cursor:wait}",
     "#uci-chat-status{min-height:17px;margin-top:7px;color:#687891;font-size:11px}",
     ".uci-chat-honey{position:absolute!important;left:-10000px!important;width:1px!important;height:1px!important;overflow:hidden!important}",
@@ -52,7 +53,7 @@
     '<section id="uci-chat-panel" aria-label="Live customer chat" hidden>' +
       '<header id="uci-chat-head"><div><strong>US Cable Internet Support</strong><small>Chat with our team</small></div><button id="uci-chat-close" type="button" aria-label="Close chat">×</button></header>' +
       '<div id="uci-chat-thread" role="log" aria-live="polite"><div class="uci-chat-note">Hi! Send us a message and a team member will reply here. For immediate assistance, call 888-630-3881.</div></div>' +
-      '<form id="uci-chat-start"><p class="uci-chat-note" style="text-align:left;padding:0 0 8px">I can help direct your request. First, what service are you interested in?</p><label class="uci-chat-field-label" for="uci-chat-service">What are you looking for?</label><select name="service" id="uci-chat-service"><option value="">Choose a service (optional)</option><option>Home Internet</option><option>TV</option><option>Wireless Internet</option><option>Mobile Phone</option><option>Home Phone</option><option>Internet + TV bundle</option><option>Not sure yet</option></select><label class="uci-chat-field-label" for="uci-chat-provider">Which provider are you currently using or considering?</label><input name="provider" id="uci-chat-provider" maxlength="100" placeholder="e.g. Xfinity, Spectrum, AT&T, DIRECTV (optional)"><div id="uci-chat-tv-questions" hidden><label class="uci-chat-field-label" for="uci-chat-channels">For TV: which channels or packages do you want?</label><input name="channels" id="uci-chat-channels" maxlength="300" placeholder="e.g. ESPN, local channels, sports, news"><label class="uci-chat-field-label" for="uci-chat-tv-type">What kind of TV service?</label><select name="tv_type" id="uci-chat-tv-type"><option value="">No preference</option><option>Live TV</option><option>Streaming TV</option><option>Satellite TV</option><option>Cable TV</option></select></div><label class="uci-chat-field-label" for="uci-chat-zip">What ZIP code is the service for?</label><input name="zip" id="uci-chat-zip" inputmode="numeric" maxlength="10" placeholder="U.S. ZIP code (optional)"><label class="uci-chat-field-label" for="uci-chat-message">Anything else we should know?</label><textarea name="message" id="uci-chat-message" maxlength="1500" required placeholder="Tell us what you need, your preferred speed, budget, or questions…"></textarea><input name="name" maxlength="80" autocomplete="name" placeholder="Your name (optional)"><input name="email" type="email" maxlength="254" autocomplete="email" placeholder="Email for a reply (optional)"><label class="uci-chat-honey">Leave this field empty<input name="website" tabindex="-1" autocomplete="off"></label><button type="submit">Start chat</button><div id="uci-chat-start-status" role="status" aria-live="polite"></div></form>' +
+      '<form id="uci-chat-start"><button id="uci-chat-live-agent" type="button">Skip questions — chat with a live agent</button><p class="uci-chat-note" style="text-align:left;padding:0 0 8px">Or answer a few quick questions so we can direct you to the right team.</p><label class="uci-chat-field-label" for="uci-chat-service">What are you looking for?</label><select name="service" id="uci-chat-service"><option value="">Choose a service (optional)</option><option>Home Internet</option><option>TV</option><option>Wireless Internet</option><option>Mobile Phone</option><option>Home Phone</option><option>Internet + TV bundle</option><option>Not sure yet</option></select><label class="uci-chat-field-label" for="uci-chat-provider">Which provider are you currently using or considering?</label><input name="provider" id="uci-chat-provider" maxlength="100" placeholder="e.g. Xfinity, Spectrum, AT&T, DIRECTV (optional)"><div id="uci-chat-tv-questions" hidden><label class="uci-chat-field-label" for="uci-chat-channels">For TV: which channels or packages do you want?</label><input name="channels" id="uci-chat-channels" maxlength="300" placeholder="e.g. ESPN, local channels, sports, news"><label class="uci-chat-field-label" for="uci-chat-tv-type">What kind of TV service?</label><select name="tv_type" id="uci-chat-tv-type"><option value="">No preference</option><option>Live TV</option><option>Streaming TV</option><option>Satellite TV</option><option>Cable TV</option></select></div><label class="uci-chat-field-label" for="uci-chat-zip">What ZIP code is the service for?</label><input name="zip" id="uci-chat-zip" inputmode="numeric" maxlength="10" placeholder="U.S. ZIP code (optional)"><label class="uci-chat-field-label" for="uci-chat-message">Anything else we should know?</label><textarea name="message" id="uci-chat-message" maxlength="1500" required placeholder="Tell us what you need, your preferred speed, budget, or questions…"></textarea><input name="name" maxlength="80" autocomplete="name" placeholder="Your name (optional)"><input name="email" type="email" maxlength="254" autocomplete="email" placeholder="Email for a reply (optional)"><label class="uci-chat-honey">Leave this field empty<input name="website" tabindex="-1" autocomplete="off"></label><button type="submit">Start chat</button><div id="uci-chat-start-status" role="status" aria-live="polite"></div></form>' +
       '<form id="uci-chat-reply" hidden><textarea name="message" maxlength="1500" required placeholder="Write your message…"></textarea><button type="submit">Send message</button><div id="uci-chat-status" role="status" aria-live="polite"></div></form>' +
     '</section>' +
     '<button id="uci-chat-launch" type="button" aria-expanded="false" aria-controls="uci-chat-panel"><span aria-hidden="true">●</span> Chat with us</button>';
@@ -165,14 +166,13 @@
   });
   document.getElementById("uci-chat-close").addEventListener("click", closeChat);
 
-  startForm.addEventListener("submit", async function (event) {
-    event.preventDefault();
+  async function startConversation(skipGuided) {
     if (state.sending) return;
-    var form = event.currentTarget;
+    var form = startForm;
     var payload = {
       name: form.elements.name.value.trim(),
       email: form.elements.email.value.trim(),
-      message: form.elements.message.value.trim(),
+      message: skipGuided ? "I'd like to chat with a live agent. Please help me." : form.elements.message.value.trim(),
       service: form.elements.service.value,
       provider: form.elements.provider.value.trim(),
       channels: form.elements.channels.value.trim(),
@@ -182,23 +182,27 @@
     };
     if (!payload.message) return;
     var details = [];
-    if (payload.service) details.push("Service interested in: " + payload.service);
-    if (payload.provider) details.push("Current/considered provider: " + payload.provider);
-    if (payload.channels) details.push("TV channels/packages wanted: " + payload.channels);
-    if (payload.tv_type) details.push("TV type preference: " + payload.tv_type);
-    if (payload.zip) details.push("Service ZIP code: " + payload.zip);
+    if (!skipGuided) {
+      if (payload.service) details.push("Service interested in: " + payload.service);
+      if (payload.provider) details.push("Current/considered provider: " + payload.provider);
+      if (payload.channels) details.push("TV channels/packages wanted: " + payload.channels);
+      if (payload.tv_type) details.push("TV type preference: " + payload.tv_type);
+      if (payload.zip) details.push("Service ZIP code: " + payload.zip);
+    }
     if (details.length) payload.message = details.join("\n") + "\n\nMessage: " + payload.message;
     state.sending = true;
     var button = form.querySelector("button[type=submit]");
+    var liveAgentButton = document.getElementById("uci-chat-live-agent");
     button.disabled = true;
-    startStatus.textContent = "Sending…";
+    liveAgentButton.disabled = true;
+    startStatus.textContent = skipGuided ? "Connecting you to the live-agent inbox…" : "Sending…";
     try {
       var data = await request("/chat-api/start", payload);
       state.id = data.conversation_id;
       state.token = data.token;
       state.lastId = 0;
       saveSession();
-      thread.innerHTML = '<div class="uci-chat-note">Thanks for contacting us. A team member will reply in this chat. You can leave the window open or return later in this browser tab.</div>';
+      thread.innerHTML = '<div class="uci-chat-note">' + (skipGuided ? "Your request for a live agent has been sent. A team member will reply here." : "Thanks for contacting us. A team member will reply in this chat. You can leave the window open or return later in this browser tab.") + '</div>';
       appendMessage(data.message);
       showConversation();
       status.textContent = "Our team will reply here when available.";
@@ -208,7 +212,15 @@
     } finally {
       state.sending = false;
       button.disabled = false;
+      liveAgentButton.disabled = false;
     }
+  }
+  startForm.addEventListener("submit", function (event) {
+    event.preventDefault();
+    startConversation(false);
+  });
+  document.getElementById("uci-chat-live-agent").addEventListener("click", function () {
+    startConversation(true);
   });
   replyForm.addEventListener("submit", async function (event) {
     event.preventDefault();

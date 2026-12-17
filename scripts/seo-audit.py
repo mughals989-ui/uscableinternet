@@ -552,7 +552,7 @@ def main():
                     errors.append(f"sitemap must not include 404 page: {loc}")
                 page = pages.get(target)
                 if page and any("noindex" in directive.lower() for directive in page.robots):
-                    errors.append(f"sitemap must not include a noindex page: {loc}")
+                    errors.append(f"sitemap must not include a noindex URL (remove it or make the destination indexable): {loc}")
                 if page and page.canonicals and page.canonicals[0].rstrip("/") != loc.rstrip("/"):
                     errors.append(f"sitemap/canonical mismatch: {loc} vs {page.canonicals[0]}")
             print(f"Audited {len(html_files)} HTML files and {len(locs)} sitemap URLs.")

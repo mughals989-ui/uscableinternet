@@ -38,6 +38,8 @@ jobs:
           node --check crm-tracking.js
           node --check live-chat.js
           node --check admin-live-chat.js
+          node --check admin-push.js
+          node --check admin/stats/sw.js
           node --check --input-type=module < cloudflare/uscableinternet-stats-api/worker.js
           node --check --input-type=module < cloudflare/uscableinternet-collector/collector.js
       - name: Block placeholder source files from deployment

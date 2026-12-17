@@ -1,0 +1,25 @@
+/* Installable CRM push alerts for incoming email and website chat. */
+(function(){
+"use strict";
+var button=document.getElementById("crmEnablePush"),status=document.getElementById("crmNotificationStatus");
+if(!button||!status)return;
+function decodeKey(value){var s=atob(value.replace(/-/g,"+").replace(/_/g,"/")+"=".repeat((4-value.length%4)%4));return Uint8Array.from(s,function(c){return c.charCodeAt(0);});}
+async function request(url,options){var response=await fetch(url,Object.assign({credentials:"same-origin",cache:"no-store",headers:{"Content-Type":"application/json","Accept":"application/json"}},options||{}));var data=await response.json().catch(function(){return {};});if(!response.ok)throw new Error(data.error||"Push setup failed.");return data;}
+async function setup(){
+if(!("serviceWorker" in navigator)||!("PushManager" in window)||!("Notification" in window)){status.textContent="This browser does not support background push.";return;}
+if(!window.isSecureContext){status.textContent="Push requires a secure HTTPS connection.";return;}
+button.disabled=true;button.textContent="Setting up…";
+try{
+var permission=await Notification.requestPermission();if(permission!=="granted")throw new Error("Allow notifications to continue.");
+var cfg=await request("/admin/stats/api/push/config");if(!cfg.publicKey)throw new Error("Push keys are not configured on the server yet.");
+var registration=await navigator.serviceWorker.register("/admin/stats/sw.js",{scope:"/admin/stats/"});
+await navigator.serviceWorker.ready;
+var subscription=await registration.pushManager.getSubscription();
+if(!subscription)subscription=await registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:decodeKey(cfg.publicKey)});
+await request("/admin/stats/api/push/subscriptions",{method:"POST",body:JSON.stringify(subscription.toJSON())});
+button.textContent="Phone push enabled";status.textContent="Background alerts are enabled on this device.";
+}catch(error){button.disabled=false;button.textContent="Enable phone push";status.textContent=error.message||"Could not enable phone push.";}
+}
+button.addEventListener("click",setup);
+if("serviceWorker" in navigator&&"PushManager" in window)navigator.serviceWorker.getRegistration("/admin/stats/").then(function(reg){return reg&&reg.pushManager.getSubscription();}).then(function(sub){if(sub){button.textContent="Phone push enabled";button.disabled=true;status.textContent="Background alerts are enabled on this device.";}}).catch(function(){});
+})();

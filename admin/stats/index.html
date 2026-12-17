@@ -8,6 +8,11 @@
 <meta name="description" content="Private, access-protected website statistics dashboard for US Cable Internet administrators.">
 <link rel="canonical" href="https://uscableinternet.com/admin/stats/">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="/admin/stats/manifest.webmanifest">
+<meta name="theme-color" content="#101c35">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="US Cable CRM">
+<meta name="mobile-web-app-capable" content="yes">
 <link rel="stylesheet" href="/accessibility.css">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Private Website Stats Dashboard | US Cable Internet">
@@ -180,7 +185,7 @@ footer{max-width:1480px;padding:0 26px 30px;color:#8793a7}
 <main id="main-content">
   <div class="heading">
     <div><h1>Website statistics</h1><div class="muted">First-party visitor activity collected by the website analytics Worker.</div></div>
-    <div class="controls"><div class="notification-controls"><button id="crmEnableNotifications" type="button">Enable browser alerts</button><button id="crmEnablePush" type="button">Enable phone push</button><span id="crmNotificationStatus" role="status" aria-live="polite">Browser alerts are off</span></div><label for="range">Date range</label><select id="range"><option value="1">Last 24 hours</option><option value="7">Last 7 days</option><option value="30">Last 30 days</option><option value="90">Last 90 days</option></select><button id="refresh" type="button">Refresh</button></div>
+    <div class="controls"><div class="notification-controls"><button id="crmEnableNotifications" type="button">Enable browser alerts</button><button id="crmEnablePush" type="button">Enable phone push</button><button id="crmInstallApp" type="button" hidden>Install CRM app</button><span id="crmNotificationStatus" role="status" aria-live="polite">Browser alerts are off</span></div><label for="range">Date range</label><select id="range"><option value="1">Last 24 hours</option><option value="7">Last 7 days</option><option value="30">Last 30 days</option><option value="90">Last 90 days</option></select><button id="refresh" type="button">Refresh</button></div>
   </div>
   <div id="error" class="error" hidden role="alert"></div>
   <nav class="tabbar" aria-label="Dashboard sections">
@@ -345,6 +350,7 @@ footer{max-width:1480px;padding:0 26px 30px;color:#8793a7}
 <script defer src="/navigation.js?v=1"></script>
 <script defer src="/admin-live-chat.js?v=1"></script>
 <script defer src="/admin-push.js?v=1"></script>
+<script defer src="/admin-pwa.js?v=1"></script>
 <script>
 (function(){
   "use strict";

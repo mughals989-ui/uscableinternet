@@ -1,0 +1,21 @@
+{
+  "id": "/admin/stats/",
+  "name": "US Cable Internet CRM",
+  "short_name": "US Cable CRM",
+  "description": "Private US Cable Internet customer relationship management workspace.",
+  "start_url": "/admin/stats/",
+  "scope": "/admin/stats/",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "any",
+  "background_color": "#f5f7fc",
+  "theme_color": "#101c35",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

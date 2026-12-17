@@ -55,6 +55,10 @@ jobs:
         run: python3 scripts/prepare-cookie-consent.py
       - name: Validate GA4 and CRM event instrumentation
         run: python3 scripts/analytics-audit.py
+      - name: Validate footer normalizer syntax
+        run: python3 -m py_compile scripts/normalize-footer-headings.py
+      - name: Normalize footer heading hierarchy across existing HTML pages
+        run: python3 scripts/normalize-footer-headings.py
       - name: Audit HTML, internal links, canonicals and sitemap
         run: |
           set -o pipefail

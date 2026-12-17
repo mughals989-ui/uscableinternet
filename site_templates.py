@@ -20,9 +20,9 @@ def header():
 
 def footer():
     return f'''<footer><div class="w"><div class="cols">
-<div><h4>Compare</h4><a href="/internet">Internet</a><a href="/fiber">Fiber</a><a href="/tv">TV</a><a href="/streaming">Streaming</a><a href="/wireless">5G Wireless</a></div>
-<div><h4>Home Services</h4><a href="/rural-internet/">Rural Internet</a><a href="/moving/">Moving</a><a href="/home-security/">Home Security</a><a href="/utilities/">Utilities</a></div>
-<div><h4>Tools &amp; Guides</h4><a href="/check-address">Check Address</a><a href="/states">By State</a><a href="/guides">Guides</a><a href="/blog">Blog</a></div>
-<div><h4>Company</h4><a href="/about">About</a><a href="/contact">Contact</a><a href="tel:{PHONE_TEL}">Call {PHONE_DISPLAY}</a></div>
-<div><h4>Legal</h4><a href="/privacy">Privacy Policy</a><a href="/terms">Terms of Use</a><a href="/affiliate-disclosure">Affiliate Disclosure</a><a href="/privacy#do-not-sell">Do Not Sell My Info</a></div>
+<div><h2 class="footer-heading">Compare</h2><a href="/internet">Internet</a><a href="/fiber">Fiber</a><a href="/tv">TV</a><a href="/streaming">Streaming</a><a href="/wireless">5G Wireless</a></div>
+<div><h2 class="footer-heading">Home Services</h2><a href="/rural-internet/">Rural Internet</a><a href="/moving/">Moving</a><a href="/home-security/">Home Security</a><a href="/utilities/">Utilities</a></div>
+<div><h2 class="footer-heading">Tools &amp; Guides</h2><a href="/check-address">Check Address</a><a href="/states">By State</a><a href="/guides">Guides</a><a href="/blog">Blog</a></div>
+<div><h2 class="footer-heading">Company</h2><a href="/about">About</a><a href="/contact">Contact</a><a href="tel:{PHONE_TEL}">Call {PHONE_DISPLAY}</a></div>
+<div><h2 class="footer-heading">Legal</h2><a href="/privacy">Privacy Policy</a><a href="/terms">Terms of Use</a><a href="/affiliate-disclosure">Affiliate Disclosure</a><a href="/privacy#do-not-sell">Do Not Sell My Info</a></div>
 </div><p style="margin-top:24px">© 2026 USCableInternet.com. {DISCLOSURE} <a href="tel:{PHONE_TEL}">{PHONE_DISPLAY}</a></p></div></footer>'''

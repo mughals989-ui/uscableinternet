@@ -33,6 +33,8 @@ class PageParser(HTMLParser):
         self.main = 0
         self.ids = set()
         self.links = []
+        self.heading_levels = []
+        self.blocking_scripts = []
         self.robots = []
         self.sponsored_links = []
         self.legacy_affiliate_disclosure = False
@@ -70,6 +72,10 @@ class PageParser(HTMLParser):
                     self.image_attribute_issues.append(f"content image {image_number} should use loading={expected_loading}")
                 if (a.get("fetchpriority") or "").lower() == "high" and (a.get("loading") or "").lower() != "eager":
                     self.image_attribute_issues.append(f"content image {image_number} with fetchpriority=high must use loading=eager")
+        if re.fullmatch(r"h[1-6]", tag):
+            self.heading_levels.append(int(tag[1]))
+        if tag == "script" and a.get("src") and not ({"async", "defer"} & set(a)) and (a.get("type") or "").lower() != "module":
+            self.blocking_scripts.append(a.get("src"))
         if tag == "h1":
             self.h1 += 1
         if tag == "main":
@@ -141,7 +147,8 @@ def url_to_file(pathpart):
     return candidate
 
 def main():
-    html_files = sorted(path for path in ROOT.rglob("*.html") if ".git" not in path.parts)
+    html_files = sorted(path for path in ROOT.rglob("*.html") if ".git" not in path.parts and "_site" not in path.parts)
+    directory_routes = {"/" + path.parent.relative_to(ROOT).as_posix() + "/" for path in html_files if path.name == "index.html" and path.parent != ROOT}
     pages = {}
     errors = []
     warnings = []
@@ -169,6 +176,11 @@ def main():
         if p is None:
             continue
         pages[path] = p
+        for previous, current in zip(p.heading_levels, p.heading_levels[1:]):
+            if current > previous + 1:
+                errors.append(f"{path.relative_to(ROOT)}: heading hierarchy skips H{previous + 1} (H{previous} followed by H{current})")
+        if p.blocking_scripts:
+            warnings.append(f"{path.relative_to(ROOT)}: render-blocking external script(s): {p.blocking_scripts}")
         name = path.name
         relative = path.relative_to(ROOT)
         html_source = path.read_text(encoding="utf-8", errors="replace")
@@ -259,6 +271,16 @@ def main():
             if not isinstance(structured, (dict, list)):
                 errors.append(f"{relative}: JSON-LD block {block_number} must contain an object or array")
                 continue
+            def check_jsonld_urls(value):
+                if isinstance(value, dict):
+                    for child in value.values(): check_jsonld_urls(child)
+                elif isinstance(value, list):
+                    for child in value: check_jsonld_urls(child)
+                elif isinstance(value, str) and (value.startswith("/") or value.startswith("https://") or value.startswith("http://")):
+                    parsed = urlparse(value)
+                    if (not parsed.netloc or parsed.netloc.lower() in SITE_HOSTS) and parsed.path in directory_routes and not parsed.path.endswith("/"):
+                        errors.append(f"{relative}: JSON-LD URL points to a redirecting directory route; use trailing slash: {value}")
+            check_jsonld_urls(structured)
             objects = structured if isinstance(structured, list) else [structured]
             for item in objects:
                 if not isinstance(item, dict):
@@ -317,7 +339,7 @@ def main():
         elif name == "index.html" and path.parent.name.startswith("internet-providers-"):
             expected = "https://uscableinternet.com/" + path.parent.name
         elif name == "index.html" and path.parent != ROOT:
-            expected = "https://uscableinternet.com/" + path.parent.relative_to(ROOT).as_posix()
+            expected = "https://uscableinternet.com/" + path.parent.relative_to(ROOT).as_posix() + "/"
         else:
             expected = {
                 "att-fiber-plans.html": "https://uscableinternet.com/fiber",
@@ -349,13 +371,13 @@ def main():
             errors.append(f"{name}: {issue}")
         if len(p.canonicals) != 1:
             errors.append(f"{name}: expected exactly one canonical, found {len(p.canonicals)}")
-        elif p.canonicals[0].rstrip("/") != expected.rstrip("/"):
+        elif p.canonicals[0] != expected:
             errors.append(f"{name}: canonical mismatch: {p.canonicals[0]} (expected {expected})")
         if len(p.og_urls) > 1:
             errors.append(f"{name}: expected at most one Open Graph og:url, found {len(p.og_urls)}")
         elif p.og_urls and len(p.canonicals) == 1:
-            if p.og_urls[0].rstrip("/") != p.canonicals[0].rstrip("/"):
-                errors.append(f"{name}: Open Graph og:url does not match the canonical URL")
+            if p.og_urls[0] != p.canonicals[0]:
+                errors.append(f"{name}: Open Graph og:url does not exactly match the canonical URL")
         if len(p.og_images) > 1:
             errors.append(f"{name}: expected at most one Open Graph og:image, found {len(p.og_images)}")
         for image_url in p.og_images:
@@ -378,6 +400,8 @@ def main():
                 continue
             if u.netloc and u.netloc.lower() not in SITE_HOSTS:
                 continue
+            if u.path in directory_routes and not u.path.endswith("/"):
+                errors.append(f"{name}: internal link points to a redirecting directory URL; use trailing slash: {href}")
             if u.path.lower().endswith(".html"):
                 errors.append(f"{name}: internal link still uses a .html URL; use the clean canonical URL: {href}")
                 continue
@@ -396,6 +420,38 @@ def main():
                 dest = parse_page(target)
                 if dest and unquote(u.fragment) not in dest.ids:
                     warnings.append(f"{name}: anchor not found: {href}")
+    # Build a crawl graph from indexable pages and report orphans / excessive click depth.
+    indexable_paths = {
+        path for path, page in pages.items()
+        if path.name != "404.html"
+        and path.relative_to(ROOT).as_posix() not in LEGACY_REDIRECTS
+        and len(page.canonicals) == 1
+        and not any("noindex" in directive.lower() for directive in page.robots)
+    }
+    inbound = {path: set() for path in indexable_paths}
+    graph = {path: set() for path in indexable_paths}
+    for source in indexable_paths:
+        for href in pages[source].links:
+            parsed = urlparse(href)
+            if parsed.scheme and parsed.scheme not in {"http", "https"}: continue
+            if parsed.netloc and parsed.netloc.lower() not in SITE_HOSTS: continue
+            target = url_to_file(parsed.path)
+            if target in indexable_paths and target != source:
+                graph[source].add(target); inbound[target].add(source)
+    for orphan in sorted((p for p, sources in inbound.items() if not sources and p != ROOT / "index.html"), key=lambda p:p.as_posix()):
+        warnings.append(f"orphan indexable page (no inbound internal links): {orphan.relative_to(ROOT)}")
+    depths = {ROOT / "index.html": 0}; queue = [ROOT / "index.html"]
+    while queue:
+        current = queue.pop(0)
+        for target in graph.get(current, set()):
+            next_depth = depths[current] + 1
+            if target not in depths or next_depth < depths[target]:
+                depths[target] = next_depth; queue.append(target)
+    for deep_path, depth in sorted(((p,d) for p,d in depths.items() if d > 3), key=lambda item:(-item[1],item[0].as_posix())):
+        warnings.append(f"indexable page is {depth} clicks from homepage (maximum target: 3): {deep_path.relative_to(ROOT)}")
+    for unreachable in sorted((p for p in indexable_paths if p not in depths and p != ROOT / "index.html"), key=lambda p:p.as_posix()):
+        warnings.append(f"indexable page is not reachable from homepage: {unreachable.relative_to(ROOT)}")
+
     # Keep joined owner lists separate to avoid nested-expression f-string syntax issues.
     for title, owners in title_owners.items():
         if len(owners) > 1:
@@ -553,6 +609,8 @@ def main():
                     continue
                 if u.query or u.fragment:
                     errors.append(f"sitemap URL must not contain query parameters or fragments: {loc}")
+                if u.path in directory_routes and not u.path.endswith("/"):
+                    errors.append(f"sitemap URL points to a redirecting directory route; use trailing slash: {loc}")
                 target = url_to_file(u.path)
                 if not target.is_file():
                     errors.append(f"sitemap URL has no matching file: {loc}")
@@ -561,8 +619,23 @@ def main():
                 page = pages.get(target)
                 if page and any("noindex" in directive.lower() for directive in page.robots):
                     errors.append(f"sitemap must not include a noindex URL (remove it or make the destination indexable): {loc}")
-                if page and page.canonicals and page.canonicals[0].rstrip("/") != loc.rstrip("/"):
+                if page and page.canonicals and page.canonicals[0] != loc:
                     errors.append(f"sitemap/canonical mismatch: {loc} vs {page.canonicals[0]}")
+            sitemap_set = set(locs)
+            expected_sitemap = {
+                page.canonicals[0] for path, page in pages.items()
+                if path.name != "404.html"
+                and path.relative_to(ROOT).as_posix() not in LEGACY_REDIRECTS
+                and len(page.canonicals) == 1
+                and not any("noindex" in directive.lower() for directive in page.robots)
+            }
+            missing_from_sitemap = sorted(expected_sitemap - sitemap_set)
+            unexpected_in_sitemap = sorted(sitemap_set - expected_sitemap)
+            for missing_url in missing_from_sitemap:
+                errors.append(f"indexable canonical page is missing from sitemap.xml: {missing_url}")
+            for unexpected_url in unexpected_in_sitemap:
+                errors.append(f"sitemap URL is not an indexable canonical page: {unexpected_url}")
+            print(f"Indexable canonical URLs: {len(expected_sitemap)}; sitemap URLs: {len(locs)}; missing: {len(missing_from_sitemap)}; unexpected/non-indexable: {len(unexpected_in_sitemap)}.")
             print(f"Audited {len(html_files)} HTML files and {len(locs)} sitemap URLs.")
         except Exception as e:
             errors.append(f"Could not parse sitemap.xml: {e}")

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Keep clean provider directory routes synchronized with their root HTML source pages."""
+"""Keep provider source pages and clean directory routes on one trailing-slash canonical."""
 from pathlib import Path
 import argparse
 import re
@@ -23,16 +23,18 @@ def normalized_source(source: Path) -> str:
     og_tag = f'<meta property="og:url" content="{canonical}">'
     if og_pattern.search(html):
         html = og_pattern.sub(og_tag, html)
+    else:
+        html = re.sub(r"</head>", og_tag + "\n</head>", html, count=1, flags=re.I)
     return html
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("pages", nargs="*", help="Root provider HTML pages changed in this PR")
-    parser.add_argument("--check", action="store_true", help="Fail if any clean route copy is stale")
+    parser.add_argument("--check", action="store_true", help="Fail if source metadata or clean route copies are stale")
     args = parser.parse_args()
     sources = [ROOT / p for p in args.pages] if args.pages else sorted(ROOT.glob("internet-providers-*.html"))
-    changed = 0
+    changed_sources = changed_routes = 0
     errors = []
     for source in sources:
         if not SOURCE_RE.match(source.name) or source.parent != ROOT:
@@ -41,23 +43,33 @@ def main() -> int:
         if not source.is_file():
             errors.append(f"Source page not found: {source}")
             continue
-        target = ROOT / source.stem / "index.html"
         content = normalized_source(source)
+        original = source.read_text(encoding="utf-8")
+        target = ROOT / source.stem / "index.html"
         current = target.read_text(encoding="utf-8") if target.exists() else None
+
+        if original != content:
+            if args.check:
+                errors.append(f"Provider source canonical/og:url is not normalized: {source.relative_to(ROOT)}")
+            else:
+                source.write_text(content, encoding="utf-8")
+                changed_sources += 1
+
         if current != content:
             if args.check:
                 errors.append(f"Out-of-sync clean route copy: {target.relative_to(ROOT)}")
             else:
                 target.parent.mkdir(parents=True, exist_ok=True)
                 target.write_text(content, encoding="utf-8")
-                changed += 1
+                changed_routes += 1
+
     if errors:
         print("\n".join(errors))
         return 1
     if args.check:
-        print(f"Verified {len(sources)} clean provider route copy/copies are synchronized.")
+        print(f"Verified {len(sources)} provider source page(s) and clean directory route copies use matching trailing-slash canonicals.")
     else:
-        print(f"Checked {len(sources)} provider source page(s); synchronized {changed} clean route copy/copies.")
+        print(f"Checked {len(sources)} provider page(s); normalized {changed_sources} source page(s) and synchronized {changed_routes} clean route copy/copies.")
     return 0
 
 

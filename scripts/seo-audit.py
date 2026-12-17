@@ -337,15 +337,15 @@ def main():
         if path == ROOT / "index.html":
             expected = "https://uscableinternet.com/"
         elif name == "index.html" and path.parent.name.startswith("internet-providers-"):
-            expected = "https://uscableinternet.com/" + path.parent.name
+            expected = "https://uscableinternet.com/" + path.parent.name + "/"
         elif name == "index.html" and path.parent != ROOT:
             expected = "https://uscableinternet.com/" + path.parent.relative_to(ROOT).as_posix() + "/"
         elif path.suffix == ".html" and (ROOT / path.relative_to(ROOT).with_suffix("") / "index.html").is_file():
             expected = "https://uscableinternet.com/" + path.relative_to(ROOT).with_suffix("").as_posix() + "/"
         else:
             expected = {
-                "att-fiber-plans.html": "https://uscableinternet.com/fiber",
-                "xfinity-internet-plans.html": "https://uscableinternet.com/internet",
+                "att-fiber-plans.html": "https://uscableinternet.com/fiber/",
+                "xfinity-internet-plans.html": "https://uscableinternet.com/internet/",
             }.get(name, "https://uscableinternet.com/" + path.relative_to(ROOT).with_suffix("").as_posix())
         if name == "404.html":
             if p.canonicals:
@@ -598,9 +598,9 @@ def main():
         errors.append("robots.txt is missing")
     else:
         robots_text = robots_file.read_text(encoding="utf-8", errors="replace")
-        if not re.search(r"(?im)^\\s*User-agent:\\s*\\*\\s*$", robots_text):
+        if not re.search(r"(?im)^\s*User-agent:\s*\*\s*$", robots_text):
             errors.append("robots.txt must include a wildcard User-agent group")
-        if not re.search(r"(?im)^\\s*Allow:\\s*/\\s*$", robots_text):
+        if not re.search(r"(?im)^\s*Allow:\s*/\s*$", robots_text):
             errors.append("robots.txt must allow crawling of the public site")
         if "https://uscableinternet.com/sitemap.xml" not in robots_text:
             errors.append("robots.txt must reference the canonical sitemap URL")

@@ -173,11 +173,15 @@ async function sendCrmEmail(env,db,o){
   let response;try{response=await fetch("https://api.brevo.com/v3/smtp/email",{method:"POST",headers:{"api-key":env.BREVO_API_KEY,"accept":"application/json","content-type":"application/json"},body:JSON.stringify({sender:{name:"Cable Internet US",email:"info@uscableinternet.com"},to:[{email:o.recipient,...(o.recipientName?{name:o.recipientName}:{})}],replyTo:{email:"info@uscableinternet.com",name:"Cable Internet US"},...(Object.keys(headers).length?{headers}:{}),subject:o.subject,textContent:o.message,htmlContent:html}),signal:AbortSignal.timeout(15000)});}catch{return {error:"Brevo could not be reached. Check CRM history before retrying.",status:502};}
   if(!response.ok){const detail=await response.text().catch(()=>"");return {error:"Brevo did not accept this email request.",detail:detail.slice(0,300),status:502};}
   const result=await response.json().catch(()=>({})),messageId=cleanText(result.messageId,180),threadId=o.parent?(o.parent.thread_id||o.parent.message_id||String(o.parent.id)):messageId;
-  await db.batch([
-    db.prepare("INSERT INTO email_logs(recipient_email,recipient_name,subject,message_id,status) VALUES(?,?,?,?,'accepted')").bind(o.recipient,o.recipientName||null,o.subject,messageId),
-    db.prepare("INSERT INTO email_messages(direction,sender_email,recipient_email,subject,body_text,message_id,in_reply_to,references_header,thread_id,status,is_read,sent_at) VALUES('outbound','info@uscableinternet.com',?,?,?,?,?,?,?,'accepted',1,CURRENT_TIMESTAMP)").bind(o.recipient,o.subject,o.message,messageId,o.parent&&o.parent.message_id||null,headers.References||null,threadId)
-  ]);
-  return {ok:true,message_id:messageId};
+  try {
+    await db.batch([
+      db.prepare("INSERT INTO email_logs(recipient_email,recipient_name,subject,message_id,status) VALUES(?,?,?,?,'accepted')").bind(o.recipient,o.recipientName||null,o.subject,messageId),
+      db.prepare("INSERT INTO email_messages(direction,sender_email,recipient_email,subject,body_text,message_id,in_reply_to,references_header,thread_id,status,is_read,sent_at) VALUES('outbound','info@uscableinternet.com',?,?,?,?,?,?,?,'accepted',1,CURRENT_TIMESTAMP)").bind(o.recipient,o.subject,o.message,messageId,o.parent&&o.parent.message_id||null,headers.References||null,threadId)
+    ]);
+    return {ok:true,message_id:messageId,history_saved:true};
+  } catch {
+    return {ok:true,message_id:messageId,history_saved:false,warning:"Brevo accepted the email, but CRM history could not be saved. Check delivery before retrying."};
+  }
 }
 
 async function crmRoute(request, env, url) {
@@ -253,7 +257,7 @@ async function crmRoute(request, env, url) {
       if(!parent.sender_email||!/^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/.test(parent.sender_email))return json({error:"Sender address is invalid."},400);
       const sent=await sendCrmEmail(env,db,{recipient:parent.sender_email,subject:/^re:/i.test(parent.subject)?"Re: "+parent.subject:"Re: "+parent.subject,message,parent});
       if(sent.error)return json({error:sent.error,detail:sent.detail},sent.status);
-      return json({ok:true,message_id:sent.message_id},201);
+      return json({ok:true,message_id:sent.message_id,history_saved:sent.history_saved,warning:sent.warning},201);
     }
     if(!action&&method==="GET"){
       const email=await db.prepare("SELECT * FROM email_messages WHERE id=?").bind(id).first();
@@ -270,7 +274,7 @@ async function crmRoute(request, env, url) {
     if(!message||message.length>5000)return json({error:"Message must contain 1–5,000 characters."},400);
     const sent=await sendCrmEmail(env,db,{recipient,recipientName,subject,message,parent:null});
     if(sent.error)return json({error:sent.error,detail:sent.detail},sent.status);
-    return json({ok:true,message_id:sent.message_id,history_saved:true},201);
+    return json({ok:true,message_id:sent.message_id,history_saved:sent.history_saved,warning:sent.warning},201);
   }
   if(path==="/admin/stats/api/leads"&&method==="GET"){
     const status=cleanText(url.searchParams.get("status"),30),search=cleanText(url.searchParams.get("q"),100),clauses=[],params=[];

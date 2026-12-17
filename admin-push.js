@@ -1,7 +1,7 @@
 /* Installable CRM push alerts for incoming email and website chat. */
 (function(){
 "use strict";
-var button=document.getElementById("crmEnablePush"),status=document.getElementById("crmNotificationStatus");
+var button=document.getElementById("crmEnablePush"),testButton=document.getElementById("crmTestPush"),status=document.getElementById("crmPushNotificationStatus");
 if(!button||!status)return;
 function decodeKey(value){var s=atob(value.replace(/-/g,"+").replace(/_/g,"/")+"=".repeat((4-value.length%4)%4));return Uint8Array.from(s,function(c){return c.charCodeAt(0);});}
 async function request(url,options){var response=await fetch(url,Object.assign({credentials:"same-origin",cache:"no-store",headers:{"Content-Type":"application/json","Accept":"application/json"}},options||{}));var data=await response.json().catch(function(){return {};});if(!response.ok)throw new Error(data.error||"Push setup failed.");return data;}
@@ -17,10 +17,11 @@ await navigator.serviceWorker.ready;
 var subscription=await registration.pushManager.getSubscription();
 if(!subscription)subscription=await registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:decodeKey(cfg.publicKey)});
 await request("/admin/stats/api/push/subscriptions",{method:"POST",body:JSON.stringify(subscription.toJSON())});
-button.textContent="Phone push enabled";status.textContent="Background alerts are enabled on this device.";
+button.textContent="Phone push enabled";status.textContent="Background alerts are enabled on this device.";if(testButton)testButton.disabled=false;
 }catch(error){button.disabled=false;button.textContent="Enable phone push";status.textContent=error.message||"Could not enable phone push.";}
 }
 button.addEventListener("click",setup);
+if(testButton){testButton.disabled=true;testButton.addEventListener("click",async function(){testButton.disabled=true;status.textContent="Sending a test alert…";try{var result=await request("/admin/stats/api/push/test",{method:"POST",body:"{}"});if(result.sent>0)status.textContent="Test sent to "+result.sent+" device(s). Check your phone notification tray.";else status.textContent="Push service reached "+result.attempted+" device(s), but none accepted the alert. Failed: "+result.failed+"."; }catch(error){status.textContent=error.message||"Test alert failed.";}finally{testButton.disabled=false;}});}
 if("serviceWorker" in navigator&&"PushManager" in window)navigator.serviceWorker.getRegistration("/admin/stats/").then(async function(reg){
 if(!reg)return null;
 var sub=await reg.pushManager.getSubscription();
@@ -31,9 +32,9 @@ try{
 var cfg=await request("/admin/stats/api/push/config");
 if(!cfg.publicKey)throw new Error("Push keys are not configured on the server yet.");
 await request("/admin/stats/api/push/subscriptions",{method:"POST",body:JSON.stringify(sub.toJSON())});
-button.textContent="Phone push enabled";button.disabled=true;status.textContent="This phone is registered for background alerts.";
+button.textContent="Phone push enabled";button.disabled=true;status.textContent="This phone is registered for background alerts.";if(testButton)testButton.disabled=false;
 }catch(error){
-button.disabled=false;button.textContent="Reconnect phone push";
+button.disabled=false;button.textContent="Reconnect phone push";if(testButton)testButton.disabled=true;
 status.textContent="This browser has a push subscription, but the CRM did not save it. Tap to reconnect. "+(error.message||"");
 }
 }).catch(function(){button.disabled=false;button.textContent="Enable phone push";status.textContent="Could not verify this phone's push registration. Tap to reconnect.";});

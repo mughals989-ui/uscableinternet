@@ -428,6 +428,7 @@ def main():
         and path.relative_to(ROOT).as_posix() not in LEGACY_REDIRECTS
         and not (path.suffix == ".html" and (ROOT / path.relative_to(ROOT).with_suffix("") / "index.html").is_file())
         and len(page.canonicals) == 1
+        and url_to_file(urlparse(page.canonicals[0]).path) == path
         and not any("noindex" in directive.lower() for directive in page.robots)
     }
     inbound = {path: set() for path in indexable_paths}

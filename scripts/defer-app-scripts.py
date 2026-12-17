@@ -1,12 +1,11 @@
 #!/usr/bin/env python3
 """Defer the shared app bundle so it cannot block HTML parsing."""
-from html.parser import HTMLParser
 from pathlib import Path
 import re
 
 ROOT = Path(__file__).resolve().parents[1]
-SCRIPT_TAG = re.compile(r"<script\\b[^>]*>", re.IGNORECASE)
-SRC = re.compile(r"""\\bsrc\\s*=\\s*([\\"'])(.*?)\\1""", re.IGNORECASE)
+SCRIPT_TAG = re.compile(r"<script\b[^>]*>", re.IGNORECASE)
+SRC = re.compile(r"""\bsrc\s*=\s*(["'])(.*?)\1""", re.IGNORECASE)
 
 def defer_app_scripts(html):
     changed = 0
@@ -14,12 +13,12 @@ def defer_app_scripts(html):
         nonlocal changed
         tag = match.group(0)
         src_match = SRC.search(tag)
-        if not src_match or not re.search(r"(?:^|/)app\\.js(?:[?#]|$)", src_match.group(2), re.IGNORECASE):
+        if not src_match or not re.search(r"(?:^|/)app\.js(?:[?#]|$)", src_match.group(2), re.IGNORECASE):
             return tag
-        if re.search(r"\\b(?:async|defer)\\b", tag, re.IGNORECASE):
+        if re.search(r"\b(?:async|defer)\b", tag, re.IGNORECASE):
             return tag
         changed += 1
-        return re.sub(r"^<script\\b", "<script defer", tag, count=1, flags=re.IGNORECASE)
+        return re.sub(r"^<script\b", "<script defer", tag, count=1, flags=re.IGNORECASE)
     return SCRIPT_TAG.sub(replace, html), changed
 
 def main():

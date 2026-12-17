@@ -36,27 +36,31 @@ jobs:
             path: /wireless/
           - page: check-address
             path: /check-address
+          - page: texas-state
+            path: /internet-providers-texas/
+
     steps:
+      - name: Detect runner country for the U.S.-restricted site
+        id: runner-location
+        run: |
+          trace="$(curl --silent --show-error --max-time 10 https://www.cloudflare.com/cdn-cgi/trace || true)"
+          country="$(printf '%s\n' "$trace" | tr -d '\r' | sed -n 's/^loc=//p' | head -n 1)"
+          if [[ ! "$country" =~ ^[A-Z]{2}$ ]]; then country="unknown"; fi
+          echo "country=$country" >> "$GITHUB_OUTPUT"
+          echo "Lighthouse runner country: $country"
+
       - name: Set up Node.js
+        if: steps.runner-location.outputs.country == 'US'
         uses: actions/setup-node@v7
         with:
           node-version: "22"
 
       - name: Install Lighthouse
+        if: steps.runner-location.outputs.country == 'US'
         run: npm install --global lighthouse
 
-      - name: Detect runner country for the U.S.-restricted address checker
-        id: runner-location
-        if: matrix.page == 'check-address'
-        run: |
-          trace="$(curl --silent --show-error --max-time 10 https://www.cloudflare.com/cdn-cgi/trace || true)"
-          country="$(printf '%s\n' "$trace" | sed -n 's/^loc=//p' | head -n 1)"
-          if [ -z "$country" ]; then country="unknown"; fi
-          echo "country=$country" >> "$GITHUB_OUTPUT"
-          echo "Lighthouse runner country: $country"
-
       - name: Audit mobile experience
-        if: matrix.page != 'check-address' || steps.runner-location.outputs.country == 'US'
+        if: steps.runner-location.outputs.country == 'US'
         run: |
           mkdir -p lighthouse-reports
           lighthouse "https://uscableinternet.com${{ matrix.path }}" \
@@ -67,7 +71,7 @@ jobs:
             --output-path="./lighthouse-reports/${{ matrix.page }}-mobile" --quiet
 
       - name: Audit desktop experience
-        if: matrix.page != 'check-address' || steps.runner-location.outputs.country == 'US'
+        if: steps.runner-location.outputs.country == 'US'
         run: |
           lighthouse "https://uscableinternet.com${{ matrix.path }}" \
             --preset=desktop \
@@ -77,13 +81,21 @@ jobs:
             --output=json --output=html \
             --output-path="./lighthouse-reports/${{ matrix.page }}-desktop" --quiet
 
-      - name: Explain U.S.-only address-checker test skip
-        if: matrix.page == 'check-address' && steps.runner-location.outputs.country != 'US'
+      - name: Explain U.S.-only site audit skip
+        if: steps.runner-location.outputs.country != 'US'
+        env:
+          COUNTRY: ${{ steps.runner-location.outputs.country }}
         run: |
-          echo "::notice title=Address checker Lighthouse skipped::This runner is outside the United States (country: ${{ steps.runner-location.outputs.country }}). The site's U.S.-only protection is intentionally preserved; run this check from a U.S.-based runner."
+          reason="This runner is outside the United States or its country could not be verified (country: $COUNTRY). The site's geographic protection is intentionally preserved; rerun this workflow on a U.S.-based runner."
+          echo "::notice title=Lighthouse audit skipped::$reason"
+          {
+            echo "## Lighthouse audit skipped"
+            echo ""
+            echo "$reason"
+          } >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Summarize Lighthouse scores
-        if: always()
+      - name: Summarize Lighthouse scores and failed audits
+        if: always() && steps.runner-location.outputs.country == 'US'
         run: |
           node <<'NODE'
           const fs = require('fs');
@@ -101,6 +113,22 @@ jobs:
             for (const key of ['largest-contentful-paint', 'first-contentful-paint', 'cumulative-layout-shift', 'total-blocking-time', 'speed-index']) {
               const item = audits[key];
               if (item) console.log(`  ${item.title}: ${item.displayValue || item.numericValue}`);
+            }
+            const allFailures = Object.entries(audits)
+              .filter(([, item]) => item && item.score !== null && item.score < 1 &&
+                ['numeric', 'binary'].includes(item.scoreDisplayMode))
+              .sort(([idA, itemA], [idB, itemB]) => itemA.score - itemB.score || idA.localeCompare(idB));
+            const totalFailures = allFailures.length;
+            const failures = allFailures.slice(0, 15);
+            if (totalFailures) {
+              console.log(`  Failed/partial audits (${failures.length} of ${totalFailures} shown):`);
+              for (const [id, item] of failures) {
+                const flagged = Array.isArray(item.details?.items) ? item.details.items.length : null;
+                const detail = (item.displayValue || (flagged !== null ? `${flagged} item(s) flagged` : '')).replace(/\s+/g, ' ').slice(0, 240);
+                console.log(`  - ${id} [score ${item.score}]: ${item.title}${detail ? ' — ' + detail : ''}`);
+              }
+            } else {
+              console.log('  No scored Lighthouse audits below 100%.');
             }
           }
           NODE

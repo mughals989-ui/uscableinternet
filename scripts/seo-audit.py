@@ -603,7 +603,7 @@ def main():
             if article_nodes[0].get("mainEntityOfPage") != expected_article_url:
                 errors.append(f"{post.relative_to(ROOT)}: Article mainEntityOfPage must match its clean canonical URL")
     for entry in (ROOT / "index.html", ROOT / "guides.html"):
-        if entry.is_file() and 'href="/blog"' not in entry.read_text(encoding="utf-8", errors="replace"):
+        if entry.is_file() and 'href="/blog/"' not in entry.read_text(encoding="utf-8", errors="replace"):
             errors.append(f"{entry.name}: add a discoverable link to the editorial blog")
 
     robots_file = ROOT / "robots.txt"

@@ -77,6 +77,9 @@ jobs:
       - name: Generate Moving, Home Security and Utilities sections
         run: python3 scripts/generate-moving-security-utilities.py
 
+      - name: Normalize footer heading hierarchy across all existing and generated pages
+        run: python3 scripts/normalize-footer-headings.py
+
       - name: Run SEO audit
         run: python3 scripts/seo-audit.py
 

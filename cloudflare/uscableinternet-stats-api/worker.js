@@ -200,11 +200,11 @@ async function pushEncrypt(subscription,payload){
   const serverPub=new Uint8Array(await crypto.subtle.exportKey("raw",server.publicKey));
   const shared=new Uint8Array(await crypto.subtle.deriveBits({name:"ECDH",public:uaKey},server.privateKey,256));
   const prk=await pushHmac(auth,shared);
-  const info=pushConcat(new TextEncoder().encode("WebPush: info\\0"),uaPub,serverPub);
+  const info=pushConcat(new TextEncoder().encode("WebPush: info\0"),uaPub,serverPub);
   const ikm=await pushExpand(prk,info,32),salt=crypto.getRandomValues(new Uint8Array(16));
   const prk2=await pushHmac(salt,ikm);
-  const cek=await pushExpand(prk2,new TextEncoder().encode("Content-Encoding: aes128gcm\\0"),16);
-  const nonce=await pushExpand(prk2,new TextEncoder().encode("Content-Encoding: nonce\\0"),12);
+  const cek=await pushExpand(prk2,new TextEncoder().encode("Content-Encoding: aes128gcm\0"),16);
+  const nonce=await pushExpand(prk2,new TextEncoder().encode("Content-Encoding: nonce\0"),12);
   const aes=await crypto.subtle.importKey("raw",cek,{name:"AES-GCM"},false,["encrypt"]);
   const plain=pushConcat(new TextEncoder().encode(JSON.stringify(payload)),new Uint8Array([2]));
   const cipher=new Uint8Array(await crypto.subtle.encrypt({name:"AES-GCM",iv:nonce},aes,plain));

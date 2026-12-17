@@ -55,10 +55,22 @@ jobs:
         run: python3 scripts/prepare-cookie-consent.py
       - name: Validate GA4 and CRM event instrumentation
         run: python3 scripts/analytics-audit.py
-      - name: Validate footer normalizer syntax
-        run: python3 -m py_compile scripts/normalize-footer-headings.py
-      - name: Normalize footer heading hierarchy across existing HTML pages
+      - name: Generate Rural Internet section and county pages
+        run: python3 scripts/generate-rural-internet.py
+      - name: Validate rural lead form JavaScript
+        run: node --check scripts/rural-lead-form.js
+      - name: Generate Moving, Home Security and Utilities sections
+        run: python3 scripts/generate-moving-security-utilities.py
+      - name: Validate app script deferral syntax
+        run: python3 -m py_compile scripts/defer-app-scripts.py
+      - name: Defer shared app bundle on generated and existing pages
+        run: python3 scripts/defer-app-scripts.py
+      - name: Validate footer and directory URL normalizer syntax
+        run: python3 -m py_compile scripts/normalize-footer-headings.py scripts/normalize-directory-urls.py
+      - name: Normalize footer heading hierarchy across existing and generated HTML pages
         run: python3 scripts/normalize-footer-headings.py
+      - name: Normalize directory URLs to trailing-slash canonicals across HTML and sitemap
+        run: python3 scripts/normalize-directory-urls.py
       - name: Audit HTML, internal links, canonicals and sitemap
         run: |
           set -o pipefail

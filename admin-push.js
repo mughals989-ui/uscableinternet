@@ -21,5 +21,20 @@ button.textContent="Phone push enabled";status.textContent="Background alerts ar
 }catch(error){button.disabled=false;button.textContent="Enable phone push";status.textContent=error.message||"Could not enable phone push.";}
 }
 button.addEventListener("click",setup);
-if("serviceWorker" in navigator&&"PushManager" in window)navigator.serviceWorker.getRegistration("/admin/stats/").then(function(reg){return reg&&reg.pushManager.getSubscription();}).then(function(sub){if(sub){button.textContent="Phone push enabled";button.disabled=true;status.textContent="Background alerts are enabled on this device.";}}).catch(function(){});
+if("serviceWorker" in navigator&&"PushManager" in window)navigator.serviceWorker.getRegistration("/admin/stats/").then(async function(reg){
+if(!reg)return null;
+var sub=await reg.pushManager.getSubscription();
+if(!sub)return null;
+/* A browser subscription alone is not enough: re-register it with the CRM
+   so the server can actually send notifications to this device. */
+try{
+var cfg=await request("/admin/stats/api/push/config");
+if(!cfg.publicKey)throw new Error("Push keys are not configured on the server yet.");
+await request("/admin/stats/api/push/subscriptions",{method:"POST",body:JSON.stringify(sub.toJSON())});
+button.textContent="Phone push enabled";button.disabled=true;status.textContent="This phone is registered for background alerts.";
+}catch(error){
+button.disabled=false;button.textContent="Reconnect phone push";
+status.textContent="This browser has a push subscription, but the CRM did not save it. Tap to reconnect. "+(error.message||"");
+}
+}).catch(function(){button.disabled=false;button.textContent="Enable phone push";status.textContent="Could not verify this phone's push registration. Tap to reconnect.";});
 })();

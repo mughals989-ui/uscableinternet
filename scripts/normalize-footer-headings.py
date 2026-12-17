@@ -22,7 +22,7 @@ def normalize(html):
     output = []
     in_footer = False
     changed = 0
-    token_re = re.compile(r"(<footer\\b[^>]*>|</footer\\s*>|<h4\\b[^>]*>|</h4\\s*>)", re.I)
+    token_re = re.compile(r"(<footer\b[^>]*>|</footer\s*>|<h4\b[^>]*>|</h4\s*>)", re.I)
     pos = 0
     for match in token_re.finditer(html):
         output.append(html[pos:match.start()])

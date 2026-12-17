@@ -163,7 +163,7 @@
     if (window.__uciLiveChatLoaderStarted) return;
     window.__uciLiveChatLoaderStarted = true;
     var chatScript = document.createElement("script");
-    chatScript.src = "/live-chat.js?v=1";
+    chatScript.src = "/live-chat.js?v=3";
     chatScript.async = true;
     chatScript.onerror = function () { window.__uciLiveChatLoaderStarted = false; };
     document.head.appendChild(chatScript);

@@ -3,6 +3,7 @@
   "use strict";
   if (window.__uciLiveChatMounted || !document.body) return;
   if (location.hostname !== "uscableinternet.com" && location.hostname !== "www.uscableinternet.com") return;
+  if (location.pathname === "/admin" || location.pathname.indexOf("/admin/") === 0) return;
   window.__uciLiveChatMounted = true;
 
   var KEYS = {

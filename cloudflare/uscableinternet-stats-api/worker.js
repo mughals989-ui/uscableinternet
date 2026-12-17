@@ -237,7 +237,22 @@ async function crmRoute(request, env, url) {
     }
   }
 
-  const emailMatch=path.match(/^\/admin\/stats\/api\/emails\/(\d+)(?:\/(read|reply))?$/);
+  const emailLogMatch=path.match(/^\/admin\/stats\/api\/email-logs\/(\d+)$/);
+  if(emailLogMatch&&method==="DELETE"){
+    const logId=Number(emailLogMatch[1]);
+    const existing=await db.prepare("SELECT id,message_id FROM email_logs WHERE id=?").bind(logId).first();
+    if(!existing)return json({error:"Sent email record not found."},404);
+    if(existing.message_id){
+      await db.batch([
+        db.prepare("DELETE FROM email_messages WHERE message_id=?").bind(existing.message_id),
+        db.prepare("DELETE FROM email_logs WHERE id=?").bind(logId)
+      ]);
+    }else{
+      await db.prepare("DELETE FROM email_logs WHERE id=?").bind(logId).run();
+    }
+    return json({ok:true,deleted:true});
+  }
+  const emailMatch=path.match(/^\/admin\/stats\/api\/emails\/(\d+)(?:\/(read|reply|delete))?$/);
   if(path==="/admin/stats/api/emails"&&method==="GET"){
     const [sent,messages,unread]=await Promise.all([
       db.prepare("SELECT id,recipient_email,recipient_name,subject,message_id,status,sent_at FROM email_logs ORDER BY id DESC LIMIT 100").all(),
@@ -249,6 +264,19 @@ async function crmRoute(request, env, url) {
   if(emailMatch){
     const id=Number(emailMatch[1]),action=emailMatch[2]||"";
     if(action==="read"&&method==="POST"){const r=await db.prepare("UPDATE email_messages SET is_read=1 WHERE id=? AND direction='inbound'").bind(id).run();if(!r.meta||r.meta.changes!==1)return json({error:"Incoming email not found."},404);return json({ok:true});}
+    if(action==="delete"&&method==="DELETE"){
+      const existing=await db.prepare("SELECT id,direction,message_id FROM email_messages WHERE id=?").bind(id).first();
+      if(!existing)return json({error:"Email not found."},404);
+      if(existing.direction==="outbound"&&existing.message_id){
+        await db.batch([
+          db.prepare("DELETE FROM email_logs WHERE message_id=?").bind(existing.message_id),
+          db.prepare("DELETE FROM email_messages WHERE id=?").bind(id)
+        ]);
+      }else{
+        await db.prepare("DELETE FROM email_messages WHERE id=?").bind(id).run();
+      }
+      return json({ok:true,deleted:true});
+    }
     if(action==="reply"&&method==="POST"){
       const b=await body(),message=String(b.message||"").replace(/\r\n?/g,"\n").trim();
       if(!message||message.length>5000)return json({error:"Reply must contain 1–5,000 characters."},400);

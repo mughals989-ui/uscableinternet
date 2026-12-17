@@ -32,6 +32,7 @@ jobs:
           node --check crm-tracking.js
           node --check live-chat.js
           node --check admin-live-chat.js
+          node --check admin-notifications.js
           node --check --input-type=module < cloudflare/uscableinternet-stats-api/worker.js
           node --check --input-type=module < cloudflare/uscableinternet-collector/collector.js
       - name: Validate audit script syntax

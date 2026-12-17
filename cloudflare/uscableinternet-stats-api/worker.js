@@ -1,3 +1,4 @@
+const VAPID_PUBLIC_KEY = "BNtOfHz1vD-GdsgrxVqd7XxVt1rHgZMe6b2jmveS39XoqixW2zUCwRmXhICnINs2NTia53EVfzAPpLaIjUPMFUU";
 const ISSUER = "https://twilight-bread-9f85.cloudflareaccess.com";
 const AUDIENCE = "17e757229e056098262923e380cca0a0112b0a81c98df14840ba74c7c0917b02";
 let jwksCache = null, jwksFetchedAt = 0;
@@ -219,13 +220,13 @@ async function pushSendOne(env,subscription,payload){
   const sig=new Uint8Array(await crypto.subtle.sign({name:"ECDSA",hash:"SHA-256"},privateKey,signing));
   const token=head+"."+body+"."+pushB64(sig),encrypted=await pushEncrypt(subscription,payload);
   const response=await fetch(subscription.endpoint,{method:"POST",headers:{
-    "Authorization":"vapid t="+token+", k="+env.VAPID_PUBLIC_KEY,
+    "Authorization":"vapid t="+token+", k="+(env.VAPID_PUBLIC_KEY||VAPID_PUBLIC_KEY),
     "Content-Encoding":"aes128gcm","Content-Type":"application/octet-stream","TTL":"86400","Urgency":"high"
   },body:encrypted,signal:AbortSignal.timeout(10000)});
   return response.status;
 }
 async function pushNotify(env,payload){
-  if(!env.VAPID_PRIVATE_JWK||!env.VAPID_PUBLIC_KEY)return {configured:false,attempted:0,sent:0,failed:0};
+  if(!env.VAPID_PRIVATE_JWK)return {configured:false,attempted:0,sent:0,failed:0};
   const result=await env.DB.prepare("SELECT endpoint,p256dh,auth FROM push_subscriptions").all();
   const rows=result.results||[];let sent=0,failed=0,removed=0;
   for(const row of rows){
@@ -243,7 +244,7 @@ async function crmRoute(request, env, url) {
   const taskMatch=path.match(/^\/admin\/stats\/api\/tasks\/(\d+)$/);
   const body=async()=>{if(Number(request.headers.get("content-length")||0)>20000)throw new Error("Request too large.");try{return await request.json();}catch{throw new Error("Invalid JSON body.");}};
 
-  if(path==="/admin/stats/api/push/config"&&method==="GET")return json({publicKey:env.VAPID_PUBLIC_KEY||""});
+  if(path==="/admin/stats/api/push/config"&&method==="GET")return json({publicKey:env.VAPID_PUBLIC_KEY||VAPID_PUBLIC_KEY});
   if(path==="/admin/stats/api/push/test"&&method==="POST"){const result=await pushNotify(env,{title:"US Cable CRM test alert",body:"Your phone push notifications are connected.",url:"/admin/stats/"});return json({ok:result.sent>0,...result},result.configured?200:503);}
   if(path==="/admin/stats/api/push/subscriptions"&&method==="POST"){
     const b=await body(),endpoint=String(b.endpoint||""),p256dh=String(b.keys&&b.keys.p256dh||""),auth=String(b.keys&&b.keys.auth||"");

@@ -7,4 +7,3 @@ self.addEventListener("notificationclick",function(event){
 event.notification.close();var target=new URL(event.notification.data&&event.notification.data.url||"/admin/stats/",self.location.origin).href;
 event.waitUntil(clients.matchAll({type:"window",includeUncontrolled:true}).then(function(list){for(var i=0;i<list.length;i++){if(new URL(list[i].url).origin===self.location.origin){list[i].navigate(target);return list[i].focus();}}return clients.openWindow(target);}));
 });
-self.addEventListener("pushsubscriptionchange",function(event){event.waitUntil(self.registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:undefined}).catch(function(){}));});

@@ -5,10 +5,10 @@ import re
 
 ROOT = Path(__file__).resolve().parents[1]
 TOKEN_RE = re.compile(
-    r"(<footer\\b[^>]*>|</footer\\s*>|<h4\\b[^>]*>|<h2\\b[^>]*>|</h4\\s*>)",
+    r"(<footer\b[^>]*>|</footer\s*>|<h4\b[^>]*>|<h2\b[^>]*>|</h4\s*>)",
     re.I,
 )
-CLASS_RE = re.compile(r"""\\bclass\\s*=\\s*(["'])(.*?)\\1""", re.I)
+CLASS_RE = re.compile(r"""\bclass\s*=\s*(["'])(.*?)\\1""", re.I)
 
 def footer_heading_tag(tag):
     """Return an H2 tag carrying the footer-heading class, preserving other classes."""

@@ -148,7 +148,7 @@ def url_to_file(pathpart):
 
 def main():
     html_files = sorted(path for path in ROOT.rglob("*.html") if ".git" not in path.parts and "_site" not in path.parts)
-    directory_routes = {"/" + path.parent.relative_to(ROOT).as_posix() + "/" for path in html_files if path.name == "index.html" and path.parent != ROOT}
+    directory_routes = {"/" + path.parent.relative_to(ROOT).as_posix() for path in html_files if path.name == "index.html" and path.parent != ROOT}
     pages = {}
     errors = []
     warnings = []
@@ -643,7 +643,7 @@ def main():
                 page.canonicals[0] for path, page in pages.items()
                 if path.name != "404.html"
                 and path.relative_to(ROOT).as_posix() not in LEGACY_REDIRECTS
-        and not (path.suffix == ".html" and (ROOT / path.relative_to(ROOT).with_suffix("") / "index.html").is_file())
+                and not (path.suffix == ".html" and (ROOT / path.relative_to(ROOT).with_suffix("") / "index.html").is_file())
                 and len(page.canonicals) == 1
                 and not any("noindex" in directive.lower() for directive in page.robots)
             }

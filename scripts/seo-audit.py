@@ -375,11 +375,10 @@ def main():
             errors.append(f"{name}: expected exactly one canonical, found {len(p.canonicals)}")
         elif p.canonicals[0] != expected:
             errors.append(f"{name}: canonical mismatch: {p.canonicals[0]} (expected {expected})")
-        if len(p.og_urls) > 1:
-            errors.append(f"{name}: expected at most one Open Graph og:url, found {len(p.og_urls)}")
-        elif p.og_urls and len(p.canonicals) == 1:
-            if p.og_urls[0] != p.canonicals[0]:
-                errors.append(f"{name}: Open Graph og:url does not exactly match the canonical URL")
+        if len(p.og_urls) != 1:
+            errors.append(f"{name}: expected exactly one Open Graph og:url, found {len(p.og_urls)}")
+        elif len(p.canonicals) == 1 and p.og_urls[0] != p.canonicals[0]:
+            errors.append(f"{name}: Open Graph og:url does not exactly match the canonical URL")
         if len(p.og_images) > 1:
             errors.append(f"{name}: expected at most one Open Graph og:image, found {len(p.og_images)}")
         for image_url in p.og_images:

@@ -173,6 +173,18 @@ def main():
         "internet-providers-birmingham-al.html",
         "internet-providers-birmingham-al/index.html",
     }
+    # These important hubs need physical clean directory index files, not only
+    # extensionless aliases to root-level .html files.
+    required_clean_directory_routes = {
+        "blog.html": "blog/index.html",
+        "streaming.html": "streaming/index.html",
+        "broadband-facts-label-checklist.html": "broadband-facts-label-checklist/index.html",
+    }
+    for source_name, clean_name in required_clean_directory_routes.items():
+        if not (ROOT / source_name).is_file():
+            errors.append(f"required clean-route source page is missing: {source_name}")
+        if not (ROOT / clean_name).is_file():
+            errors.append(f"required clean directory index is missing: {clean_name}")
     for path in html_files:
         p = parse_page(path)
         if p is None:
@@ -591,7 +603,7 @@ def main():
             if article_nodes[0].get("mainEntityOfPage") != expected_article_url:
                 errors.append(f"{post.relative_to(ROOT)}: Article mainEntityOfPage must match its clean canonical URL")
     for entry in (ROOT / "index.html", ROOT / "guides.html"):
-        if entry.is_file() and 'href="/blog"' not in entry.read_text(encoding="utf-8", errors="replace"):
+        if entry.is_file() and 'href="/blog/"' not in entry.read_text(encoding="utf-8", errors="replace"):
             errors.append(f"{entry.name}: add a discoverable link to the editorial blog")
 
     robots_file = ROOT / "robots.txt"

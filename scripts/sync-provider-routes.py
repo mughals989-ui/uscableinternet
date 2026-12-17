@@ -11,7 +11,7 @@ SOURCE_RE = re.compile(r"^internet-providers-[a-z0-9-]+\.html$", re.I)
 
 def normalized_source(source: Path) -> str:
     slug = source.stem
-    canonical = f"https://uscableinternet.com/{slug}"
+    canonical = f"https://uscableinternet.com/{slug}/"
     html = source.read_text(encoding="utf-8")
     canonical_tag = f'<link rel="canonical" href="{canonical}">'
     pattern = re.compile(r"""<link\b(?=[^>]*\brel=["']canonical["'])[^>]*>""", re.I)

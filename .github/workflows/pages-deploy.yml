@@ -59,6 +59,12 @@ jobs:
       - name: Synchronize clean provider routes
         run: python3 scripts/sync-provider-routes.py
 
+      - name: Synchronize clean editorial directory routes
+        run: |
+          python3 -m py_compile scripts/sync-clean-directory-routes.py
+          python3 scripts/sync-clean-directory-routes.py
+          python3 scripts/sync-clean-directory-routes.py --check
+
 
       - name: Add AdSense verification code to content pages
         run: python3 scripts/prepare-adsense.py

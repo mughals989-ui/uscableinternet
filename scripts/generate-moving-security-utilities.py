@@ -260,6 +260,8 @@ def build():
     pages.append(page("moving/about","About Moving & Home Setup Guides","Learn how USCableInternet.com prepares moving, home security and utility setup information for U.S. households.","About Our Moving and Home Setup Guides",abody,section="Moving"))
     # Persist all pages
     for path,title,desc,content in pages:
+        if path == "moving":
+            content=content.replace("</main>", '<section aria-label="Moving guide resources"><h2>More moving resources</h2><p><a href="/moving/about/">About our moving guides</a> · <a href="/moving/internet-tv-security-bundle/">Internet, TV &amp; Security moving bundle</a></p></section></main>', 1)
         target=ROOT/path/"index.html"; target.parent.mkdir(parents=True,exist_ok=True); target.write_text(content,encoding="utf-8")
     # Add section navigation and internal link blocks to root pages at build time only.
     nav_added=0; links_added=0

@@ -180,7 +180,7 @@ def main():
                 errors.append(f"{relative}: legacy redirect canonical does not match {target_url}")
             if not any("noindex" in value.lower() for value in p.robots):
                 errors.append(f"{relative}: legacy redirect must be marked noindex")
-            if not re.search(r'<meta\\s+http-equiv=["\\']refresh["\\']\\s+content=["\\']0;url=' + re.escape(target_path) + r'["\\']', html_source, re.I):
+            if f'http-equiv="refresh" content="0;url={target_path}"' not in html_source:
                 errors.append(f"{relative}: missing immediate meta-refresh redirect to {target_path}")
             if f'window.location.replace("{target_path}"' not in html_source:
                 errors.append(f"{relative}: missing JavaScript redirect fallback to {target_path}")

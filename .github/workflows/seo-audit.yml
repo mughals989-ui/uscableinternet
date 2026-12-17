@@ -27,6 +27,7 @@ jobs:
           node --check address-checker.js
           node --check speed-test.js
           node --check provider-ui.js
+          node --check logo-fallback.js
           node --check availability-renderer.js
           node --check crm-tracking.js
           node --check live-chat.js

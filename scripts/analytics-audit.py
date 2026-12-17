@@ -116,6 +116,26 @@ if 'u.pathname==="/status"' not in collector or "RESTRICTED" not in collector:
 if 'cache-control":"no-store' not in collector:
     fail("collector responses must not be cached")
 
+if "collection_quota_exceeded" not in collector or "status:503,headers:{...cors" not in collector:
+    fail("collector D1 quota failures must return a CORS-safe 503 response")
+if "240000" not in crm:
+    fail("CRM heartbeat must use the reduced four-minute interval")
+
+dashboard = read_required("admin/stats/index.html")
+if "window.setInterval(load,900000)" not in dashboard:
+    fail("CRM analytics dashboard polling must remain at the reduced 15-minute interval")
+
+visitor_indexes = read_required("cloudflare/migrations/0006_visitor_analytics_read_indexes.sql")
+for index_name in (
+    "idx_visitor_sessions_last_seen",
+    "idx_visitor_sessions_first_seen",
+    "idx_visitor_events_pageview_cover",
+    "idx_visitor_events_session_lookup",
+    "idx_visitor_events_recent_cover",
+):
+    if index_name not in visitor_indexes:
+        fail(f"visitor analytics read-optimization migration is missing {index_name}")
+
 for event in CRM_EVENT_TYPES:
     if f'"{event}"' not in crm:
         fail(f"CRM browser beacon is missing {event}")

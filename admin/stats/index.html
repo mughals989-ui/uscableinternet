@@ -557,7 +557,7 @@ footer{max-width:1480px;padding:0 26px 30px;color:#8793a7}
       $("visitorPostalCodes").innerHTML=table(data.visitorPostalCodes,["ZIP","City","State","Visitors"],x=>'<tr><td>'+escapeHtml(x.zip)+'</td><td>'+escapeHtml(x.city||"—")+'</td><td>'+escapeHtml(x.state||"—")+'</td><td>'+number(x.visitors)+'</td></tr>');
       $("visitors").innerHTML=table(data.liveVisitors,["Current page","City","State","ZIP","Page views","Last seen"],x=>'<tr><td>'+escapeHtml(x.current_path||"/")+'</td><td>'+escapeHtml(x.city||"—")+'</td><td>'+escapeHtml(x.state||"—")+'</td><td>'+escapeHtml(x.zip||"—")+'</td><td>'+number(x.page_views)+'</td><td>'+escapeHtml(x.last_seen||"—")+'</td></tr>');
       $("activity").innerHTML=table(data.recentActivity,["Activity","Page","Time"],x=>'<tr><td>'+escapeHtml(String(x.event_type||"activity").replaceAll("_"," ")) +'</td><td>'+escapeHtml(x.page_path||"/")+'</td><td>'+escapeHtml(x.created_at||"—")+'</td></tr>');
-      $("updated").textContent="Last updated: "+new Date(data.generatedAt).toLocaleString()+" · Refreshes automatically every 5 minutes.";
+      $("updated").textContent="Last updated: "+new Date(data.generatedAt).toLocaleString()+" · Refreshes automatically every 15 minutes.";
     } catch(error) {
       $("error").textContent=error.message||"Unable to load dashboard data.";
       $("error").hidden=false;
@@ -568,7 +568,7 @@ footer{max-width:1480px;padding:0 26px 30px;color:#8793a7}
   $("refresh").addEventListener("click",load);
   load();
   loadTechnicalMonitor();
-  window.setInterval(load,300000);
+  window.setInterval(load,900000);
   window.setInterval(loadTechnicalMonitor,300000);
   window.setInterval(()=>{const panel=document.querySelector('[data-tab-panel="email"]');if(panel&&!panel.hidden)loadEmails();},30000);
 })();

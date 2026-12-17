@@ -77,10 +77,13 @@ jobs:
       - name: Generate Moving, Home Security and Utilities sections
         run: python3 scripts/generate-moving-security-utilities.py
 
-      - name: Validate footer normalizer syntax
-        run: python3 -m py_compile scripts/normalize-footer-headings.py
+      - name: Validate footer and directory URL normalizer syntax
+        run: python3 -m py_compile scripts/normalize-footer-headings.py scripts/normalize-directory-urls.py
       - name: Normalize footer heading hierarchy across all existing and generated pages
         run: python3 scripts/normalize-footer-headings.py
+
+      - name: Normalize directory URLs to trailing-slash canonicals across HTML and sitemap
+        run: python3 scripts/normalize-directory-urls.py
 
       - name: Run SEO audit
         run: python3 scripts/seo-audit.py

@@ -53,14 +53,14 @@ jobs:
 
       - name: Prepare all pages for deferred analytics without a cookie banner
         run: python3 scripts/prepare-cookie-consent.py
+      - name: Validate GA4 and CRM event instrumentation
+        run: python3 scripts/analytics-audit.py
       - name: Generate Rural Internet section and county pages
         run: python3 scripts/generate-rural-internet.py
       - name: Validate rural lead form JavaScript
         run: node --check scripts/rural-lead-form.js
       - name: Generate Moving, Home Security and Utilities sections
         run: python3 scripts/generate-moving-security-utilities.py
-      - name: Validate GA4 and CRM event instrumentation
-        run: python3 scripts/analytics-audit.py
       - name: Validate footer and directory URL normalizer syntax
         run: python3 -m py_compile scripts/normalize-footer-headings.py scripts/normalize-directory-urls.py
       - name: Normalize footer heading hierarchy across existing and generated HTML pages

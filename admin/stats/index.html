@@ -107,7 +107,7 @@ footer{max-width:1480px;padding:0 26px 30px;color:#8793a7}
 .crm-form label{display:flex;flex-direction:column;gap:6px;color:#65748c;font-size:11px;font-weight:700}
 .crm-form input,.crm-form select,.crm-form textarea,.crm-filters input,.crm-filters select,.crm-inline-form input{width:100%;min-width:0;border:1px solid #dce4f0;border-radius:8px;padding:10px;background:#fff;color:#263754;font:inherit;font-size:12px}
 .crm-full{margin-top:12px}.crm-consent{display:flex!important;flex-direction:row!important;align-items:center;margin:12px 0}.crm-consent input{width:auto}
-.crm-primary{background:#315ee8;color:white;border-color:#315ee8}.crm-filters{display:flex;gap:8px;min-width:min(100%,420px)}.crm-filters input{flex:1}
+.crm-primary{background:#315ee8;color:white;border-color:#315ee8}.crm-danger{background:#fff1f1;color:#a32626;border-color:#f0caca}.crm-filters{display:flex;gap:8px;min-width:min(100%,420px)}.crm-filters input{flex:1}
 .crm-table{min-width:720px}.crm-table td{vertical-align:middle}.crm-table button{padding:6px 9px;font-size:11px}
 .crm-stage{display:inline-block;padding:5px 8px;border-radius:20px;background:#edf2fb;color:#36547d;font-size:10px;font-weight:750;text-transform:capitalize}
 .crm-priority{font-weight:800;text-transform:capitalize}.crm-priority.high{color:#c34b48}.crm-priority.low{color:#7a8798}
@@ -258,7 +258,7 @@ footer{max-width:1480px;padding:0 26px 30px;color:#8793a7}
       <div class="chat-layout">
         <div id="chatConversationList" class="chat-conversation-list" aria-label="Customer conversations"><div class="empty">Open Live Chat to load conversations.</div></div>
         <section class="chat-detail" aria-label="Selected conversation">
-          <div class="chat-detail-head"><div class="crm-heading"><div><h3 id="chatSelectedTitle">Select a conversation</h3><p id="chatSelectedMeta" class="muted">Customer messages will appear here.</p></div><div id="chatConversationActions" hidden><button id="chatCloseConversation" type="button">Close conversation</button></div></div></div>
+          <div class="chat-detail-head"><div class="crm-heading"><div><h3 id="chatSelectedTitle">Select a conversation</h3><p id="chatSelectedMeta" class="muted">Customer messages will appear here.</p></div><div id="chatConversationActions" hidden><button id="chatCloseConversation" type="button">Close conversation</button> <button id="chatDeleteConversation" type="button" class="crm-danger">Delete conversation</button></div></div></div>
           <div id="chatThread" class="chat-thread" role="log" aria-live="polite"><div class="empty">Select a conversation to read and reply.</div></div>
           <form id="chatReplyForm" class="chat-reply-form" hidden><textarea name="message" maxlength="2000" required placeholder="Write your reply…"></textarea><div class="chat-reply-actions"><span id="chatStatusMessage" class="muted" role="status" aria-live="polite">Replies are sent only in this chat.</span><button class="crm-primary" type="submit">Send reply</button></div></form>
         </section>

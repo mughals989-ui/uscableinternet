@@ -103,4 +103,10 @@
   } else {
     initializeMobileNavigation();
   }
+
+  // Load the public live chat widget on every page that shares site navigation.
+  var liveChatScript = document.createElement("script");
+  liveChatScript.src = "/live-chat.js?v=2";
+  liveChatScript.async = true;
+  document.head.appendChild(liveChatScript);
 })();

@@ -114,11 +114,22 @@ def parse_page(path):
         return None
     return p
 
+LEGACY_REDIRECTS = {
+    "internet.html": "https://uscableinternet.com/internet",
+    "wireless.html": "https://uscableinternet.com/wireless",
+}
+
 def url_to_file(pathpart):
     pathpart = unquote(pathpart.split("?", 1)[0])
     if not pathpart or pathpart == "/":
         return ROOT / "index.html"
     rel = pathpart.lstrip("/")
+    candidate = ROOT / rel
+    # Prefer the clean directory route over a same-slug legacy .html alias.
+    if not Path(rel).suffix:
+        clean_index = ROOT / rel / "index.html"
+        if clean_index.is_file():
+            return clean_index
     if rel.endswith("/"):
         rel += "index.html"
     candidate = ROOT / rel
@@ -162,6 +173,18 @@ def main():
         name = path.name
         relative = path.relative_to(ROOT)
         html_source = path.read_text(encoding="utf-8", errors="replace")
+        if relative.as_posix() in LEGACY_REDIRECTS:
+            target_url = LEGACY_REDIRECTS[relative.as_posix()]
+            target_path = urlparse(target_url).path
+            if len(p.canonicals) != 1 or p.canonicals[0].rstrip("/") != target_url.rstrip("/"):
+                errors.append(f"{relative}: legacy redirect canonical does not match {target_url}")
+            if not any("noindex" in value.lower() for value in p.robots):
+                errors.append(f"{relative}: legacy redirect must be marked noindex")
+            if f'http-equiv="refresh" content="0;url={target_path}"' not in html_source:
+                errors.append(f"{relative}: missing immediate meta-refresh redirect to {target_path}")
+            if f'window.location.replace("{target_path}"' not in html_source:
+                errors.append(f"{relative}: missing JavaScript redirect fallback to {target_path}")
+            continue
         if 'id="uci-analytics-bootstrap"' in html_source:
             if 'var id = "G-ZPV8JCZYVZ";' not in html_source:
                 errors.append(f"{relative}: analytics bootstrap must use the active GA4 measurement ID")
@@ -281,10 +304,6 @@ def main():
                 image_target = path.parent / image_path
             if not image_target.is_file():
                 errors.append(f"{relative}: local image file missing: {src}")
-        legacy_redirects = {
-            "att-fiber-plans.html": "https://uscableinternet.com/fiber",
-            "xfinity-internet-plans.html": "https://uscableinternet.com/internet",
-        }
         if path == ROOT / "index.html":
             expected = "https://uscableinternet.com/"
         elif name == "index.html" and path.parent.name.startswith("internet-providers-"):
@@ -292,10 +311,10 @@ def main():
         elif name == "index.html" and path.parent != ROOT:
             expected = "https://uscableinternet.com/" + path.parent.relative_to(ROOT).as_posix()
         else:
-            expected = legacy_redirects.get(
-                name,
-                "https://uscableinternet.com/" + path.relative_to(ROOT).with_suffix("").as_posix(),
-            )
+            expected = {
+                "att-fiber-plans.html": "https://uscableinternet.com/fiber",
+                "xfinity-internet-plans.html": "https://uscableinternet.com/internet",
+            }.get(name, "https://uscableinternet.com/" + path.relative_to(ROOT).with_suffix("").as_posix())
         if name == "404.html":
             if p.canonicals:
                 warnings.append(f"{name}: 404 page has a canonical tag; check whether intentional")
@@ -378,7 +397,7 @@ def main():
         if len(owners) > 1:
             owner_list = ", ".join(owners.values())
             warnings.append(f"duplicate meta description used by {len(owners)} pages: {owner_list}")
-    internet_page = ROOT / "internet.html"
+    internet_page = ROOT / "internet" / "index.html"
     if internet_page.exists():
         internet_text = internet_page.read_text(encoding="utf-8", errors="replace")
         faq_fiber = re.search(r"<article><h3>Is fiber internet better than cable internet\?</h3>([\s\S]*?)</article>", internet_text, re.I)
@@ -388,7 +407,7 @@ def main():
         if not faq_cable or "Spectrum primarily delivers residential broadband" in faq_cable.group(1) or "Cable internet is offered by national and regional providers" not in faq_cable.group(1):
             errors.append("internet.html: cable-provider FAQ contains unrelated provider copy or is missing its answer")
     # TV cards must not inherit broadband-only descriptions from the shared provider enricher.
-    tv_page = ROOT / "tv.html"
+    tv_page = ROOT / "tv" / "index.html"
     if tv_page.is_file():
         tv_text = tv_page.read_text(encoding="utf-8", errors="replace").lower()
         stale_tv_copy = (

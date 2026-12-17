@@ -32,7 +32,7 @@ def card_block(html: str, heading: str, label: str) -> str:
 
 
 home = read("index.html")
-wireless = read("wireless.html")
+wireless = read("wireless/index.html")
 streaming = read("streaming.html")
 renderer = read("availability-renderer.js")
 

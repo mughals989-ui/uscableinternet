@@ -121,7 +121,7 @@ footer{max-width:1480px;padding:0 26px 30px;color:#8793a7}
 .email-inbox-delete{align-self:center;padding:7px 9px;font-size:11px;color:#9a2634;border-color:#efd4d8}
 .email-delete-current{margin:8px 0 0}
 .notification-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-#crmNotificationStatus{font-size:11px;color:#d7e4f5;max-width:180px}
+#crmBrowserNotificationStatus,#crmPushNotificationStatus{font-size:11px;color:#d7e4f5;max-width:220px}
 #crmEnableNotifications{background:#fff;color:#173c70;border-color:#d9e5f5;font-size:11px;padding:8px 10px}
 #crmEnableNotifications:disabled{opacity:.65;cursor:default}
 .email-inbox-item.is-unread{border-color:#9ab8f5;background:#f4f8ff}
@@ -185,7 +185,7 @@ footer{max-width:1480px;padding:0 26px 30px;color:#8793a7}
 <main id="main-content">
   <div class="heading">
     <div><h1>Website statistics</h1><div class="muted">First-party visitor activity collected by the website analytics Worker.</div></div>
-    <div class="controls"><div class="notification-controls"><button id="crmEnableNotifications" type="button">Enable browser alerts</button><button id="crmEnablePush" type="button">Enable phone push</button><button id="crmInstallApp" type="button" hidden>Install CRM app</button><span id="crmNotificationStatus" role="status" aria-live="polite">Browser alerts are off</span></div><label for="range">Date range</label><select id="range"><option value="1">Last 24 hours</option><option value="7">Last 7 days</option><option value="30">Last 30 days</option><option value="90">Last 90 days</option></select><button id="refresh" type="button">Refresh</button></div>
+    <div class="controls"><div class="notification-controls"><button id="crmEnableNotifications" type="button">Enable browser alerts</button><span id="crmBrowserNotificationStatus" role="status" aria-live="polite">Browser alerts are off</span><button id="crmEnablePush" type="button">Enable phone push</button><button id="crmTestPush" type="button">Send test alert</button><button id="crmInstallApp" type="button" hidden>Install CRM app</button><span id="crmPushNotificationStatus" role="status" aria-live="polite">Phone push is not verified</span></div><label for="range">Date range</label><select id="range"><option value="1">Last 24 hours</option><option value="7">Last 7 days</option><option value="30">Last 30 days</option><option value="90">Last 90 days</option></select><button id="refresh" type="button">Refresh</button></div>
   </div>
   <div id="error" class="error" hidden role="alert"></div>
   <nav class="tabbar" aria-label="Dashboard sections">
@@ -349,7 +349,8 @@ footer{max-width:1480px;padding:0 26px 30px;color:#8793a7}
 <footer>Private dashboard · Access restricted to the authorized administrator. Data is sourced from existing first-party event and lead records.</footer>
 <script defer src="/navigation.js?v=1"></script>
 <script defer src="/admin-live-chat.js?v=1"></script>
-<script defer src="/admin-push.js?v=1"></script>
+<script defer src="/admin-notifications.js?v=2"></script>
+<script defer src="/admin-push.js?v=2"></script>
 <script defer src="/admin-pwa.js?v=1"></script>
 <script>
 (function(){

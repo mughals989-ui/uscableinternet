@@ -36,7 +36,7 @@
     ".uci-chat-bubble small{display:block;color:#8190a5;font-size:10px;margin-top:5px}",
     "#uci-chat-start,#uci-chat-reply{padding:13px 14px;border-top:1px solid #e8edf4;background:#fff}",
     "#uci-chat-start[hidden],#uci-chat-reply[hidden]{display:none}",
-    "#uci-live-chat input,#uci-live-chat textarea{display:block;width:100%;border:1px solid #d9e2ee;border-radius:9px;padding:10px 11px;margin:0 0 8px;font:13px system-ui;color:#172b4d;background:#fff}",
+    "#uci-live-chat input,#uci-live-chat textarea,#uci-live-chat select{display:block;width:100%;border:1px solid #d9e2ee;border-radius:9px;padding:10px 11px;margin:0 0 8px;font:13px system-ui;color:#172b4d;background:#fff}","#uci-live-chat .uci-chat-field-label{display:block;margin:5px 0 4px;color:#43536b;font-size:11px;font-weight:650}","#uci-chat-tv-questions[hidden]{display:none}",
     "#uci-live-chat textarea{min-height:76px;resize:vertical}",
     "#uci-live-chat button[type=submit]{width:100%;border:0;border-radius:9px;padding:11px;background:#2864c8;color:#fff;font:700 13px system-ui;cursor:pointer}",
     "#uci-live-chat button[disabled]{opacity:.6;cursor:wait}",
@@ -52,7 +52,7 @@
     '<section id="uci-chat-panel" aria-label="Live customer chat" hidden>' +
       '<header id="uci-chat-head"><div><strong>US Cable Internet Support</strong><small>Chat with our team</small></div><button id="uci-chat-close" type="button" aria-label="Close chat">×</button></header>' +
       '<div id="uci-chat-thread" role="log" aria-live="polite"><div class="uci-chat-note">Hi! Send us a message and a team member will reply here. For immediate assistance, call 888-630-3881.</div></div>' +
-      '<form id="uci-chat-start"><input name="name" maxlength="80" autocomplete="name" placeholder="Your name (optional)"><input name="email" type="email" maxlength="254" autocomplete="email" placeholder="Email for a reply (optional)"><label class="uci-chat-honey">Leave this field empty<input name="website" tabindex="-1" autocomplete="off"></label><textarea name="message" maxlength="1500" required placeholder="How can we help?"></textarea><button type="submit">Start chat</button><div id="uci-chat-start-status" role="status" aria-live="polite"></div></form>' +
+      '<form id="uci-chat-start"><p class="uci-chat-note" style="text-align:left;padding:0 0 8px">I can help direct your request. First, what service are you interested in?</p><label class="uci-chat-field-label" for="uci-chat-service">What are you looking for?</label><select name="service" id="uci-chat-service"><option value="">Choose a service (optional)</option><option>Home Internet</option><option>TV</option><option>Wireless Internet</option><option>Mobile Phone</option><option>Home Phone</option><option>Internet + TV bundle</option><option>Not sure yet</option></select><label class="uci-chat-field-label" for="uci-chat-provider">Which provider are you currently using or considering?</label><input name="provider" id="uci-chat-provider" maxlength="100" placeholder="e.g. Xfinity, Spectrum, AT&T, DIRECTV (optional)"><div id="uci-chat-tv-questions" hidden><label class="uci-chat-field-label" for="uci-chat-channels">For TV: which channels or packages do you want?</label><input name="channels" id="uci-chat-channels" maxlength="300" placeholder="e.g. ESPN, local channels, sports, news"><label class="uci-chat-field-label" for="uci-chat-tv-type">What kind of TV service?</label><select name="tv_type" id="uci-chat-tv-type"><option value="">No preference</option><option>Live TV</option><option>Streaming TV</option><option>Satellite TV</option><option>Cable TV</option></select></div><label class="uci-chat-field-label" for="uci-chat-zip">What ZIP code is the service for?</label><input name="zip" id="uci-chat-zip" inputmode="numeric" maxlength="10" placeholder="U.S. ZIP code (optional)"><label class="uci-chat-field-label" for="uci-chat-message">Anything else we should know?</label><textarea name="message" id="uci-chat-message" maxlength="1500" required placeholder="Tell us what you need, your preferred speed, budget, or questions…"></textarea><input name="name" maxlength="80" autocomplete="name" placeholder="Your name (optional)"><input name="email" type="email" maxlength="254" autocomplete="email" placeholder="Email for a reply (optional)"><label class="uci-chat-honey">Leave this field empty<input name="website" tabindex="-1" autocomplete="off"></label><button type="submit">Start chat</button><div id="uci-chat-start-status" role="status" aria-live="polite"></div></form>' +
       '<form id="uci-chat-reply" hidden><textarea name="message" maxlength="1500" required placeholder="Write your message…"></textarea><button type="submit">Send message</button><div id="uci-chat-status" role="status" aria-live="polite"></div></form>' +
     '</section>' +
     '<button id="uci-chat-launch" type="button" aria-expanded="false" aria-controls="uci-chat-panel"><span aria-hidden="true">●</span> Chat with us</button>';
@@ -65,6 +65,9 @@
   var replyForm = document.getElementById("uci-chat-reply");
   var startStatus = document.getElementById("uci-chat-start-status");
   var status = document.getElementById("uci-chat-status");
+  var serviceSelect = document.getElementById("uci-chat-service");
+  var tvQuestions = document.getElementById("uci-chat-tv-questions");
+  serviceSelect.addEventListener("change", function () { tvQuestions.hidden = serviceSelect.value !== "TV" && serviceSelect.value !== "Internet + TV bundle"; });
 
   function escapeHtml(value) {
     return String(value == null ? "" : value).replace(/[&<>"']/g, function (c) {
@@ -170,9 +173,21 @@
       name: form.elements.name.value.trim(),
       email: form.elements.email.value.trim(),
       message: form.elements.message.value.trim(),
+      service: form.elements.service.value,
+      provider: form.elements.provider.value.trim(),
+      channels: form.elements.channels.value.trim(),
+      tv_type: form.elements.tv_type.value,
+      zip: form.elements.zip.value.trim(),
       website: form.elements.website.value
     };
     if (!payload.message) return;
+    var details = [];
+    if (payload.service) details.push("Service interested in: " + payload.service);
+    if (payload.provider) details.push("Current/considered provider: " + payload.provider);
+    if (payload.channels) details.push("TV channels/packages wanted: " + payload.channels);
+    if (payload.tv_type) details.push("TV type preference: " + payload.tv_type);
+    if (payload.zip) details.push("Service ZIP code: " + payload.zip);
+    if (details.length) payload.message = details.join("\n") + "\n\nMessage: " + payload.message;
     state.sending = true;
     var button = form.querySelector("button[type=submit]");
     button.disabled = true;

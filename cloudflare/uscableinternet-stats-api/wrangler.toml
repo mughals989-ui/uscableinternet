@@ -20,3 +20,6 @@ zone_name = "uscableinternet.com"
 binding = "DB"
 database_name = "uscableinternet-crm"
 database_id = "31fac38b-d9b2-4336-a144-276ecccf2101"
+
+[vars]
+VAPID_PUBLIC_KEY = "BNtOfHz1vD-GdsgrxVqd7XxVt1rHgZMe6b2jmveS39XoqixW2zUCwRmXhICnINs2NTia53EVfzAPpLaIjUPMFUU"

@@ -152,7 +152,7 @@ async function crmRoute(request, env, url) {
   const taskMatch=path.match(/^\/admin\/stats\/api\/tasks\/(\d+)$/);
   const body=async()=>{if(Number(request.headers.get("content-length")||0)>20000)throw new Error("Request too large.");try{return await request.json();}catch{throw new Error("Invalid JSON body.");}};
 
-  const chatConversationMatch=path.match(/^\/admin\/stats\/api\/chat\/conversations\/([0-9a-f-]{36})(?:\/(messages|reply|read|status))?$/i);
+  const chatConversationMatch=path.match(/^\/admin\/stats\/api\/chat\/conversations\/([0-9a-f-]{36})(?:\/(messages|reply|read|status|delete))?$/i);
   if(path==="/admin/stats/api/chat/conversations"&&method==="GET"){
     const status=cleanText(url.searchParams.get("status"),10)||"open";
     if(!["open","closed","all"].includes(status))return json({error:"Invalid conversation filter."},400);
@@ -180,6 +180,15 @@ async function crmRoute(request, env, url) {
       const saved=await db.prepare("INSERT INTO chat_messages (conversation_id,sender,message) VALUES (?,'admin',?)").bind(conversationId,message).run();
       await db.prepare("UPDATE chat_conversations SET last_message=?,last_sender='admin',unread_for_admin=0,last_message_at=CURRENT_TIMESTAMP,updated_at=CURRENT_TIMESTAMP WHERE id=?").bind(message,conversationId).run();
       return json({ok:true,message:{id:saved.meta&&saved.meta.last_row_id||0,sender:"admin",message,created_at:new Date().toISOString()}},201);
+    }
+    if(action==="delete"&&method==="DELETE"){
+      const existing=await db.prepare("SELECT id FROM chat_conversations WHERE id=?").bind(conversationId).first();
+      if(!existing)return json({error:"Conversation not found."},404);
+      await db.batch([
+        db.prepare("DELETE FROM chat_messages WHERE conversation_id=?").bind(conversationId),
+        db.prepare("DELETE FROM chat_conversations WHERE id=?").bind(conversationId)
+      ]);
+      return json({ok:true,deleted:true});
     }
     if(action==="status"&&method==="PATCH"){
       const b=await body();

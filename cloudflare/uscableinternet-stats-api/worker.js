@@ -146,6 +146,40 @@ const validDate = value => {
   const date = new Date(value);
   return Number.isNaN(date.getTime()) ? undefined : date.toISOString();
 };
+
+function decodeMailPart(body,encoding){
+  if(encoding==="base64"){try{const b=atob(body.replace(/\s/g,""));return new TextDecoder().decode(Uint8Array.from(b,c=>c.charCodeAt(0)));}catch{return "";}}
+  if(encoding==="quoted-printable"){const bytes=[];for(let i=0;i<body.length;i++){if(body[i]==="="&&body[i+1]==="\r"&&body[i+2]==="\n"){i+=2;continue;}if(body[i]==="="&&/^[0-9a-f]{2}$/i.test(body.slice(i+1,i+3))){bytes.push(parseInt(body.slice(i+1,i+3),16));i+=2;}else bytes.push(body.charCodeAt(i)&255);}return new TextDecoder().decode(new Uint8Array(bytes));}
+  return body;
+}
+function decodeMailHeader(v){return String(v||"").replace(/=\?([^?]+)\?([bq])\?([^?]*)\?=/gi,(_,cs,k,d)=>{try{return k.toLowerCase()==="b"?decodeMailPart(d,"base64"):decodeMailPart(d.replace(/_/g," "),"quoted-printable");}catch{return d;}}).replace(/\r?\n[ \t]+/g," ").trim();}
+function parseMailPart(raw,depth=0){
+  if(depth>5)return {text:"",html:"",attachments:0};
+  const n=raw.search(/\r?\n\r?\n/);if(n<0)return {text:"",html:"",attachments:0};
+  const h=raw.slice(0,n),b=raw.slice(n).replace(/^\r?\n\r?\n/,"");
+  const get=k=>{const m=h.match(new RegExp("(?:^|\\r?\\n)"+k+":\\s*([^\\r\\n]*(?:\\r?\\n[ \\t][^\\r\\n]*)*)","i"));return m?m[1].replace(/\r?\n[ \t]+/g," ").trim():"";};
+  const type=get("content-type")||"text/plain",enc=(get("content-transfer-encoding")||"").toLowerCase(),disp=get("content-disposition")||"";
+  const boundary=(type.match(/boundary="?([^";]+)"?/i)||[])[1];
+  if(/attachment/i.test(disp)||/filename=/i.test(disp))return {text:"",html:"",attachments:1};
+  if(/^multipart\//i.test(type)&&boundary){let text="",html="",attachments=0;for(const part of b.split("--"+boundary).filter(x=>x.trim()&&!/^--\s*$/.test(x.trim()))){const p=parseMailPart(part.replace(/^\r?\n/,"").replace(/\r?\n$/,""),depth+1);if(!text&&p.text)text=p.text;if(!html&&p.html)html=p.html;attachments+=p.attachments;}return {text,html,attachments};}
+  const decoded=decodeMailPart(b.trimEnd(),enc);
+  return /^text\/html/i.test(type)?{text:"",html:decoded,attachments:0}:/^text\/plain/i.test(type)?{text:decoded,html:"",attachments:0}:{text:"",html:"",attachments:0};
+}
+function mailHtmlToText(v){return String(v||"").replace(/<style[\s\S]*?<\/style>|<script[\s\S]*?<\/script>/gi," ").replace(/<br\s*\/?>|<\/p>|<\/div>/gi,"\n").replace(/<[^>]+>/g," ").replace(/&nbsp;/gi," ").replace(/&amp;/gi,"&").replace(/&lt;/gi,"<").replace(/&gt;/gi,">").replace(/&quot;/gi,'"').replace(/&#39;|&apos;/gi,"'").replace(/[ \t]+\n/g,"\n").replace(/\n{3,}/g,"\n\n").trim();}
+async function sendCrmEmail(env,db,o){
+  if(!env.BREVO_API_KEY)return {error:"Email sending is not configured.",status:503};
+  const html=o.message.split("\n").map(x=>"<p>"+x.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;")+"</p>").join("");
+  const headers={};if(o.parent&&o.parent.message_id){headers["In-Reply-To"]=o.parent.message_id;const refs=[o.parent.references_header,o.parent.message_id].filter(Boolean).join(" ").slice(-900);if(refs)headers.References=refs;}
+  let response;try{response=await fetch("https://api.brevo.com/v3/smtp/email",{method:"POST",headers:{"api-key":env.BREVO_API_KEY,"accept":"application/json","content-type":"application/json"},body:JSON.stringify({sender:{name:"Cable Internet US",email:"info@uscableinternet.com"},to:[{email:o.recipient,...(o.recipientName?{name:o.recipientName}:{})}],replyTo:{email:"info@uscableinternet.com",name:"Cable Internet US"},...(Object.keys(headers).length?{headers}:{}),subject:o.subject,textContent:o.message,htmlContent:html}),signal:AbortSignal.timeout(15000)});}catch{return {error:"Brevo could not be reached. Check CRM history before retrying.",status:502};}
+  if(!response.ok){const detail=await response.text().catch(()=>"");return {error:"Brevo did not accept this email request.",detail:detail.slice(0,300),status:502};}
+  const result=await response.json().catch(()=>({})),messageId=cleanText(result.messageId,180),threadId=o.parent?(o.parent.thread_id||o.parent.message_id||String(o.parent.id)):messageId;
+  await db.batch([
+    db.prepare("INSERT INTO email_logs(recipient_email,recipient_name,subject,message_id,status) VALUES(?,?,?,?,'accepted')").bind(o.recipient,o.recipientName||null,o.subject,messageId),
+    db.prepare("INSERT INTO email_messages(direction,sender_email,recipient_email,subject,body_text,message_id,in_reply_to,references_header,thread_id,status,is_read,sent_at) VALUES('outbound','info@uscableinternet.com',?,?,?,?,?,?,?,'accepted',1,CURRENT_TIMESTAMP)").bind(o.recipient,o.subject,o.message,messageId,o.parent&&o.parent.message_id||null,headers.References||null,threadId)
+  ]);
+  return {ok:true,message_id:messageId};
+}
+
 async function crmRoute(request, env, url) {
   const db=env.DB,path=url.pathname,method=request.method;
   const idMatch=path.match(/^\/admin\/stats\/api\/leads\/(\d+)(?:\/(activity))?$/);
@@ -199,37 +233,44 @@ async function crmRoute(request, env, url) {
     }
   }
 
+  const emailMatch=path.match(/^\/admin\/stats\/api\/emails\/(\d+)(?:\/(read|reply))?$/);
   if(path==="/admin/stats/api/emails"&&method==="GET"){
-    const result=await db.prepare("SELECT id,recipient_email,recipient_name,subject,message_id,status,sent_at FROM email_logs ORDER BY id DESC LIMIT 100").all();
-    return json({emails:result.results||[]});
+    const [sent,messages,unread]=await Promise.all([
+      db.prepare("SELECT id,recipient_email,recipient_name,subject,message_id,status,sent_at FROM email_logs ORDER BY id DESC LIMIT 100").all(),
+      db.prepare("SELECT id,direction,sender_email,recipient_email,subject,substr(body_text,1,220) AS preview,status,is_read,received_at,sent_at,thread_id FROM email_messages ORDER BY COALESCE(received_at,sent_at) DESC,id DESC LIMIT 100").all(),
+      db.prepare("SELECT COUNT(*) AS total FROM email_messages WHERE direction='inbound' AND is_read=0").first()
+    ]);
+    return json({emails:sent.results||[],messages:messages.results||[],unread:unread&&unread.total||0});
+  }
+  if(emailMatch){
+    const id=Number(emailMatch[1]),action=emailMatch[2]||"";
+    if(action==="read"&&method==="POST"){const r=await db.prepare("UPDATE email_messages SET is_read=1 WHERE id=? AND direction='inbound'").bind(id).run();if(!r.meta||r.meta.changes!==1)return json({error:"Incoming email not found."},404);return json({ok:true});}
+    if(action==="reply"&&method==="POST"){
+      const b=await body(),message=String(b.message||"").replace(/\r\n?/g,"\n").trim();
+      if(!message||message.length>5000)return json({error:"Reply must contain 1–5,000 characters."},400);
+      const parent=await db.prepare("SELECT * FROM email_messages WHERE id=? AND direction='inbound'").bind(id).first();
+      if(!parent)return json({error:"Incoming email not found."},404);
+      if(!parent.sender_email||!/^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/.test(parent.sender_email))return json({error:"Sender address is invalid."},400);
+      const sent=await sendCrmEmail(env,db,{recipient:parent.sender_email,subject:/^re:/i.test(parent.subject)?"Re: "+parent.subject:"Re: "+parent.subject,message,parent});
+      if(sent.error)return json({error:sent.error,detail:sent.detail},sent.status);
+      return json({ok:true,message_id:sent.message_id},201);
+    }
+    if(!action&&method==="GET"){
+      const email=await db.prepare("SELECT * FROM email_messages WHERE id=?").bind(id).first();
+      if(!email)return json({error:"Email not found."},404);
+      if(email.direction==="inbound")await db.prepare("UPDATE email_messages SET is_read=1 WHERE id=?").bind(id).run();
+      return json({email});
+    }
   }
   if(path==="/admin/stats/api/emails"&&method==="POST"){
-    const b=await body();
-    const recipient=cleanText(b.recipient_email,254)?.toLowerCase();
-    const recipientName=cleanText(b.recipient_name,120);
-    const subject=cleanText(b.subject,180);
-    const message=b.message==null?"":String(b.message).replace(/\r\n?/g,"\n").trim();
-    if(b.confirm_individual!==true)return json({error:"Confirm that this is an appropriate individual business email."},400);
+    const b=await body(),recipient=cleanText(b.recipient_email,254)?.toLowerCase(),recipientName=cleanText(b.recipient_name,120),subject=cleanText(b.subject,180),message=b.message==null?"":String(b.message).replace(/\r\n?/g,"\n").trim();
+    if(b.confirm_individual!==true)return json({error:"Confirm this is an appropriate individual business email."},400);
     if(!recipient||recipient.length>254||!/^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/.test(recipient))return json({error:"Enter one valid recipient email address."},400);
     if(!subject||/[\r\n]/.test(subject))return json({error:"A valid email subject is required."},400);
     if(!message||message.length>5000)return json({error:"Message must contain 1–5,000 characters."},400);
-    if(!env.BREVO_API_KEY)return json({error:"Email sending is not configured yet. Add the BREVO_API_KEY secret to this Cloudflare Worker."},503);
-    const html=message.split("\n").map(line=>"<p>"+line.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;")+"</p>").join("");
-    let response;
-    try{
-      response=await fetch("https://api.brevo.com/v3/smtp/email",{method:"POST",headers:{"api-key":env.BREVO_API_KEY,"accept":"application/json","content-type":"application/json"},body:JSON.stringify({sender:{name:"Cable Internet US",email:"info@uscableinternet.com"},to:[{email:recipient,...(recipientName?{name:recipientName}:{})}],replyTo:{email:"info@uscableinternet.com",name:"Cable Internet US"},subject,textContent:message,htmlContent:html}),signal:AbortSignal.timeout(15000)});
-    }catch{return json({error:"Brevo could not be reached. No send confirmation was received; check email history before retrying."},502);}
-    if(!response.ok){
-      const detail=await response.text().catch(()=>"");
-      return json({error:"Brevo did not accept this email request.",detail:detail.slice(0,300)},502);
-    }
-    const result=await response.json().catch(()=>({}));
-    try{
-      await db.prepare("INSERT INTO email_logs(recipient_email,recipient_name,subject,message_id,status) VALUES(?,?,?,?,'accepted')").bind(recipient,recipientName,subject,cleanText(result.messageId,180)).run();
-      return json({ok:true,message_id:result.messageId||null,history_saved:true},201);
-    }catch{
-      return json({ok:true,message_id:result.messageId||null,history_saved:false,warning:"Brevo accepted the email, but the CRM history could not be saved."},201);
-    }
+    const sent=await sendCrmEmail(env,db,{recipient,recipientName,subject,message,parent:null});
+    if(sent.error)return json({error:sent.error,detail:sent.detail},sent.status);
+    return json({ok:true,message_id:sent.message_id,history_saved:true},201);
   }
   if(path==="/admin/stats/api/leads"&&method==="GET"){
     const status=cleanText(url.searchParams.get("status"),30),search=cleanText(url.searchParams.get("q"),100),clauses=[],params=[];
@@ -324,6 +365,23 @@ async function crmRoute(request, env, url) {
 }
 
 export default {
+  async email(message, env) {
+    try {
+      if(String(message.to||"").toLowerCase()!=="info@uscableinternet.com"){message.setReject("This address is not configured for CRM delivery.");return;}
+      if(Number(message.rawSize||0)>1500000){message.setReject("This message is too large for the CRM inbox.");return;}
+      const raw=await new Response(message.raw).text();if(raw.length>1500000){message.setReject("This message is too large for the CRM inbox.");return;}
+      const n=raw.search(/\r?\n\r?\n/),head=n>=0?raw.slice(0,n):"";
+      const get=k=>{const m=head.match(new RegExp("(?:^|\\r?\\n)"+k+":\\s*([^\\r\\n]*(?:\\r?\\n[ \\t][^\\r\\n]*)*)","i"));return m?m[1].replace(/\r?\n[ \t]+/g," ").trim():"";};
+      const parsed=parseMailPart(raw),subject=decodeMailHeader(get("subject")).slice(0,180)||"(no subject)";
+      const sender=String(message.from||"").toLowerCase().slice(0,254),recipient=String(message.to||"").toLowerCase().slice(0,254);
+      if(!/^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/.test(sender)){message.setReject("A valid sender address is required.");return;}
+      const body=(parsed.text||mailHtmlToText(parsed.html)||(parsed.attachments?"[Message contains attachments but no readable text body.]":"[No readable message body.]")).slice(0,30000)+(parsed.attachments?"\n\n[Attachments were received but are not stored in this CRM.]":"");
+      const messageId=cleanText(get("message-id"),180),inReplyTo=cleanText(get("in-reply-to"),180),refs=cleanText(get("references"),1000),ids=(refs||"").match(/<[^>]+>/g)||[],priorId=inReplyTo||(ids.length?ids[ids.length-1]:null);
+      const prior=priorId?await env.DB.prepare("SELECT thread_id,message_id FROM email_messages WHERE message_id=? LIMIT 1").bind(priorId).first():null;
+      const threadId=prior?(prior.thread_id||prior.message_id):messageId||crypto.randomUUID();
+      await env.DB.prepare("INSERT OR IGNORE INTO email_messages(direction,sender_email,recipient_email,subject,body_text,message_id,in_reply_to,references_header,thread_id,status,is_read,received_at) VALUES('inbound',?,?,?,?,?,?,?,?, 'received',0,CURRENT_TIMESTAMP)").bind(sender,recipient,subject,body,messageId,inReplyTo,refs,threadId).run();
+    } catch { try{message.setReject("The CRM could not safely store this message. Please try again later.");}catch{} }
+  },
   async fetch(request, env) {
     const url = new URL(request.url);
     if (url.pathname.startsWith("/chat-api/")) { try { return await publicChatRoute(request, env, url); } catch (error) { return new Response("Chat is temporarily unavailable.", { status: 503, headers: { "cache-control": "no-store" } }); } }

@@ -109,6 +109,18 @@ footer{max-width:1480px;padding:0 26px 30px;color:#8793a7}
 .crm-full{margin-top:12px}.crm-consent{display:flex!important;flex-direction:row!important;align-items:center;margin:12px 0}.crm-consent input{width:auto}
 .crm-primary{background:#315ee8;color:white;border-color:#315ee8}.crm-danger{background:#fff1f1;color:#a32626;border-color:#f0caca}.crm-filters{display:flex;gap:8px;min-width:min(100%,420px)}.crm-filters input{flex:1}
 .crm-table{min-width:720px}.crm-table td{vertical-align:middle}.crm-table button{padding:6px 9px;font-size:11px}
+.email-inbox-grid{display:grid;grid-template-columns:minmax(240px,.8fr) minmax(0,1.4fr);gap:14px;margin-top:12px}
+.email-inbox-list{display:flex;flex-direction:column;gap:7px;max-height:460px;overflow:auto}
+.email-inbox-item{display:block;width:100%;text-align:left;background:#fff;border:1px solid #e3eaf4;border-radius:10px;padding:11px;color:#263754;cursor:pointer}
+.email-inbox-item.is-unread{border-color:#9ab8f5;background:#f4f8ff}
+.email-inbox-item strong,.email-inbox-item small{display:block;overflow-wrap:anywhere}
+.email-inbox-item small{color:#71809a;margin-top:4px}
+.email-detail{min-height:240px;border:1px solid #e3eaf4;border-radius:10px;padding:14px;background:#fff}
+.email-detail pre{white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.6 system-ui;color:#263754}
+.email-reply-form{margin-top:12px}.email-reply-form textarea{width:100%;min-height:100px}
+#emailUnreadBadge{display:inline-block;margin-left:5px;padding:2px 6px;border-radius:20px;background:#dce9ff;color:#214f9f;font-size:10px}
+#emailUnreadBadge[hidden]{display:none}
+@media(max-width:760px){.email-inbox-grid{grid-template-columns:1fr}.email-inbox-list{max-height:260px}}
 .crm-stage{display:inline-block;padding:5px 8px;border-radius:20px;background:#edf2fb;color:#36547d;font-size:10px;font-weight:750;text-transform:capitalize}
 .crm-priority{font-weight:800;text-transform:capitalize}.crm-priority.high{color:#c34b48}.crm-priority.low{color:#7a8798}
 .crm-detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:22px;padding-top:20px;border-top:1px solid #e9edf4}
@@ -174,7 +186,7 @@ footer{max-width:1480px;padding:0 26px 30px;color:#8793a7}
     <button type="button" class="tab-button" data-tab-button="revenue" aria-pressed="false">Revenue</button>
     <button type="button" class="tab-button" data-tab-button="leads" aria-pressed="false">Lead Analytics</button>\n    <button type="button" class="tab-button" data-tab-button="crm" aria-pressed="false">CRM Workspace</button>
     <button type="button" class="tab-button" data-tab-button="chat" aria-pressed="false">Live Chat <span id="chatUnreadBadge" hidden>0</span></button>
-    <button type="button" class="tab-button" data-tab-button="email" aria-pressed="false">Email Center</button>
+    <button type="button" class="tab-button" data-tab-button="email" aria-pressed="false">Email Center <span id="emailUnreadBadge" hidden>0</span></button>
     <button type="button" class="tab-button" data-tab-button="live" aria-pressed="false">Live Activity</button>
     <button type="button" class="tab-button" data-tab-button="reports" aria-pressed="false">Reports</button>
   </nav>
@@ -266,6 +278,16 @@ footer{max-width:1480px;padding:0 26px 30px;color:#8793a7}
     </div>
   </section>
   <section class="panels" data-tab-panel="email" aria-label="Business email center">
+<div class="panel wide">
+  <div class="crm-heading"><div><h2>Inbox</h2><p class="muted">Incoming messages to info@uscableinternet.com are stored here and are not forwarded to your regular mailbox.</p></div><button id="emailInboxReload" type="button">Refresh inbox</button></div>
+  <div class="email-inbox-grid">
+    <div id="emailInbox" class="email-inbox-list"><div class="empty">Loading inbox…</div></div>
+    <div>
+      <div id="emailDetail" class="email-detail"><div class="empty">Select an incoming email to read and reply.</div></div>
+      <form id="emailReplyForm" class="email-reply-form" hidden><label>Reply<textarea name="message" rows="5" maxlength="5000" required placeholder="Write your reply…"></textarea></label><div class="chat-reply-actions"><span id="emailReplyMessage" class="muted" role="status" aria-live="polite"></span><button class="crm-primary" id="emailReplyButton" type="submit">Send reply</button></div></form>
+    </div>
+  </div>
+</div>
 <div class="panel wide"><div class="crm-heading"><div><h2>Send a business email</h2><p class="muted">Send one-to-one customer and lead messages through your verified Brevo sender. Bulk recipients, campaigns, attachments and marketing blasts are not supported here.</p></div><span class="crm-stage">Cable Internet US · info@uscableinternet.com</span></div>
 <form id="emailComposeForm" class="crm-form"><div class="crm-fields">
 <label>Recipient name<input name="recipient_name" maxlength="120" placeholder="Customer name"></label>
@@ -358,12 +380,25 @@ footer{max-width:1480px;padding:0 26px 30px;color:#8793a7}
   }
 
   let selectedLeadId=null;
+  let selectedEmailId=null;
   async function loadEmails(){
-    const target=$("emailHistory");if(!target)return;
-    target.innerHTML='<div class="empty">Loading email history…</div>';
-    try{const data=await crmRequest("/admin/stats/api/emails"),rows=data.emails||[];
+    const target=$("emailHistory"),inbox=$("emailInbox");if(!target||!inbox)return;
+    target.innerHTML='<div class="empty">Loading email history…</div>';inbox.innerHTML='<div class="empty">Loading inbox…</div>';
+    try{
+      const data=await crmRequest("/admin/stats/api/emails"),rows=data.emails||[],messages=data.messages||[],incoming=messages.filter(x=>x.direction==="inbound");
+      const badge=$("emailUnreadBadge");if(badge){badge.textContent=String(data.unread||0);badge.hidden=!(data.unread>0);}
+      inbox.innerHTML=incoming.length?incoming.map(item=>'<button type="button" class="email-inbox-item '+(!item.is_read?'is-unread':'')+'" data-email-open="'+Number(item.id)+'"><strong>'+escapeHtml(item.subject||"(no subject)")+'</strong><small>'+escapeHtml(item.sender_email)+' · '+escapeHtml(item.received_at?new Date(item.received_at+"Z").toLocaleString():"")+'</small><small>'+escapeHtml(item.preview||"")+'</small></button>').join(""):'<div class="empty">Your CRM inbox is empty. New mail to info@uscableinternet.com will appear here.</div>';
       target.innerHTML=rows.length?'<table class="crm-table"><thead><tr><th>Recipient</th><th>Subject</th><th>Sent</th><th>Status</th><th>Brevo reference</th></tr></thead><tbody>'+rows.map(item=>'<tr><td>'+escapeHtml(item.recipient_name||"")+'<br><small>'+escapeHtml(item.recipient_email)+'</small></td><td>'+escapeHtml(item.subject)+'</td><td>'+escapeHtml(item.sent_at?new Date(item.sent_at+"Z").toLocaleString():"—")+'</td><td><span class="crm-stage">'+escapeHtml(item.status==="accepted"?"Accepted by email service":item.status==="not_configured"?"Confirmation email not configured":item.status==="failed"?"Failed":item.status)+'</span></td><td><small>'+escapeHtml(item.message_id||"—")+'</small></td></tr>').join("")+'</tbody></table>':'<div class="empty">No emails have been sent from this portal yet.</div>';
-    }catch(error){target.innerHTML='<div class="empty">'+escapeHtml(error.message)+'</div>';}
+    }catch(error){target.innerHTML='<div class="empty">'+escapeHtml(error.message)+'</div>';inbox.innerHTML=target.innerHTML;}
+  }
+  async function openEmail(id){
+    try{
+      const data=await crmRequest("/admin/stats/api/emails/"+id),item=data.email;selectedEmailId=id;
+      $("emailDetail").innerHTML='<strong>'+escapeHtml(item.subject||"(no subject)")+'</strong><p class="muted">From: '+escapeHtml(item.sender_email)+'<br>To: '+escapeHtml(item.recipient_email)+'<br>Received: '+escapeHtml(item.received_at?new Date(item.received_at+"Z").toLocaleString():"")+'</p><hr><pre>'+escapeHtml(item.body_text||"(No readable text body)")+'</pre>';
+      $("emailReplyForm").hidden=item.direction!=="inbound";
+      if(item.direction==="inbound")$("emailReplyForm").elements.message.focus();
+      await loadEmails();
+    }catch(error){$("emailDetail").textContent=error.message;}
   }
   async function crmRequest(path,options={}) {
     const response=await fetch(path,{credentials:"same-origin",cache:"no-store",headers:{Accept:"application/json",...(options.body?{"Content-Type":"application/json"}:{})},...options});
@@ -431,6 +466,15 @@ footer{max-width:1480px;padding:0 26px 30px;color:#8793a7}
   $("crmSearch").addEventListener("input",loadCrm);$("crmStatusFilter").addEventListener("change",loadCrm);$("crmReload").addEventListener("click",loadCrm);
   document.querySelector('[data-tab-button="email"]').addEventListener("click",loadEmails);
   $("emailReload").addEventListener("click",loadEmails);
+  $("emailInboxReload").addEventListener("click",loadEmails);
+  $("emailInbox").addEventListener("click",event=>{const button=event.target.closest("[data-email-open]");if(button)openEmail(Number(button.dataset.emailOpen));});
+  $("emailReplyForm").addEventListener("submit",async event=>{
+    event.preventDefault();if(!selectedEmailId)return;
+    const form=event.currentTarget,message=form.elements.message.value.trim();if(!message)return;
+    const button=$("emailReplyButton");button.disabled=true;$("emailReplyMessage").textContent="Sending reply…";
+    try{await crmRequest("/admin/stats/api/emails/"+selectedEmailId+"/reply",{method:"POST",body:JSON.stringify({message})});form.reset();$("emailReplyMessage").textContent="Reply accepted by Brevo.";await loadEmails();await openEmail(selectedEmailId);}
+    catch(error){$("emailReplyMessage").textContent=error.message;}finally{button.disabled=false;}
+  });
   $("crmEmailLead").addEventListener("click",()=>{
     const form=$("crmEditForm");
     $("emailComposeForm").elements.recipient_name.value=form.elements.name.value||"";
@@ -496,6 +540,7 @@ footer{max-width:1480px;padding:0 26px 30px;color:#8793a7}
   loadTechnicalMonitor();
   window.setInterval(load,300000);
   window.setInterval(loadTechnicalMonitor,300000);
+  window.setInterval(()=>{const panel=document.querySelector('[data-tab-panel="email"]');if(panel&&!panel.hidden)loadEmails();},30000);
 })();
 </script>
 </body>

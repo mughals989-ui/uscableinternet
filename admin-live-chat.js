@@ -170,6 +170,29 @@
       this.disabled = false;
     }
   });
+  $("chatDeleteConversation").addEventListener("click", async function () {
+    if (!selectedId) return;
+    if (!window.confirm("Permanently delete this conversation and all its messages? This cannot be undone.")) return;
+    var conversationId = selectedId;
+    this.disabled = true;
+    try {
+      await api("/conversations/" + encodeURIComponent(conversationId) + "/delete", { method: "DELETE" });
+      selectedId = "";
+      lastLoadedMessageId = 0;
+      $("chatConversationActions").hidden = true;
+      $("chatSelectedTitle").textContent = "Select a conversation";
+      $("chatSelectedMeta").textContent = "Customer messages will appear here.";
+      thread.innerHTML = '<div class="empty">Conversation deleted. Select another conversation to continue.</div>';
+      replyForm.hidden = true;
+      replyForm.reset();
+      $("chatStatusMessage").textContent = "Conversation and messages permanently deleted.";
+      await loadConversations();
+    } catch (error) {
+      $("chatStatusMessage").textContent = error.message;
+    } finally {
+      this.disabled = false;
+    }
+  });
   tab.addEventListener("click", function () {
     loadConversations();
     if (!refreshTimer) {

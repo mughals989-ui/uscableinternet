@@ -115,6 +115,8 @@ def build():
  pages.append((path,title,desc,makepage(path,title,desc,title,body)))
  # Create all generated pages in clean directory/index.html form.
  for path,title,desc,content in pages:
+  if path == "rural-internet":
+   content=content.replace("</main>", '<section aria-label="About our rural internet guides"><h2>About these rural internet guides</h2><p>Learn how we research rural broadband technologies, county context and provider comparisons.</p><a href="/rural-internet/about/">About our rural internet guides</a></section></main>', 1)
   target=ROOT/path/"index.html"; target.parent.mkdir(parents=True,exist_ok=True); target.write_text(content,encoding="utf-8")
  # Navigation/footer links and targeted content blocks are added to existing HTML only at build time.
  changed=0

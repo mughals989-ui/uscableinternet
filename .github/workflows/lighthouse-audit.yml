@@ -123,8 +123,8 @@ jobs:
             if (totalFailures) {
               console.log(`  Failed/partial audits (${failures.length} of ${totalFailures} shown):`);
               for (const [id, item] of failures) {
-                const flagged = item.details?.items?.length;
-                const detail = (item.displayValue || (flagged ? `${flagged} item(s) flagged` : '')).replace(/\s+/g, ' ').slice(0, 240);
+                const flagged = Array.isArray(item.details?.items) ? item.details.items.length : null;
+                const detail = (item.displayValue || (flagged !== null ? `${flagged} item(s) flagged` : '')).replace(/\s+/g, ' ').slice(0, 240);
                 console.log(`  - ${id} [score ${item.score}]: ${item.title}${detail ? ' — ' + detail : ''}`);
               }
             } else {

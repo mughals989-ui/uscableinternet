@@ -121,7 +121,7 @@ def parse_page(path):
     return p
 
 LEGACY_REDIRECTS = {
-    "wireless.html": "https://uscableinternet.com/wireless",
+    "wireless.html": "https://uscableinternet.com/wireless/",
 }
 
 def url_to_file(pathpart):
@@ -438,6 +438,8 @@ def main():
             parsed = urlparse(href)
             if parsed.scheme and parsed.scheme not in {"http", "https"}: continue
             if parsed.netloc and parsed.netloc.lower() not in SITE_HOSTS: continue
+            if not parsed.path:
+                continue
             target = url_to_file(parsed.path)
             if target in indexable_paths and target != source:
                 graph[source].add(target); inbound[target].add(source)
@@ -591,6 +593,18 @@ def main():
     for entry in (ROOT / "index.html", ROOT / "guides.html"):
         if entry.is_file() and 'href="/blog"' not in entry.read_text(encoding="utf-8", errors="replace"):
             errors.append(f"{entry.name}: add a discoverable link to the editorial blog")
+
+    robots_file = ROOT / "robots.txt"
+    if not robots_file.is_file():
+        errors.append("robots.txt is missing")
+    else:
+        robots_text = robots_file.read_text(encoding="utf-8", errors="replace")
+        if not re.search(r"(?im)^\\s*User-agent:\\s*\\*\\s*$", robots_text):
+            errors.append("robots.txt must include a wildcard User-agent group")
+        if not re.search(r"(?im)^\\s*Allow:\\s*/\\s*$", robots_text):
+            errors.append("robots.txt must allow crawling of the public site")
+        if "https://uscableinternet.com/sitemap.xml" not in robots_text:
+            errors.append("robots.txt must reference the canonical sitemap URL")
 
     sitemap = ROOT / "sitemap.xml"
     if not sitemap.exists():

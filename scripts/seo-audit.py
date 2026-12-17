@@ -340,6 +340,8 @@ def main():
             expected = "https://uscableinternet.com/" + path.parent.name
         elif name == "index.html" and path.parent != ROOT:
             expected = "https://uscableinternet.com/" + path.parent.relative_to(ROOT).as_posix() + "/"
+        elif path.suffix == ".html" and (ROOT / path.relative_to(ROOT).with_suffix("") / "index.html").is_file():
+            expected = "https://uscableinternet.com/" + path.relative_to(ROOT).with_suffix("").as_posix() + "/"
         else:
             expected = {
                 "att-fiber-plans.html": "https://uscableinternet.com/fiber",
@@ -425,6 +427,7 @@ def main():
         path for path, page in pages.items()
         if path.name != "404.html"
         and path.relative_to(ROOT).as_posix() not in LEGACY_REDIRECTS
+        and not (path.suffix == ".html" and (ROOT / path.relative_to(ROOT).with_suffix("") / "index.html").is_file())
         and len(page.canonicals) == 1
         and not any("noindex" in directive.lower() for directive in page.robots)
     }
@@ -626,6 +629,7 @@ def main():
                 page.canonicals[0] for path, page in pages.items()
                 if path.name != "404.html"
                 and path.relative_to(ROOT).as_posix() not in LEGACY_REDIRECTS
+        and not (path.suffix == ".html" and (ROOT / path.relative_to(ROOT).with_suffix("") / "index.html").is_file())
                 and len(page.canonicals) == 1
                 and not any("noindex" in directive.lower() for directive in page.robots)
             }

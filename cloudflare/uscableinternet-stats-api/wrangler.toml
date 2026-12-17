@@ -9,6 +9,10 @@ pattern = "uscableinternet.com/admin/stats/api/*"
 zone_name = "uscableinternet.com"
 
 [[routes]]
+pattern = "www.uscableinternet.com/admin/stats/api/*"
+zone_name = "uscableinternet.com"
+
+[[routes]]
 pattern = "uscableinternet.com/chat-api/*"
 zone_name = "uscableinternet.com"
 

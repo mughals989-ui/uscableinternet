@@ -24,27 +24,28 @@
     "#uci-live-chat *{box-sizing:border-box}",
     "#uci-chat-launch{display:flex;align-items:center;gap:9px;border:0;border-radius:999px;padding:13px 18px;background:#173f78;color:#fff;font:700 14px system-ui;box-shadow:0 8px 28px #102b4d40;cursor:pointer}",
     "#uci-chat-launch:hover{background:#24589a}",
-    "#uci-chat-panel{position:absolute;right:0;bottom:64px;width:min(370px,calc(100vw - 28px));height:min(540px,calc(100vh - 115px));display:flex;flex-direction:column;overflow:hidden;background:#fff;border:1px solid #dce5f1;border-radius:18px;box-shadow:0 18px 55px #102b4d35}",
+    "#uci-chat-panel{position:absolute;right:0;bottom:64px;width:min(370px,calc(100vw - 28px));height:min(540px,calc(100dvh - 115px));max-height:calc(100dvh - 95px);display:flex;flex-direction:column;overflow:hidden;background:#fff;border:1px solid #dce5f1;border-radius:18px;box-shadow:0 18px 55px #102b4d35}",
     "#uci-chat-panel[hidden]{display:none}",
     "#uci-chat-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:15px 16px;background:#17365f;color:#fff}",
     "#uci-chat-head strong{display:block;font-size:14px}#uci-chat-head small{display:block;color:#d5e3f5;font-size:11px;margin-top:2px}",
     "#uci-chat-close{border:0;background:transparent;color:#fff;font-size:23px;line-height:1;cursor:pointer;padding:3px 6px}",
-    "#uci-chat-thread{flex:1;overflow:auto;padding:15px;background:#f6f8fc;display:flex;flex-direction:column;gap:9px}",
+    "#uci-chat-thread{flex:1;min-height:0;overflow:auto;padding:15px;background:#f6f8fc;display:flex;flex-direction:column;gap:9px}",
     ".uci-chat-note{color:#687891;font-size:12px;text-align:center;padding:4px 10px}",
     ".uci-chat-bubble{max-width:86%;padding:10px 12px;border-radius:13px;background:#fff;border:1px solid #e4eaf2;white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px}",
     ".uci-chat-bubble.uci-visitor{align-self:flex-end;background:#eaf1ff;border-color:#d7e4ff}",
     ".uci-chat-bubble.uci-admin{align-self:flex-start}",
     ".uci-chat-bubble small{display:block;color:#8190a5;font-size:10px;margin-top:5px}",
-    "#uci-chat-start,#uci-chat-reply{padding:13px 14px;border-top:1px solid #e8edf4;background:#fff}",
+    "#uci-chat-start,#uci-chat-reply{padding:13px 14px;border-top:1px solid #e8edf4;background:#fff;min-height:0}",
+    "#uci-chat-start{flex:0 1 auto;max-height:68%;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-gutter:stable}",
     "#uci-chat-start[hidden],#uci-chat-reply[hidden]{display:none}",
     "#uci-live-chat input,#uci-live-chat textarea,#uci-live-chat select{display:block;width:100%;border:1px solid #d9e2ee;border-radius:9px;padding:10px 11px;margin:0 0 8px;font:13px system-ui;color:#172b4d;background:#fff}","#uci-live-chat .uci-chat-field-label{display:block;margin:5px 0 4px;color:#43536b;font-size:11px;font-weight:650}","#uci-chat-tv-questions[hidden]{display:none}",
     "#uci-live-chat textarea{min-height:76px;resize:vertical}",
-    "#uci-live-chat button[type=submit]{width:100%;border:0;border-radius:9px;padding:11px;background:#2864c8;color:#fff;font:700 13px system-ui;cursor:pointer}",
+    "#uci-live-chat button[type=submit]{position:sticky;bottom:0;z-index:1;width:100%;border:0;border-radius:9px;padding:11px;background:#2864c8;color:#fff;font:700 13px system-ui;cursor:pointer;box-shadow:0 -5px 12px #ffffff}",
     "#uci-chat-live-agent{width:100%;border:1px solid #2864c8;border-radius:9px;padding:10px;margin:0 0 10px;background:#fff;color:#2057a5;font:700 13px system-ui;cursor:pointer}",
     "#uci-live-chat button[disabled]{opacity:.6;cursor:wait}",
     "#uci-chat-status{min-height:17px;margin-top:7px;color:#687891;font-size:11px}",
     ".uci-chat-honey{position:absolute!important;left:-10000px!important;width:1px!important;height:1px!important;overflow:hidden!important}",
-    "@media(max-width:520px){#uci-live-chat{right:12px;bottom:12px}#uci-chat-launch{padding:12px 15px}#uci-chat-panel{right:-2px;bottom:60px;width:calc(100vw - 24px);height:min(560px,calc(100vh - 95px))}}"
+    "@media(max-width:520px){#uci-live-chat{right:12px;bottom:12px}#uci-chat-launch{padding:12px 15px}#uci-chat-panel{right:-2px;bottom:60px;width:calc(100vw - 24px);height:min(560px,calc(100dvh - 95px));max-height:calc(100dvh - 80px)}#uci-chat-start{max-height:70%}} "
   ].join("");
   document.head.appendChild(style);
 

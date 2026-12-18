@@ -46,14 +46,14 @@ def main() -> int:
             continue
         html = page.read_text(encoding="utf-8")
         # Replace the old blanket denial on every public page while preserving the separate DIRECTV dealer disclosure.
-        legacy_affiliate_sentence = r"We link directly to official provider websites and do not currently participate in affiliate programs\\."
+        legacy_affiliate_sentence = r"We link directly to official provider websites and do not currently participate in affiliate programs\."
         has_legacy_affiliate_sentence = bool(re.search(legacy_affiliate_sentence, html, flags=re.I))
         accurate_affiliate_sentence = ("USCableInternet.com participates in the Frontpoint Consumer Affiliate Program and may receive "
             "compensation for qualifying purchases attributed through our Frontpoint affiliate link. Other provider links are "
             "direct links to official provider websites unless specifically identified as affiliate links.")
         html = re.sub(legacy_affiliate_sentence, accurate_affiliate_sentence, html, flags=re.I)
         # Replace any legacy disclosure banner with the shared, complete affiliate and dealer disclosure.
-        banner_pattern = r"""<div\\b(?=[^>]*\\bclass\\s*=\\s*["\\'][^"\\']*\\bdisc\\b[^"\\']*["\\'])[^>]*>[\\s\\S]*?</div>"""
+        banner_pattern = r"""<div\b(?=[^>]*\bclass\s*=\s*["\'][^"\']*\bdisc\b[^"\']*["\'])[^>]*>[\s\S]*?</div>"""
         if has_legacy_affiliate_sentence and re.search(banner_pattern, html, flags=re.I):
             html = re.sub(banner_pattern, lambda _: BANNER, html, count=1, flags=re.I)
         has_header = bool(re.search(r"<header\b", html, flags=re.I))

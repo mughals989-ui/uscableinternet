@@ -10,13 +10,13 @@ HEADER = """<header><a class="skip-link" href="#main-content">Skip to content</a
 <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="primary-navigation"><span class="nav-toggle-bars" aria-hidden="true"></span><span>Menu</span></button>
 <nav id="primary-navigation" aria-label="Main navigation">
 <details class="nav-menu"><summary>Internet</summary><div class="nav-menu-panel"><a href="/internet/">Home Internet</a><a href="/fiber/">Fiber</a><a href="/wireless/">5G Wireless</a><a href="/rural-internet/">Rural Internet</a><a href="/check-address/">Check Address</a><a href="/states/">By State</a></div></details>
-<details class="nav-menu"><summary>TV &amp; Streaming</summary><div class="nav-menu-panel"><a href="/tv/">TV</a><a href="/streaming/">Streaming</a><a href="/internet/">Provider Offers</a></div></details>
+<details class="nav-menu"><summary>TV &amp; Streaming</summary><div class="nav-menu-panel"><a href="/tv/">TV</a><a href="/streaming/">Streaming</a><a href="/internet/">Special Offers</a></div></details>
 <details class="nav-menu"><summary>Home Services</summary><div class="nav-menu-panel"><a href="/moving/">Moving</a><a href="/home-security/">Home Security</a><a href="/utilities/">Utilities</a></div></details>
 <details class="nav-menu"><summary>Resources</summary><div class="nav-menu-panel"><a href="/guides/">Guides</a><a href="/blog/">Blog</a><a href="/about/">About</a><a href="/contact/">Contact</a></div></details>
 <a class="nav-call" href="tel:8886303881">Call</a></nav></div></header>"""
 FOOTER = """<footer><div class="w"><div class="cols">
 <div><h2 class="footer-heading">Internet</h2><a href="/internet/">Home Internet</a><a href="/fiber/">Fiber</a><a href="/wireless/">5G Wireless</a><a href="/rural-internet/">Rural Internet</a><a href="/check-address/">Check Address</a><a href="/states/">By State</a></div>
-<div><h2 class="footer-heading">TV &amp; Streaming</h2><a href="/tv/">TV</a><a href="/streaming/">Streaming</a><a href="/internet/">Provider Offers</a></div>
+<div><h2 class="footer-heading">TV &amp; Streaming</h2><a href="/tv/">TV</a><a href="/streaming/">Streaming</a><a href="/internet/">Special Offers</a></div>
 <div><h2 class="footer-heading">Home Services</h2><a href="/moving/">Moving</a><a href="/home-security/">Home Security</a><a href="/utilities/">Utilities</a></div>
 <div><h2 class="footer-heading">Resources</h2><a href="/guides/">Guides</a><a href="/blog/">Blog</a></div>
 <div><h2 class="footer-heading">Company &amp; Legal</h2><a href="/about/">About</a><a href="/contact/">Contact</a><a href="tel:8886303881">Call 888-630-3881</a><a href="/privacy/">Privacy Policy</a><a href="/terms/">Terms of Use</a><a href="/affiliate-disclosure/">Affiliate Disclosure</a><a href="/privacy/#do-not-sell">Do Not Sell My Info</a></div>

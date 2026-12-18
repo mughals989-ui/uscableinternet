@@ -637,6 +637,17 @@ iframe{border-radius:10px}
   *,*:before,*:after{transition:none!important;animation:none!important}
 }
 
+
+/* UTM campaign link builder */
+#utmBuilderForm .crm-fields{grid-template-columns:repeat(3,minmax(0,1fr))}
+#utmBuilderForm .crm-full{grid-column:1/-1}
+#utmBuilderForm input,#utmBuilderForm select{width:100%;min-width:0;min-height:40px;border:1px solid #dfe6f0;border-radius:9px;padding:10px 11px;background:#fff;color:#273a59;font:inherit;font-size:11px}
+#utmBuilderForm input[readonly]{background:#f5f7fc;color:#334765}
+#utmCopy:disabled{opacity:.45;cursor:not-allowed}
+@media(max-width:850px){#utmBuilderForm .crm-fields{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){#utmBuilderForm .crm-fields{grid-template-columns:1fr}#utmBuilderForm .crm-full{grid-column:1}}
+/* Campaign Links navigation icon */
+.tab-button:nth-child(14):before{content:"↗"}
 </style>
 </head>
 <body>
@@ -666,6 +677,7 @@ iframe{border-radius:10px}
     <button type="button" class="tab-button" data-tab-button="email" aria-pressed="false">Email Center <span id="emailUnreadBadge" hidden>0</span></button>
     <button type="button" class="tab-button" data-tab-button="live" aria-pressed="false">Live Activity</button>
     <button type="button" class="tab-button" data-tab-button="reports" aria-pressed="false">Reports</button>
+    <button type="button" class="tab-button" data-tab-button="campaigns" aria-pressed="false">Campaign Links</button>
   </nav>
   <section class="grid" data-tab-panel="overview" aria-label="Overview key metrics">
     <div class="metric"><div class="metric-label">Page views</div><div class="metric-value" id="pageViews">—</div></div>
@@ -779,6 +791,32 @@ iframe{border-radius:10px}
 
 
 
+  <section class="panels" data-tab-panel="campaigns" aria-label="Campaign link builder">
+    <div class="panel wide">
+      <div class="crm-heading"><div><h2>Campaign link builder</h2><p class="muted">Create tagged links for email, WhatsApp, social posts and SMS. Use a different source and campaign for each channel so Google Analytics 4 can attribute visits correctly.</p></div></div>
+      <form id="utmBuilderForm" class="crm-form">
+        <div class="crm-fields">
+          <label class="crm-full">Website page URL<input id="utmDestination" type="url" required value="https://uscableinternet.com/" placeholder="https://uscableinternet.com/internet/"></label>
+          <label>Share channel<select id="utmChannel"><option value="whatsapp">WhatsApp</option><option value="email">Email</option><option value="facebook">Facebook</option><option value="instagram">Instagram</option><option value="linkedin">LinkedIn</option><option value="sms">SMS / text</option><option value="other">Other</option></select></label>
+          <label>UTM source<input id="utmSource" required maxlength="100" value="whatsapp" placeholder="whatsapp"></label>
+          <label>UTM medium<select id="utmMedium"><option value="social">social</option><option value="email">email</option><option value="sms">sms</option><option value="referral">referral</option><option value="organic_social">organic_social</option><option value="other">other</option></select></label>
+          <label>Campaign name<input id="utmCampaign" required maxlength="120" value="december_outreach" placeholder="winter_offer"></label>
+          <label class="crm-full">Optional content label<input id="utmContent" maxlength="120" placeholder="homepage_button, email_signature, post_1"></label>
+        </div>
+        <div class="crm-full" style="display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin-top:16px">
+          <button class="crm-primary" id="utmGenerate" type="submit">Generate tracked link</button>
+          <button type="button" id="utmCopy" disabled>Copy link</button>
+          <span id="utmMessage" class="muted" role="status" aria-live="polite">Use lowercase names and underscores for consistent reports.</span>
+        </div>
+        <label class="crm-full" style="display:block;margin-top:16px">Generated campaign link<input id="utmResult" type="text" readonly placeholder="Your tracked link will appear here"></label>
+      </form>
+    </div>
+    <div class="panel wide">
+      <h2>How to read the results</h2>
+      <p class="muted">When someone opens a tagged link, GA4 can attribute the session using utm_source, utm_medium and utm_campaign. In Google Analytics, open Reports → Acquisition → Traffic acquisition, then compare Session source / medium and Session campaign.</p>
+      <p class="muted">Use a distinct source for each channel (for example, whatsapp, email, facebook). This builder only creates share links; it does not send messages or change existing analytics, consent, or website tracking code. Existing CRM referral reports may continue to show referrers separately from UTM campaign attribution.</p>
+    </div>
+  </section>
   <section class="panels" aria-label="Additional dashboard reports">
     <div class="panel wide" data-tab-panel="address"><h2>Address checker funnel</h2><p class="muted">Counts use the existing address_check_start, address_check_submit and address_check_results events. This shows engagement volume, not verified lookup success or provider availability.</p><div id="addressFunnel" class="table-wrap"><div class="empty">Loading…</div></div></div>
     <div class="panel" data-tab-panel="providers"><h2>Provider clicks by page</h2><p class="muted">Provider click events grouped by the page where the click happened. Provider names are not shown because the current event store does not retain a verified provider label.</p><div id="providerClicks" class="table-wrap"><div class="empty">Loading…</div></div></div>
@@ -1059,5 +1097,68 @@ iframe{border-radius:10px}
 })();
 </script>
 <script defer src="/navigation.js?v=1"></script>
+
+<script>
+/* Private CRM UTM link builder — creates tagged URLs only; it does not transmit data. */
+(function(){
+  "use strict";
+  var form=document.getElementById("utmBuilderForm");
+  if(!form)return;
+  var channel=document.getElementById("utmChannel");
+  var source=document.getElementById("utmSource");
+  var medium=document.getElementById("utmMedium");
+  var destination=document.getElementById("utmDestination");
+  var campaign=document.getElementById("utmCampaign");
+  var content=document.getElementById("utmContent");
+  var result=document.getElementById("utmResult");
+  var copy=document.getElementById("utmCopy");
+  var message=document.getElementById("utmMessage");
+  var defaults={
+    whatsapp:["whatsapp","social"],email:["email","email"],
+    facebook:["facebook","social"],instagram:["instagram","social"],
+    linkedin:["linkedin","social"],sms:["sms","sms"],other:["other","referral"]
+  };
+  channel.addEventListener("change",function(){
+    var values=defaults[channel.value]||defaults.other;
+    source.value=values[0];medium.value=values[1];
+  });
+  function build(event){
+    if(event)event.preventDefault();
+    message.textContent="";
+    try{
+      var url=new URL(destination.value.trim());
+      if(url.protocol!=="https:"||!["uscableinternet.com","www.uscableinternet.com"].includes(url.hostname.toLowerCase())){
+        throw new Error("Enter an HTTPS URL on uscableinternet.com or www.uscableinternet.com.");
+      }
+      var clean=function(value){return value.trim().toLowerCase().replace(/\s+/g,"_");};
+      var values={
+        utm_source:clean(source.value),
+        utm_medium:clean(medium.value),
+        utm_campaign:clean(campaign.value),
+        utm_content:clean(content.value)
+      };
+      if(!values.utm_source||!values.utm_medium||!values.utm_campaign)throw new Error("Source, medium and campaign are required.");
+      Object.keys(values).forEach(function(key){if(values[key])url.searchParams.set(key,values[key]);else url.searchParams.delete(key);});
+      result.value=url.toString();
+      copy.disabled=false;
+      message.textContent="Tracked link ready. Copy it and use it in this channel.";
+    }catch(error){
+      result.value="";copy.disabled=true;message.textContent=error.message||"Please check the destination URL.";
+    }
+  }
+  form.addEventListener("submit",build);
+  copy.addEventListener("click",async function(){
+    if(!result.value)return;
+    try{
+      if(navigator.clipboard&&window.isSecureContext)await navigator.clipboard.writeText(result.value);
+      else{
+        result.focus();result.select();
+        if(!document.execCommand("copy"))throw new Error("Copy was blocked by this browser.");
+      }
+      message.textContent="Link copied. Paste it into your "+channel.options[channel.selectedIndex].text+" message or post.";
+    }catch(error){message.textContent="Could not copy automatically. Select the link and copy it manually.";}
+  });
+})();
+</script>
 </body>
 </html>

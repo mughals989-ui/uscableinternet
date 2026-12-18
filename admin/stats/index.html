@@ -648,6 +648,17 @@ iframe{border-radius:10px}
 @media(max-width:600px){#utmBuilderForm .crm-fields{grid-template-columns:1fr}#utmBuilderForm .crm-full{grid-column:1}}
 /* Campaign Links navigation icon */
 .tab-button:nth-child(14):before{content:"↗"}
+
+/* Free rule-based Email Command Assistant */
+.email-command-panel{background:linear-gradient(135deg,#f8faff,#f1f5ff);border:1px solid #dce6f8;border-radius:14px;padding:18px;margin:14px 0}
+.email-command-panel h3{margin:0 0 6px;font-size:14px;color:#1b3151}
+.email-command-row{display:flex;gap:8px;align-items:stretch;margin-top:12px}
+.email-command-row input{flex:1;min-width:0;border:1px solid #dce4f0;border-radius:9px;padding:11px 12px;font:inherit;font-size:12px;background:#fff;color:#263754}
+.email-command-row button{white-space:nowrap;background:#315ee8;color:#fff;border-color:#315ee8}
+#emailCommandStatus{margin-top:10px;font-size:12px;line-height:1.5;color:#52647e;white-space:pre-wrap}
+.email-command-examples{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
+.email-command-examples code{font-size:10px;color:#36527c;background:#e8eefb;border-radius:6px;padding:5px 7px}
+@media(max-width:600px){.email-command-row{flex-direction:column}.email-command-row button{width:100%}}
 </style>
 </head>
 <body>
@@ -791,6 +802,7 @@ iframe{border-radius:10px}
     </div>
   </div>
 </div>
+<div class="panel wide"><div class="email-command-panel" aria-labelledby="emailCommandTitle"><h3 id="emailCommandTitle">Free Email Command Assistant</h3><p class="muted">Type a supported instruction. The assistant uses your CRM lead records and prepares a draft in the email form below. It does not send automatically.</p><form id="emailCommandForm"><div class="email-command-row"><input id="emailCommandInput" type="text" maxlength="240" autocomplete="off" placeholder="e.g. Draft a welcome email for John Smith" required><button type="submit" id="emailCommandRun">Run command</button></div></form><div class="email-command-examples"><code>draft welcome email for [name]</code><code>draft follow-up email for [name]</code><code>find lead [name]</code><code>help</code></div><div id="emailCommandStatus" role="status" aria-live="polite">Ready. Choose a command above.</div></div></div>
 <div class="panel wide"><div class="crm-heading"><div><h2>Send a business email</h2><p class="muted">Send one-to-one customer and lead messages through your verified Brevo sender. Bulk recipients, campaigns, attachments and marketing blasts are not supported here.</p></div><span class="crm-stage">Cable Internet US · info@uscableinternet.com</span></div>
 <form id="emailComposeForm" class="crm-form"><div class="crm-fields">
 <label>Recipient name<input name="recipient_name" maxlength="120" placeholder="Customer name"></label>
@@ -1130,6 +1142,45 @@ iframe{border-radius:10px}
     $("emailComposeForm").elements.recipient_name.value=form.elements.name.value||"";
     $("emailComposeForm").elements.recipient_email.value=form.elements.email.value||"";
     activateTab("email");$("emailComposeForm").elements.subject.focus();
+  });
+  // Free, deterministic command parser: no AI API, external model, or additional service.
+  $("emailCommandForm").addEventListener("submit",async event=>{
+    event.preventDefault();
+    const input=$("emailCommandInput"),status=$("emailCommandStatus"),button=$("emailCommandRun"),command=input.value.trim();
+    if(!command)return;
+    const help="Supported commands:\\n• draft welcome email for [lead name]\\n• draft follow-up email for [lead name]\\n• find lead [lead name]\\n\\nUse the lead's name as it appears in CRM. This assistant prepares one-to-one drafts only.";
+    const normalized=command.toLowerCase();
+    if(normalized==="help"||normalized==="commands"||normalized==="what can you do?"){status.textContent=help;return;}
+    const match=command.match(/^\\s*(?:draft\\s+(welcome|follow[- ]?up)\\s+email\\s+for|find\\s+lead)\\s+(.+?)\\s*$/i);
+    if(!match){status.textContent="I couldn't match that command. Type “help” to see supported commands.";return;}
+    const kind=match[1]?(/welcome/i.test(match[1])?"welcome":"followup"):"find",nameQuery=match[2].trim();
+    if(!nameQuery||nameQuery.length>100){status.textContent="Enter a lead name (up to 100 characters).";return;}
+    button.disabled=true;status.textContent="Searching CRM leads…";
+    try{
+      const data=await crmRequest("/admin/stats/api/leads?q="+encodeURIComponent(nameQuery)+"&status=all");
+      const leads=data.leads||[],q=nameQuery.toLowerCase();
+      const exact=leads.filter(lead=>String(lead.name||"").trim().toLowerCase()===q);
+      const candidates=exact.length?exact:leads.filter(lead=>String(lead.name||"").toLowerCase().includes(q));
+      if(!candidates.length){status.textContent="No matching lead found. Check the spelling or use a more distinctive name.";return;}
+      if(candidates.length>1){status.textContent="More than one lead matches. Please use a fuller name:\\n"+candidates.slice(0,8).map(lead=>"• "+lead.name+(lead.email?" — "+lead.email:"")).join("\\n");return;}
+      const lead=candidates[0];
+      if(kind==="find"){status.textContent="Lead found: "+lead.name+"\\nEmail: "+(lead.email||"Not recorded")+"\\nStatus: "+(lead.status||"—")+"\\nSource: "+(lead.source||"—")+"\\n"+(lead.email_consent?"Marketing consent: recorded":"Marketing consent: not recorded");return;}
+      if(!lead.email){status.textContent="Found "+lead.name+", but no email address is saved. Add the email to this lead first.";return;}
+      const form=$("emailComposeForm"),first=(String(lead.name||"").trim().split(/\\s+/)[0]||"there");
+      const subject=kind==="welcome"?"Thanks for contacting US Cable Internet":"Following up on your US Cable Internet inquiry";
+      const message=kind==="welcome"
+        ?"Hi "+first+",\\n\\nThank you for contacting US Cable Internet. We appreciate your interest and would be glad to help you review your home internet options.\\n\\nIf you have not already shared it, please reply with the ZIP code or service address you would like to check.\\n\\nBest,\\nUS Cable Internet Support\\n888-630-3881\\ninfo@uscableinternet.com"
+        :"Hi "+first+",\\n\\nI’m following up on your inquiry with US Cable Internet. I wanted to check whether you still need help reviewing internet options for your location.\\n\\nYou can reply to this email with your ZIP code or service address and the type of service you are looking for.\\n\\nBest,\\nUS Cable Internet Support\\n888-630-3881\\ninfo@uscableinternet.com";
+      form.elements.recipient_name.value=lead.name||"";
+      form.elements.recipient_email.value=lead.email;
+      form.elements.subject.value=subject;
+      form.elements.message.value=message;
+      $("emailContactConfirm").checked=false;
+      status.textContent="Draft prepared for "+lead.name+" ("+lead.email+"). Review and edit the message below. Sending still requires the confirmation checkbox and the separate Send confirmation.";
+      form.scrollIntoView({behavior:"smooth",block:"center"});
+      form.elements.subject.focus({preventScroll:true});
+    }catch(error){status.textContent="Could not search CRM: "+error.message;}
+    finally{button.disabled=false;}
   });
   $("emailComposeForm").addEventListener("submit",async event=>{
     event.preventDefault();const form=event.currentTarget;

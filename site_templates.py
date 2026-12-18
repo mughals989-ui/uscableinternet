@@ -2,12 +2,14 @@
 PHONE_DISPLAY = "888-630-3881"
 PHONE_TEL = "8886303881"
 DISCLOSURE = (
-    "We may receive compensation for qualifying new system purchases attributed through our "
-    "Frontpoint Consumer Affiliate Program link. Frontpoint states that qualifying customers must "
-    "activate the system and complete the 30-day risk-free trial. Promo code 961 is for orders placed "
-    "with a Frontpoint sales team member. Other provider links are direct official links unless "
-    "identified as affiliate links. Calls to 888-630-3881, including certain DIRECTV inquiries, may "
-    "be handled by an authorized DIRECTV dealer, and compensation may be received for qualifying sales."
+    "USCableInternet.com participates in the Frontpoint Consumer Affiliate Program. We may receive "
+    "compensation for qualifying new system purchases attributed through our Frontpoint affiliate "
+    "link. Frontpoint states that qualifying customers must activate the system and complete the "
+    "30-day risk-free trial; payout is subject to program rules and agreement terms. Promo code 961 "
+    "is for orders placed with a Frontpoint sales team member. Other provider links are direct links "
+    "to official provider websites unless specifically identified as affiliate links. Calls to "
+    "888-630-3881, including certain DIRECTV inquiries, may be handled by an authorized DIRECTV "
+    "dealer, and compensation may be received for qualifying sales."
 )
 
 def disclosure_banner():

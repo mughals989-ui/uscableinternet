@@ -80,6 +80,11 @@ jobs:
 
       - name: Generate Moving, Home Security and Utilities sections
         run: python3 scripts/generate-moving-security-utilities.py
+      - name: Synchronize shared navigation and footer across all pages
+        run: |
+          python3 -m py_compile scripts/sync-site-chrome.py
+          python3 scripts/sync-site-chrome.py
+          python3 scripts/sync-site-chrome.py --check
 
       - name: Prepare all pages for deferred analytics without a cookie banner
         run: python3 scripts/prepare-cookie-consent.py

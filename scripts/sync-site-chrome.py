@@ -6,6 +6,9 @@ import re
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+from site_templates import DISCLOSURE, disclosure_banner
+BANNER = disclosure_banner()
 HEADER = """<header><a class="skip-link" href="#main-content">Skip to content</a><div class="w bar"><a class="logo" href="/">US Cable Internet</a>
 <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="primary-navigation"><span class="nav-toggle-bars" aria-hidden="true"></span><span>Menu</span></button>
 <nav id="primary-navigation" aria-label="Main navigation">
@@ -14,13 +17,13 @@ HEADER = """<header><a class="skip-link" href="#main-content">Skip to content</a
 <details class="nav-menu"><summary>Home Services</summary><div class="nav-menu-panel"><a href="/moving/">Moving</a><a href="/home-security/">Home Security</a><a href="/utilities/">Utilities</a></div></details>
 <details class="nav-menu"><summary>Resources</summary><div class="nav-menu-panel"><a href="/guides">Guides</a><a href="/blog/">Blog</a><a href="/about">About</a><a href="/contact">Contact</a></div></details>
 <a class="nav-call" href="tel:8886303881">Call</a></nav></div></header>"""
-FOOTER = """<footer><div class="w"><div class="cols">
+FOOTER = f"""<footer><div class="w"><div class="cols">
 <div><h2 class="footer-heading">Internet</h2><a href="/internet/">Home Internet</a><a href="/fiber/">Fiber</a><a href="/wireless/">5G Wireless</a><a href="/rural-internet/">Rural Internet</a><a href="/check-address">Check Address</a><a href="/states">By State</a></div>
 <div><h2 class="footer-heading">TV &amp; Streaming</h2><a href="/tv/">TV</a><a href="/streaming/">Streaming</a><a href="/internet/">Special Offers</a></div>
 <div><h2 class="footer-heading">Home Services</h2><a href="/moving/">Moving</a><a href="/home-security/">Home Security</a><a href="/utilities/">Utilities</a></div>
 <div><h2 class="footer-heading">Resources</h2><a href="/guides">Guides</a><a href="/blog/">Blog</a></div>
 <div><h2 class="footer-heading">Company &amp; Legal</h2><a href="/about">About</a><a href="/contact">Contact</a><a href="tel:8886303881">Call 888-630-3881</a><a href="/privacy">Privacy Policy</a><a href="/terms">Terms of Use</a><a href="/affiliate-disclosure">Affiliate Disclosure</a><a href="/privacy#do-not-sell">Do Not Sell My Info</a></div>
-</div><p style="margin-top:24px">© 2026 USCableInternet.com. We may receive compensation for qualifying new system purchases attributed through our Frontpoint Consumer Affiliate Program link. Frontpoint states that qualifying customers must activate the system and complete the 30-day risk-free trial. Promo code 961 is for orders placed with a Frontpoint sales team member. Other provider links are direct official links unless identified as affiliate links. Calls to 888-630-3881, including certain DIRECTV inquiries, may be handled by an authorized DIRECTV dealer, and compensation may be received for qualifying sales. <a href="tel:8886303881">888-630-3881</a></p></div></footer>"""
+</div><p style="margin-top:24px">© 2026 USCableInternet.com. {DISCLOSURE} <a href="tel:8886303881">888-630-3881</a></p></div></footer>"""
 
 def replace_one(pattern: str, replacement: str, html: str, label: str, path: Path, check: bool) -> tuple[str, bool]:
     updated, count = re.subn(pattern, lambda _: replacement, html, count=1, flags=re.I | re.S)
@@ -42,6 +45,17 @@ def main() -> int:
         if "admin" in page.relative_to(ROOT).parts:
             continue
         html = page.read_text(encoding="utf-8")
+        # Replace the old blanket denial on every public page while preserving the separate DIRECTV dealer disclosure.
+        legacy_affiliate_sentence = r"We link directly to official provider websites and do not currently participate in affiliate programs\."
+        has_legacy_affiliate_sentence = bool(re.search(legacy_affiliate_sentence, html, flags=re.I))
+        accurate_affiliate_sentence = ("USCableInternet.com participates in the Frontpoint Consumer Affiliate Program and may receive "
+            "compensation for qualifying purchases attributed through our Frontpoint affiliate link. Other provider links are "
+            "direct links to official provider websites unless specifically identified as affiliate links.")
+        html = re.sub(legacy_affiliate_sentence, accurate_affiliate_sentence, html, flags=re.I)
+        # Replace any legacy disclosure banner with the shared, complete affiliate and dealer disclosure.
+        banner_pattern = r"""<div\b(?=[^>]*\bclass\s*=\s*["\'][^"\']*\bdisc\b[^"\']*["\'])[^>]*>[\s\S]*?</div>"""
+        if has_legacy_affiliate_sentence and re.search(banner_pattern, html, flags=re.I):
+            html = re.sub(banner_pattern, lambda _: BANNER, html, count=1, flags=re.I)
         has_header = bool(re.search(r"<header\b", html, flags=re.I))
         has_footer = bool(re.search(r"<footer\b", html, flags=re.I))
         if not has_header and not has_footer:

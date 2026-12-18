@@ -6,7 +6,7 @@ import sys
 
 TAG = '<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9881297789589296" crossorigin="anonymous"></script>'
 EXCLUDED_ROOT_FILES = {"404.html", "check-address.html", "speed-test.html"}
-EXCLUDED_ROUTE_DIRS = {"check-address", "speed-test"}
+EXCLUDED_ROUTE_DIRS = {"check-address", "speed-test", "admin"}
 ROOT = Path(__file__).resolve().parents[1]
 
 updated = 0
@@ -16,7 +16,7 @@ for path in ROOT.rglob("*.html"):
     relative = path.relative_to(ROOT)
     if any(part.startswith(".") or part == "_site" for part in relative.parts):
         continue
-    if relative.as_posix() in EXCLUDED_ROOT_FILES or path.parent.name in EXCLUDED_ROUTE_DIRS:
+    if relative.as_posix() in EXCLUDED_ROOT_FILES or any(part in EXCLUDED_ROUTE_DIRS for part in relative.parts[:-1]):
         continue
     content = path.read_text(encoding="utf-8")
     if "ca-pub-9881297789589296" in content:
@@ -36,4 +36,50 @@ if errors:
 if updated == 0 and already == 0:
     print("AdSense injection failed: no eligible HTML pages found.")
     sys.exit(1)
-print(f"AdSense verification tag present on {updated} updated pages; {already} already contained it.")
+# Fail the build if the privacy disclosures regress or if the tag misses any public content page.
+privacy_path = ROOT / "privacy.html"
+privacy_text = privacy_path.read_text(encoding="utf-8") if privacy_path.is_file() else ""
+required_privacy_sections = (
+    "Advertising and Google AdSense",
+    "Google Ads Settings",
+    "YourAdChoices",
+    "Provider links and site interactions",
+    "Frontpoint Consumer Affiliate Program",
+)
+missing_sections = [section for section in required_privacy_sections if section not in privacy_text]
+if missing_sections:
+    print("AdSense privacy disclosure is incomplete:", ", ".join(missing_sections))
+    sys.exit(1)
+
+for path in ROOT.rglob("*.html"):
+    relative = path.relative_to(ROOT)
+    if any(part.startswith(".") or part == "_site" for part in relative.parts):
+        continue
+    excluded = relative.as_posix() in EXCLUDED_ROOT_FILES or any(part in EXCLUDED_ROUTE_DIRS for part in relative.parts[:-1])
+    has_tag = "ca-pub-9881297789589296" in path.read_text(encoding="utf-8")
+    if excluded and has_tag:
+        errors.append(f"{relative}: excluded page unexpectedly contains AdSense code")
+    elif not excluded and not has_tag:
+        errors.append(f"{relative}: public content page is missing AdSense code")
+
+# Keep the active Frontpoint partnership disclosure consistent and prevent the old denial from returning.
+for path in ROOT.rglob("*.html"):
+    relative = path.relative_to(ROOT)
+    if any(part.startswith(".") or part == "_site" for part in relative.parts):
+        continue
+    if any(part in EXCLUDED_ROUTE_DIRS for part in relative.parts[:-1]):
+        continue
+    page_text = path.read_text(encoding="utf-8")
+    if "do not currently participate in affiliate programs" in page_text.lower():
+        errors.append(f"{relative}: outdated statement contradicts the active Frontpoint affiliate disclosure")
+for required_path in ("about.html", "affiliate-disclosure.html", "privacy.html"):
+    path = ROOT / required_path
+    if not path.is_file() or "Frontpoint Consumer Affiliate Program" not in path.read_text(encoding="utf-8"):
+        errors.append(f"{required_path}: active Frontpoint affiliate disclosure is missing")
+
+if errors:
+    print("AdSense coverage validation failed:")
+    print("\n".join(errors))
+    sys.exit(1)
+
+print(f"AdSense verification tag present on {updated} updated pages; {already} already contained it. Private/tool pages excluded; privacy disclosures verified.")

@@ -975,7 +975,7 @@ iframe{border-radius:10px}
   let selectedLeadId=null;
   let selectedEmailId=null;
   async function loadEmails(){
-     loadEmailCampaigns();
+     loadEmailCampaigns();loadEmailLists();
     const target=$("emailHistory"),inbox=$("emailInbox");if(!target||!inbox)return;
     target.innerHTML='<div class="empty">Loading email history…</div>';inbox.innerHTML='<div class="empty">Loading inbox…</div>';
     try{

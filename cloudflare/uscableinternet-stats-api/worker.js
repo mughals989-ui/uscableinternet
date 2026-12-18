@@ -276,7 +276,7 @@ function campaignEscape(value){
 function crmCampaignHtml(message,buttonText,buttonUrl){
   const paragraphs=String(message).replace(/\r\n?/g,"\n").split(/\n{2,}/).map(p=>"<p style=\"margin:0 0 16px;line-height:1.65\">"+campaignEscape(p).replace(/\n/g,"<br>")+"</p>").join("");
   const button=buttonUrl?"<p style=\"margin:24px 0\"><a href=\""+campaignEscape(buttonUrl)+"\" style=\"display:inline-block;background:#2458c6;color:#fff;text-decoration:none;padding:13px 22px;border-radius:7px;font-weight:700\">"+campaignEscape(buttonText||"Learn more")+"</a></p>":"";
-  return "<!doctype html><html><body style=\"margin:0;padding:28px 16px;background:#f4f7fb;font-family:Arial,sans-serif;color:#24344f\"><div style=\"max-width:620px;margin:auto;background:#fff;padding:30px;border-radius:12px\"><div style=\"font-size:18px;font-weight:700;margin-bottom:24px\">US Cable Internet</div>"+paragraphs+button+"<p style=\"margin-top:30px;color:#66758c;font-size:12px;line-height:1.5\">US Cable Internet · 175 S Bloomingdale Rd, Bloomingdale, IL 60108<br><a href=\"{{ unsubscribe }}\">Unsubscribe</a></p></div></body></html>";
+  return "<!doctype html><html><body style=\"margin:0;padding:28px 16px;background:#f4f7fb;font-family:Arial,sans-serif;color:#24344f\"><div style=\"max-width:620px;margin:auto;background:#fff;padding:30px;border-radius:12px\"><div style=\"font-size:18px;font-weight:700;margin-bottom:24px\">US Cable Internet</div>"+paragraphs+button+"</div></body></html>";
 }
 
 async function crmRoute(request, env, url) {

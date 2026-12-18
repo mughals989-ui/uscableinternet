@@ -659,19 +659,6 @@ iframe{border-radius:10px}
 .email-command-examples{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
 .email-command-examples code{font-size:10px;color:#36527c;background:#e8eefb;border-radius:6px;padding:5px 7px}
 @media(max-width:600px){.email-command-row{flex-direction:column}.email-command-row button{width:100%}}
-/* Free CRM email command assistant */
-.email-assistant{border:1px solid #dce6f5;background:linear-gradient(135deg,#f7faff,#fff);border-radius:15px;padding:18px;margin:14px 0}
-.email-assistant-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
-.email-assistant-head h3{margin:0;color:#1c3150;font-size:15px}
-.email-assistant-tag{font-size:10px;font-weight:800;color:#176b61;background:#e7f7f2;border-radius:30px;padding:5px 9px}
-.email-assistant p{font-size:11px;color:#718096;line-height:1.55}
-.email-assistant-form{display:flex;gap:8px;align-items:stretch}
-.email-assistant-form input{flex:1;min-width:0;border:1px solid #dce4f0;border-radius:9px;padding:12px;font:inherit;font-size:12px}
-.email-assistant-form button{background:#315ee8;color:#fff;border-color:#315ee8;white-space:nowrap}
-.email-assistant-examples{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
-.email-assistant-examples button{font-size:10px;padding:7px 9px;background:#fff}
-#emailAssistantStatus{display:block;margin-top:10px;font-size:11px;line-height:1.5;color:#52647e}
-@media(max-width:600px){.email-assistant-form{flex-direction:column}.email-assistant-form button{width:100%}}
 </style>
 </head>
 <body>
@@ -806,15 +793,6 @@ iframe{border-radius:10px}
   </section>
   <section class="panels" data-tab-panel="email" aria-label="Business email center">
 <div class="panel wide">
-  <div class="email-assistant">
-    <div class="email-assistant-head"><h3>CRM Email Assistant</h3><span class="email-assistant-tag">FREE · NO API KEY</span></div>
-    <p>Use simple commands to prepare an individual customer email. This assistant uses built-in templates and your CRM contacts—not ChatGPT or an external AI service. It never sends automatically.</p>
-    <form id="emailAssistantForm" class="email-assistant-form"><input id="emailAssistantCommand" maxlength="500" autocomplete="off" placeholder="e.g. Draft a welcome email for customer@example.com" aria-label="Email assistant command" required><button type="submit" id="emailAssistantRun">Prepare email</button></form>
-    <div class="email-assistant-examples"><button type="button" data-email-command="Draft a welcome email for ">Welcome email</button><button type="button" data-email-command="Draft a follow-up email for ">Follow-up email</button><button type="button" data-email-command="Draft a thank-you email for ">Thank-you email</button></div>
-    <span id="emailAssistantStatus" role="status" aria-live="polite">Commands: “draft welcome email for [name or email]”, “draft follow-up email for [name or email]”, or “draft thank-you email for [name or email]”. Use an exact contact name or email address.</span>
-  </div>
-</div>
-<div class="panel wide">
   <div class="crm-heading"><div><h2>Inbox</h2><p class="muted">Incoming messages to info@uscableinternet.com are stored here and are not forwarded to your regular mailbox.</p></div><button id="emailInboxReload" type="button">Refresh inbox</button></div>
   <div class="email-inbox-grid">
     <div id="emailInbox" class="email-inbox-list"><div class="empty">Loading inbox…</div></div>
@@ -824,7 +802,7 @@ iframe{border-radius:10px}
     </div>
   </div>
 </div>
-<div class="panel wide"><div class="email-command-panel" aria-labelledby="emailCommandTitle"><h3 id="emailCommandTitle">Free Email Command Assistant</h3><p class="muted">Type a supported instruction. The assistant uses your CRM lead records and prepares a draft in the email form below. It does not send automatically.</p><form id="emailCommandForm"><div class="email-command-row"><input id="emailCommandInput" type="text" maxlength="240" autocomplete="off" placeholder="e.g. Draft a welcome email for John Smith" required><button type="submit" id="emailCommandRun">Run command</button></div></form><div class="email-command-examples"><code>draft welcome email for [name]</code><code>draft follow-up email for [name]</code><code>find lead [name]</code><code>help</code></div><div id="emailCommandStatus" role="status" aria-live="polite">Ready. Choose a command above.</div></div></div>
+<div class="panel wide"><div class="email-command-panel" aria-labelledby="emailCommandTitle"><h3 id="emailCommandTitle">Free Email Command Assistant</h3><p class="muted">Try “Draft a welcome email for John Smith” or “Draft a follow-up email for customer@example.com”. The assistant finds one CRM contact and prepares a draft below; it never sends automatically.</p><form id="emailCommandForm"><div class="email-command-row"><input id="emailCommandInput" type="text" maxlength="240" autocomplete="off" placeholder="Draft a welcome email for John Smith or customer@example.com" required><button type="submit" id="emailCommandRun">Run command</button></div></form><div class="email-command-examples"><code>draft welcome email for [name]</code><code>draft follow-up email for [name]</code><code>find lead [name]</code><code>help</code></div><div id="emailCommandStatus" role="status" aria-live="polite">Ready. Choose a command above.</div></div></div>
 <div class="panel wide"><div class="crm-heading"><div><h2>Send a business email</h2><p class="muted">Send one-to-one customer and lead messages through your verified Brevo sender. Bulk recipients, campaigns, attachments and marketing blasts are not supported here.</p></div><span class="crm-stage">Cable Internet US · info@uscableinternet.com</span></div>
 <form id="emailComposeForm" class="crm-form"><div class="crm-fields">
 <label>Recipient name<input name="recipient_name" maxlength="120" placeholder="Customer name"></label>
@@ -1173,7 +1151,7 @@ iframe{border-radius:10px}
     const help="Supported commands:\\n• draft welcome email for [lead name]\\n• draft follow-up email for [lead name]\\n• find lead [lead name]\\n\\nUse the lead's name as it appears in CRM. This assistant prepares one-to-one drafts only.";
     const normalized=command.toLowerCase();
     if(normalized==="help"||normalized==="commands"||normalized==="what can you do?"){status.textContent=help;return;}
-    const match=command.match(/^\s*(?:draft\s+(welcome|follow[- ]?up)\s+email\s+for|find\s+lead)\s+(.+?)\s*$/i);
+    const match=command.match(/^\s*(?:draft\s+(?:a\s+)?(welcome|follow[- ]?up)\s+email\s+for|find\s+lead)\s+(.+?)\s*$/i);
     if(!match){status.textContent="I couldn't match that command. Type “help” to see supported commands.";return;}
     const kind=match[1]?(/welcome/i.test(match[1])?"welcome":"followup"):"find",nameQuery=match[2].trim();
     if(!nameQuery||nameQuery.length>100){status.textContent="Enter a lead name (up to 100 characters).";return;}
@@ -1204,41 +1182,6 @@ iframe{border-radius:10px}
     }catch(error){status.textContent="Could not search CRM: "+error.message;}
     finally{button.disabled=false;}
   });
-  const emailAssistantTemplates={
-    welcome:(name)=>({subject:"Thank you for contacting US Cable Internet",message:"Hi "+name+",\n\nThank you for contacting US Cable Internet. We appreciate the opportunity to help with your internet or TV service questions.\n\nIf you would like us to check provider options for your area, please reply with your ZIP code or service address.\n\nBest regards,\nUS Cable Internet Support\ninfo@uscableinternet.com"}),
-    followup:(name)=>({subject:"Following up on your inquiry",message:"Hi "+name+",\n\nI’m following up on your recent inquiry with US Cable Internet. Are you still looking for help with internet or TV service options?\n\nIf so, simply reply to this email and let us know how we can help.\n\nBest regards,\nUS Cable Internet Support\ninfo@uscableinternet.com"}),
-    thankyou:(name)=>({subject:"Thank you for contacting us",message:"Hi "+name+",\n\nThank you for taking the time to contact US Cable Internet. We appreciate your interest.\n\nIf you have any further questions or need assistance, just reply to this email.\n\nBest regards,\nUS Cable Internet Support\ninfo@uscableinternet.com"})
-  };
-  async function runEmailAssistant(command){
-    const status=$("emailAssistantStatus"),form=$("emailComposeForm");
-    const match=String(command||"").trim().match(/^(?:draft|write|prepare)\s+(welcome|follow.?up|thank.?you)\s+(?:email\s+)?(?:for|to)\s+(.+)$/i);
-    if(!match){status.textContent="I can prepare welcome, follow-up, or thank-you emails. Try: “Draft a welcome email for customer@example.com”.";return;}
-    const normalized=match[1].toLowerCase().replace(/[^a-z]/g,"");
-    const kind=normalized.startsWith("follow")?"followup":normalized.startsWith("thank")?"thankyou":"welcome";
-    const target=match[2].trim().replace(/^["']|["']$/g,"");
-    if(!target||target.length>180){status.textContent="Enter an exact contact name or email address.";return;}
-    status.textContent="Looking up that contact in your CRM…";
-    try{
-      const data=await crmRequest("/admin/stats/api/leads?q="+encodeURIComponent(target)+"&status=all");
-      const isEmail=/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(target);
-      const leads=(data.leads||[]).filter(lead=>lead.email&&(isEmail?String(lead.email).toLowerCase()===target.toLowerCase():String(lead.name||"").trim().toLowerCase()===target.toLowerCase()));
-      if(leads.length!==1){status.textContent=leads.length>1?"More than one contact matches. Please use the contact’s exact email address.":"No exact CRM contact with an email address was found. Check the name or use the exact email address.";return;}
-      const lead=leads[0],draft=emailAssistantTemplates[kind](lead.name||"there");
-      form.elements.recipient_name.value=lead.name||"";
-      form.elements.recipient_email.value=lead.email;
-      form.elements.subject.value=draft.subject;
-      form.elements.message.value=draft.message;
-      $("emailContactConfirm").checked=false;
-      status.textContent="Draft prepared for "+lead.name+" ("+lead.email+"). Review and edit it below. Nothing has been sent.";
-      form.scrollIntoView({behavior:"smooth",block:"center"});
-      form.elements.subject.focus();
-    }catch(error){status.textContent="Could not prepare the draft: "+error.message;}
-  }
-  $("emailAssistantForm").addEventListener("submit",event=>{event.preventDefault();runEmailAssistant($("emailAssistantCommand").value);});
-  document.querySelectorAll("[data-email-command]").forEach(button=>button.addEventListener("click",()=>{
-    $("emailAssistantCommand").value=button.dataset.emailCommand;
-    $("emailAssistantCommand").focus();
-  }));
   $("emailComposeForm").addEventListener("submit",async event=>{
     event.preventDefault();const form=event.currentTarget;
     const payload={recipient_email:form.elements.recipient_email.value.trim(),recipient_name:form.elements.recipient_name.value.trim(),subject:form.elements.subject.value.trim(),message:form.elements.message.value.trim(),confirm_individual:true};

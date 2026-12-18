@@ -44,6 +44,7 @@ required_privacy_sections = (
     "Google Ads Settings",
     "YourAdChoices",
     "Provider links and site interactions",
+    "Frontpoint Consumer Affiliate Program",
 )
 missing_sections = [section for section in required_privacy_sections if section not in privacy_text]
 if missing_sections:
@@ -60,6 +61,21 @@ for path in ROOT.rglob("*.html"):
         errors.append(f"{relative}: excluded page unexpectedly contains AdSense code")
     elif not excluded and not has_tag:
         errors.append(f"{relative}: public content page is missing AdSense code")
+
+# Keep the active Frontpoint partnership disclosure consistent and prevent the old denial from returning.
+for path in ROOT.rglob("*.html"):
+    relative = path.relative_to(ROOT)
+    if any(part.startswith(".") or part == "_site" for part in relative.parts):
+        continue
+    if any(part in EXCLUDED_ROUTE_DIRS for part in relative.parts[:-1]):
+        continue
+    page_text = path.read_text(encoding="utf-8")
+    if "do not currently participate in affiliate programs" in page_text.lower():
+        errors.append(f"{relative}: outdated statement contradicts the active Frontpoint affiliate disclosure")
+for required_path in ("about.html", "affiliate-disclosure.html", "privacy.html"):
+    path = ROOT / required_path
+    if not path.is_file() or "Frontpoint Consumer Affiliate Program" not in path.read_text(encoding="utf-8"):
+        errors.append(f"{required_path}: active Frontpoint affiliate disclosure is missing")
 
 if errors:
     print("AdSense coverage validation failed:")

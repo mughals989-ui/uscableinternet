@@ -618,7 +618,26 @@ footer{max-width:none;margin-left:266px;padding:0 clamp(22px,3vw,48px) 30px;colo
   <div id="updated" aria-live="polite">Loading dashboard data…</div>
 </main>
 <footer>Private dashboard · Access restricted to the authorized administrator. Data is sourced from existing first-party event and lead records.</footer>
-<script defer src="/navigation.js?v=1"></script>
+<script>
+/* Keep CRM navigation self-contained; never load the public-site navigation bundle in the private workspace. */
+(function(){
+  "use strict";
+  var header=document.querySelector("body > header");
+  if(!header)return;
+  var toggle=header.querySelector(".nav-toggle");
+  var navigation=header.querySelector("#primary-navigation");
+  if(!toggle||!navigation)return;
+  function closeMenu(){toggle.setAttribute("aria-expanded","false");navigation.classList.remove("is-open");}
+  toggle.addEventListener("click",function(){
+    var open=toggle.getAttribute("aria-expanded")==="true";
+    toggle.setAttribute("aria-expanded",String(!open));
+    navigation.classList.toggle("is-open",!open);
+  });
+  navigation.addEventListener("click",function(event){if(event.target.closest("a"))closeMenu();});
+  document.addEventListener("keydown",function(event){if(event.key==="Escape"&&toggle.getAttribute("aria-expanded")==="true"){closeMenu();toggle.focus();}});
+  window.addEventListener("resize",function(){if(window.innerWidth>900)closeMenu();},{passive:true});
+})();
+</script>
 <script defer src="/admin-live-chat.js?v=1"></script>
 <script defer src="/admin-notifications.js?v=2"></script>
 <script defer src="/admin-push.js?v=2"></script>

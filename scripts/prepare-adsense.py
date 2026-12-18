@@ -63,7 +63,7 @@ for path in ROOT.rglob("*.html"):
 
 if errors:
     print("AdSense coverage validation failed:")
-    print("\\n".join(errors))
+    print("\n".join(errors))
     sys.exit(1)
 
 print(f"AdSense verification tag present on {updated} updated pages; {already} already contained it. Private/tool pages excluded; privacy disclosures verified.")

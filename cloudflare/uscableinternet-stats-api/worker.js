@@ -238,6 +238,23 @@ async function pushNotify(env,payload){
   return {configured:true,attempted:rows.length,sent,failed,removed};
 }
 
+async function brevoCampaignRequest(env, path) {
+  if(!env.BREVO_API_KEY) return {error:"Brevo campaign sync is not configured.",status:503};
+  let response;
+  try {
+    response=await fetch("https://api.brevo.com/v3/"+path,{
+      method:"GET",
+      headers:{"api-key":env.BREVO_API_KEY,"accept":"application/json"},
+      signal:AbortSignal.timeout(15000)
+    });
+  } catch {
+    return {error:"Brevo could not be reached. Try refreshing the campaign list.",status:502};
+  }
+  const payload=await response.json().catch(()=>({}));
+  if(!response.ok) return {error:response.status===401||response.status===403?"Brevo authorization failed. Reconnect the Brevo integration.":"Brevo campaign data is temporarily unavailable.",status:response.status===401||response.status===403?503:502};
+  return {payload};
+}
+
 async function crmRoute(request, env, url) {
   const db=env.DB,path=url.pathname,method=request.method;
   const idMatch=path.match(/^\/admin\/stats\/api\/leads\/(\d+)(?:\/(activity))?$/);
@@ -304,6 +321,30 @@ async function crmRoute(request, env, url) {
     }
   }
 
+  if(path==="/admin/stats/api/email-campaigns"&&method==="GET"){
+    const result=await brevoCampaignRequest(env,"emailCampaigns?type=classic&limit=50&offset=0&sort=desc&statistics=globalStats");
+    if(result.error)return json({error:result.error},result.status);
+    const campaigns=Array.isArray(result.payload.campaigns)?result.payload.campaigns:[];
+    return json({campaigns:campaigns.map(c=>({
+      id:c.id,name:c.name,subject:c.subject,status:c.status,createdAt:c.createdAt,
+      scheduledAt:c.scheduledAt,modifiedAt:c.modifiedAt,
+      statistics:c.statistics?{globalStats:c.statistics.globalStats||{}}:{globalStats:{}}
+    })),count:Number(result.payload.count||campaigns.length),syncedAt:new Date().toISOString()});
+  }
+  const campaignMatch=path.match(/^\/admin\/stats\/api\/email-campaigns\/(\d+)$/);
+  if(campaignMatch&&method==="GET"){
+    const campaignId=Number(campaignMatch[1]);
+    if(!Number.isSafeInteger(campaignId)||campaignId<1)return json({error:"Invalid campaign ID."},400);
+    const result=await brevoCampaignRequest(env,"emailCampaigns/"+campaignId+"?statistics=globalStats");
+    if(result.error)return json({error:result.error},result.status);
+    const c=result.payload||{};
+    return json({campaign:{
+      id:c.id,name:c.name,subject:c.subject,status:c.status,createdAt:c.createdAt,
+      scheduledAt:c.scheduledAt,modifiedAt:c.modifiedAt,sender:c.sender||null,
+      replyTo:c.replyTo||null,recipients:c.recipients||{},
+      statistics:c.statistics?{globalStats:c.statistics.globalStats||{}}:{globalStats:{}}
+    }});
+  }
   const emailLogMatch=path.match(/^\/admin\/stats\/api\/email-logs\/(\d+)$/);
   if(emailLogMatch&&method==="DELETE"){
     const logId=Number(emailLogMatch[1]);

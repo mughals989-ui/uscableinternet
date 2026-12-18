@@ -813,6 +813,7 @@ iframe{border-radius:10px}
 <p class="muted">Messages are sent as plain text with safe formatting. Only recipient, subject, send time and Brevo message reference are saved in CRM history; message content is not stored. “Accepted” means Brevo accepted the request, not that inbox delivery is confirmed.</p>
 <button class="crm-primary" id="emailSendButton" type="submit">Review and send email</button><span id="emailSendMessage" class="muted" role="status" aria-live="polite"></span></form></div>
 <div class="panel wide"><div class="crm-heading"><div><h2>Email history</h2><p class="muted">Recent individual emails sent from this admin portal.</p></div><button id="emailReload" type="button">Refresh history</button></div><div id="emailHistory" class="table-wrap"><div class="empty">Loading email history…</div></div></div>
+<div class="panel wide"><div class="crm-heading"><div><h2>Brevo marketing campaigns</h2><p class="muted">Live, read-only campaign status and performance from your connected Brevo account. Refresh to sync the latest figures.</p></div><button id="emailCampaignReload" type="button">Refresh campaigns</button></div><div id="emailCampaigns" class="table-wrap"><div class="empty">Campaigns will load when you open Email Center.</div></div><div id="emailCampaignDetail" class="email-detail" style="margin-top:14px"><div class="empty">Select a campaign to review its delivery, opens, clicks and bounce report.</div></div></div>
 </section>
 
 
@@ -946,6 +947,7 @@ iframe{border-radius:10px}
   let selectedLeadId=null;
   let selectedEmailId=null;
   async function loadEmails(){
+     loadEmailCampaigns();
     const target=$("emailHistory"),inbox=$("emailInbox");if(!target||!inbox)return;
     target.innerHTML='<div class="empty">Loading email history…</div>';inbox.innerHTML='<div class="empty">Loading inbox…</div>';
     try{
@@ -954,6 +956,32 @@ iframe{border-radius:10px}
       inbox.innerHTML=incoming.length?incoming.map(item=>'<div class="email-inbox-row"><button type="button" class="email-inbox-item '+(!item.is_read?'is-unread':'')+'" data-email-open="'+Number(item.id)+'"><strong>'+escapeHtml(item.subject||"(no subject)")+'</strong><small>'+escapeHtml(item.sender_email)+' · '+escapeHtml(item.received_at?new Date(item.received_at+"Z").toLocaleString():"")+'</small><small>'+escapeHtml(item.preview||"")+'</small></button><button type="button" class="email-inbox-delete" data-email-delete="'+Number(item.id)+'" aria-label="Delete email">Delete</button></div>').join(""):'<div class="empty">Your CRM inbox is empty. New mail to info@uscableinternet.com will appear here.</div>';
       target.innerHTML=rows.length?'<table class="crm-table"><thead><tr><th>Recipient</th><th>Subject</th><th>Sent</th><th>Status</th><th>Brevo reference</th><th>Action</th></tr></thead><tbody>'+rows.map(item=>'<tr><td>'+escapeHtml(item.recipient_name||"")+'<br><small>'+escapeHtml(item.recipient_email)+'</small></td><td>'+escapeHtml(item.subject)+'</td><td>'+escapeHtml(item.sent_at?new Date(item.sent_at+"Z").toLocaleString():"—")+'</td><td><span class="crm-stage">'+escapeHtml(item.status==="accepted"?"Accepted by email service":item.status==="not_configured"?"Confirmation email not configured":item.status==="failed"?"Failed":item.status)+'</span></td><td><small>'+escapeHtml(item.message_id||"—")+'</small></td><td><button type="button" class="email-inbox-delete" data-email-log-delete="'+Number(item.id)+'">Delete</button></td></tr>').join("")+'</tbody></table>':'<div class="empty">No emails have been sent from this portal yet.</div>';
     }catch(error){target.innerHTML='<div class="empty">'+escapeHtml(error.message)+'</div>';inbox.innerHTML=target.innerHTML;}
+  }
+  async function loadEmailCampaigns(){
+    const target=$("emailCampaigns");if(!target)return;
+    target.innerHTML='<div class="empty">Syncing campaigns from Brevo…</div>';
+    try{
+      const data=await crmRequest("/admin/stats/api/email-campaigns"),rows=data.campaigns||[];
+      target.innerHTML=rows.length?'<table class="crm-table"><thead><tr><th>Campaign</th><th>Status</th><th>Created</th><th>Sent</th><th>Delivered</th><th>Opens</th><th>Clicks</th><th>Report</th></tr></thead><tbody>'+rows.map(item=>{
+        const stats=item.statistics&&item.statistics.globalStats||{};
+        const status=String(item.status||"unknown").replace(/([a-z])([A-Z])/g,"$1 $2").replace(/_/g," ");
+        return '<tr><td><strong>'+escapeHtml(item.name||("Campaign "+item.id))+'</strong><br><small>'+escapeHtml(item.subject||"")+' · ID '+Number(item.id)+'</small></td><td><span class="crm-stage">'+escapeHtml(status)+'</span></td><td>'+escapeHtml(item.createdAt?new Date(item.createdAt).toLocaleString():"—")+'</td><td>'+number(stats.sent)+'</td><td>'+number(stats.delivered)+'</td><td>'+number(stats.uniqueViews)+'</td><td>'+number(stats.uniqueClicks)+'</td><td><button type="button" class="crm-primary" data-campaign-open="'+Number(item.id)+'">View report</button></td></tr>';
+      }).join("")+'</tbody></table>':'<div class="empty">No marketing campaigns were returned by Brevo.</div>';
+      const synced=$("emailCampaignSync");if(synced)synced.textContent="Last synced "+new Date(data.syncedAt||Date.now()).toLocaleString();
+    }catch(error){target.innerHTML='<div class="empty">'+escapeHtml(error.message||"Could not load Brevo campaigns.")+'</div>';}
+  }
+  async function openEmailCampaign(id){
+    const target=$("emailCampaignDetail");if(!target)return;
+    target.innerHTML='<div class="empty">Loading campaign report…</div>';
+    try{
+      const data=await crmRequest("/admin/stats/api/email-campaigns/"+Number(id)),c=data.campaign||{},stats=c.statistics&&c.statistics.globalStats||{};
+      const metric=(label,value)=>'<div><strong>'+number(value)+'</strong><span>'+label+'</span></div>';
+      const status=String(c.status||"unknown").replace(/([a-z])([A-Z])/g,"$1 $2").replace(/_/g," ");
+      const scheduled=c.scheduledAt?new Date(c.scheduledAt).toLocaleString():"Not scheduled";
+      const sender=c.sender&&c.sender.email?c.sender.email:"—";
+      const listIds=c.recipients&&Array.isArray(c.recipients.lists)?c.recipients.lists.join(", "):"—";
+      target.innerHTML='<div class="crm-heading"><div><h2>'+escapeHtml(c.name||("Campaign "+id))+'</h2><p class="muted">'+escapeHtml(c.subject||"")+' · Campaign ID '+Number(c.id||id)+'</p></div><span class="crm-stage">'+escapeHtml(status)+'</span></div><div class="crm-kpis">'+metric("Sent",stats.sent)+metric("Delivered",stats.delivered)+metric("Hard bounces",stats.hardBounces)+metric("Soft bounces",stats.softBounces)+metric("Unique opens",stats.uniqueViews)+metric("Unique clicks",stats.uniqueClicks)+metric("Complaints",stats.complaints)+metric("Unsubscribes",stats.unsubscriptions)+'</div><p class="muted">Sender: '+escapeHtml(sender)+' · Recipient list IDs: '+escapeHtml(listIds)+'</p><p class="muted">Created: '+escapeHtml(c.createdAt?new Date(c.createdAt).toLocaleString():"—")+' · Scheduled: '+escapeHtml(scheduled)+'</p><p class="muted">Open rate: '+escapeHtml(stats.opensRate==null?"—":Number(stats.opensRate).toFixed(2)+"%")+'</p>';
+    }catch(error){target.innerHTML='<div class="empty">'+escapeHtml(error.message||"Could not load this campaign report.")+'</div>';}
   }
   async function openEmail(id){
     try{
@@ -1114,6 +1142,8 @@ iframe{border-radius:10px}
   document.querySelector('[data-tab-button="email"]').addEventListener("click",loadEmails);
   $("emailReload").addEventListener("click",loadEmails);
   $("emailInboxReload").addEventListener("click",loadEmails);
+  $("emailCampaignReload").addEventListener("click",loadEmailCampaigns);
+  $("emailCampaigns").addEventListener("click",event=>{const button=event.target.closest("[data-campaign-open]");if(button)openEmailCampaign(Number(button.dataset.campaignOpen));});
   async function deleteEmailRecord(endpoint,description){
     if(!window.confirm("Permanently delete this "+description+" from the CRM? This cannot be undone."))return;
     try{

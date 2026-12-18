@@ -1159,8 +1159,9 @@ iframe{border-radius:10px}
     try{
       const data=await crmRequest("/admin/stats/api/leads?q="+encodeURIComponent(nameQuery)+"&status=all");
       const leads=data.leads||[],q=nameQuery.toLowerCase();
-      const exact=leads.filter(lead=>String(lead.name||"").trim().toLowerCase()===q);
-      const candidates=exact.length?exact:leads.filter(lead=>String(lead.name||"").toLowerCase().includes(q));
+      const isEmail=/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(nameQuery);
+      const exact=leads.filter(lead=>isEmail?String(lead.email||"").trim().toLowerCase()===q:String(lead.name||"").trim().toLowerCase()===q);
+      const candidates=exact.length?exact:leads.filter(lead=>isEmail?String(lead.email||"").toLowerCase().includes(q):String(lead.name||"").toLowerCase().includes(q));
       if(!candidates.length){status.textContent="No matching lead found. Check the spelling or use a more distinctive name.";return;}
       if(candidates.length>1){status.textContent="More than one lead matches. Please use a fuller name:\\n"+candidates.slice(0,8).map(lead=>"• "+lead.name+(lead.email?" — "+lead.email:"")).join("\\n");return;}
       const lead=candidates[0];

@@ -106,7 +106,7 @@
 
   // Load the public live chat widget on every page that shares site navigation.
   var liveChatScript = document.createElement("script");
-  liveChatScript.src = "/live-chat.js?v=3";
+  liveChatScript.src = "/live-chat.js?v=4";
   liveChatScript.async = true;
   document.head.appendChild(liveChatScript);
 })();

@@ -478,3 +478,19 @@ footer .cols a:hover{color:#70e1d2}
 
 img.provider-logo.site-brand-icon{width:64px!important;height:48px!important;max-width:64px!important;object-fit:contain!important;object-position:left center!important;}
 .provider-logo-fallback{display:inline-flex;align-items:center;min-height:42px;padding:0 4px;color:#26364b;font-weight:800;letter-spacing:-.02em;}
+
+
+/* Shared responsive navigation and consistent card action alignment */
+nav#primary-navigation{display:flex;align-items:center;justify-content:flex-end;gap:4px;flex-wrap:wrap;min-width:0}
+nav#primary-navigation .nav-menu{position:relative;flex:0 0 auto}
+nav#primary-navigation .nav-menu>summary{list-style:none;cursor:pointer;padding:9px 12px;border-radius:10px;color:#334155;font-size:14px;font-weight:700;white-space:nowrap}
+nav#primary-navigation .nav-menu>summary::-webkit-details-marker{display:none}
+nav#primary-navigation .nav-menu>summary:after{content:" ▾";font-size:11px;color:#64748b}
+nav#primary-navigation .nav-menu[open]>summary,nav#primary-navigation .nav-menu>summary:hover{background:#dbeafe;color:#1d4ed8}
+nav#primary-navigation .nav-menu-panel{position:absolute;top:calc(100% + 7px);left:0;z-index:100;min-width:210px;padding:8px;background:#fff;border:1px solid #dbe3ef;border-radius:12px;box-shadow:0 14px 34px rgba(15,23,42,.16);display:grid;gap:3px}
+nav#primary-navigation .nav-menu-panel a{display:block;margin:0;padding:9px 11px;border-radius:8px;text-decoration:none;color:#334155;font-size:14px;font-weight:600;white-space:nowrap}
+nav#primary-navigation .nav-menu-panel a:hover{background:#eff6ff;color:#1d4ed8}
+.grid{align-items:stretch}
+.grid>.card{display:flex;flex-direction:column;min-width:0}
+.grid>.card>.btn:last-child,.grid>.card>a.btn:last-child,.grid>.card>.go:last-child,.grid>.card>button.go:last-child{margin-top:auto;align-self:flex-start}
+@media(max-width:760px){nav#primary-navigation{justify-content:flex-start;gap:2px}nav#primary-navigation .nav-menu>summary{padding:8px 9px;font-size:13px}nav#primary-navigation .nav-menu-panel{position:static;min-width:0;box-shadow:none;margin:0 0 6px}nav#primary-navigation .nav-call{width:auto}}

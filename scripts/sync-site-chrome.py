@@ -1,0 +1,65 @@
+#!/usr/bin/env python3
+"""Apply one accessible site-wide header and footer to every HTML page."""
+from pathlib import Path
+import argparse
+import re
+import sys
+
+ROOT = Path(__file__).resolve().parents[1]
+HEADER = """<header><a class="skip-link" href="#main-content">Skip to content</a><div class="w bar"><a class="logo" href="/">US Cable Internet</a>
+<button class="nav-toggle" type="button" aria-expanded="false" aria-controls="primary-navigation"><span class="nav-toggle-bars" aria-hidden="true"></span><span>Menu</span></button>
+<nav id="primary-navigation" aria-label="Main navigation">
+<details class="nav-menu"><summary>Internet</summary><div class="nav-menu-panel"><a href="/internet/">Home Internet</a><a href="/fiber/">Fiber</a><a href="/wireless/">5G Wireless</a><a href="/rural-internet/">Rural Internet</a><a href="/check-address">Check Address</a><a href="/states">By State</a></div></details>
+<details class="nav-menu"><summary>TV &amp; Streaming</summary><div class="nav-menu-panel"><a href="/tv/">TV</a><a href="/streaming/">Streaming</a><a href="/internet/">Special Offers</a></div></details>
+<details class="nav-menu"><summary>Home Services</summary><div class="nav-menu-panel"><a href="/moving/">Moving</a><a href="/home-security/">Home Security</a><a href="/utilities/">Utilities</a></div></details>
+<details class="nav-menu"><summary>Resources</summary><div class="nav-menu-panel"><a href="/guides">Guides</a><a href="/blog/">Blog</a><a href="/about">About</a><a href="/contact">Contact</a></div></details>
+<a class="nav-call" href="tel:8886303881">Call</a></nav></div></header>"""
+FOOTER = """<footer><div class="w"><div class="cols">
+<div><h2 class="footer-heading">Internet</h2><a href="/internet/">Home Internet</a><a href="/fiber/">Fiber</a><a href="/wireless/">5G Wireless</a><a href="/rural-internet/">Rural Internet</a><a href="/check-address">Check Address</a><a href="/states">By State</a></div>
+<div><h2 class="footer-heading">TV &amp; Streaming</h2><a href="/tv/">TV</a><a href="/streaming/">Streaming</a><a href="/internet/">Special Offers</a></div>
+<div><h2 class="footer-heading">Home Services</h2><a href="/moving/">Moving</a><a href="/home-security/">Home Security</a><a href="/utilities/">Utilities</a></div>
+<div><h2 class="footer-heading">Resources</h2><a href="/guides">Guides</a><a href="/blog/">Blog</a></div>
+<div><h2 class="footer-heading">Company &amp; Legal</h2><a href="/about">About</a><a href="/contact">Contact</a><a href="tel:8886303881">Call 888-630-3881</a><a href="/privacy">Privacy Policy</a><a href="/terms">Terms of Use</a><a href="/affiliate-disclosure">Affiliate Disclosure</a><a href="/privacy#do-not-sell">Do Not Sell My Info</a></div>
+</div><p style="margin-top:24px">© 2026 USCableInternet.com. We may receive compensation for qualifying new system purchases attributed through our Frontpoint Consumer Affiliate Program link. Frontpoint states that qualifying customers must activate the system and complete the 30-day risk-free trial. Promo code 961 is for orders placed with a Frontpoint sales team member. Other provider links are direct official links unless identified as affiliate links. Calls to 888-630-3881, including certain DIRECTV inquiries, may be handled by an authorized DIRECTV dealer, and compensation may be received for qualifying sales. <a href="tel:8886303881">888-630-3881</a></p></div></footer>"""
+
+def replace_one(pattern: str, replacement: str, html: str, label: str, path: Path, check: bool) -> tuple[str, bool]:
+    updated, count = re.subn(pattern, lambda _: replacement, html, count=1, flags=re.I | re.S)
+    if count != 1:
+        raise ValueError(f"{path.relative_to(ROOT)}: expected exactly one {label}, found {count}")
+    changed = updated != html
+    if check and changed:
+        raise ValueError(f"{path.relative_to(ROOT)}: site-wide {label} is out of sync")
+    return updated, changed
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--check", action="store_true", help="Fail if any HTML page has different site-wide navigation or footer")
+    args = parser.parse_args()
+    pages = sorted(p for p in ROOT.rglob("*.html") if ".git" not in p.parts and "_site" not in p.parts)
+    changed = 0
+    for page in pages:
+        html = page.read_text(encoding="utf-8")
+        has_header = bool(re.search(r"<header\b", html, flags=re.I))
+        has_footer = bool(re.search(r"<footer\b", html, flags=re.I))
+        if not has_header and not has_footer:
+            continue  # Lightweight redirect/alias documents do not render site chrome.
+        if has_header != has_footer:
+            raise ValueError(f"{page.relative_to(ROOT)}: page has only one of header/footer")
+        updated, _ = replace_one(r"<header\b[^>]*>.*?</header\s*>", HEADER, html, "header", page, args.check)
+        updated, _ = replace_one(r"<footer\b[^>]*>.*?</footer\s*>", FOOTER, updated, "footer", page, args.check)
+        if updated != html:
+            if not args.check:
+                page.write_text(updated, encoding="utf-8")
+                changed += 1
+    if args.check:
+        print(f"Verified identical site-wide header and footer on {len(pages)} HTML pages.")
+    else:
+        print(f"Applied the shared header and footer to {changed} of {len(pages)} HTML pages.")
+    return 0
+
+if __name__ == "__main__":
+    try:
+        sys.exit(main())
+    except ValueError as exc:
+        print(exc, file=sys.stderr)
+        sys.exit(1)

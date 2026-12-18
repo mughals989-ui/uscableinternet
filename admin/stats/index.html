@@ -1173,7 +1173,7 @@ iframe{border-radius:10px}
     const help="Supported commands:\\n• draft welcome email for [lead name]\\n• draft follow-up email for [lead name]\\n• find lead [lead name]\\n\\nUse the lead's name as it appears in CRM. This assistant prepares one-to-one drafts only.";
     const normalized=command.toLowerCase();
     if(normalized==="help"||normalized==="commands"||normalized==="what can you do?"){status.textContent=help;return;}
-    const match=command.match(/^\\s*(?:draft\\s+(welcome|follow[- ]?up)\\s+email\\s+for|find\\s+lead)\\s+(.+?)\\s*$/i);
+    const match=command.match(/^\s*(?:draft\s+(welcome|follow[- ]?up)\s+email\s+for|find\s+lead)\s+(.+?)\s*$/i);
     if(!match){status.textContent="I couldn't match that command. Type “help” to see supported commands.";return;}
     const kind=match[1]?(/welcome/i.test(match[1])?"welcome":"followup"):"find",nameQuery=match[2].trim();
     if(!nameQuery||nameQuery.length>100){status.textContent="Enter a lead name (up to 100 characters).";return;}
@@ -1188,7 +1188,7 @@ iframe{border-radius:10px}
       const lead=candidates[0];
       if(kind==="find"){status.textContent="Lead found: "+lead.name+"\\nEmail: "+(lead.email||"Not recorded")+"\\nStatus: "+(lead.status||"—")+"\\nSource: "+(lead.source||"—")+"\\n"+(lead.email_consent?"Marketing consent: recorded":"Marketing consent: not recorded");return;}
       if(!lead.email){status.textContent="Found "+lead.name+", but no email address is saved. Add the email to this lead first.";return;}
-      const form=$("emailComposeForm"),first=(String(lead.name||"").trim().split(/\\s+/)[0]||"there");
+      const form=$("emailComposeForm"),first=(String(lead.name||"").trim().split(/\s+/)[0]||"there");
       const subject=kind==="welcome"?"Thanks for contacting US Cable Internet":"Following up on your US Cable Internet inquiry";
       const message=kind==="welcome"
         ?"Hi "+first+",\\n\\nThank you for contacting US Cable Internet. We appreciate your interest and would be glad to help you review your home internet options.\\n\\nIf you have not already shared it, please reply with the ZIP code or service address you would like to check.\\n\\nBest,\\nUS Cable Internet Support\\n888-630-3881\\ninfo@uscableinternet.com"
@@ -1211,7 +1211,7 @@ iframe{border-radius:10px}
   };
   async function runEmailAssistant(command){
     const status=$("emailAssistantStatus"),form=$("emailComposeForm");
-    const match=String(command||"").trim().match(/^(?:draft|write|prepare)\\s+(welcome|follow.?up|thank.?you)\\s+(?:email\\s+)?(?:for|to)\\s+(.+)$/i);
+    const match=String(command||"").trim().match(/^(?:draft|write|prepare)\s+(welcome|follow.?up|thank.?you)\s+(?:email\s+)?(?:for|to)\s+(.+)$/i);
     if(!match){status.textContent="I can prepare welcome, follow-up, or thank-you emails. Try: “Draft a welcome email for customer@example.com”.";return;}
     const normalized=match[1].toLowerCase().replace(/[^a-z]/g,"");
     const kind=normalized.startsWith("follow")?"followup":normalized.startsWith("thank")?"thankyou":"welcome";
@@ -1220,7 +1220,7 @@ iframe{border-radius:10px}
     status.textContent="Looking up that contact in your CRM…";
     try{
       const data=await crmRequest("/admin/stats/api/leads?q="+encodeURIComponent(target)+"&status=all");
-      const isEmail=/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(target);
+      const isEmail=/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(target);
       const leads=(data.leads||[]).filter(lead=>lead.email&&(isEmail?String(lead.email).toLowerCase()===target.toLowerCase():String(lead.name||"").trim().toLowerCase()===target.toLowerCase()));
       if(leads.length!==1){status.textContent=leads.length>1?"More than one contact matches. Please use the contact’s exact email address.":"No exact CRM contact with an email address was found. Check the name or use the exact email address.";return;}
       const lead=leads[0],draft=emailAssistantTemplates[kind](lead.name||"there");

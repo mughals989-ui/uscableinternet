@@ -838,7 +838,7 @@ iframe{border-radius:10px}
     </div>
     <label class="crm-consent"><input id="emailCampaignConsentConfirm" type="checkbox" required> I confirm this list contains only people who agreed to receive marketing emails.</label>
     <p class="muted">Sending uses Brevo. The CRM syncs consented contacts to a dedicated Brevo list, then creates and sends the campaign. A required unsubscribe link is included automatically.</p>
-    <div class="chat-reply-actions"><span id="emailCampaignSendMessage" class="muted" role="status" aria-live="polite"></span><button id="emailCampaignSendButton" class="crm-primary" type="submit">Review and send campaign</button></div>
+    <div id="emailCampaignPreview" class="email-detail" hidden style="margin:14px 0"><strong>Campaign preview</strong><p id="emailCampaignPreviewMeta" class="muted"></p><pre id="emailCampaignPreviewBody"></pre><p id="emailCampaignPreviewLink" class="muted"></p><button id="emailCampaignConfirmSend" class="crm-primary" type="button">Confirm and send now</button></div><div class="chat-reply-actions"><span id="emailCampaignSendMessage" class="muted" role="status" aria-live="polite"></span><button id="emailCampaignSendButton" class="crm-primary" type="submit">Preview campaign</button></div>
   </form>
 </div>
 <div class="panel wide"><div class="crm-heading"><div><h2>Brevo marketing campaigns</h2><p class="muted">Live, read-only campaign status and performance from your connected Brevo account. Refresh to sync the latest figures.</p></div><button id="emailCampaignReload" type="button">Refresh campaigns</button></div><div id="emailCampaigns" class="table-wrap"><div class="empty">Campaigns will load when you open Email Center.</div></div><div id="emailCampaignDetail" class="email-detail" style="margin-top:14px"><div class="empty">Select a campaign to review its delivery, opens, clicks and bounce report.</div></div></div>
@@ -1041,19 +1041,32 @@ iframe{border-radius:10px}
     }catch(error){$("emailListImportMessage").textContent=error.message;button.disabled=false;}
   });
   $("emailListsReload").addEventListener("click",loadEmailLists);
-  $("emailCampaignComposeForm").addEventListener("submit",async event=>{
-    event.preventDefault();const listId=Number($("emailAudienceSelect").value),subject=$("emailCampaignSubject").value.trim(),message=$("emailCampaignMessage").value.trim(),buttonUrl=$("emailCampaignButtonUrl").value.trim();
-    if(!event.currentTarget.reportValidity()||!listId||!$("emailCampaignConsentConfirm").checked)return;
-    const listOption=$("emailAudienceSelect").selectedOptions[0],audience=listOption?listOption.textContent:"selected list";
-    if(!window.confirm("Send this marketing email from info@uscableinternet.com to "+audience+"? This will send a real campaign through Brevo."))return;
-    const button=$("emailCampaignSendButton");button.disabled=true;$("emailCampaignSendMessage").textContent="Syncing contacts and sending through Brevo…";
+  let pendingEmailCampaign=null;
+  $("emailCampaignComposeForm").addEventListener("submit",event=>{
+    event.preventDefault();const form=event.currentTarget,listId=Number($("emailAudienceSelect").value);
+    if(!form.reportValidity()||!listId||!$("emailCampaignConsentConfirm").checked)return;
+    const selected=$("emailAudienceSelect").selectedOptions[0];
+    pendingEmailCampaign={listId,subject:$("emailCampaignSubject").value.trim(),message:$("emailCampaignMessage").value.trim(),buttonText:$("emailCampaignButtonText").value.trim(),buttonUrl:$("emailCampaignButtonUrl").value.trim(),audience:selected?selected.textContent:"selected list"};
+    $("emailCampaignPreviewMeta").textContent="From: US Cable Internet <info@uscableinternet.com> · To: "+pendingEmailCampaign.audience+" · Subject: "+pendingEmailCampaign.subject;
+    $("emailCampaignPreviewBody").textContent=pendingEmailCampaign.message;
+    $("emailCampaignPreviewLink").textContent=pendingEmailCampaign.buttonUrl?(pendingEmailCampaign.buttonText||"Learn more")+" · "+pendingEmailCampaign.buttonUrl:"No button link added.";
+    $("emailCampaignPreview").hidden=false;
+    $("emailCampaignSendMessage").textContent="Review the preview. Nothing has been sent yet.";
+    $("emailCampaignPreview").scrollIntoView({behavior:"smooth",block:"center"});
+  });
+  $("emailCampaignConfirmSend").addEventListener("click",async()=>{
+    if(!pendingEmailCampaign)return;
+    const campaign=pendingEmailCampaign;
+    if(!window.confirm("Send this marketing email from info@uscableinternet.com to "+campaign.audience+" now? This is a real send through Brevo."))return;
+    const button=$("emailCampaignConfirmSend");button.disabled=true;$("emailCampaignSendButton").disabled=true;$("emailCampaignSendMessage").textContent="Syncing contacts and sending through Brevo…";
     try{
-      const result=await crmRequest("/admin/stats/api/email-lists/"+listId+"/send",{method:"POST",body:JSON.stringify({subject,message,button_text:$("emailCampaignButtonText").value.trim(),button_url:buttonUrl,confirm_send:true})});
+      const result=await crmRequest("/admin/stats/api/email-lists/"+campaign.listId+"/send",{method:"POST",body:JSON.stringify({subject:campaign.subject,message:campaign.message,button_text:campaign.buttonText,button_url:campaign.buttonUrl,confirm_send:true})});
       $("emailCampaignSendMessage").textContent="Campaign sent to "+number(result.recipient_count)+" contacts. "+number(result.suppressed_count)+" Brevo-suppressed contacts excluded. Campaign ID "+result.campaign_id+".";
       $("emailCampaignSubject").value="";$("emailCampaignMessage").value="";$("emailCampaignButtonText").value="";$("emailCampaignButtonUrl").value="";$("emailCampaignConsentConfirm").checked=false;
+      $("emailCampaignPreview").hidden=true;pendingEmailCampaign=null;
       await loadEmailCampaigns();
     }catch(error){$("emailCampaignSendMessage").textContent=error.message;}
-    finally{button.disabled=false;}
+    finally{button.disabled=false;$("emailCampaignSendButton").disabled=false;}
   });
   async function loadEmailCampaigns(){
     const target=$("emailCampaigns");if(!target)return;

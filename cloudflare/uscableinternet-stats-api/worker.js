@@ -255,11 +255,35 @@ async function brevoCampaignRequest(env, path) {
   return {payload};
 }
 
+async function brevoApiRequest(env, path, method="GET", data=null) {
+  if(!env.BREVO_API_KEY)return {error:"Brevo is not configured.",status:503};
+  let response;
+  try{
+    response=await fetch("https://api.brevo.com/v3/"+path,{
+      method,
+      headers:{"api-key":env.BREVO_API_KEY,"accept":"application/json",...(data?{"content-type":"application/json"}:{})},
+      ...(data?{body:JSON.stringify(data)}:{}),
+      signal:AbortSignal.timeout(20000)
+    });
+  }catch{return {error:"Brevo could not be reached. Please try again.",status:502};}
+  const payload=await response.json().catch(()=>({}));
+  if(!response.ok)return {error:response.status===401||response.status===403?"Brevo authorization failed. Reconnect the Brevo integration.":cleanText(payload.message||payload.code||"Brevo rejected the request.",220),status:response.status};
+  return {payload,status:response.status};
+}
+function campaignEscape(value){
+  return String(value||"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+}
+function crmCampaignHtml(message,buttonText,buttonUrl){
+  const paragraphs=String(message).replace(/\r\n?/g,"\n").split(/\n{2,}/).map(p=>"<p style=\"margin:0 0 16px;line-height:1.65\">"+campaignEscape(p).replace(/\n/g,"<br>")+"</p>").join("");
+  const button=buttonUrl?"<p style=\"margin:24px 0\"><a href=\""+campaignEscape(buttonUrl)+"\" style=\"display:inline-block;background:#2458c6;color:#fff;text-decoration:none;padding:13px 22px;border-radius:7px;font-weight:700\">"+campaignEscape(buttonText||"Learn more")+"</a></p>":"";
+  return "<!doctype html><html><body style=\"margin:0;padding:28px 16px;background:#f4f7fb;font-family:Arial,sans-serif;color:#24344f\"><div style=\"max-width:620px;margin:auto;background:#fff;padding:30px;border-radius:12px\"><div style=\"font-size:18px;font-weight:700;margin-bottom:24px\">US Cable Internet</div>"+paragraphs+button+"</div></body></html>";
+}
+
 async function crmRoute(request, env, url) {
   const db=env.DB,path=url.pathname,method=request.method;
   const idMatch=path.match(/^\/admin\/stats\/api\/leads\/(\d+)(?:\/(activity))?$/);
   const taskMatch=path.match(/^\/admin\/stats\/api\/tasks\/(\d+)$/);
-  const body=async()=>{const limit=path==="/admin/stats/api/leads/import"?500000:20000;if(Number(request.headers.get("content-length")||0)>limit)throw new Error("Request too large.");try{return await request.json();}catch{throw new Error("Invalid JSON body.");}};
+  const body=async()=>{const limit=(path==="/admin/stats/api/leads/import"||path==="/admin/stats/api/email-lists/import")?500000:20000;if(Number(request.headers.get("content-length")||0)>limit)throw new Error("Request too large.");try{return await request.json();}catch{throw new Error("Invalid JSON body.");}};
 
   if(path==="/admin/stats/api/push/config"&&method==="GET")return json({publicKey:env.VAPID_PUBLIC_KEY||VAPID_PUBLIC_KEY});
   if(path==="/admin/stats/api/push/test"&&method==="POST"){const result=await pushNotify(env,{title:"US Cable CRM test alert",body:"Your phone push notifications are connected.",url:"/admin/stats/"});return json({ok:result.sent>0,...result},result.configured?200:503);}
@@ -319,6 +343,99 @@ async function crmRoute(request, env, url) {
       if(!updated.meta||updated.meta.changes!==1)return json({error:"Conversation not found."},404);
       return json({ok:true,status:b.status});
     }
+  }
+
+  if(path==="/admin/stats/api/email-lists"&&method==="GET"){
+    const result=await db.prepare("SELECT l.id,l.name,l.created_at,l.brevo_list_id,COUNT(c.id) AS contacts FROM email_lists l LEFT JOIN email_list_contacts c ON c.list_id=l.id GROUP BY l.id ORDER BY l.created_at DESC,l.id DESC").all();
+    return json({lists:result.results||[]});
+  }
+  if(path==="/admin/stats/api/email-lists/import"&&method==="POST"){
+    const b=await body(),listName=cleanText(b.name,80),rows=Array.isArray(b.rows)?b.rows:null;
+    if(!listName||!/[a-z0-9]/i.test(listName))return json({error:"Enter a valid list name."},400);
+    if(!rows||rows.length<1||rows.length>500)return json({error:"Upload between 1 and 500 contacts per CSV file."},400);
+    const seen=new Set(),valid=[],counts={duplicates:0,noConsent:0,invalid:0};
+    for(const row of rows){
+      if(!row||typeof row!=="object"||Array.isArray(row)){counts.invalid++;continue;}
+      const email=cleanText(row.email,254)?.toLowerCase(),name=cleanText(row.name,120)||null;
+      if(!email||!/^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/.test(email)){counts.invalid++;continue;}
+      if(!(row.email_consent===true||row.email_consent===1)){counts.noConsent++;continue;}
+      if(seen.has(email)){counts.duplicates++;continue;}seen.add(email);
+      valid.push({email,name});
+    }
+    const existingList=await db.prepare("SELECT id FROM email_lists WHERE name=? COLLATE NOCASE").bind(listName).first();
+    let duplicates=counts.duplicates;
+    if(existingList&&valid.length){
+      for(const row of valid){if(await db.prepare("SELECT id FROM email_list_contacts WHERE list_id=? AND email=? COLLATE NOCASE").bind(existingList.id,row.email).first()){duplicates++;row.skip=true;}}
+    }
+    const accepted=valid.filter(x=>!x.skip);
+    if(existingList){const current=await db.prepare("SELECT COUNT(*) AS total FROM email_list_contacts WHERE list_id=?").bind(existingList.id).first();if(Number(current&&current.total||0)+accepted.length>1000)return json({error:"Each CRM email list supports up to 1,000 consented contacts. Create a separate list for additional contacts."},400);}
+    else if(accepted.length>1000)return json({error:"Each CRM email list supports up to 1,000 consented contacts. Split the upload into separate lists."},400);
+    if(b.preview===true)return json({valid:accepted.length,duplicates,noConsent:counts.noConsent,invalid:counts.invalid,existingList:!!existingList,preview:accepted.slice(0,10)});
+    if(b.commit!==true)return json({error:"Confirm the import before saving contacts."},400);
+    if(!accepted.length)return json({imported:0,duplicates,noConsent:counts.noConsent,invalid:counts.invalid});
+    await db.prepare("INSERT OR IGNORE INTO email_lists(name) VALUES(?)").bind(listName).run();
+    const list=await db.prepare("SELECT id FROM email_lists WHERE name=? COLLATE NOCASE").bind(listName).first();
+    const statements=accepted.map(row=>db.prepare("INSERT OR IGNORE INTO email_list_contacts(list_id,email,name,consent_source) VALUES(?,?,?,'CSV import with explicit consent')").bind(list.id,row.email,row.name));
+    await db.batch(statements);
+    return json({ok:true,imported:accepted.length,duplicates,noConsent:counts.noConsent,invalid:counts.invalid,list_id:list.id},201);
+  }
+  const emailListSendMatch=path.match(/^\/admin\/stats\/api\/email-lists\/(\d+)\/send$/);
+  if(emailListSendMatch&&method==="POST"){
+    const listId=Number(emailListSendMatch[1]),b=await body();
+    if(!Number.isSafeInteger(listId)||listId<1)return json({error:"Invalid email list."},400);
+    if(b.confirm_send!==true)return json({error:"Explicit send confirmation is required."},400);
+    const subject=cleanText(b.subject,180),message=typeof b.message==="string"?b.message.replace(/\r\n?/g,"\n").trim():"";
+    if(!subject||/[\r\n]/.test(subject))return json({error:"Enter a valid subject."},400);
+    if(!message||message.length>12000)return json({error:"Email body must contain 1–12,000 characters."},400);
+    let buttonUrl=cleanText(b.button_url,1000),buttonText=cleanText(b.button_text,80);
+    if(buttonUrl){try{const u=new URL(buttonUrl);if(u.protocol!=="https:")throw new Error();buttonUrl=u.toString();}catch{return json({error:"The button link must be a valid HTTPS URL."},400);}}
+    const list=await db.prepare("SELECT id,name,brevo_list_id FROM email_lists WHERE id=?").bind(listId).first();
+    if(!list)return json({error:"Email list not found."},404);
+    const contactsResult=await db.prepare("SELECT email,name FROM email_list_contacts WHERE list_id=? ORDER BY id LIMIT 1000").bind(listId).all();
+    const contacts=contactsResult.results||[];
+    if(!contacts.length)return json({error:"This list has no consented contacts to send to."},400);
+    let brevoListId=Number(list.brevo_list_id)||0;
+    if(!brevoListId){
+      const folderResult=await brevoApiRequest(env,"contacts/folders?limit=50&offset=0");
+      if(folderResult.error)return json({error:folderResult.error},folderResult.status>=500?folderResult.status:502);
+      const folders=folderResult.payload.folders||[];
+      if(!folders.length)return json({error:"No Brevo contact folder is available. Create a folder in Brevo, then retry."},503);
+      const created=await brevoApiRequest(env,"contacts/lists","POST",{name:"CRM - "+list.name,folderId:Number(folders[0].id)});
+      if(created.error)return json({error:created.error},502);
+      brevoListId=Number(created.payload.id)||0;
+      if(!brevoListId)return json({error:"Brevo did not return a contact-list ID."},502);
+      await db.prepare("UPDATE email_lists SET brevo_list_id=? WHERE id=?").bind(brevoListId,listId).run();
+    }
+    let synced=0,suppressed=0,failed=0;
+    for(let i=0;i<contacts.length;i+=4){
+      const chunk=contacts.slice(i,i+4);
+      const outcomes=await Promise.all(chunk.map(async contact=>{
+        const key=encodeURIComponent(contact.email);
+        const existing=await brevoApiRequest(env,"contacts/"+key);
+        if(existing.error&&existing.status!==404)return {failed:true};
+        if(existing.payload&&existing.payload.emailBlacklisted)return {suppressed:true};
+        const parts=(contact.name||"").trim().split(/\s+/),attributes={};
+        if(parts[0])attributes.FIRSTNAME=parts[0];
+        if(parts.length>1)attributes.LASTNAME=parts.slice(1).join(" ");
+        const bodyData={attributes,listIds:[brevoListId]};
+        const saved=existing.payload
+          ?await brevoApiRequest(env,"contacts/"+key,"PUT",bodyData)
+          :await brevoApiRequest(env,"contacts","POST",{email:contact.email,...bodyData,updateEnabled:true});
+        return saved.error?{failed:true}:{synced:true};
+      }));
+      for(const outcome of outcomes){if(outcome.synced)synced++;else if(outcome.suppressed)suppressed++;else failed++;}
+    }
+    if(failed)return json({error:"Brevo contact sync was incomplete. No campaign was sent. "+synced+" synced, "+suppressed+" suppressed, "+failed+" failed. Retry after checking the contacts."},502);
+    if(!synced)return json({error:"All contacts were suppressed by Brevo; no campaign was sent."},400);
+    const htmlContent=crmCampaignHtml(message,buttonText,buttonUrl);
+    const campaignName=("CRM - "+list.name+" - "+subject).slice(0,100);
+    const created=await brevoApiRequest(env,"emailCampaigns","POST",{name:campaignName,subject,sender:{name:"US Cable Internet",email:"info@uscableinternet.com"},replyTo:"info@uscableinternet.com",recipients:{listIds:[brevoListId]},htmlContent,tag:"crm-email-center"});
+    if(created.error)return json({error:"Contacts synced, but Brevo could not create the campaign: "+created.error},502);
+    const campaignId=Number(created.payload.id);
+    if(!campaignId)return json({error:"Brevo did not return a campaign ID. No send was attempted."},502);
+    const sent=await brevoApiRequest(env,"emailCampaigns/"+campaignId+"/sendNow","POST",{});
+    if(sent.error)return json({error:"Campaign "+campaignId+" was created but Brevo did not confirm sending. Check CRM campaign reports before retrying to avoid a duplicate send.",campaign_id:campaignId},502);
+    return json({ok:true,campaign_id:campaignId,list_id:listId,recipient_count:synced,suppressed_count:suppressed,status:"sent"},201);
   }
 
   if(path==="/admin/stats/api/email-campaigns"&&method==="GET"){

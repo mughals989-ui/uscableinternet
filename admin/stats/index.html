@@ -813,6 +813,34 @@ iframe{border-radius:10px}
 <p class="muted">Messages are sent as plain text with safe formatting. Only recipient, subject, send time and Brevo message reference are saved in CRM history; message content is not stored. “Accepted” means Brevo accepted the request, not that inbox delivery is confirmed.</p>
 <button class="crm-primary" id="emailSendButton" type="submit">Review and send email</button><span id="emailSendMessage" class="muted" role="status" aria-live="polite"></span></form></div>
 <div class="panel wide"><div class="crm-heading"><div><h2>Email history</h2><p class="muted">Recent individual emails sent from this admin portal.</p></div><button id="emailReload" type="button">Refresh history</button></div><div id="emailHistory" class="table-wrap"><div class="empty">Loading email history…</div></div></div>
+<div class="panel wide">
+  <div class="crm-heading"><div><h2>Email audiences & CSV lists</h2><p class="muted">Upload contacts directly into your CRM. Only contacts marked with explicit email marketing consent are added to a sendable list; Brevo suppression and unsubscribe handling remain in effect.</p></div><button id="emailListsReload" type="button">Refresh lists</button></div>
+  <form id="emailListImportForm" class="crm-form">
+    <div class="crm-fields">
+      <label>List name<input id="emailListName" maxlength="80" required placeholder="Example: December Internet Leads"></label>
+      <label class="crm-full">Upload CSV<input id="emailListFile" type="file" accept=".csv,text/csv" required></label>
+    </div>
+    <p class="muted">CSV columns: Email, Name (optional), and Email Consent. Use yes/true/1 for contacts who explicitly opted in. Contacts without consent are excluded.</p>
+    <div id="emailListImportPreview" class="muted">Choose a CSV file to preview contacts.</div>
+    <div class="chat-reply-actions"><span id="emailListImportMessage" class="muted" role="status" aria-live="polite"></span><button id="emailListImportButton" class="crm-primary" type="button" disabled>Import consented contacts</button></div>
+  </form>
+  <div id="emailListsTable" class="table-wrap" style="margin-top:14px"><div class="empty">Loading CRM email lists…</div></div>
+</div>
+<div class="panel wide">
+  <div class="crm-heading"><div><h2>Send a marketing email</h2><p class="muted">Create and send a Brevo campaign to one of your CRM-uploaded lists. Review the audience and message before confirming.</p></div><span class="crm-stage">US Cable Internet · info@uscableinternet.com</span></div>
+  <form id="emailCampaignComposeForm" class="crm-form">
+    <div class="crm-fields">
+      <label class="crm-full">CRM email list<select id="emailAudienceSelect" required><option value="">Upload or select a list</option></select></label>
+      <label class="crm-full">Subject<input id="emailCampaignSubject" maxlength="180" required placeholder="Your email subject"></label>
+      <label class="crm-full">Email message<textarea id="emailCampaignMessage" rows="8" maxlength="12000" required placeholder="Write your email. Separate paragraphs with a blank line."></textarea></label>
+      <label>Optional button text<input id="emailCampaignButtonText" maxlength="80" placeholder="View packages"></label>
+      <label class="crm-full">Optional button URL<input id="emailCampaignButtonUrl" type="url" maxlength="1000" placeholder="https://example.com/"></label>
+    </div>
+    <label class="crm-consent"><input id="emailCampaignConsentConfirm" type="checkbox" required> I confirm this list contains only people who agreed to receive marketing emails.</label>
+    <p class="muted">Sending uses Brevo. The CRM syncs consented contacts to a dedicated Brevo list, then creates and sends the campaign. A required unsubscribe link is included automatically.</p>
+    <div id="emailCampaignPreview" class="email-detail" hidden style="margin:14px 0"><strong>Campaign preview</strong><p id="emailCampaignPreviewMeta" class="muted"></p><pre id="emailCampaignPreviewBody"></pre><p id="emailCampaignPreviewLink" class="muted"></p><button id="emailCampaignConfirmSend" class="crm-primary" type="button">Confirm and send now</button></div><div class="chat-reply-actions"><span id="emailCampaignSendMessage" class="muted" role="status" aria-live="polite"></span><button id="emailCampaignSendButton" class="crm-primary" type="submit">Preview campaign</button></div>
+  </form>
+</div>
 <div class="panel wide"><div class="crm-heading"><div><h2>Brevo marketing campaigns</h2><p class="muted">Live, read-only campaign status and performance from your connected Brevo account. Refresh to sync the latest figures.</p></div><button id="emailCampaignReload" type="button">Refresh campaigns</button></div><div id="emailCampaigns" class="table-wrap"><div class="empty">Campaigns will load when you open Email Center.</div></div><div id="emailCampaignDetail" class="email-detail" style="margin-top:14px"><div class="empty">Select a campaign to review its delivery, opens, clicks and bounce report.</div></div></div>
 </section>
 
@@ -947,7 +975,7 @@ iframe{border-radius:10px}
   let selectedLeadId=null;
   let selectedEmailId=null;
   async function loadEmails(){
-     loadEmailCampaigns();
+     loadEmailCampaigns();loadEmailLists();
     const target=$("emailHistory"),inbox=$("emailInbox");if(!target||!inbox)return;
     target.innerHTML='<div class="empty">Loading email history…</div>';inbox.innerHTML='<div class="empty">Loading inbox…</div>';
     try{
@@ -957,6 +985,89 @@ iframe{border-radius:10px}
       target.innerHTML=rows.length?'<table class="crm-table"><thead><tr><th>Recipient</th><th>Subject</th><th>Sent</th><th>Status</th><th>Brevo reference</th><th>Action</th></tr></thead><tbody>'+rows.map(item=>'<tr><td>'+escapeHtml(item.recipient_name||"")+'<br><small>'+escapeHtml(item.recipient_email)+'</small></td><td>'+escapeHtml(item.subject)+'</td><td>'+escapeHtml(item.sent_at?new Date(item.sent_at+"Z").toLocaleString():"—")+'</td><td><span class="crm-stage">'+escapeHtml(item.status==="accepted"?"Accepted by email service":item.status==="not_configured"?"Confirmation email not configured":item.status==="failed"?"Failed":item.status)+'</span></td><td><small>'+escapeHtml(item.message_id||"—")+'</small></td><td><button type="button" class="email-inbox-delete" data-email-log-delete="'+Number(item.id)+'">Delete</button></td></tr>').join("")+'</tbody></table>':'<div class="empty">No emails have been sent from this portal yet.</div>';
     }catch(error){target.innerHTML='<div class="empty">'+escapeHtml(error.message)+'</div>';inbox.innerHTML=target.innerHTML;}
   }
+  const emailListImportState={rows:[],ready:false};
+  function normalizeEmailListCsv(rows){
+    if(rows.length<2)throw new Error("The CSV needs a header row and at least one contact.");
+    const headers=rows[0].map(v=>String(v||"").replace(/^\uFEFF/,"").trim().toLowerCase().replace(/[\s_-]+/g," "));
+    const idx={
+      email:crmCsvField(headers,["email","email address","e mail"]),
+      name:crmCsvField(headers,["name","full name","customer name","contact name"]),
+      first:crmCsvField(headers,["first name","firstname","given name"]),
+      last:crmCsvField(headers,["last name","lastname","surname","family name"]),
+      consent:crmCsvField(headers,["email consent","marketing consent","email opt in","email opt-in"])
+    };
+    if(idx.email<0)throw new Error("Add an Email column to the CSV.");
+    if(idx.consent<0)throw new Error("Add an Email Consent column. Only explicitly opted-in contacts can be imported.");
+    const get=(r,i)=>i<0?"":String(r[i]||"").trim();
+    return rows.slice(1).map(r=>({email:get(r,idx.email),name:get(r,idx.name)||(get(r,idx.first)+" "+get(r,idx.last)).trim(),email_consent:crmCsvBool(get(r,idx.consent))}));
+  }
+  async function loadEmailLists(){
+    const target=$("emailListsTable"),select=$("emailAudienceSelect");if(!target||!select)return;
+    try{
+      const data=await crmRequest("/admin/stats/api/email-lists"),lists=data.lists||[];
+      target.innerHTML=lists.length?'<table class="crm-table"><thead><tr><th>List</th><th>Consented contacts</th><th>Created</th><th>Brevo sync</th></tr></thead><tbody>'+lists.map(l=>'<tr><td><strong>'+escapeHtml(l.name)+'</strong></td><td>'+number(l.contacts)+'</td><td>'+escapeHtml(l.created_at?new Date(l.created_at+"Z").toLocaleString():"—")+'</td><td>'+(l.brevo_list_id?"Connected · #"+Number(l.brevo_list_id):"Syncs when campaign is sent")+'</td></tr>').join("")+'</tbody></table>':'<div class="empty">No CRM email lists yet. Upload a consented CSV above.</div>';
+      const current=select.value;
+      select.innerHTML='<option value="">Choose a CRM email list</option>'+lists.map(l=>'<option value="'+Number(l.id)+'">'+escapeHtml(l.name)+' ('+number(l.contacts)+' contacts)</option>').join("");
+      if(lists.some(l=>String(l.id)===current))select.value=current;
+    }catch(error){target.innerHTML='<div class="empty">'+escapeHtml(error.message)+'</div>';}
+  }
+  $("emailListFile").addEventListener("change",async event=>{
+    const file=event.target.files&&event.target.files[0];emailListImportState.rows=[];emailListImportState.ready=false;$("emailListImportButton").disabled=true;
+    if(!file)return;
+    if(file.size>300000){$("emailListImportMessage").textContent="CSV file must be 300 KB or smaller.";return;}
+    if(!/\.csv$/i.test(file.name)){$("emailListImportMessage").textContent="Please choose a .csv file.";return;}
+    try{
+      const rows=normalizeEmailListCsv(parseCrmCsv(await file.text()));
+      if(rows.length>500)throw new Error("Upload up to 500 rows per CSV file.");
+      emailListImportState.rows=rows;
+      const listName=$("emailListName").value.trim();if(!listName)throw new Error("Enter a list name before previewing.");
+      const result=await crmRequest("/admin/stats/api/email-lists/import",{method:"POST",body:JSON.stringify({name:listName,rows,preview:true})});
+      $("emailListImportPreview").innerHTML='<p>'+number(result.valid)+' consented contacts ready · '+number(result.noConsent)+' without consent excluded · '+number(result.duplicates)+' duplicates skipped · '+number(result.invalid)+' invalid rows skipped.</p>'+(result.preview.length?'<div class="table-wrap"><table class="crm-table"><thead><tr><th>Name</th><th>Email</th></tr></thead><tbody>'+result.preview.map(c=>'<tr><td>'+escapeHtml(c.name||"—")+'</td><td>'+escapeHtml(c.email)+'</td></tr>').join("")+'</tbody></table></div>':'<div class="empty">No consented, valid contacts to import.</div>');
+      emailListImportState.ready=result.valid>0;$("emailListImportButton").disabled=!emailListImportState.ready;
+      $("emailListImportMessage").textContent=result.existingList?"This will add new contacts to the existing CRM list.":"Review the preview before importing.";
+    }catch(error){$("emailListImportPreview").innerHTML='<div class="empty">'+escapeHtml(error.message)+'</div>';$("emailListImportMessage").textContent=error.message;}
+  });
+  $("emailListName").addEventListener("change",()=>{if($("emailListFile").files.length)$("emailListFile").dispatchEvent(new Event("change"));});
+  $("emailListImportButton").addEventListener("click",async()=>{
+    if(!emailListImportState.ready||!emailListImportState.rows.length)return;
+    const name=$("emailListName").value.trim();if(!name)return;
+    if(!window.confirm("Import only contacts marked as opted in into the CRM list “"+name+"”?"))return;
+    const button=$("emailListImportButton");button.disabled=true;$("emailListImportMessage").textContent="Importing contacts into your CRM…";
+    try{
+      const result=await crmRequest("/admin/stats/api/email-lists/import",{method:"POST",body:JSON.stringify({name,rows:emailListImportState.rows,commit:true})});
+      $("emailListImportMessage").textContent=number(result.imported)+" consented contacts imported · "+number(result.noConsent)+" without consent excluded · "+number(result.duplicates)+" duplicates skipped · "+number(result.invalid)+" invalid rows skipped.";
+      emailListImportState.rows=[];emailListImportState.ready=false;$("emailListFile").value="";$("emailListImportPreview").textContent="Import completed.";
+      await loadEmailLists();
+    }catch(error){$("emailListImportMessage").textContent=error.message;button.disabled=false;}
+  });
+  $("emailListsReload").addEventListener("click",loadEmailLists);
+  let pendingEmailCampaign=null;
+  $("emailCampaignComposeForm").addEventListener("submit",event=>{
+    event.preventDefault();const form=event.currentTarget,listId=Number($("emailAudienceSelect").value);
+    if(!form.reportValidity()||!listId||!$("emailCampaignConsentConfirm").checked)return;
+    const selected=$("emailAudienceSelect").selectedOptions[0];
+    pendingEmailCampaign={listId,subject:$("emailCampaignSubject").value.trim(),message:$("emailCampaignMessage").value.trim(),buttonText:$("emailCampaignButtonText").value.trim(),buttonUrl:$("emailCampaignButtonUrl").value.trim(),audience:selected?selected.textContent:"selected list"};
+    $("emailCampaignPreviewMeta").textContent="From: US Cable Internet <info@uscableinternet.com> · To: "+pendingEmailCampaign.audience+" · Subject: "+pendingEmailCampaign.subject;
+    $("emailCampaignPreviewBody").textContent=pendingEmailCampaign.message;
+    $("emailCampaignPreviewLink").textContent=pendingEmailCampaign.buttonUrl?(pendingEmailCampaign.buttonText||"Learn more")+" · "+pendingEmailCampaign.buttonUrl:"No button link added.";
+    $("emailCampaignPreview").hidden=false;
+    $("emailCampaignSendMessage").textContent="Review the preview. Nothing has been sent yet.";
+    $("emailCampaignPreview").scrollIntoView({behavior:"smooth",block:"center"});
+  });
+  $("emailCampaignConfirmSend").addEventListener("click",async()=>{
+    if(!pendingEmailCampaign)return;
+    const campaign=pendingEmailCampaign;
+    if(!window.confirm("Send this marketing email from info@uscableinternet.com to "+campaign.audience+" now? This is a real send through Brevo."))return;
+    const button=$("emailCampaignConfirmSend");button.disabled=true;$("emailCampaignSendButton").disabled=true;$("emailCampaignSendMessage").textContent="Syncing contacts and sending through Brevo…";
+    try{
+      const result=await crmRequest("/admin/stats/api/email-lists/"+campaign.listId+"/send",{method:"POST",body:JSON.stringify({subject:campaign.subject,message:campaign.message,button_text:campaign.buttonText,button_url:campaign.buttonUrl,confirm_send:true})});
+      $("emailCampaignSendMessage").textContent="Campaign sent to "+number(result.recipient_count)+" contacts. "+number(result.suppressed_count)+" Brevo-suppressed contacts excluded. Campaign ID "+result.campaign_id+".";
+      $("emailCampaignSubject").value="";$("emailCampaignMessage").value="";$("emailCampaignButtonText").value="";$("emailCampaignButtonUrl").value="";$("emailCampaignConsentConfirm").checked=false;
+      $("emailCampaignPreview").hidden=true;pendingEmailCampaign=null;
+      await loadEmailCampaigns();
+    }catch(error){$("emailCampaignSendMessage").textContent=error.message;}
+    finally{button.disabled=false;$("emailCampaignSendButton").disabled=false;}
+  });
   async function loadEmailCampaigns(){
     const target=$("emailCampaigns");if(!target)return;
     target.innerHTML='<div class="empty">Syncing campaigns from Brevo…</div>';

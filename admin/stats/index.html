@@ -936,6 +936,19 @@ iframe{border-radius:10px}
   const $ = id => document.getElementById(id);
   const number = value => Number(value || 0).toLocaleString();
   const escapeHtml = value => String(value == null ? "" : value).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  function emailBodyWithLinks(value){
+    const source=String(value==null?"":value),urlPattern=/https?:\/\/[^\s<>"']+/gi;
+    let html="",lastIndex=0,match;
+    while((match=urlPattern.exec(source))){
+      let url=match[0],trailing="";
+      while(/[.,!?;:)\]}]$/.test(url)){trailing=url.slice(-1)+trailing;url=url.slice(0,-1);}
+      if(!url)continue;
+      html+=escapeHtml(source.slice(lastIndex,match.index));
+      html+='<a href="'+escapeHtml(url)+'" target="_blank" rel="noopener noreferrer">'+escapeHtml(url)+'</a>'+escapeHtml(trailing);
+      lastIndex=match.index+match[0].length;
+    }
+    return html+escapeHtml(source.slice(lastIndex));
+  }
   function table(rows, headers, render) {
     if (!rows || !rows.length) return '<div class="empty">No data for this period.</div>';
     return '<table><thead><tr>'+headers.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+rows.map(render).join('')+'</tbody></table>';
@@ -1097,7 +1110,7 @@ iframe{border-radius:10px}
   async function openEmail(id){
     try{
       const data=await crmRequest("/admin/stats/api/emails/"+id),item=data.email;selectedEmailId=id;
-      $("emailDetail").innerHTML='<strong>'+escapeHtml(item.subject||"(no subject)")+'</strong><p class="muted">From: '+escapeHtml(item.sender_email)+'<br>To: '+escapeHtml(item.recipient_email)+'<br>Received: '+escapeHtml(item.received_at?new Date(item.received_at+"Z").toLocaleString():"")+'</p><hr><pre>'+escapeHtml(item.body_text||"(No readable text body)")+'</pre><button type="button" class="email-inbox-delete email-delete-current" data-email-current-delete="'+Number(item.id)+'">Delete this email</button>';
+      $("emailDetail").innerHTML='<strong>'+escapeHtml(item.subject||"(no subject)")+'</strong><p class="muted">From: '+escapeHtml(item.sender_email)+'<br>To: '+escapeHtml(item.recipient_email)+'<br>Received: '+escapeHtml(item.received_at?new Date(item.received_at+"Z").toLocaleString():"")+'</p><hr><pre>'+emailBodyWithLinks(item.body_text||"(No readable text body)")+'</pre><button type="button" class="email-inbox-delete email-delete-current" data-email-current-delete="'+Number(item.id)+'">Delete this email</button>';
       $("emailReplyForm").hidden=item.direction!=="inbound";
       if(item.direction==="inbound")$("emailReplyForm").elements.message.focus();
       await loadEmails();

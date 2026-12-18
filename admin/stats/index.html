@@ -173,6 +173,29 @@ footer{max-width:1480px;padding:0 26px 30px;color:#8793a7}
 #chatUnreadBadge[hidden]{display:none}
 @media(max-width:760px){.chat-layout{grid-template-columns:1fr}.chat-conversation-list{max-height:240px}.chat-thread{min-height:220px;max-height:360px}.chat-toolbar{justify-content:flex-start;flex-wrap:wrap}}
 
+
+/* Left-side CRM navigation */
+@media(min-width:901px){
+  main{max-width:none;margin:0;padding:30px 30px 64px 292px}
+  .tabbar{
+    position:fixed;z-index:20;left:18px;top:96px;bottom:18px;
+    width:246px;max-height:calc(100vh - 114px);overflow-y:auto;overflow-x:hidden;
+    display:flex;flex-direction:column;align-items:stretch;gap:5px;
+    margin:0;padding:12px;background:#fff;border:1px solid #e3eaf4;
+    border-radius:17px;box-shadow:0 10px 30px #172b4d12;scrollbar-width:thin
+  }
+  .tab-button{width:100%;min-height:42px;display:flex;align-items:center;justify-content:flex-start;
+    text-align:left;padding:11px 13px;font-size:12px;border-radius:10px}
+  .tab-button.is-active{background:#edf3ff;color:#244fca;box-shadow:inset 3px 0 #315ee8}
+  .heading{margin-bottom:18px}
+}
+@media(max-width:900px){
+  main{max-width:1480px;margin:0 auto;padding:22px 16px 48px}
+  .tabbar{position:static;width:auto;max-height:none;display:flex;flex-direction:row;align-items:center;
+    overflow-x:auto;margin:14px 0 16px;padding:8px}
+  .tab-button{width:auto;flex:0 0 auto;justify-content:center;text-align:center}
+}
+
 </style>
 </head>
 <body>

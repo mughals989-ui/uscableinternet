@@ -705,7 +705,7 @@ iframe{border-radius:10px}
 
   <section class="panels crm-workspace" data-tab-panel="crm" aria-label="Lead management workspace">
     <div class="panel wide">
-      <div class="crm-heading"><div><h2>Lead management</h2><p class="muted">Manage customer enquiries, sales stages, follow-ups and internal notes. This workspace is private and Access-protected.</p></div><button id="crmReload" type="button">Refresh leads</button></div>
+      <div class="crm-heading"><div><h2>Lead management</h2><p class="muted">Manage customer enquiries, sales stages, follow-ups and internal notes. This workspace is private and Access-protected.</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button id="crmImportToggle" type="button">Import contacts</button><button id="crmReload" type="button">Refresh leads</button></div></div>
       <div class="crm-kpis" id="crmKpis"><div><strong id="crmTotal">—</strong><span>Total leads</span></div><div><strong id="crmOpen">—</strong><span>Scheduled follow-ups</span></div><div><strong id="crmDue">—</strong><span>Overdue tasks</span></div><div><strong id="crmWon">—</strong><span>Won deals</span></div></div>
       <form id="crmCreateForm" class="crm-form">
         <h3>Add a lead</h3>
@@ -723,6 +723,20 @@ iframe{border-radius:10px}
         <label class="crm-consent"><input name="email_consent" type="checkbox"> Customer has explicitly consented to email marketing</label>
         <button class="crm-primary" type="submit">Create lead</button><span id="crmCreateMessage" class="muted" role="status"></span>
       </form>
+    </div>
+    <div class="panel wide" id="crmImportPanel" hidden>
+      <div class="crm-heading"><div><h2>Import contacts from CSV</h2><p class="muted">Upload a CSV exported from Excel, Google Sheets or another CRM. Review the preview and duplicate check before importing.</p></div><button type="button" id="crmImportClose">Close</button></div>
+      <div class="crm-form">
+        <p class="muted">Supported columns include Name / Full Name, Email, Phone, Company, Source, Status, Priority, Notes and Email Consent. Existing email addresses are checked case-insensitively; duplicates are skipped. Contacts without email addresses are imported if they have a name.</p>
+        <p><a href="data:text/csv;charset=utf-8,Name%2CEmail%2CPhone%2CCompany%2CSource%2CStatus%2CPriority%2CNotes%2CEmail%20Consent%0AJane%20Doe%2Cjane%40example.com%2C555-0100%2CExample%20Co%2CReferral%2Cnew%2Cnormal%2CInterested%20in%20fiber%2Cfalse" download="uscableinternet-contacts-template.csv">Download sample CSV template</a></p>
+        <label>Choose CSV file<input id="crmImportFile" type="file" accept=".csv,text/csv" /></label>
+        <div id="crmImportPreview" class="table-wrap" style="margin-top:14px"><div class="empty">Choose a CSV file to preview its contacts.</div></div>
+        <div style="display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin-top:14px">
+          <button type="button" class="crm-primary" id="crmImportConfirm" disabled>Import approved contacts</button>
+          <button type="button" id="crmImportCancel">Cancel</button>
+          <span id="crmImportMessage" class="muted" role="status" aria-live="polite">Maximum 100 contacts per upload. Excel workbooks should be exported as CSV first.</span>
+        </div>
+      </div>
     </div>
     <div class="panel wide">
       <div class="crm-heading"><h2>Sales pipeline</h2><div class="crm-filters"><input id="crmSearch" type="search" placeholder="Search name, email, phone…" aria-label="Search leads"><select id="crmStatusFilter" aria-label="Filter leads by status"><option value="all">All stages</option><option value="new">New</option><option value="contacted">Contacted</option><option value="qualified">Qualified</option><option value="proposal">Proposal</option><option value="won">Won</option><option value="lost">Lost</option></select></div></div>
@@ -975,6 +989,89 @@ iframe{border-radius:10px}
     $("crmActivity").innerHTML=(data.activities||[]).length?data.activities.map(a=>'<div class="crm-activity-item"><strong>'+escapeHtml(String(a.activity_type).replaceAll("_"," "))+'</strong><div>'+escapeHtml(a.details||"")+'</div><small>'+escapeHtml(new Date(a.created_at).toLocaleString())+'</small></div>').join(""):'<div class="empty">No activity recorded yet.</div>';
     $("crmTasks").innerHTML=(data.tasks||[]).length?data.tasks.map(t=>'<div class="crm-task-item"><div><strong>'+escapeHtml(t.title)+'</strong><small>'+escapeHtml(t.due_at?new Date(t.due_at).toLocaleString():"No due date")+' · '+escapeHtml(t.status)+'</small></div>'+(t.status==="open"?'<button type="button" data-crm-task="'+Number(t.id)+'">Complete</button>':'')+'</div>').join(""):'<div class="empty">No follow-up tasks yet.</div>';
   }
+  const crmImportState={rows:[],ready:false};
+  function parseCrmCsv(text){
+    const rows=[];let row=[],cell="",quoted=false;
+    for(let i=0;i<text.length;i++){
+      const ch=text[i];
+      if(quoted){if(ch==='"'&&text[i+1]==='"'){cell+='"';i++;}else if(ch==='"')quoted=false;else cell+=ch;}
+      else if(ch==='"'&&cell==="")quoted=true;
+      else if(ch===","){row.push(cell);cell="";}
+      else if(ch==="\n"){row.push(cell);rows.push(row);row=[];cell="";}
+      else if(ch!=="\r")cell+=ch;
+    }
+    if(quoted)throw new Error("The CSV contains an unfinished quoted field.");
+    if(cell.length||row.length){row.push(cell);rows.push(row);}
+    return rows.filter(r=>r.some(v=>String(v||"").trim()));
+  }
+  function crmCsvField(headers,aliases){
+    for(const alias of aliases){const i=headers.indexOf(alias);if(i>=0)return i;}
+    return -1;
+  }
+  function crmCsvBool(value){
+    return /^(1|true|yes|y|consented|opt.?in)$/i.test(String(value||"").trim());
+  }
+  function normalizeCrmCsv(rows){
+    if(rows.length<2)throw new Error("The CSV needs a header row and at least one contact.");
+    const headers=rows[0].map(v=>String(v||"").replace(/^\uFEFF/,"").trim().toLowerCase().replace(/[\s_-]+/g," "));
+    const idx={
+      name:crmCsvField(headers,["name","full name","customer name","contact name"]),
+      first:crmCsvField(headers,["first name","firstname","given name"]),
+      last:crmCsvField(headers,["last name","lastname","surname","family name"]),
+      email:crmCsvField(headers,["email","email address","e mail"]),
+      phone:crmCsvField(headers,["phone","phone number","mobile","telephone"]),
+      company:crmCsvField(headers,["company","business","organization","organisation"]),
+      source:crmCsvField(headers,["source","lead source","referral source"]),
+      status:crmCsvField(headers,["status","stage","lead status"]),
+      priority:crmCsvField(headers,["priority"]),
+      notes:crmCsvField(headers,["notes","comments","description"]),
+      consent:crmCsvField(headers,["email consent","marketing consent","email opt in","email opt-in"])
+    };
+    if(idx.name<0&&idx.first<0&&idx.last<0)throw new Error("Could not find a Name, Full Name, First Name or Last Name column.");
+    const get=(r,i)=>i<0?"":String(r[i]||"").trim();
+    return rows.slice(1).map(r=>{
+      const name=get(r,idx.name)||(get(r,idx.first)+" "+get(r,idx.last)).trim();
+      return {name,email:get(r,idx.email),phone:get(r,idx.phone),company:get(r,idx.company),source:get(r,idx.source)||"Imported CSV",status:get(r,idx.status).toLowerCase(),priority:get(r,idx.priority).toLowerCase(),notes:get(r,idx.notes),email_consent:crmCsvBool(get(r,idx.consent))};
+    }).filter(r=>r.name);
+  }
+  function renderCrmImportPreview(rows,summary){
+    const shown=rows.slice(0,10);
+    $("crmImportPreview").innerHTML='<p class="muted">'+number(summary.valid)+' valid contacts · '+number(summary.duplicates)+' duplicate email addresses will be skipped · '+number(summary.invalid)+' invalid rows will be skipped. Previewing up to 10 contacts.</p>'+
+      (shown.length?'<div class="table-wrap"><table class="crm-table"><thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Source</th></tr></thead><tbody>'+shown.map(r=>'<tr><td>'+escapeHtml(r.name)+'</td><td>'+escapeHtml(r.email||"—")+'</td><td>'+escapeHtml(r.phone||"—")+'</td><td>'+escapeHtml(r.source||"Imported CSV")+'</td></tr>').join("")+'</tbody></table></div>':'<div class="empty">No valid contacts found.</div>');
+  }
+  $("crmImportToggle").addEventListener("click",()=>{$("crmImportPanel").hidden=!$("crmImportPanel").hidden;});
+  $("crmImportClose").addEventListener("click",()=>{$("crmImportPanel").hidden=true;});
+  $("crmImportCancel").addEventListener("click",()=>{crmImportState.rows=[];crmImportState.ready=false;$("crmImportFile").value="";$("crmImportConfirm").disabled=true;$("crmImportPreview").innerHTML='<div class="empty">Choose a CSV file to preview its contacts.</div>';$("crmImportMessage").textContent="Import cancelled.";});
+  $("crmImportFile").addEventListener("change",async event=>{
+    const file=event.target.files&&event.target.files[0];crmImportState.rows=[];crmImportState.ready=false;$("crmImportConfirm").disabled=true;
+    if(!file)return;
+    if(file.size>400000){$("crmImportMessage").textContent="File is too large. Maximum size is 1 MB.";return;}
+    if(!/\.csv$/i.test(file.name)){ $("crmImportMessage").textContent="Please export your spreadsheet as a .csv file first.";return;}
+    try{
+      const parsed=parseCrmCsv(await file.text()),rows=normalizeCrmCsv(parsed);
+      if(!rows.length)throw new Error("No contact rows with a name were found.");
+      if(rows.length>100)throw new Error("This upload contains "+rows.length+" contacts. Split it into files of 100 contacts or fewer.");
+      if(rows.some(r=>r.name.length>120||r.email.length>180||r.phone.length>50||r.company.length>120||r.source.length>80||r.notes.length>4000))throw new Error("One or more fields exceed the CRM's allowed length. Shorten the values and upload again.");
+      crmImportState.rows=rows;
+      $("crmImportMessage").textContent="Checking existing contacts for duplicate email addresses…";
+      const result=await crmRequest("/admin/stats/api/leads/import",{method:"POST",body:JSON.stringify({rows,preview:true})});
+      renderCrmImportPreview(rows,result);
+      crmImportState.ready=result.valid>0;
+      $("crmImportConfirm").disabled=!crmImportState.ready;
+      $("crmImportMessage").textContent=result.valid>0?"Review the preview. Duplicate email addresses will be skipped when you confirm.":"Nothing to import. Check the file and duplicate records.";
+    }catch(error){$("crmImportPreview").innerHTML='<div class="empty">'+escapeHtml(error.message)+'</div>';$("crmImportMessage").textContent=error.message;}
+  });
+  $("crmImportConfirm").addEventListener("click",async()=>{
+    if(!crmImportState.ready||!crmImportState.rows.length)return;
+    if(!window.confirm("Import these contacts into the CRM? Existing contacts with matching email addresses will be skipped."))return;
+    const button=$("crmImportConfirm");button.disabled=true;$("crmImportMessage").textContent="Importing contacts…";
+    try{
+      const result=await crmRequest("/admin/stats/api/leads/import",{method:"POST",body:JSON.stringify({rows:crmImportState.rows,commit:true})});
+      $("crmImportMessage").textContent=number(result.imported)+" contacts imported · "+number(result.duplicates)+" duplicates skipped · "+number(result.invalid)+" invalid rows skipped.";
+      crmImportState.ready=false;crmImportState.rows=[];$("crmImportFile").value="";$("crmImportPreview").innerHTML='<div class="empty">Import completed. Choose another CSV to import more contacts.</div>';
+      await loadCrm();
+    }catch(error){$("crmImportMessage").textContent=error.message;button.disabled=false;}
+  });
   $("crmCreateForm").addEventListener("submit",async event=>{
     event.preventDefault();const form=event.currentTarget,data=Object.fromEntries(new FormData(form).entries());
     data.email_consent=form.elements.email_consent.checked;data.follow_up_at=isoDateValue(data.follow_up_at);

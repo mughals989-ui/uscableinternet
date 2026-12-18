@@ -161,7 +161,7 @@ function parseMailPart(raw,depth=0){
   if(depth>5)return {text:"",html:"",attachments:0};
   const n=raw.search(/\r?\n\r?\n/);if(n<0)return {text:"",html:"",attachments:0};
   const h=raw.slice(0,n),b=raw.slice(n).replace(/^\r?\n\r?\n/,"");
-  const get=k=>{const m=h.match(new RegExp("(?:^|\\r?\\n)"+k+":\\s*([^\\r\\n]*(?:\\r?\\n[ \\t][^\\r\\n]*)*)","i"));return m?m[1].replace(/\r?\n[ \t]+/g," ").trim():"";};
+  const get=k=>{const m=h.match(new RegExp("(?:^|\\r?\\n)"+k+":\s*([^\\r\\n]*(?:\\r?\\n[ \\t][^\\r\\n]*)*)","i"));return m?m[1].replace(/\r?\n[ \t]+/g," ").trim():"";};
   const type=get("content-type")||"text/plain",enc=(get("content-transfer-encoding")||"").toLowerCase(),disp=get("content-disposition")||"";
   const boundary=(type.match(/boundary="?([^";]+)"?/i)||[])[1];
   if(/attachment/i.test(disp)||/filename=/i.test(disp))return {text:"",html:"",attachments:1};
@@ -242,7 +242,7 @@ async function crmRoute(request, env, url) {
   const db=env.DB,path=url.pathname,method=request.method;
   const idMatch=path.match(/^\/admin\/stats\/api\/leads\/(\d+)(?:\/(activity))?$/);
   const taskMatch=path.match(/^\/admin\/stats\/api\/tasks\/(\d+)$/);
-  const body=async()=>{if(Number(request.headers.get("content-length")||0)>20000)throw new Error("Request too large.");try{return await request.json();}catch{throw new Error("Invalid JSON body.");}};
+  const body=async()=>{const limit=path==="/admin/stats/api/leads/import"?500000:20000;if(Number(request.headers.get("content-length")||0)>limit)throw new Error("Request too large.");try{return await request.json();}catch{throw new Error("Invalid JSON body.");}};
 
   if(path==="/admin/stats/api/push/config"&&method==="GET")return json({publicKey:env.VAPID_PUBLIC_KEY||VAPID_PUBLIC_KEY});
   if(path==="/admin/stats/api/push/test"&&method==="POST"){const result=await pushNotify(env,{title:"US Cable CRM test alert",body:"Your phone push notifications are connected.",url:"/admin/stats/"});return json({ok:result.sent>0,...result},result.configured?200:503);}
@@ -371,6 +371,32 @@ async function crmRoute(request, env, url) {
     if(sent.error)return json({error:sent.error,detail:sent.detail},sent.status);
     return json({ok:true,message_id:sent.message_id,history_saved:sent.history_saved,warning:sent.warning},201);
   }
+  if(path==="/admin/stats/api/leads/import"&&method==="POST"){
+    const b=await body(),rows=Array.isArray(b.rows)?b.rows:null;
+    if(!rows||rows.length<1||rows.length>100)return json({error:"Upload between 1 and 100 contact rows at a time."},400);
+    const normalized=[],seen=new Set();let invalid=0,duplicates=0;
+    for(const row of rows){
+      if(!row||typeof row!=="object"||Array.isArray(row)){invalid++;continue;}
+      const name=cleanText(row.name,120),email=cleanText(row.email,180)?.toLowerCase()||null;
+      if(!name||(email&&!/^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/.test(email))){invalid++;continue;}
+      const phone=cleanText(row.phone,50),company=cleanText(row.company,120),source=cleanText(row.source,80)||"Imported CSV";
+      const status=CRM_STATUSES.has(row.status)?row.status:"new",priority=CRM_PRIORITIES.has(row.priority)?row.priority:"normal";
+      const notes=cleanText(row.notes,4000),consent=row.email_consent===true||row.email_consent===1?1:0;
+      if(email){
+        if(seen.has(email)){duplicates++;continue;}
+        seen.add(email);
+        const existing=await db.prepare("SELECT id FROM leads WHERE lower(trim(email))=? LIMIT 1").bind(email).first();
+        if(existing){duplicates++;continue;}
+      }
+      normalized.push({name,email,phone,company,source,status,priority,notes,consent});
+    }
+    if(b.preview===true)return json({valid:normalized.length,duplicates,invalid,preview:normalized.slice(0,10).map(({name,email,phone,source})=>({name,email,phone,source}))});
+    if(b.commit!==true)return json({error:"Confirm the import before saving contacts."},400);
+    if(!normalized.length)return json({imported:0,duplicates,invalid});
+    const statements=normalized.map(row=>db.prepare("INSERT INTO leads(name,email,phone,source,status,notes,company,priority,follow_up_at,email_consent,updated_at) VALUES(?,?,?,?,?,?,?,?,NULL,?,CURRENT_TIMESTAMP)").bind(row.name,row.email,row.phone,row.source,row.status,row.notes,row.company,row.priority,row.consent));
+    await db.batch(statements);
+    return json({ok:true,imported:normalized.length,duplicates,invalid},201);
+  }
   if(path==="/admin/stats/api/leads"&&method==="GET"){
     const status=cleanText(url.searchParams.get("status"),30),search=cleanText(url.searchParams.get("q"),100),clauses=[],params=[];
     if(status&&status!=="all"){clauses.push("l.status = ?");params.push(status);}
@@ -470,7 +496,7 @@ export default {
       if(Number(message.rawSize||0)>1500000){message.setReject("This message is too large for the CRM inbox.");return;}
       const raw=await new Response(message.raw).text();if(raw.length>1500000){message.setReject("This message is too large for the CRM inbox.");return;}
       const n=raw.search(/\r?\n\r?\n/),head=n>=0?raw.slice(0,n):"";
-      const get=k=>{const m=head.match(new RegExp("(?:^|\\r?\\n)"+k+":\\s*([^\\r\\n]*(?:\\r?\\n[ \\t][^\\r\\n]*)*)","i"));return m?m[1].replace(/\r?\n[ \t]+/g," ").trim():"";};
+      const get=k=>{const m=head.match(new RegExp("(?:^|\\r?\\n)"+k+":\s*([^\\r\\n]*(?:\\r?\\n[ \\t][^\\r\\n]*)*)","i"));return m?m[1].replace(/\r?\n[ \t]+/g," ").trim():"";};
       const parsed=parseMailPart(raw),subject=decodeMailHeader(get("subject")).slice(0,180)||"(no subject)";
       const sender=String(message.from||"").toLowerCase().slice(0,254),recipient=String(message.to||"").toLowerCase().slice(0,254);
       if(!/^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/.test(sender)){message.setReject("A valid sender address is required.");return;}

@@ -46,7 +46,7 @@ def main() -> int:
             continue
         html = page.read_text(encoding="utf-8")
         # Replace legacy banners that falsely deny the active Frontpoint affiliate relationship.
-        banner_pattern = r'<div\\b(?=[^>]*\\bclass\\s*=\\s*["\\'][^"\\']*\\bdisc\\b[^"\\']*["\\'])[^>]*>[\\s\\S]*?</div>'
+        banner_pattern = r"""<div\b(?=[^>]*\bclass\s*=\s*["\'][^"\']*\bdisc\b[^"\']*["\'])[^>]*>[\s\S]*?</div>"""
         if re.search(banner_pattern, html, flags=re.I) and re.search(r"do not currently participate in affiliate programs", html, flags=re.I):
             html = re.sub(banner_pattern, lambda _: BANNER, html, count=1, flags=re.I)
         has_header = bool(re.search(r"<header\b", html, flags=re.I))

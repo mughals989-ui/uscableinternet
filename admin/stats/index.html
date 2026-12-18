@@ -266,7 +266,30 @@ footer{max-width:1480px;padding:0 26px 30px;color:#8793a7}
   <div id="updated" aria-live="polite">Loading dashboard data…</div>
 </main>
 <footer>Private dashboard · Access restricted to the authorized administrator. Data is sourced from existing first-party event and lead records.</footer>
-<script defer src="/navigation.js?v=1"></script>
+<script>
+(function () {
+  var toggle = document.querySelector(".nav-toggle");
+  var navigation = document.getElementById("primary-navigation");
+  if (!toggle || !navigation) return;
+  toggle.addEventListener("click", function () {
+    var open = toggle.getAttribute("aria-expanded") === "true";
+    toggle.setAttribute("aria-expanded", String(!open));
+    navigation.classList.toggle("is-open", !open);
+  });
+  navigation.addEventListener("click", function (event) {
+    if (event.target.closest("a")) {
+      toggle.setAttribute("aria-expanded", "false");
+      navigation.classList.remove("is-open");
+    }
+  });
+  document.addEventListener("keydown", function (event) {
+    if (event.key === "Escape") {
+      toggle.setAttribute("aria-expanded", "false");
+      navigation.classList.remove("is-open");
+    }
+  });
+})();
+</script>
 <script>
 (function(){
   "use strict";

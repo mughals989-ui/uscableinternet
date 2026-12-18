@@ -283,7 +283,7 @@ async function crmRoute(request, env, url) {
   const db=env.DB,path=url.pathname,method=request.method;
   const idMatch=path.match(/^\/admin\/stats\/api\/leads\/(\d+)(?:\/(activity))?$/);
   const taskMatch=path.match(/^\/admin\/stats\/api\/tasks\/(\d+)$/);
-  const body=async()=>{const limit=path==="/admin/stats/api/leads/import"?500000:20000;if(Number(request.headers.get("content-length")||0)>limit)throw new Error("Request too large.");try{return await request.json();}catch{throw new Error("Invalid JSON body.");}};
+  const body=async()=>{const limit=(path==="/admin/stats/api/leads/import"||path==="/admin/stats/api/email-lists/import")?500000:20000;if(Number(request.headers.get("content-length")||0)>limit)throw new Error("Request too large.");try{return await request.json();}catch{throw new Error("Invalid JSON body.");}};
 
   if(path==="/admin/stats/api/push/config"&&method==="GET")return json({publicKey:env.VAPID_PUBLIC_KEY||VAPID_PUBLIC_KEY});
   if(path==="/admin/stats/api/push/test"&&method==="POST"){const result=await pushNotify(env,{title:"US Cable CRM test alert",body:"Your phone push notifications are connected.",url:"/admin/stats/"});return json({ok:result.sent>0,...result},result.configured?200:503);}
@@ -415,10 +415,10 @@ async function crmRoute(request, env, url) {
         const parts=(contact.name||"").trim().split(/\s+/),attributes={};
         if(parts[0])attributes.FIRSTNAME=parts[0];
         if(parts.length>1)attributes.LASTNAME=parts.slice(1).join(" ");
-        const bodyData={attributes,listIds:[brevoListId],updateEnabled:true};
+        const bodyData={attributes,listIds:[brevoListId]};
         const saved=existing.payload
           ?await brevoApiRequest(env,"contacts/"+key,"PUT",bodyData)
-          :await brevoApiRequest(env,"contacts","POST",{email:contact.email,...bodyData});
+          :await brevoApiRequest(env,"contacts","POST",{email:contact.email,...bodyData,updateEnabled:true});
         return saved.error?{failed:true}:{synced:true};
       }));
       for(const outcome of outcomes){if(outcome.synced)synced++;else if(outcome.suppressed)suppressed++;else failed++;}

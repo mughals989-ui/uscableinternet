@@ -368,6 +368,8 @@ async function crmRoute(request, env, url) {
       for(const row of valid){if(await db.prepare("SELECT id FROM email_list_contacts WHERE list_id=? AND email=? COLLATE NOCASE").bind(existingList.id,row.email).first()){duplicates++;row.skip=true;}}
     }
     const accepted=valid.filter(x=>!x.skip);
+    if(existingList){const current=await db.prepare("SELECT COUNT(*) AS total FROM email_list_contacts WHERE list_id=?").bind(existingList.id).first();if(Number(current&&current.total||0)+accepted.length>1000)return json({error:"Each CRM email list supports up to 1,000 consented contacts. Create a separate list for additional contacts."},400);}
+    else if(accepted.length>1000)return json({error:"Each CRM email list supports up to 1,000 consented contacts. Split the upload into separate lists."},400);
     if(b.preview===true)return json({valid:accepted.length,duplicates,noConsent:counts.noConsent,invalid:counts.invalid,existingList:!!existingList,preview:accepted.slice(0,10)});
     if(b.commit!==true)return json({error:"Confirm the import before saving contacts."},400);
     if(!accepted.length)return json({imported:0,duplicates,noConsent:counts.noConsent,invalid:counts.invalid});

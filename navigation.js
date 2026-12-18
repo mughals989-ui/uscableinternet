@@ -104,9 +104,12 @@
     initializeMobileNavigation();
   }
 
-  // Load the public live chat widget on every page that shares site navigation.
-  var liveChatScript = document.createElement("script");
-  liveChatScript.src = "/live-chat.js?v=4";
-  liveChatScript.async = true;
-  document.head.appendChild(liveChatScript);
+  // Keep the public live-chat widget off the private CRM workspace.
+  // Public pages retain the existing widget behavior.
+  if (window.location.pathname.indexOf("/admin/stats/") !== 0) {
+    var liveChatScript = document.createElement("script");
+    liveChatScript.src = "/live-chat.js?v=4";
+    liveChatScript.async = true;
+    document.head.appendChild(liveChatScript);
+  }
 })();

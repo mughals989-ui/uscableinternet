@@ -39,13 +39,13 @@ def main() -> int:
     changed = 0
     for page in pages:
         html = page.read_text(encoding="utf-8")
-        has_header = bool(re.search(r"<header\\b", html, flags=re.I))
+        has_header = bool(re.search(r"<header\b", html, flags=re.I))
         has_footer = bool(re.search(r"<footer\\b", html, flags=re.I))
         if not has_header and not has_footer:
             continue  # Lightweight redirect/alias documents do not render site chrome.
         if has_header != has_footer:
             raise ValueError(f"{page.relative_to(ROOT)}: page has only one of header/footer")
-        updated, _ = replace_one(r"<header\\b[^>]*>.*?</header\\s*>", HEADER, html, "header", page, args.check)
+        updated, _ = replace_one(r"<header\b[^>]*>.*?</header\s*>", HEADER, html, "header", page, args.check)
         updated, _ = replace_one(r"<footer\b[^>]*>.*?</footer\s*>", FOOTER, updated, "footer", page, args.check)
         if updated != html:
             if not args.check:

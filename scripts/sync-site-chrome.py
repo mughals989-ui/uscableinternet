@@ -38,6 +38,9 @@ def main() -> int:
     pages = sorted(p for p in ROOT.rglob("*.html") if ".git" not in p.parts and "_site" not in p.parts)
     changed = 0
     for page in pages:
+        # Private admin tools own their own shell; never replace it with public site chrome.
+        if "admin" in page.relative_to(ROOT).parts:
+            continue
         html = page.read_text(encoding="utf-8")
         has_header = bool(re.search(r"<header\b", html, flags=re.I))
         has_footer = bool(re.search(r"<footer\b", html, flags=re.I))

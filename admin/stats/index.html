@@ -1013,7 +1013,7 @@ iframe{border-radius:10px}
   }
   function normalizeCrmCsv(rows){
     if(rows.length<2)throw new Error("The CSV needs a header row and at least one contact.");
-    const headers=rows[0].map(v=>String(v||"").trim().toLowerCase().replace(/[\s_-]+/g," "));
+    const headers=rows[0].map(v=>String(v||"").replace(/^\uFEFF/,"").trim().toLowerCase().replace(/[\s_-]+/g," "));
     const idx={
       name:crmCsvField(headers,["name","full name","customer name","contact name"]),
       first:crmCsvField(headers,["first name","firstname","given name"]),

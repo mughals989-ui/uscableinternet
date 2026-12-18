@@ -646,6 +646,8 @@ iframe{border-radius:10px}
 #utmCopy:disabled{opacity:.45;cursor:not-allowed}
 @media(max-width:850px){#utmBuilderForm .crm-fields{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){#utmBuilderForm .crm-fields{grid-template-columns:1fr}#utmBuilderForm .crm-full{grid-column:1}}
+/* Campaign Links navigation icon */
+.tab-button:nth-child(14):before{content:"↗"}
 </style>
 </head>
 <body>
@@ -1128,7 +1130,7 @@ iframe{border-radius:10px}
       if(url.protocol!=="https:"||!["uscableinternet.com","www.uscableinternet.com"].includes(url.hostname.toLowerCase())){
         throw new Error("Enter an HTTPS URL on uscableinternet.com or www.uscableinternet.com.");
       }
-      var clean=function(value){return value.trim().toLowerCase().replace(/\\s+/g,"_");};
+      var clean=function(value){return value.trim().toLowerCase().replace(/\s+/g,"_");};
       var values={
         utm_source:clean(source.value),
         utm_medium:clean(medium.value),

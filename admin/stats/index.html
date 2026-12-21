@@ -1101,8 +1101,20 @@ iframe{border-radius:10px}
       }
     });
   }
-  document.querySelectorAll("[data-tab-button]").forEach(button=>button.addEventListener("click",()=>activateTab(button.dataset.tabButton)));
-  activateTab("overview");
+  const validTabNames=new Set(Array.from(document.querySelectorAll("[data-tab-panel]"),panel=>panel.dataset.tabPanel));
+  function tabFromLocation(){
+    let name="";
+    try{name=decodeURIComponent(window.location.hash.slice(1));}catch{}
+    return validTabNames.has(name)?name:"overview";
+  }
+  document.querySelectorAll("[data-tab-button]").forEach(button=>button.addEventListener("click",()=>{
+    const name=button.dataset.tabButton;
+    if(!validTabNames.has(name))return;
+    if(window.location.hash!=="#"+encodeURIComponent(name))window.location.hash=name;
+    activateTab(name);
+  }));
+  window.addEventListener("hashchange",()=>activateTab(tabFromLocation()));
+  activateTab(tabFromLocation());
   async function loadTechnicalMonitor() {
     const status = $("technicalStatus"), details = $("technicalDetails"), link = $("technicalRunLink");
     if (!status || !details || !link) return;

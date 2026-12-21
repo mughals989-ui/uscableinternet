@@ -30,3 +30,16 @@ test("tab activation restores valid URL hash and supports browser history", () =
   assert.match(html, /data-tab-panel="email"/);
   assert.match(html, /data-tab-panel="chat"/);
 });
+
+
+test("CRM sidebar has one complete set of 14 navigation options", () => {
+  const start = html.indexOf('<nav class="tabbar"');
+  const end = html.indexOf("</nav>", start);
+  assert.ok(start >= 0 && end > start);
+  const nav = html.slice(start, end);
+  const buttons = [...nav.matchAll(/data-tab-button="([^"]+)"/g)].map(match => match[1]);
+  assert.equal(buttons.length, 14);
+  assert.equal(new Set(buttons).size, 14);
+  assert.doesNotMatch(nav, /<section class="grid"/);
+  assert.match(html, /data-campaign-recover=/);
+});

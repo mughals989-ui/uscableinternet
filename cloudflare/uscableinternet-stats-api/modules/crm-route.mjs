@@ -214,7 +214,7 @@ export async function crmRoute(request, env, url) {
     }
     return json({ok:true,deleted:true});
   }
-  const emailMatch=path.match(/^\/admin\/stats\/api\/emails\/(\d+)(?:\/(read|reply|delete))?$/);
+  const emailMatch=path.match(/^\/admin\/stats\/api\/emails\/(\d+)(?:\/(read|reply|delete|thread))?$/);
   if(path==="/admin/stats/api/emails"&&method==="GET"){
     const [sent,messages,unread]=await Promise.all([
       db.prepare("SELECT id,recipient_email,recipient_name,subject,message_id,status,sent_at FROM email_logs ORDER BY id DESC LIMIT 100").all(),
@@ -225,6 +225,14 @@ export async function crmRoute(request, env, url) {
   }
   if(emailMatch){
     const id=Number(emailMatch[1]),action=emailMatch[2]||"";
+
+    if(action==="thread"&&method==="GET"){
+      const selected=await db.prepare("SELECT id,thread_id,message_id FROM email_messages WHERE id=?").bind(id).first();
+      if(!selected)return json({error:"Email not found."},404);
+      const threadId=selected.thread_id||selected.message_id||String(selected.id);
+      const result=await db.prepare("SELECT id,direction,sender_email,recipient_email,subject,body_text,message_id,in_reply_to,status,is_read,received_at,sent_at,thread_id FROM email_messages WHERE thread_id=? OR id=? ORDER BY COALESCE(received_at,sent_at),id").bind(threadId,id).all();
+      return json({messages:result.results||[],thread_id:threadId});
+    }
     if(action==="read"&&method==="POST"){const r=await db.prepare("UPDATE email_messages SET is_read=1 WHERE id=? AND direction='inbound'").bind(id).run();if(!r.meta||r.meta.changes!==1)return json({error:"Incoming email not found."},404);return json({ok:true});}
     if(action==="delete"&&method==="DELETE"){
       const existing=await db.prepare("SELECT id,direction,message_id FROM email_messages WHERE id=?").bind(id).first();

@@ -43,4 +43,7 @@ test("campaign queue invokes the isolated processor only on an explicitly confir
   assert.match(source, /crm_campaign_recipients/);
   assert.match(source, /BREVO_DAILY_CAMPAIGN_LIMIT/);
   assert.match(source, /dailyLimit \+ 1/);
+  assert.match(source, /action === "reconcile"/);
+  assert.match(source, /globalStats/);
+  assert.match(source, /provider_campaign_id/);
 });

@@ -56,7 +56,7 @@
         document.addEventListener("click", function (event) {
           var link = event.target && event.target.closest ? event.target.closest("a[href]") : null;
           if (!link) return;
-          var rel = String(link.getAttribute("rel") || "").toLowerCase().split(/\\s+/);
+          var rel = String(link.getAttribute("rel") || "").toLowerCase().split(/\s+/);
           if (rel.indexOf("sponsored") !== -1 || link.hasAttribute("data-affiliate")) {
             window.uciCrmEvent("affiliate_click");
           }

@@ -356,7 +356,8 @@ def main():
             route = "/" + path.parent.relative_to(ROOT).as_posix()
             expected = "https://uscableinternet.com" + (route if route in CORE_NO_SLASH_ROUTES else route + "/")
         elif path.suffix == ".html" and (ROOT / path.relative_to(ROOT).with_suffix("") / "index.html").is_file():
-            expected = "https://uscableinternet.com/" + path.relative_to(ROOT).with_suffix("").as_posix() + "/"
+            route = "/" + path.relative_to(ROOT).with_suffix("").as_posix()
+            expected = "https://uscableinternet.com" + (route if route in CORE_NO_SLASH_ROUTES else route + "/")
         else:
             expected = {
                 "att-fiber-plans.html": "https://uscableinternet.com/fiber",

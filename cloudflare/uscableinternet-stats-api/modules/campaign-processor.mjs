@@ -113,6 +113,7 @@ export async function processCampaignBatch(db, env, options = {}) {
   if (!claim.claimed) return { ok: false, code: "CAMPAIGN_ALREADY_CLAIMED", error: "This campaign is already being processed. Refresh the queue." };
 
   let listId;
+  let sendAttempted = false;
   try {
     listId = await ensureCampaignList(env, db, job);
     let synced = 0, suppressed = 0, failed = 0;
@@ -172,6 +173,7 @@ export async function processCampaignBatch(db, env, options = {}) {
       return { ok: false, code: "BREVO_SEND_INTENT_NOT_SAVED", error: "The send was not attempted because CRM could not record the send lock. Check Brevo before retrying." };
     }
 
+    sendAttempted = true;
     const sent = await brevoApiRequest(env, "emailCampaigns/" + campaignId + "/sendNow", "POST", {});
     if (sent.error) {
       await markUncertain(db, jobId, leaseToken, "Brevo send result is ambiguous: " + sent.error);
@@ -183,8 +185,13 @@ export async function processCampaignBatch(db, env, options = {}) {
     ]);
     return { ok: true, status: "completed", campaign_id: campaignId, sent: ready, suppressed: totalSuppressed, message: "Brevo accepted the campaign send request." };
   } catch (error) {
-    await releaseForNextBatch(db, jobId, leaseToken);
-    return { ok: false, code: "BREVO_PREPARATION_FAILED", error: String(error?.message || "Brevo recipient preparation failed.").slice(0, 300) };
+    const message = String(error?.message || "Brevo recipient preparation failed.").slice(0, 220);
+    if (sendAttempted) await markUncertain(db, jobId, leaseToken, "Brevo send outcome is ambiguous: " + message);
+    else {
+      await db.prepare("UPDATE crm_campaign_recipients SET status=CASE WHEN provider_synced_at IS NULL THEN 'pending' ELSE status END,last_error=?,updated_at=CURRENT_TIMESTAMP WHERE campaign_job_id=? AND status='sending' AND provider_synced_at IS NULL").bind(message, jobId).run();
+      await releaseForNextBatch(db, jobId, leaseToken);
+    }
+    return { ok: false, code: sendAttempted ? "BREVO_SEND_UNCERTAIN" : "BREVO_PREPARATION_FAILED", error: message };
   }
 }
 

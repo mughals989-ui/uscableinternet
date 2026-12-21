@@ -73,7 +73,7 @@ test("Worker imports the HTML-to-text helper and parses whitespace after email h
   const worker = await read("../cloudflare/uscableinternet-stats-api/worker.js");
   const mail = await read("../cloudflare/uscableinternet-stats-api/modules/mail.mjs");
   assert.match(worker, /import \{ parseMailPart, decodeMailHeader, mailHtmlToText \}/);
-  assert.match(worker, /k\+":\\\\s\*\(/);
-  assert.match(mail, /k\+":\\\\s\*\(/);
+  assert.ok(worker.includes('k+":\\\\s*('));
+  assert.ok(mail.includes('k+":\\\\s*('));
   assert.match(mail, /export function mailHtmlToText/);
 });

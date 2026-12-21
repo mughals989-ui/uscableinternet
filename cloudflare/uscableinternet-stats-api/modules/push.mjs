@@ -1,5 +1,5 @@
 import { VAPID_PUBLIC_KEY } from "./shared.mjs";
-function pushB64(bytes){return btoa(String.fromCharCode(...new Uint8Array(bytes))).replace(/\\+/g,"-").replace(/\\//g,"_").replace(/=+$/g,"");}
+function pushB64(bytes){return btoa(String.fromCharCode(...new Uint8Array(bytes))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/g,"");}
 function pushUnb64(value){const s=String(value).replace(/-/g,"+").replace(/_/g,"/");return Uint8Array.from(atob(s+"=".repeat((4-s.length%4)%4)),c=>c.charCodeAt(0));}
 function pushConcat(...parts){const size=parts.reduce((n,p)=>n+p.length,0),out=new Uint8Array(size);let at=0;for(const p of parts){out.set(p,at);at+=p.length;}return out;}
 async function pushHmac(key,data){const k=await crypto.subtle.importKey("raw",key,{name:"HMAC",hash:"SHA-256"},false,["sign"]);return new Uint8Array(await crypto.subtle.sign("HMAC",k,data));}
@@ -33,34 +33,33 @@ async function pushSendOne(env,subscription,payload){
     "Authorization":"vapid t="+token+", k="+(env.VAPID_PUBLIC_KEY||VAPID_PUBLIC_KEY),
     "Content-Encoding":"aes128gcm","Content-Type":"application/octet-stream","TTL":"86400","Urgency":"high"
   },body:encrypted,signal:AbortSignal.timeout(10000)});
-  const detail=(await response.text().catch(()=>"")).replace(/[\\u0000-\\u001f\\u007f]/g," ").slice(0,180);
+  const detail=(await response.text().catch(()=>"")).replace(/[\u0000-\u001f\u007f]/g," ").slice(0,180);
   return {status:response.status,detail};
 }
 export async function pushNotify(env,payload){
   if(!env.VAPID_PRIVATE_JWK)return {configured:false,attempted:0,sent:0,failed:0,devices:[]};
   const result=await env.DB.prepare("SELECT endpoint,p256dh,auth,created_at FROM push_subscriptions").all();
   const rows=result.results||[];let sent=0,failed=0,removed=0;
-  const devices=[];
-  for(const row of rows){
-    let host="unknown",status=null,detail="";
-    try{
-      host=new URL(row.endpoint).hostname;
-      const result=await pushSendOne(env,{endpoint:row.endpoint,keys:{p256dh:row.p256dh,auth:row.auth}},payload);
-      status=result.status;detail=result.detail;
-      if(status>=200&&status<300)sent++;
-      else{
-        failed++;
-        if(status===404||status===410){
-          await env.DB.prepare("DELETE FROM push_subscriptions WHERE endpoint=?").bind(row.endpoint).run();
-          removed++;
-        }
-      }
-    }catch(error){
-      failed++;
-      detail=String(error&&error.message||error||"Unknown push error").replace(/[\\u0000-\\u001f\\u007f]/g," ").slice(0,180);
-    }
-    devices.push({host,status,detail:detail||null,expired:status===404||status===410,created_at:row.created_at||null});
+  const devices=[],expiredEndpoints=[];
+  /* Bound concurrency to ten requests so a large device list cannot fan out without limit. */
+  for(let offset=0;offset<rows.length;offset+=10){
+    const chunk=rows.slice(offset,offset+10);
+    const outcomes=await Promise.all(chunk.map(async row=>{
+      let host="unknown",status=null,detail="";
+      try{
+        host=new URL(row.endpoint).hostname;
+        const response=await pushSendOne(env,{endpoint:row.endpoint,keys:{p256dh:row.p256dh,auth:row.auth}},payload);
+        status=response.status;detail=response.detail;
+        if(status===404||status===410)expiredEndpoints.push(row.endpoint);
+      }catch(error){detail=String(error&&error.message||error||"Unknown push error").replace(/[\u0000-\u001f\u007f]/g," ").slice(0,180);}
+      return {host,status,detail:detail||null,expired:status===404||status===410,created_at:row.created_at||null};
+    }));
+    for(const item of outcomes){devices.push(item);if(item.status>=200&&item.status<300)sent++;else failed++;}
+  }
+  /* Remove expired endpoints in one bounded D1 batch after delivery attempts. */
+  for(let offset=0;offset<expiredEndpoints.length;offset+=50){
+    const statements=expiredEndpoints.slice(offset,offset+50).map(endpoint=>env.DB.prepare("DELETE FROM push_subscriptions WHERE endpoint=?").bind(endpoint));
+    if(statements.length){const results=await env.DB.batch(statements);removed+=results.reduce((n,item)=>n+(item.meta?.changes||0),0);}
   }
   return {configured:true,attempted:rows.length,sent,failed,removed,devices};
 }
-

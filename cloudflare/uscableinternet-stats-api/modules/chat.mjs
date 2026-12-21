@@ -22,7 +22,12 @@ function chatToken() {
   const bytes = crypto.getRandomValues(new Uint8Array(32));
   return btoa(Array.from(bytes, byte => String.fromCharCode(byte)).join("")).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
 }
-export async function publicChatRoute(request, env, url) {
+function schedulePush(ctx, env, payload) {
+  if (ctx && typeof ctx.waitUntil === "function") {
+    ctx.waitUntil(pushNotify(env, payload).catch(() => null));
+  }
+}
+export async function publicChatRoute(request, env, url, ctx) {
   const origin = request.headers.get("Origin") || "";
   if (!CHAT_ORIGINS.has(origin)) return new Response("Forbidden", { status: 403, headers: { "cache-control": "no-store" } });
   if (request.method === "OPTIONS") return new Response(null, { headers: {
@@ -53,7 +58,7 @@ export async function publicChatRoute(request, env, url) {
       db.prepare("INSERT INTO chat_messages (conversation_id,sender,message) VALUES (?,'visitor',?)").bind(id, message)
     ]);
     const saved = savedResults[1];
-    await pushNotify(env,{title:"New website chat",body:(name||"Website visitor")+" sent a message.",url:"/admin/stats/"});
+    schedulePush(ctx,env,{title:"New website chat",body:(name||"Website visitor")+" sent a message.",url:"/admin/stats/"});
     return chatJson({
       ok: true,
       conversation_id: id,
@@ -88,10 +93,8 @@ export async function publicChatRoute(request, env, url) {
       .bind(message, id, tokenHash).run();
     if (!gate.meta || gate.meta.changes !== 1) return chatJson({ error: "Please wait a few seconds before sending another message." }, 429, origin);
     const saved = await db.prepare("INSERT INTO chat_messages (conversation_id,sender,message) VALUES (?,'visitor',?)").bind(id, message).run();
-    await pushNotify(env,{title:"New website chat message",body:message.slice(0,140),url:"/admin/stats/"});
-
+    schedulePush(ctx,env,{title:"New website chat message",body:message.slice(0,140),url:"/admin/stats/"});
     return chatJson({ ok: true, message: { id: saved.meta && saved.meta.last_row_id || 0, sender: "visitor", message, created_at: new Date().toISOString() } }, 201, origin);
   }
   return chatJson({ error: "Not found." }, 404, origin);
 }
-

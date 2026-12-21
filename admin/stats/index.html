@@ -1323,7 +1323,7 @@ iframe{border-radius:10px}
     event.preventDefault();
     const input=$("emailCommandInput"),status=$("emailCommandStatus"),button=$("emailCommandRun"),command=input.value.trim();
     if(!command)return;
-    const help="Supported commands:\\n• draft welcome email for [lead name]\\n• draft follow-up email for [lead name]\\n• find lead [lead name]\\n\\nUse the lead's name as it appears in CRM. This assistant prepares one-to-one drafts only.";
+    const help="Supported commands:\n• draft welcome email for [lead name]\n• draft follow-up email for [lead name]\n• find lead [lead name]\n\nUse the lead's name as it appears in CRM. This assistant prepares one-to-one drafts only.";
     const normalized=command.toLowerCase();
     if(normalized==="help"||normalized==="commands"||normalized==="what can you do?"){status.textContent=help;return;}
     const match=command.match(/^\s*(?:draft\s+(?:a\s+)?(welcome|follow[- ]?up)\s+email\s+for|find\s+lead)\s+(.+?)\s*$/i);
@@ -1338,15 +1338,15 @@ iframe{border-radius:10px}
       const exact=leads.filter(lead=>isEmail?String(lead.email||"").trim().toLowerCase()===q:String(lead.name||"").trim().toLowerCase()===q);
       const candidates=exact.length?exact:leads.filter(lead=>isEmail?String(lead.email||"").toLowerCase().includes(q):String(lead.name||"").toLowerCase().includes(q));
       if(!candidates.length){status.textContent="No matching lead found. Check the spelling or use a more distinctive name.";return;}
-      if(candidates.length>1){status.textContent="More than one lead matches. Please use a fuller name:\\n"+candidates.slice(0,8).map(lead=>"• "+lead.name+(lead.email?" — "+lead.email:"")).join("\\n");return;}
+      if(candidates.length>1){status.textContent="More than one lead matches. Please use a fuller name:\n"+candidates.slice(0,8).map(lead=>"• "+lead.name+(lead.email?" — "+lead.email:"")).join("\n");return;}
       const lead=candidates[0];
-      if(kind==="find"){status.textContent="Lead found: "+lead.name+"\\nEmail: "+(lead.email||"Not recorded")+"\\nStatus: "+(lead.status||"—")+"\\nSource: "+(lead.source||"—")+"\\n"+(lead.email_consent?"Marketing consent: recorded":"Marketing consent: not recorded");return;}
+      if(kind==="find"){status.textContent="Lead found: "+lead.name+"\nEmail: "+(lead.email||"Not recorded")+"\nStatus: "+(lead.status||"—")+"\nSource: "+(lead.source||"—")+"\n"+(lead.email_consent?"Marketing consent: recorded":"Marketing consent: not recorded");return;}
       if(!lead.email){status.textContent="Found "+lead.name+", but no email address is saved. Add the email to this lead first.";return;}
       const form=$("emailComposeForm"),first=(String(lead.name||"").trim().split(/\s+/)[0]||"there");
       const subject=kind==="welcome"?"Thanks for contacting US Cable Internet":"Following up on your US Cable Internet inquiry";
       const message=kind==="welcome"
-        ?"Hi "+first+",\\n\\nThank you for contacting US Cable Internet. We appreciate your interest and would be glad to help you review your home internet options.\\n\\nIf you have not already shared it, please reply with the ZIP code or service address you would like to check.\\n\\nBest,\\nUS Cable Internet Support\\n888-630-3881\\ninfo@uscableinternet.com"
-        :"Hi "+first+",\\n\\nI’m following up on your inquiry with US Cable Internet. I wanted to check whether you still need help reviewing internet options for your location.\\n\\nYou can reply to this email with your ZIP code or service address and the type of service you are looking for.\\n\\nBest,\\nUS Cable Internet Support\\n888-630-3881\\ninfo@uscableinternet.com";
+        ?"Hi "+first+",\n\nThank you for contacting US Cable Internet. We appreciate your interest and would be glad to help you review your home internet options.\n\nIf you have not already shared it, please reply with the ZIP code or service address you would like to check.\n\nBest,\nUS Cable Internet Support\n888-630-3881\ninfo@uscableinternet.com"
+        :"Hi "+first+",\n\nI’m following up on your inquiry with US Cable Internet. I wanted to check whether you still need help reviewing internet options for your location.\n\nYou can reply to this email with your ZIP code or service address and the type of service you are looking for.\n\nBest,\nUS Cable Internet Support\n888-630-3881\ninfo@uscableinternet.com";
       form.elements.recipient_name.value=lead.name||"";
       form.elements.recipient_email.value=lead.email;
       form.elements.subject.value=subject;

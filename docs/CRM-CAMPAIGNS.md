@@ -31,8 +31,9 @@ Routes:
 
 - Processing is manual from the private Email Center; there is no scheduled sender.
 - The Worker requires both `BREVO_API_KEY` and `CRM_CAMPAIGN_SENDING_ENABLED=true`; the checked-in default is `false`.
+- The current Brevo Free plan limit is 300 campaign sends per day. Draft creation is capped by `BREVO_DAILY_CAMPAIGN_LIMIT` (default 300); if the daily quota was partly used by other sends, Brevo may still suspend a campaign before all recipients are reached.
 - The process endpoint requires `confirm_send: true`, and the UI asks for confirmation with the campaign name and recipient count.
-- A send attempt is recorded before calling Brevo. If Brevo's response is ambiguous, the job and in-flight recipients become `uncertain`; the processor will not automatically retry.
+- A send attempt is recorded before calling Brevo. The processor checks the campaign report after `sendNow` and marks recipients sent only if Brevo reports campaign status `sent` and the sent count covers the entire eligible snapshot. If the report is missing, queued, suspended, or partial, the job and in-flight recipients become `uncertain`; the processor will not automatically retry.
 - Recipient sync failures are safe to retry because no campaign is sent until every remaining eligible recipient has been prepared.
 - Migration `0002_crm_campaign_brevo_processor.sql` adds provider list/campaign IDs, send-attempt timestamp, and per-recipient provider-sync timestamp. It is additive only.
 

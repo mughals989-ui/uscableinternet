@@ -20,3 +20,11 @@ test("campaign queue schema distinguishes job and recipient terminal states", as
   for (const state of ["draft","queued","processing","completed","failed","uncertain","cancelled"]) assert.ok(sql.includes("'" + state + "'"));
   for (const state of ["pending","sending","sent","failed","uncertain","suppressed"]) assert.ok(sql.includes("'" + state + "'"));
 });
+
+test("campaign queue Brevo migration adds provider tracking without destructive changes", async () => {
+  const sql = await readFile(new URL("../cloudflare/uscableinternet-stats-api/migrations/0002_crm_campaign_brevo_processor.sql", import.meta.url), "utf8");
+  for (const column of ["provider_list_id", "provider_campaign_id", "send_attempted_at", "provider_synced_at"]) assert.ok(sql.includes(column));
+  assert.match(sql, /ADD COLUMN/);
+  assert.match(sql, /CREATE INDEX IF NOT EXISTS/);
+  assert.doesNotMatch(sql, /DROP TABLE|DROP COLUMN|DELETE FROM|UPDATE\s+crm_campaign_/i);
+});

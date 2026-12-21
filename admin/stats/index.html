@@ -115,6 +115,16 @@ footer{max-width:1480px;padding:0 26px 30px;color:#8793a7}
 .crm-primary{background:#315ee8;color:white;border-color:#315ee8}.crm-danger{background:#fff1f1;color:#a32626;border-color:#f0caca}.crm-filters{display:flex;gap:8px;min-width:min(100%,420px)}.crm-filters input{flex:1}
 .crm-table{min-width:720px}.crm-table td{vertical-align:middle}.crm-table button{padding:6px 9px;font-size:11px}
 .email-inbox-grid{display:grid;grid-template-columns:minmax(240px,.8fr) minmax(0,1.4fr);gap:14px;margin-top:12px}
+.email-inbox-tools{display:flex;align-items:end;gap:10px;flex-wrap:wrap;margin:12px 0 0}
+.email-inbox-search{display:flex;flex:1;min-width:190px;flex-direction:column;gap:5px;color:#65748c;font-size:11px;font-weight:700}
+.email-inbox-filter{display:flex;min-width:145px;flex-direction:column;gap:5px;color:#65748c;font-size:11px;font-weight:700}
+.email-inbox-tools input,.email-inbox-tools select{width:100%;border:1px solid #dce4f0;border-radius:8px;padding:9px;background:#fff;color:#263754;font:inherit;font-size:12px}
+.email-thread-message{padding:14px 0;border-bottom:1px solid #edf0f5}
+.email-thread-message:last-child{border-bottom:0}
+.email-thread-message.is-outbound{background:#f8faff;margin:0 -8px;padding:14px 8px;border-radius:9px}
+.email-thread-message header{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:#71809a;font-size:11px}
+.email-thread-message h4{margin:7px 0;color:#1a2c49;font-size:13px}
+.email-thread-message .email-message-body{padding-top:5px}
 .email-inbox-list{display:flex;flex-direction:column;gap:7px;max-height:460px;overflow:auto}
 .email-inbox-row{display:flex;align-items:stretch;gap:6px}
 .email-inbox-item{display:block;flex:1;min-width:0;text-align:left;background:#fff;border:1px solid #e3eaf4;border-radius:10px;padding:11px;color:#263754;cursor:pointer}
@@ -857,6 +867,11 @@ iframe{border-radius:10px}
   <section class="panels" data-tab-panel="email" aria-label="Business email center">
 <div class="panel wide">
   <div class="crm-heading"><div><h2>Inbox</h2><p class="muted">Incoming messages to info@uscableinternet.com are stored here and are not forwarded to your regular mailbox.</p></div><button id="emailInboxReload" type="button">Refresh inbox</button></div>
+  <div class="email-inbox-tools">
+    <label class="email-inbox-search" for="emailInboxSearch">Search inbox<input id="emailInboxSearch" type="search" maxlength="160" placeholder="Search sender, subject or message"></label>
+    <label class="email-inbox-filter" for="emailInboxFilter">Show<select id="emailInboxFilter"><option value="all">All incoming</option><option value="unread">Unread</option><option value="read">Read</option></select></label>
+    <span id="emailInboxCount" class="muted" role="status" aria-live="polite">Loading messages…</span>
+  </div>
   <div class="email-inbox-grid">
     <div id="emailInbox" class="email-inbox-list"><div class="empty">Loading inbox…</div></div>
     <div>
@@ -1093,15 +1108,29 @@ iframe{border-radius:10px}
 
   let selectedLeadId=null;
   let selectedEmailId=null;
+  let emailInboxMessages=[];
+  function renderEmailInbox(){
+    const inbox=$("emailInbox"),query=String($("emailInboxSearch")?.value||"").trim().toLowerCase(),filter=$("emailInboxFilter")?.value||"all";
+    const filtered=emailInboxMessages.filter(item=>{
+      const read=!!item.is_read;
+      if(filter==="unread"&&read)return false;
+      if(filter==="read"&&!read)return false;
+      return !query||[item.subject,item.sender_email,item.preview].join(" ").toLowerCase().includes(query);
+    });
+    const count=$("emailInboxCount");
+    if(count)count.textContent=filtered.length+" of "+emailInboxMessages.length+" incoming messages";
+    inbox.innerHTML=filtered.length?filtered.map(item=>'<div class="email-inbox-row"><button type="button" class="email-inbox-item '+(!item.is_read?'is-unread':'')+'" data-email-open="'+Number(item.id)+'"><strong>'+escapeHtml(item.subject||"(no subject)")+'</strong><small>'+escapeHtml(item.sender_email)+' · '+escapeHtml(item.received_at?new Date(item.received_at+"Z").toLocaleString():"")+'</small><small>'+escapeHtml(item.preview||"")+'</small></button><button type="button" class="email-inbox-delete" data-email-delete="'+Number(item.id)+'" aria-label="Delete email">Delete</button></div>').join(""):'<div class="empty">'+(emailInboxMessages.length?"No messages match this search or filter.":"Your CRM inbox is empty. New mail to info@uscableinternet.com will appear here.")+'</div>';
+  }
   async function loadEmails(){
      loadEmailCampaigns();loadEmailLists();loadCampaignQueue();
     const target=$("emailHistory"),inbox=$("emailInbox");if(!target||!inbox)return;
     target.innerHTML='<div class="empty">Loading email history…</div>';inbox.innerHTML='<div class="empty">Loading inbox…</div>';
     try{
       const data=await crmRequest("/admin/stats/api/emails"),rows=data.emails||[],messages=data.messages||[],incoming=messages.filter(x=>x.direction==="inbound");
+      emailInboxMessages=incoming;
       const sentByMessageId=new Map(messages.filter(x=>x.direction==="outbound"&&x.message_id).map(x=>[x.message_id,x]));
       const badge=$("emailUnreadBadge");if(badge){badge.textContent=String(data.unread||0);badge.hidden=!(data.unread>0);}
-      inbox.innerHTML=incoming.length?incoming.map(item=>'<div class="email-inbox-row"><button type="button" class="email-inbox-item '+(!item.is_read?'is-unread':'')+'" data-email-open="'+Number(item.id)+'"><strong>'+escapeHtml(item.subject||"(no subject)")+'</strong><small>'+escapeHtml(item.sender_email)+' · '+escapeHtml(item.received_at?new Date(item.received_at+"Z").toLocaleString():"")+'</small><small>'+escapeHtml(item.preview||"")+'</small></button><button type="button" class="email-inbox-delete" data-email-delete="'+Number(item.id)+'" aria-label="Delete email">Delete</button></div>').join(""):'<div class="empty">Your CRM inbox is empty. New mail to info@uscableinternet.com will appear here.</div>';
+      renderEmailInbox();
       target.innerHTML=rows.length?'<table class="crm-table"><thead><tr><th>Campaign</th><th>Status</th><th>Recipients</th><th>Pending</th><th>Uncertain</th><th>Created</th><th>Action</th></tr></thead><tbody>'+rows.map(j=>'<tr><td><strong>'+escapeHtml(j.campaign_name)+'</strong><br><small>'+escapeHtml(j.subject)+(j.provider_campaign_id?' · Brevo #'+Number(j.provider_campaign_id):'')+'</small></td><td><span class="crm-stage">'+escapeHtml(j.status)+'</span></td><td>'+number(j.total_recipients)+'</td><td>'+number(j.pending_count)+'</td><td>'+number(j.uncertain_count)+'</td><td>'+escapeHtml(j.created_at||"—")+'</td><td>'+(j.status==="draft"?'<button type="button" data-campaign-queue="'+Number(j.id)+'">Queue</button>':j.status==="queued"?(queue.sending_enabled?'<button type="button" data-campaign-process="'+Number(j.id)+'" data-campaign-name="'+escapeHtml(j.campaign_name)+'" data-campaign-count="'+Number(j.total_recipients)+'">Prepare &amp; send</button> <button type="button" data-campaign-cancel="'+Number(j.id)+'">Cancel</button>':'<span class="muted">Brevo sending disabled</span>'):j.status==="uncertain"&&j.provider_campaign_id?'<button type="button" data-campaign-reconcile="'+Number(j.id)+'">Check Brevo status</button>':j.status==="processing"?'<span class="muted">Processing</span>':'—')+'</td></tr>').join("")+'</tbody></table>':'<div class="empty">No CRM campaign drafts yet.</div>';
     }catch(error){target.innerHTML='<div class="empty">'+escapeHtml(error.message)+'</div>';inbox.innerHTML=target.innerHTML;}
   }
@@ -1293,9 +1322,14 @@ iframe{border-radius:10px}
   async function openEmail(id){
     try{
       const data=await crmRequest("/admin/stats/api/emails/"+id),item=data.email;selectedEmailId=id;
-      const date=item.received_at||item.sent_at,when=date?new Date(date.endsWith("Z")?date:date+"Z").toLocaleString():"—";
-      const sender=escapeHtml(item.sender_email||"—"),recipient=escapeHtml(item.recipient_email||"—");
-      $("emailDetail").innerHTML='<div class="email-message-head"><div><span class="email-direction">'+(item.direction==="outbound"?"Sent email":"Received email")+'</span><h3>'+escapeHtml(item.subject||"(no subject)")+'</h3></div><button type="button" class="email-inbox-delete" data-email-current-delete="'+Number(item.id)+'">Delete</button></div><dl class="email-message-meta"><dt>From</dt><dd>'+sender+'</dd><dt>To</dt><dd>'+recipient+'</dd><dt>Date</dt><dd>'+escapeHtml(when)+'</dd></dl><div class="email-message-body">'+emailBodyMarkup(item.body_text||"")+'</div>';
+      const threadData=await crmRequest("/admin/stats/api/emails/"+id+"/thread"),thread=threadData.messages||[item];
+      const messagesMarkup=thread.map(message=>{
+        const date=message.received_at||message.sent_at,when=date?new Date(date.endsWith("Z")?date:date+"Z").toLocaleString():"—";
+        const direction=message.direction==="outbound"?"Sent":"Received";
+        const address=message.direction==="outbound"?message.recipient_email:message.sender_email;
+        return '<article class="email-thread-message '+(message.direction==="outbound"?"is-outbound":"")+'"><header><strong>'+direction+' · '+escapeHtml(address||"—")+'</strong><time>'+escapeHtml(when)+'</time></header><h4>'+escapeHtml(message.subject||"(no subject)")+'</h4><div class="email-message-body">'+emailBodyMarkup(message.body_text||"")+'</div></article>';
+      }).join("");
+      $("emailDetail").innerHTML='<div class="email-message-head"><div><span class="email-direction">Email conversation</span><h3>'+escapeHtml(item.subject||"(no subject)")+'</h3></div><button type="button" class="email-inbox-delete" data-email-current-delete="'+Number(item.id)+'">Delete</button></div>'+messagesMarkup;
       $("emailReplyForm").hidden=item.direction!=="inbound";
       await loadEmails();
     }catch(error){$("emailDetail").textContent=error.message;}
@@ -1457,6 +1491,8 @@ iframe{border-radius:10px}
   document.querySelector('[data-tab-button="email"]').addEventListener("click",loadEmails);
   $("emailReload").addEventListener("click",loadEmails);
   $("emailInboxReload").addEventListener("click",loadEmails);
+  $("emailInboxSearch").addEventListener("input",renderEmailInbox);
+  $("emailInboxFilter").addEventListener("change",renderEmailInbox);
   $("emailCampaignReload").addEventListener("click",loadEmailCampaigns);
   $("emailCampaigns").addEventListener("click",event=>{const button=event.target.closest("[data-campaign-open]");if(button)openEmailCampaign(Number(button.dataset.campaignOpen));});
   async function deleteEmailRecord(endpoint,description){

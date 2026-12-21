@@ -98,7 +98,7 @@ function geo(params) {
     var current = addressInput.value.trim();
     if (addressStarted || !current) return;
     addressStarted = true;
-    trackUciEvent("address_check_start", {lookup_type:/^\\d{5}(?:-\\d{4})?$/.test(current) ? "zip_code" : "full_address"});
+    trackUciEvent("address_check_start", {lookup_type:/^\d{5}(?:-\d{4})?$/.test(current) ? "zip_code" : "full_address"});
   });
   form.onsubmit = function(e) {
     e.preventDefault();

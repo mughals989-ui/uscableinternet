@@ -59,7 +59,8 @@ test("processor keeps provider sends manual and treats ambiguous send results as
   assert.match(source, /LIMIT \?/);
 });
 
-\ntest("expired lease recovery distinguishes preparation from a possible Brevo send", async () => {
+
+test("expired lease recovery distinguishes preparation from a possible Brevo send", async () => {
   const source = await (await import("node:fs/promises")).readFile(
     new URL("../cloudflare/uscableinternet-stats-api/modules/campaign-processor.mjs", import.meta.url), "utf8"
   );

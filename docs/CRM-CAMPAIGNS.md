@@ -13,7 +13,8 @@ Routes:
 - `POST /admin/stats/api/campaign-queue` — create a durable draft and recipient snapshot; requires `confirm_draft: true`.
 - `POST /admin/stats/api/campaign-queue/:id/queue` — move a draft to queued.
 - `POST /admin/stats/api/campaign-queue/:id/cancel` — cancel a draft or queued job.
-- `POST /admin/stats/api/campaign-queue/:id/process` — deliberately returns `423 CAMPAIGN_SENDING_DISABLED`.
+- `POST /admin/stats/api/campaign-queue/:id/process` — manually prepares and sends a queued campaign after `confirm_send: true` and the sending feature flag is enabled.
+- `POST /admin/stats/api/campaign-queue/:id/reconcile` — read-only Brevo report check for an uncertain send; marks the CRM job complete only when Brevo confirms the full eligible recipient count was sent.
 
 ## Phase 1E processor foundation
 
@@ -32,6 +33,7 @@ Routes:
 - Processing is manual from the private Email Center; there is no scheduled sender.
 - The Worker requires both `BREVO_API_KEY` and `CRM_CAMPAIGN_SENDING_ENABLED=true`; the checked-in default is `false`.
 - The current Brevo Free plan limit is 300 campaign sends per day. Draft creation is capped by `BREVO_DAILY_CAMPAIGN_LIMIT` (default 300); if the daily quota was partly used by other sends, Brevo may still suspend a campaign before all recipients are reached.
+- After `sendNow`, the processor reads the Brevo campaign report. It marks recipients sent only when the report status is `sent` and `globalStats.sent` covers the complete eligible snapshot. Otherwise the job becomes `uncertain`; the Email Center offers a read-only **Check Brevo status** action to reconcile after the campaign completes or is manually resumed in Brevo.
 - The process endpoint requires `confirm_send: true`, and the UI asks for confirmation with the campaign name and recipient count.
 - A send attempt is recorded before calling Brevo. The processor checks the campaign report after `sendNow` and marks recipients sent only if Brevo reports campaign status `sent` and the sent count covers the entire eligible snapshot. If the report is missing, queued, suspended, or partial, the job and in-flight recipients become `uncertain`; the processor will not automatically retry.
 - Recipient sync failures are safe to retry because no campaign is sent until every remaining eligible recipient has been prepared.

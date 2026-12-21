@@ -2,6 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   campaignBatchOptions,
+  campaignSendingEnabled,
+  processCampaignBatch,
   CAMPAIGN_PROCESSOR_LIMITS
 } from "../cloudflare/uscableinternet-stats-api/modules/campaign-processor.mjs";
 
@@ -25,12 +27,30 @@ test("campaign processor rejects invalid identifiers, batch sizes, leases, and t
   ]) assert.throws(() => campaignBatchOptions(options), TypeError);
 });
 
-test("processor module contains no email provider or network send integration", async () => {
+test("Brevo sending requires both an explicit feature flag and a configured secret", () => {
+  assert.equal(campaignSendingEnabled({}), false);
+  assert.equal(campaignSendingEnabled({ BREVO_API_KEY: "configured" }), false);
+  assert.equal(campaignSendingEnabled({ CRM_CAMPAIGN_SENDING_ENABLED: "true" }), false);
+  assert.equal(campaignSendingEnabled({ CRM_CAMPAIGN_SENDING_ENABLED: "false", BREVO_API_KEY: "configured" }), false);
+  assert.equal(campaignSendingEnabled({ CRM_CAMPAIGN_SENDING_ENABLED: "true", BREVO_API_KEY: "configured" }), true);
+});
+
+test("disabled processor does not touch D1 or call Brevo", async () => {
+  let touched = false;
+  const db = { prepare() { touched = true; throw new Error("D1 must not be touched"); } };
+  const result = await processCampaignBatch(db, {}, { jobId: 1, leaseToken: "lease:test" });
+  assert.equal(result.code, "CAMPAIGN_SENDING_DISABLED");
+  assert.equal(touched, false);
+});
+
+test("processor keeps provider sends manual and treats ambiguous send results as uncertain", async () => {
   const source = await (await import("node:fs/promises")).readFile(
     new URL("../cloudflare/uscableinternet-stats-api/modules/campaign-processor.mjs", import.meta.url), "utf8"
   );
-  assert.doesNotMatch(source, /fetch\s*\(|BREVO_API_KEY|api\.brevo\.com|sendCrmEmail/i);
+  assert.match(source, /CRM_CAMPAIGN_SENDING_ENABLED === "true"/);
+  assert.match(source, /send_attempted_at IS NULL/);
+  assert.match(source, /emailCampaigns\/" \+ campaignId \+ "\/sendNow/);
   assert.match(source, /status='uncertain'/);
-  assert.match(source, /status='queued'/);
+  assert.match(source, /provider_synced_at/);
   assert.match(source, /LIMIT \?/);
 });

@@ -1,0 +1,78 @@
+import { json, cleanText } from "./shared.mjs";
+
+const BASE = "/admin/stats/api/campaign-queue";
+const emailPattern = /^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/;
+
+async function readBody(request) {
+  if (Number(request.headers.get("content-length") || 0) > 20000) throw new Error("Request too large.");
+  try { return await request.json(); } catch { throw new Error("Invalid JSON body."); }
+}
+
+export async function campaignQueueRoute(request, env, url) {
+  const path = url.pathname, method = request.method, db = env.DB;
+  if (path === BASE && method === "GET") {
+    const result = await db.prepare(
+      "SELECT j.id,j.list_id,j.campaign_name,j.subject,j.status,j.total_recipients,j.sent_count,j.failed_count,j.suppressed_count,j.created_at,j.updated_at,j.last_error,(SELECT COUNT(*) FROM crm_campaign_recipients r WHERE r.campaign_job_id=j.id AND r.status='pending') AS pending_count,(SELECT COUNT(*) FROM crm_campaign_recipients r WHERE r.campaign_job_id=j.id AND r.status='uncertain') AS uncertain_count FROM crm_campaign_jobs j ORDER BY j.id DESC LIMIT 50"
+    ).all();
+    return json({ jobs: result.results || [], sending_enabled: false });
+  }
+  if (path === BASE && method === "POST") {
+    const b = await readBody(request);
+    const listId = Number(b.list_id);
+    const campaignName = cleanText(b.campaign_name, 100);
+    const subject = cleanText(b.subject, 180);
+    const message = typeof b.message === "string" ? b.message.replace(/\r\n?/g, "\n").trim() : "";
+    if (b.confirm_draft !== true) return json({ error: "Confirm saving this campaign draft." }, 400);
+    if (!Number.isSafeInteger(listId) || listId < 1) return json({ error: "Choose a valid CRM email list." }, 400);
+    if (!campaignName || !subject || /[\r\n]/.test(subject)) return json({ error: "Campaign name and a valid subject are required." }, 400);
+    if (!message || message.length > 12000) return json({ error: "Email message must contain 1–12,000 characters." }, 400);
+    let buttonUrl = cleanText(b.button_url, 1000);
+    if (buttonUrl) {
+      try { const parsed = new URL(buttonUrl); if (parsed.protocol !== "https:") throw new Error(); buttonUrl = parsed.toString(); }
+      catch { return json({ error: "The button link must be a valid HTTPS URL." }, 400); }
+    }
+    const list = await db.prepare("SELECT id,name FROM email_lists WHERE id=?").bind(listId).first();
+    if (!list) return json({ error: "CRM email list not found." }, 404);
+    const contactsResult = await db.prepare("SELECT email,name FROM email_list_contacts WHERE list_id=? ORDER BY id LIMIT 1000").bind(listId).all();
+    const contacts = (contactsResult.results || []).filter(row => emailPattern.test(String(row.email || "")));
+    if (!contacts.length) return json({ error: "This list has no valid contacts." }, 400);
+    const html = "<!doctype html><html><body style=\"font-family:Arial,sans-serif;color:#24344f\"><main style=\"max-width:620px;margin:auto;padding:24px\"><h2>US Cable Internet</h2>" +
+      message.split(/\n{2,}/).map(p => "<p>" + p.replace(/[&<>"]/g, ch => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;" }[ch])).replace(/\n/g,"<br>") + "</p>").join("") +
+      (buttonUrl ? "<p><a href=\"" + buttonUrl.replace(/&/g,"&amp;").replace(/"/g,"&quot;") + "\">" + (cleanText(b.button_text,80) || "Learn more").replace(/[&<>"]/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[ch])) + "</a></p>" : "") +
+      "</main></body></html>";
+    const inserted = await db.prepare("INSERT INTO crm_campaign_jobs(list_id,campaign_name,subject,html_content,status,total_recipients) VALUES(?,?,?,?,'draft',?)")
+      .bind(listId, campaignName, subject, html, contacts.length).run();
+    const jobId = Number(inserted.meta && inserted.meta.last_row_id || 0);
+    if (!jobId) return json({ error: "Campaign draft could not be created. Refresh the queue before retrying." }, 500);
+    for (let i = 0; i < contacts.length; i += 50) {
+      const statements = contacts.slice(i, i + 50).map(row =>
+        db.prepare("INSERT OR IGNORE INTO crm_campaign_recipients(campaign_job_id,email,recipient_name,status) VALUES(?,?,?,'pending')")
+          .bind(jobId, String(row.email).toLowerCase(), cleanText(row.name,120) || null)
+      );
+      await db.batch(statements);
+    }
+    return json({ ok: true, job: { id: jobId, campaign_name: campaignName, subject, status: "draft", total_recipients: contacts.length } }, 201);
+  }
+  const match = path.match(/^\/admin\/stats\/api\/campaign-queue\/(\d+)\/(queue|cancel|process)$/);
+  if (match) {
+    const id = Number(match[1]), action = match[2];
+    if (!Number.isSafeInteger(id) || id < 1) return json({ error: "Invalid campaign job." }, 400);
+    if (method !== "POST") return json({ error: "Method not allowed." }, 405);
+    if (action === "process") {
+      return json({ error: "Campaign sending is disabled. No emails were sent. Processing requires a separate owner-approved activation.", code: "CAMPAIGN_SENDING_DISABLED" }, 423);
+    }
+    if (action === "queue") {
+      const job = await db.prepare("SELECT id,status,total_recipients FROM crm_campaign_jobs WHERE id=?").bind(id).first();
+      if (!job) return json({ error: "Campaign job not found." }, 404);
+      if (job.status !== "draft") return json({ error: "Only draft campaigns can be queued." }, 409);
+      if (Number(job.total_recipients) < 1) return json({ error: "Campaign has no recipients." }, 400);
+      await db.prepare("UPDATE crm_campaign_jobs SET status='queued',updated_at=CURRENT_TIMESTAMP WHERE id=? AND status='draft'").bind(id).run();
+      return json({ ok: true, status: "queued", sending_enabled: false });
+    }
+    const result = await db.prepare("UPDATE crm_campaign_jobs SET status='cancelled',updated_at=CURRENT_TIMESTAMP WHERE id=? AND status IN ('draft','queued')").bind(id).run();
+    if (!result.meta || result.meta.changes !== 1) return json({ error: "Campaign not found or can no longer be cancelled." }, 409);
+    return json({ ok: true, status: "cancelled" });
+  }
+  if (path === BASE || path.startsWith(BASE + "/")) return json({ error: "Method not allowed." }, 405);
+  return null;
+}

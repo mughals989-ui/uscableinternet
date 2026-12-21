@@ -1,0 +1,21 @@
+name: CRM Phase 0 checks
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  crm-phase0:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Run CRM Phase 0 documentation tests
+        run: node --test tests/crm-phase0.test.mjs

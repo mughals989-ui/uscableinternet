@@ -65,7 +65,7 @@ test("email parser reads standard headers and multipart plain-text bodies", () =
 
 test("HTML-only inbound email is safely converted to readable text with links", () => {
   const html = '<p>Please review <a href="https://example.com/plans">our plans</a>.</p>';
-  assert.equal(mailHtmlToText(html), "Please review our plans (https://example.com/plans) .".replace(") .", ")."));
+  assert.equal(mailHtmlToText(html), "Please review our plans (https://example.com/plans).");
 });
 
 test("Worker imports the HTML-to-text helper and parses whitespace after email header colons", async () => {

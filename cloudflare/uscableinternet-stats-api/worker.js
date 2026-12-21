@@ -169,7 +169,17 @@ function parseMailPart(raw,depth=0){
   const decoded=decodeMailPart(b.trimEnd(),enc);
   return /^text\/html/i.test(type)?{text:"",html:decoded,attachments:0}:/^text\/plain/i.test(type)?{text:decoded,html:"",attachments:0}:{text:"",html:"",attachments:0};
 }
-function mailHtmlToText(v){return String(v||"").replace(/<style[\s\S]*?<\/style>|<script[\s\S]*?<\/script>/gi," ").replace(/<br\s*\/?>|<\/p>|<\/div>/gi,"\n").replace(/<[^>]+>/g," ").replace(/&nbsp;/gi," ").replace(/&amp;/gi,"&").replace(/&lt;/gi,"<").replace(/&gt;/gi,">").replace(/&quot;/gi,'"').replace(/&#39;|&apos;/gi,"'").replace(/[ \t]+\n/g,"\n").replace(/\n{3,}/g,"\n\n").trim();}
+function mailHtmlToText(v){
+  let html=String(v||"").replace(/<style[\s\S]*?<\/style>|<script[\s\S]*?<\/script>/gi," ");
+  html=html.replace(/<a\b([^>]*)>([\s\S]*?)<\/a>/gi,(_,attrs,inner)=>{
+    const hrefMatch=attrs.match(/\bhref\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/i);
+    const href=hrefMatch?(hrefMatch[1]||hrefMatch[2]||hrefMatch[3]||"").trim():"";
+    const label=inner.replace(/<[^>]+>/g," ").replace(/\s+/g," ").trim();
+    if(/^https?:\/\//i.test(href))return label&&label!==href?label+" ("+href+")":href;
+    return label;
+  });
+  return html.replace(/<br\s*\/?>/gi,"\n").replace(/<li\b[^>]*>/gi,"• ").replace(/<\/(?:p|div|h[1-6]|li|tr)>/gi,"\n").replace(/<[^>]+>/g," ").replace(/&nbsp;/gi," ").replace(/&amp;/gi,"&").replace(/&lt;/gi,"<").replace(/&gt;/gi,">").replace(/&quot;/gi,'"').replace(/&#39;|&apos;/gi,"'").replace(/[ \t]+\n/g,"\n").replace(/\n{3,}/g,"\n\n").trim();
+}
 async function sendCrmEmail(env,db,o){
   if(!env.BREVO_API_KEY)return {error:"Email sending is not configured.",status:503};
   const html=o.message.split("\n").map(x=>"<p>"+x.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;")+"</p>").join("");

@@ -39,3 +39,40 @@ test("notification dashboard uses one v2 counters request every 60 seconds only 
   assert.match(source, /document\.addEventListener\("visibilitychange", startPolling\)/);
   assert.doesNotMatch(source, /api\/emails|api\/chat\/conversations|15000/);
 });
+
+
+test("email parser reads standard headers and multipart plain-text bodies", () => {
+  const raw = [
+    "From: customer@example.com",
+    "Subject: Internet availability question",
+    "Content-Type: multipart/alternative; boundary=\\"mail-boundary\\"",
+    "",
+    "--mail-boundary",
+    "Content-Type: text/plain; charset=UTF-8",
+    "Content-Transfer-Encoding: 7bit",
+    "",
+    "Hello, is fiber available at my address?",
+    "--mail-boundary",
+    "Content-Type: text/html; charset=UTF-8",
+    "",
+    "<p>Hello</p>",
+    "--mail-boundary--"
+  ].join("\\r\\n");
+  const parsed = parseMailPart(raw);
+  assert.match(parsed.text, /fiber available/);
+  assert.equal(parsed.attachments, 0);
+});
+
+test("HTML-only inbound email is safely converted to readable text with links", () => {
+  const html = '<p>Please review <a href="https://example.com/plans">our plans</a>.</p>';
+  assert.equal(mailHtmlToText(html), "Please review our plans (https://example.com/plans) .".replace(") .", ")."));
+});
+
+test("Worker imports the HTML-to-text helper and parses whitespace after email header colons", async () => {
+  const worker = await read("../cloudflare/uscableinternet-stats-api/worker.js");
+  const mail = await read("../cloudflare/uscableinternet-stats-api/modules/mail.mjs");
+  assert.match(worker, /import \\{ parseMailPart, decodeMailHeader, mailHtmlToText \\}/);
+  assert.match(worker, /k\+":\\\\s\*\(/);
+  assert.match(mail, /k\+":\\\\s\*\(/);
+  assert.match(mail, /export function mailHtmlToText/);
+});

@@ -1,4 +1,4 @@
-# CRM Campaign Queue — Phases 1C–1E
+# CRM Campaign Queue — Phases 1C–1F
 
 ## Purpose
 
@@ -13,7 +13,8 @@ Routes:
 - `POST /admin/stats/api/campaign-queue` — create a durable draft and recipient snapshot; requires `confirm_draft: true`.
 - `POST /admin/stats/api/campaign-queue/:id/queue` — move a draft to queued.
 - `POST /admin/stats/api/campaign-queue/:id/cancel` — cancel a draft or queued job.
-- `POST /admin/stats/api/campaign-queue/:id/process` — deliberately returns `423 CAMPAIGN_SENDING_DISABLED`.
+- `POST /admin/stats/api/campaign-queue/:id/process` — manually prepares and sends a queued campaign after `confirm_send: true` and the sending feature flag is enabled.
+- `POST /admin/stats/api/campaign-queue/:id/reconcile` — read-only Brevo report check for an uncertain send; marks the CRM job complete only when Brevo confirms the full eligible recipient count was sent.
 
 ## Phase 1E processor foundation
 
@@ -25,14 +26,26 @@ Routes:
 - If a lease expires while recipients are in-flight, marks those recipients and the job `uncertain`. It never automatically retries an ambiguous recipient.
 - Does not call Brevo, send email, schedule work, or change the existing `/process` disabled response.
 
+## Phase 1F Brevo processor integration
+
+`modules/campaign-processor.mjs` now prepares each campaign's consented CRM recipient snapshot in Brevo and creates a dedicated Brevo contact list per CRM job. It checks Brevo blocklist status before adding a contact, syncs recipients in bounded batches, creates a Brevo email campaign only after recipient preparation is complete, then requests the send once. The campaign includes an unsubscribe link.
+
+- Processing is manual from the private Email Center; there is no scheduled sender.
+- The Worker requires both `BREVO_API_KEY` and `CRM_CAMPAIGN_SENDING_ENABLED=true`. Phase 1F explicitly enables the manual action in the deployed configuration; there is still no scheduled sender, and every campaign requires `confirm_send: true` plus an in-app confirmation.
+- The current Brevo Free plan limit is 300 campaign sends per day. Draft creation is capped by `BREVO_DAILY_CAMPAIGN_LIMIT` (default 300); if the daily quota was partly used by other sends, Brevo may still suspend a campaign before all recipients are reached.
+- After `sendNow`, the processor reads the Brevo campaign report. It marks recipients sent only when the report status is `sent` and `globalStats.sent` covers the complete eligible snapshot. Otherwise the job becomes `uncertain`; the Email Center offers a read-only **Check Brevo status** action to reconcile after the campaign completes or is manually resumed in Brevo.
+- The process endpoint requires `confirm_send: true`, and the UI asks for confirmation with the campaign name and recipient count.
+- A send attempt is recorded before calling Brevo. The processor checks the campaign report after `sendNow` and marks recipients sent only if Brevo reports campaign status `sent` and the sent count covers the entire eligible snapshot. If the report is missing, queued, suspended, or partial, the job and in-flight recipients become `uncertain`; the processor will not automatically retry.
+- Recipient sync failures are safe to retry because no campaign is sent until every remaining eligible recipient has been prepared.
+- Migration `0002_crm_campaign_brevo_processor.sql` adds provider list/campaign IDs, send-attempt timestamp, and per-recipient provider-sync timestamp. It is additive only.
+
 ## Safety model
 
-- The processor module is not connected to an HTTP route or scheduled Worker.
-- The new queue endpoints and processor foundation have no provider send path.
-- Actual sending remains disabled pending a separate owner-approved implementation and activation.
+- The processor is connected only to a manual authenticated route; no scheduled Worker is configured.
+- Sending remains disabled unless the feature flag and Brevo secret are both present, and each campaign requires a separate in-app confirmation.
 - The existing v1 send route and Brevo campaign reporting remain unchanged.
 - No database migration or production data change is included in Phase 1E.
 
 ## Validation
 
-The CRM CI workflow syntax-checks the new module and runs its unit tests for bounded limits, input validation, and the no-send boundary, alongside the existing CRM regression suite.
+The CRM CI workflow syntax-checks the modules and runs tests for bounded limits, feature-flag defaults, per-campaign confirmation, additive migration shape, and the ambiguous-send boundary, alongside the existing CRM regression suite.

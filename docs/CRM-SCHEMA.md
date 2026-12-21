@@ -72,14 +72,18 @@ CREATE TABLE visitor_events (
 
 Relevant verified indexes include `idx_leads_status`, `idx_lead_activity_lead`, `idx_tasks_due`, `idx_email_list_contacts_list`, visitor-event indexes and visitor-session indexes.
 
-## Proposed campaign queue tables (not yet applied)
+## Campaign queue tables — migration 0001 applied
 
-PR #352 proposes two additive tables in `cloudflare/uscableinternet-stats-api/migrations/0001_crm_campaign_queue.sql`:
+Migration `0001_crm_campaign_queue.sql` was applied to the production D1 database after explicit approval and read-only verification. It adds two tables:
 
 - `crm_campaign_jobs`: campaign content snapshot, lifecycle status, counts, scheduling time, and worker lease.
 - `crm_campaign_recipients`: per-recipient state, unique job/email identity, attempt timestamps, provider message reference, and error details.
 
-The schema explicitly models `uncertain` outcomes. If a send request may have reached Brevo but no definitive response was received, the processing layer must not automatically retry it. The migration is a proposal only and has not been applied to production.
+The schema explicitly models `uncertain` outcomes. If a send request may have reached Brevo but no definitive response was received, the processing layer must not automatically retry it.
+
+## Proposed Phase 1F provider columns — migration 0002
+
+`0002_crm_campaign_brevo_processor.sql` is an additive migration that adds `provider_list_id`, `provider_campaign_id`, `send_attempted_at`, and per-recipient `provider_synced_at`, plus a provider-sync lookup index. It does not rewrite or delete existing rows. It remains unapplied until the Phase 1F PR is merged and the exact migration is approved/executed.
 
 ## Migration and data-safety policy
 

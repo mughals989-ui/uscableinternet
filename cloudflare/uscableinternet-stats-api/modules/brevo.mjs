@@ -1,3 +1,4 @@
+import { cleanText } from "./shared.mjs";
 export async function brevoCampaignRequest(env, path) {
   if(!env.BREVO_API_KEY) return {error:"Brevo campaign sync is not configured.",status:503};
   let response;

@@ -163,6 +163,7 @@ footer{max-width:1480px;padding:0 26px 30px;color:#8793a7}
 .crm-task-item{display:flex;align-items:center;justify-content:space-between;gap:10px}.crm-task-item button{font-size:10px;padding:6px 8px}
 @media(max-width:850px){.crm-fields{grid-template-columns:repeat(2,minmax(0,1fr))}.crm-detail-grid{grid-template-columns:1fr}}
 @media(max-width:600px){.crm-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.crm-fields{grid-template-columns:1fr}.crm-filters{width:100%;min-width:0}.crm-inline-form{flex-wrap:wrap}.crm-inline-form input{flex:1 1 100%}}
+.crm-marketing-kpis{grid-template-columns:repeat(6,minmax(0,1fr));margin:16px 0}.crm-marketing-kpis>div{min-width:0}@media(max-width:1000px){.crm-marketing-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:600px){.crm-marketing-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 
 /* Live chat inbox */
@@ -919,7 +920,18 @@ iframe{border-radius:10px}
     <div id="emailCampaignPreview" class="email-detail" hidden style="margin:14px 0"><strong>Campaign preview</strong><p id="emailCampaignPreviewMeta" class="muted"></p><pre id="emailCampaignPreviewBody"></pre><p id="emailCampaignPreviewLink" class="muted"></p><button id="emailCampaignConfirmSend" class="crm-primary" type="button">Confirm and send now</button></div><div class="chat-reply-actions"><span id="emailCampaignSendMessage" class="muted" role="status" aria-live="polite"></span><button id="emailCampaignSendButton" class="crm-primary" type="submit">Preview campaign</button></div>
   </form>
 </div>
-<div class="panel wide"><div class="crm-heading"><div><h2>Brevo marketing campaigns</h2><p class="muted">Live, read-only campaign status and performance from your connected Brevo account. Refresh to sync the latest figures.</p></div><button id="emailCampaignReload" type="button">Refresh campaigns</button></div><div id="emailCampaigns" class="table-wrap"><div class="empty">Campaigns will load when you open Email Center.</div></div><div id="emailCampaignDetail" class="email-detail" style="margin-top:14px"><div class="empty">Select a campaign to review its delivery, opens, clicks and bounce report.</div></div></div>
+<div class="panel wide">
+  <div class="crm-heading"><div><h2>Marketing performance</h2><p class="muted">Live, read-only figures from Brevo. Totals summarize the campaigns returned by Brevo; rates use delivered messages as the denominator.</p><p class="muted" id="emailCampaignSync">Campaign data has not been refreshed yet.</p></div><button id="emailCampaignReload" type="button">Refresh campaigns</button></div>
+  <div id="emailCampaignMetrics" class="crm-kpis crm-marketing-kpis" aria-live="polite">
+    <div><strong>—</strong><span>Campaigns</span></div><div><strong>—</strong><span>Sent</span></div><div><strong>—</strong><span>Delivered</span></div><div><strong>—</strong><span>Unique opens</span></div><div><strong>—</strong><span>Unique clicks</span></div><div><strong>—</strong><span>Open rate</span></div>
+  </div>
+  <div class="email-inbox-tools">
+    <label class="email-inbox-search">Search campaigns<input id="emailCampaignSearch" type="search" maxlength="120" placeholder="Search name or subject"></label>
+    <label class="email-inbox-filter">Status<select id="emailCampaignStatus"><option value="all">All statuses</option><option value="sent">Sent</option><option value="draft">Draft</option><option value="queued">Queued</option><option value="suspended">Suspended</option></select></label>
+  </div>
+  <div id="emailCampaigns" class="table-wrap" style="margin-top:12px"><div class="empty">Campaigns will load when you open Email Center.</div></div>
+  <div id="emailCampaignDetail" class="email-detail" style="margin-top:14px"><div class="empty">Select a campaign to review its delivery, opens, clicks and bounce report.</div></div>
+</div>
 
 <div class="panel wide">
   <div class="crm-heading"><div><h2>CRM campaign queue</h2><p class="muted">Save drafts, queue them, then manually prepare and send through Brevo. The current Free plan allows 300 campaign sends per day; campaigns with unverified or partial sends are held for review.</p></div><button id="campaignQueueReload" type="button">Refresh queue</button></div>
@@ -1293,16 +1305,39 @@ iframe{border-radius:10px}
     }catch(error){$("emailCampaignSendMessage").textContent=error.message;}
     finally{button.disabled=false;$("emailCampaignSendButton").disabled=false;}
   });
+  let emailCampaignRows=[];
+  function renderEmailCampaigns(){
+    const target=$("emailCampaigns");if(!target)return;
+    const query=($("emailCampaignSearch")?.value||"").trim().toLowerCase();
+    const statusFilter=($("emailCampaignStatus")?.value||"all").toLowerCase();
+    const filtered=emailCampaignRows.filter(item=>{
+      const status=String(item.status||"unknown").toLowerCase();
+      const matchesStatus=statusFilter==="all"||status===statusFilter;
+      const haystack=[item.name,item.subject,String(item.id||"")].join(" ").toLowerCase();
+      return matchesStatus&&(!query||haystack.includes(query));
+    });
+    const totals=emailCampaignRows.reduce((sum,item)=>{
+      const stats=item.statistics&&item.statistics.globalStats||{};
+      sum.sent+=Number(stats.sent||0);sum.delivered+=Number(stats.delivered||0);
+      sum.opens+=Number(stats.uniqueViews||0);sum.clicks+=Number(stats.uniqueClicks||0);
+      return sum;
+    },{sent:0,delivered:0,opens:0,clicks:0});
+    const rate=totals.delivered?((totals.opens/totals.delivered)*100):null;
+    const metric=(value,label)=>'<div><strong>'+value+'</strong><span>'+label+'</span></div>';
+    $("emailCampaignMetrics").innerHTML=metric(number(emailCampaignRows.length),"Campaigns")+metric(number(totals.sent),"Sent")+metric(number(totals.delivered),"Delivered")+metric(number(totals.opens),"Unique opens")+metric(number(totals.clicks),"Unique clicks")+metric(rate===null?"—":rate.toFixed(1)+"%","Open rate");
+    target.innerHTML=filtered.length?'<table class="crm-table"><thead><tr><th>Campaign</th><th>Status</th><th>Created</th><th>Sent</th><th>Delivered</th><th>Opens</th><th>Clicks</th><th>Report</th></tr></thead><tbody>'+filtered.map(item=>{
+      const stats=item.statistics&&item.statistics.globalStats||{};
+      const status=String(item.status||"unknown").replace(/([a-z])([A-Z])/g,"$1 $2").replace(/_/g," ");
+      return '<tr><td><strong>'+escapeHtml(item.name||("Campaign "+item.id))+'</strong><br><small>'+escapeHtml(item.subject||"")+' · ID '+Number(item.id)+'</small></td><td><span class="crm-stage">'+escapeHtml(status)+'</span></td><td>'+escapeHtml(item.createdAt?new Date(item.createdAt).toLocaleString():"—")+'</td><td>'+number(stats.sent)+'</td><td>'+number(stats.delivered)+'</td><td>'+number(stats.uniqueViews)+'</td><td>'+number(stats.uniqueClicks)+'</td><td><button type="button" class="crm-primary" data-campaign-open="'+Number(item.id)+'">View report</button></td></tr>';
+    }).join("")+'</tbody></table>':'<div class="empty">'+(emailCampaignRows.length?"No campaigns match these filters.":"No marketing campaigns were returned by Brevo.")+'</div>';
+  }
   async function loadEmailCampaigns(){
     const target=$("emailCampaigns");if(!target)return;
     target.innerHTML='<div class="empty">Syncing campaigns from Brevo…</div>';
     try{
-      const data=await crmRequest("/admin/stats/api/email-campaigns"),rows=data.campaigns||[];
-      target.innerHTML=rows.length?'<table class="crm-table"><thead><tr><th>Campaign</th><th>Status</th><th>Created</th><th>Sent</th><th>Delivered</th><th>Opens</th><th>Clicks</th><th>Report</th></tr></thead><tbody>'+rows.map(item=>{
-        const stats=item.statistics&&item.statistics.globalStats||{};
-        const status=String(item.status||"unknown").replace(/([a-z])([A-Z])/g,"$1 $2").replace(/_/g," ");
-        return '<tr><td><strong>'+escapeHtml(item.name||("Campaign "+item.id))+'</strong><br><small>'+escapeHtml(item.subject||"")+' · ID '+Number(item.id)+'</small></td><td><span class="crm-stage">'+escapeHtml(status)+'</span></td><td>'+escapeHtml(item.createdAt?new Date(item.createdAt).toLocaleString():"—")+'</td><td>'+number(stats.sent)+'</td><td>'+number(stats.delivered)+'</td><td>'+number(stats.uniqueViews)+'</td><td>'+number(stats.uniqueClicks)+'</td><td><button type="button" class="crm-primary" data-campaign-open="'+Number(item.id)+'">View report</button></td></tr>';
-      }).join("")+'</tbody></table>':'<div class="empty">No marketing campaigns were returned by Brevo.</div>';
+      const data=await crmRequest("/admin/stats/api/email-campaigns");
+      emailCampaignRows=Array.isArray(data.campaigns)?data.campaigns:[];
+      renderEmailCampaigns();
       const synced=$("emailCampaignSync");if(synced)synced.textContent="Last synced "+new Date(data.syncedAt||Date.now()).toLocaleString();
     }catch(error){target.innerHTML='<div class="empty">'+escapeHtml(error.message||"Could not load Brevo campaigns.")+'</div>';}
   }
@@ -1494,6 +1529,8 @@ iframe{border-radius:10px}
   $("emailInboxSearch").addEventListener("input",renderEmailInbox);
   $("emailInboxFilter").addEventListener("change",renderEmailInbox);
   $("emailCampaignReload").addEventListener("click",loadEmailCampaigns);
+  $("emailCampaignSearch").addEventListener("input",renderEmailCampaigns);
+  $("emailCampaignStatus").addEventListener("change",renderEmailCampaigns);
   $("emailCampaigns").addEventListener("click",event=>{const button=event.target.closest("[data-campaign-open]");if(button)openEmailCampaign(Number(button.dataset.campaignOpen));});
   async function deleteEmailRecord(endpoint,description){
     if(!window.confirm("Permanently delete this "+description+" from the CRM? This cannot be undone."))return;

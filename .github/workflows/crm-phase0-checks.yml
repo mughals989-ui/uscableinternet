@@ -27,4 +27,4 @@ jobs:
             node --check "$file"
           done
       - name: Run CRM Worker and regression tests
-        run: node --test tests/crm-worker-v2.test.mjs tests/crm-import-batches.test.mjs tests/crm-campaign-queue.test.mjs tests/crm-campaign-queue-api.test.mjs tests/crm-campaign-processor.test.mjs
+        run: node --test tests/crm-worker-v2.test.mjs tests/crm-import-batches.test.mjs tests/crm-campaign-queue.test.mjs tests/crm-campaign-queue-api.test.mjs tests/crm-campaign-processor.test.mjs tests/crm-marketing-dashboard.test.mjs

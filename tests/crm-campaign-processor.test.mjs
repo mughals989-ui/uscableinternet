@@ -57,6 +57,8 @@ test("processor keeps provider sends manual and treats ambiguous send results as
   assert.match(source, /emailCampaigns\/" \+ campaignId \+ "\?statistics=globalStats/);
   assert.match(source, /brevoStatus !== "sent"/);
   assert.match(source, /LIMIT \?/);
+  assert.match(source, /listIds: \[brevoListId\]/);
+  assert.ok(source.includes("const data = { attributes, listIds: [brevoListId] }"));
 });
 
 
@@ -68,4 +70,12 @@ test("expired lease recovery distinguishes preparation from a possible Brevo sen
   assert.match(source, /provider_synced_at IS NULL THEN 'pending' ELSE 'sending'/);
   assert.match(source, /status='uncertain'/);
   assert.match(source, /send_attempted_at IS NULL AND provider_campaign_id IS NULL/);
+});
+
+
+test("campaign queue uses small resumable batches", async () => {
+  const source = await (await import("node:fs/promises")).readFile(
+    new URL("../cloudflare/uscableinternet-stats-api/modules/campaign-queue.mjs", import.meta.url), "utf8"
+  );
+  assert.match(source, /batchSize: 5, leaseSeconds: 240/);
 });

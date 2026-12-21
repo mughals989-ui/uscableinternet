@@ -45,7 +45,7 @@ def normalize_url(value, routes):
         if absolute:
             return urlunsplit((parsed.scheme, parsed.netloc, path, parsed.query, parsed.fragment))
         return urlunsplit(("", "", path, parsed.query, parsed.fragment))
-    if route in routes and path and path != "/" and not path.endswith("/"):
+    if route in routes and route not in core_no_slash_routes and path and path != "/" and not path.endswith("/"):
         path += "/"
         if absolute:
             return urlunsplit((parsed.scheme, parsed.netloc, path, parsed.query, parsed.fragment))

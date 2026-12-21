@@ -74,7 +74,8 @@ async function syncRecipient(env, db, jobId, listId, recipient) {
   const existing = await brevoApiRequest(env, "contacts/" + key);
   if (existing.error && existing.status !== 404) throw new Error(existing.error);
   if (existing.payload?.emailBlacklisted) {
-    await db.prepare("UPDATE crm_campaign_recipients SET status='suppressed',last_error='Contact is blocklisted in Brevo.',updated_at=CURRENT_TIMESTAMP WHERE id=? AND campaign_job_id=? AND status='sending'").bind(recipient.id, jobId).run();
+    const updated = await db.prepare("UPDATE crm_campaign_recipients SET status='suppressed',last_error='Contact is blocklisted in Brevo.',updated_at=CURRENT_TIMESTAMP WHERE id=? AND campaign_job_id=? AND status='sending'").bind(recipient.id, jobId).run();
+    if (!updated.meta || updated.meta.changes !== 1) throw new Error("CRM could not save the Brevo suppression result.");
     return "suppressed";
   }
   const parts = String(recipient.recipient_name || "").trim().split(/\s+/).filter(Boolean);
@@ -86,7 +87,8 @@ async function syncRecipient(env, db, jobId, listId, recipient) {
     ? await brevoApiRequest(env, "contacts/" + key, "PUT", data)
     : await brevoApiRequest(env, "contacts", "POST", { email: recipient.email, ...data, updateEnabled: true });
   if (saved.error) throw new Error(saved.error);
-  await db.prepare("UPDATE crm_campaign_recipients SET provider_synced_at=CURRENT_TIMESTAMP,last_error=NULL,updated_at=CURRENT_TIMESTAMP WHERE id=? AND campaign_job_id=? AND status='sending'").bind(recipient.id, jobId).run();
+  const updated = await db.prepare("UPDATE crm_campaign_recipients SET provider_synced_at=CURRENT_TIMESTAMP,last_error=NULL,updated_at=CURRENT_TIMESTAMP WHERE id=? AND campaign_job_id=? AND status='sending'").bind(recipient.id, jobId).run();
+  if (!updated.meta || updated.meta.changes !== 1) throw new Error("CRM could not save the Brevo contact-sync result.");
   return "synced";
 }
 

@@ -233,13 +233,25 @@ export async function processCampaignBatch(db, env, options = {}) {
 export async function recoverExpiredCampaignLease(db, jobIdValue) {
   const jobId = Number(jobIdValue);
   if (!Number.isSafeInteger(jobId) || jobId < 1) throw new TypeError("A valid campaign job ID is required.");
+  const job = await db.prepare("SELECT id,status,lease_expires_at,send_attempted_at,provider_campaign_id FROM crm_campaign_jobs WHERE id=?").bind(jobId).first();
+  if (!job) return { recovered: false, reason: "not_found" };
+  if (job.status !== "processing" || !job.lease_expires_at) return { recovered: false, reason: "lease_not_expired" };
+  const leaseExpired = await db.prepare("SELECT CASE WHEN datetime(?)<=CURRENT_TIMESTAMP THEN 1 ELSE 0 END AS expired").bind(job.lease_expires_at).first();
+  if (Number(leaseExpired?.expired) !== 1) return { recovered: false, reason: "lease_not_expired" };
+  const sendMayHaveStarted = !!job.send_attempted_at || Number(job.provider_campaign_id) > 0;
+  if (sendMayHaveStarted) {
+    const results = await db.batch([
+      db.prepare("UPDATE crm_campaign_recipients SET status='uncertain',last_error='Processing lease expired after a Brevo campaign may have been created or sent; check Brevo before retrying.',updated_at=CURRENT_TIMESTAMP WHERE campaign_job_id=? AND status='sending' AND EXISTS (SELECT 1 FROM crm_campaign_jobs WHERE id=? AND status='processing' AND lease_expires_at<=CURRENT_TIMESTAMP)").bind(jobId, jobId),
+      db.prepare("UPDATE crm_campaign_jobs SET status='uncertain',lease_token=NULL,lease_expires_at=NULL,last_error='Processing lease expired after a Brevo campaign may have been created or sent; manual Brevo review required.',updated_at=CURRENT_TIMESTAMP WHERE id=? AND status='processing' AND lease_expires_at<=CURRENT_TIMESTAMP").bind(jobId)
+    ]);
+    return { recovered: Number(results?.[1]?.meta?.changes || 0) === 1, status: "uncertain", uncertainRecipients: Number(results?.[0]?.meta?.changes || 0) };
+  }
   const results = await db.batch([
-    db.prepare("UPDATE crm_campaign_recipients SET status='uncertain',last_error='Lease expired during processing; manual review required.',updated_at=CURRENT_TIMESTAMP WHERE campaign_job_id=? AND status='sending' AND EXISTS (SELECT 1 FROM crm_campaign_jobs WHERE id=? AND status='processing' AND lease_expires_at<=CURRENT_TIMESTAMP)").bind(jobId, jobId),
-    db.prepare("UPDATE crm_campaign_jobs SET status='uncertain',lease_token=NULL,lease_expires_at=NULL,last_error='Processing lease expired; in-flight recipients require manual review.',updated_at=CURRENT_TIMESTAMP WHERE id=? AND status='processing' AND lease_expires_at<=CURRENT_TIMESTAMP").bind(jobId)
+    db.prepare("UPDATE crm_campaign_recipients SET status=CASE WHEN provider_synced_at IS NULL THEN 'pending' ELSE 'sending' END,last_error=CASE WHEN provider_synced_at IS NULL THEN 'Recovered after an expired preparation lease; safe to retry contact preparation.' ELSE NULL END,updated_at=CURRENT_TIMESTAMP WHERE campaign_job_id=? AND status='sending' AND EXISTS (SELECT 1 FROM crm_campaign_jobs WHERE id=? AND status='processing' AND lease_expires_at<=CURRENT_TIMESTAMP AND send_attempted_at IS NULL AND provider_campaign_id IS NULL)").bind(jobId, jobId),
+    db.prepare("UPDATE crm_campaign_jobs SET status='queued',lease_token=NULL,lease_expires_at=NULL,last_error='Expired preparation lease recovered. No Brevo campaign send had been attempted; remaining preparation can be resumed manually.',updated_at=CURRENT_TIMESTAMP WHERE id=? AND status='processing' AND lease_expires_at<=CURRENT_TIMESTAMP AND send_attempted_at IS NULL AND provider_campaign_id IS NULL").bind(jobId)
   ]);
-  return { recovered: Number(results?.[1]?.meta?.changes || 0) === 1, uncertainRecipients: Number(results?.[0]?.meta?.changes || 0) };
+  return { recovered: Number(results?.[1]?.meta?.changes || 0) === 1, status: "queued", resetRecipients: Number(results?.[0]?.meta?.changes || 0) };
 }
-
 export async function renewCampaignLease(db, options = {}) {
   const { jobId, leaseSeconds, leaseToken } = campaignBatchOptions({ ...options, batchSize: 1 });
   const result = await db.prepare("UPDATE crm_campaign_jobs SET lease_expires_at=datetime('now','+' || ? || ' seconds'),updated_at=CURRENT_TIMESTAMP WHERE id=? AND status='processing' AND lease_token=? AND lease_expires_at>CURRENT_TIMESTAMP").bind(leaseSeconds, jobId, leaseToken).run();

@@ -58,3 +58,14 @@ test("processor keeps provider sends manual and treats ambiguous send results as
   assert.match(source, /brevoStatus !== "sent"/);
   assert.match(source, /LIMIT \?/);
 });
+
+
+test("expired lease recovery distinguishes preparation from a possible Brevo send", async () => {
+  const source = await (await import("node:fs/promises")).readFile(
+    new URL("../cloudflare/uscableinternet-stats-api/modules/campaign-processor.mjs", import.meta.url), "utf8"
+  );
+  assert.match(source, /sendMayHaveStarted = !!job.send_attempted_at \|\| Number\(job.provider_campaign_id\) > 0/);
+  assert.match(source, /provider_synced_at IS NULL THEN 'pending' ELSE 'sending'/);
+  assert.match(source, /status='uncertain'/);
+  assert.match(source, /send_attempted_at IS NULL AND provider_campaign_id IS NULL/);
+});

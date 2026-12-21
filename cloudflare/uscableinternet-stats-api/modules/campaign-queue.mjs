@@ -1,5 +1,5 @@
 import { json, cleanText } from "./shared.mjs";
-import { processCampaignBatch, campaignSendingEnabled } from "./campaign-processor.mjs";
+import { processCampaignBatch, campaignSendingEnabled, recoverExpiredCampaignLease } from "./campaign-processor.mjs";
 import { brevoApiRequest } from "./brevo.mjs";
 
 const BASE = "/admin/stats/api/campaign-queue";
@@ -14,7 +14,7 @@ export async function campaignQueueRoute(request, env, url) {
   const path = url.pathname, method = request.method, db = env.DB;
   if (path === BASE && method === "GET") {
     const result = await db.prepare(
-      "SELECT j.id,j.list_id,j.campaign_name,j.subject,j.status,j.provider_campaign_id,j.total_recipients,j.sent_count,j.failed_count,j.suppressed_count,j.created_at,j.updated_at,j.last_error,(SELECT COUNT(*) FROM crm_campaign_recipients r WHERE r.campaign_job_id=j.id AND r.status='pending') AS pending_count,(SELECT COUNT(*) FROM crm_campaign_recipients r WHERE r.campaign_job_id=j.id AND r.status='uncertain') AS uncertain_count,(SELECT COUNT(*) FROM crm_campaign_recipients r WHERE r.campaign_job_id=j.id AND r.status='sending' AND r.provider_synced_at IS NOT NULL) AS prepared_count FROM crm_campaign_jobs j ORDER BY j.id DESC LIMIT 50"
+      "SELECT j.id,j.list_id,j.campaign_name,j.subject,j.status,j.provider_campaign_id,j.total_recipients,j.sent_count,j.failed_count,j.suppressed_count,j.created_at,j.updated_at,j.last_error,j.lease_expires_at,j.send_attempted_at,(SELECT COUNT(*) FROM crm_campaign_recipients r WHERE r.campaign_job_id=j.id AND r.status='pending') AS pending_count,(SELECT COUNT(*) FROM crm_campaign_recipients r WHERE r.campaign_job_id=j.id AND r.status='uncertain') AS uncertain_count,(SELECT COUNT(*) FROM crm_campaign_recipients r WHERE r.campaign_job_id=j.id AND r.status='sending') AS sending_count,(SELECT COUNT(*) FROM crm_campaign_recipients r WHERE r.campaign_job_id=j.id AND r.status='sending' AND r.provider_synced_at IS NOT NULL) AS prepared_count FROM crm_campaign_jobs j ORDER BY j.id DESC LIMIT 50"
     ).all();
     return json({ jobs: result.results || [], sending_enabled: campaignSendingEnabled(env) });
   }
@@ -65,11 +65,17 @@ export async function campaignQueueRoute(request, env, url) {
       return json({ error: "Campaign draft was only partially saved and has been marked failed. Review the queue before creating another draft.", job_id: jobId }, 500);
     }
   }
-  const match = path.match(/^\/admin\/stats\/api\/campaign-queue\/(\d+)\/(queue|cancel|process|reconcile)$/);
+  const match = path.match(/^\/admin\/stats\/api\/campaign-queue\/(\d+)\/(queue|cancel|process|reconcile|recover)$/);
   if (match) {
     const id = Number(match[1]), action = match[2];
     if (!Number.isSafeInteger(id) || id < 1) return json({ error: "Invalid campaign job." }, 400);
     if (method !== "POST") return json({ error: "Method not allowed." }, 405);
+    if (action === "recover") {
+      const result = await recoverExpiredCampaignLease(db, id);
+      if (result.reason === "not_found") return json({ error: "Campaign job not found." }, 404);
+      if (!result.recovered) return json({ error: "This campaign's processing lease has not expired or its state changed. Refresh the queue." }, 409);
+      return json({ ok: true, status: result.status, uncertain_recipients: result.uncertainRecipients || 0, reset_recipients: result.resetRecipients || 0, message: result.status === "queued" ? "Expired preparation lease recovered. No email send had been attempted; the campaign is queued for manual continuation." : "Expired lease recovered as uncertain. Check Brevo before any retry." });
+    }
     if (action === "reconcile") {
       if (!env.BREVO_API_KEY) return json({ error: "Brevo is not configured; reconnect the Worker secret before checking campaign status." }, 503);
       const job = await db.prepare("SELECT id,status,provider_campaign_id,send_attempted_at FROM crm_campaign_jobs WHERE id=?").bind(id).first();

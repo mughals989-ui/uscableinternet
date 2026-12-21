@@ -1,10 +1,12 @@
-# CRM Database Schema — Baseline and Migration Policy
+# CRM Database Schema — Verified Live Baseline
 
 ## Status
 
-**Incomplete pending the owner's read-only live D1 schema dump.** This document intentionally does not guess column definitions.
+**Verified read-only against the live Cloudflare D1 database** `uscableinternet-crm` on 2026-12-21.
 
-The approved audit identifies twelve tables referenced by the application:
+The inspection queried `sqlite_master` for table and index definitions only. It read schema metadata and wrote zero rows. No customer records were selected or exported, and no database changes were made.
+
+The database contains these 19 application tables:
 
 - `leads`
 - `lead_activity`
@@ -18,47 +20,118 @@ The approved audit identifies twelve tables referenced by the application:
 - `push_subscriptions`
 - `visitor_sessions`
 - `visitor_events`
+- `historical_daily_metrics`
+- `historical_ga4_channels`
+- `historical_ga4_countries`
+- `historical_import_meta`
+- `historical_page_metrics`
+- `historical_search_pages`
+- `historical_search_queries`
 
-The audit reports that six tables have creation SQL in the repository and seven core tables do not. The seven missing definitions are:
+Cloudflare's internal `_cf_KV` and SQLite's `sqlite_sequence` were also present. Existing indexes were inspected, including the lead-status, task-due, email-list, inbox/thread, visitor-event and visitor-session indexes.
 
-- `leads`
-- `lead_activity`
-- `tasks`
-- `email_lists`
-- `email_list_contacts`
-- `visitor_sessions`
-- `visitor_events`
+## Previously undocumented table definitions — verified live DDL
 
-The migration inventory and exact table definitions must be reconciled against the supplied dump before the baseline is considered complete. Do not assume that a table's use in Worker SQL proves its complete schema.
+These seven definitions were missing from the repository baseline and have now been confirmed from the live database:
 
-## Required baseline source
+```sql
+CREATE TABLE leads (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  name TEXT NOT NULL,
+  email TEXT,
+  phone TEXT,
+  source TEXT,
+  status TEXT NOT NULL DEFAULT 'new',
+  notes TEXT,
+  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  company TEXT,
+  priority TEXT NOT NULL DEFAULT 'normal',
+  follow_up_at TEXT,
+  email_consent INTEGER NOT NULL DEFAULT 0
+);
 
-The owner will provide the output of a read-only schema-only D1 inspection for the production database. The dump must not include application rows or personal data.
+CREATE TABLE lead_activity (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  lead_id INTEGER NOT NULL,
+  activity_type TEXT NOT NULL,
+  details TEXT,
+  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY(lead_id) REFERENCES leads(id)
+);
 
-Until the dump is reviewed:
-- Do not create `0000_baseline_schema.sql`.
-- Do not infer column types, nullability, defaults, primary keys, foreign keys, unique constraints, or indexes.
-- Do not create migrations that depend on unknown columns.
-- Do not run any D1 command against production.
+CREATE TABLE tasks (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  lead_id INTEGER,
+  title TEXT NOT NULL,
+  due_at TEXT,
+  status TEXT NOT NULL DEFAULT 'open',
+  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  completed_at TEXT,
+  FOREIGN KEY(lead_id) REFERENCES leads(id)
+);
 
-## Additive-only policy
+CREATE TABLE email_lists (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  name TEXT NOT NULL COLLATE NOCASE UNIQUE,
+  brevo_list_id INTEGER,
+  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
 
-All future migrations must follow these rules:
+CREATE TABLE email_list_contacts (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  list_id INTEGER NOT NULL REFERENCES email_lists(id) ON DELETE CASCADE,
+  email TEXT NOT NULL COLLATE NOCASE,
+  name TEXT,
+  consent_source TEXT NOT NULL DEFAULT 'CSV import',
+  added_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  UNIQUE(list_id, email)
+);
+
+CREATE TABLE visitor_sessions (
+  session_id TEXT PRIMARY KEY,
+  first_seen TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  last_seen TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  current_path TEXT,
+  page_views INTEGER NOT NULL DEFAULT 0,
+  city TEXT,
+  region TEXT,
+  postal_code TEXT
+);
+
+CREATE TABLE visitor_events (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  session_id TEXT NOT NULL,
+  event_type TEXT NOT NULL,
+  page_path TEXT NOT NULL,
+  referrer_host TEXT,
+  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+```
+
+Relevant verified indexes include:
+
+- `idx_leads_status` on `leads(status)`
+- `idx_lead_activity_lead` on `lead_activity(lead_id, created_at DESC)`
+- `idx_tasks_due` on `tasks(status, due_at)`
+- `idx_email_list_contacts_list` on `email_list_contacts(list_id, added_at DESC)`
+- `idx_events_created`, `idx_events_session`, and `idx_events_type_created` on `visitor_events`
+- `idx_visitor_sessions_first_seen` and `idx_visitor_sessions_last_seen` on `visitor_sessions`
+
+## Migration and data-safety policy
 
 1. New tables are allowed.
-2. `ALTER TABLE ... ADD COLUMN` is allowed after the exact existing table definition is verified.
+2. `ALTER TABLE ... ADD COLUMN` is allowed only after the exact existing definition is verified.
 3. New indexes are allowed after query patterns and existing indexes are checked.
 4. Never use `DROP TABLE`, `DROP COLUMN`, table/column renames, destructive rebuilds, or data-rewrite migrations.
 5. Preserve all existing rows and integrations.
-6. Replace permanent deletion with a nullable soft-delete marker and restore/trash workflow.
+6. Use soft deletion for future user-facing deletion workflows.
 7. Backfills must be separate, idempotent, bounded, and reviewed.
 8. Production migration execution requires the owner's explicit approval.
 
 ## Proposed future additions
 
-The approved blueprint proposes new tables for pipeline stages, tags, lead-tag relationships, email templates, canned replies, deals, automations and run logs, users, saved views, settings, audit logs, daily rollups, consent records, and notifications.
-
-These are proposals, not implemented schema. Their exact definitions, indexes, relationships, retention rules, and migration order must be designed only after the baseline dump is available and each phase is approved.
+The CRM blueprint proposes tables for pipeline stages, tags, lead-tag relationships, email templates, canned replies, deals, automations and run logs, users, saved views, settings, audit logs, daily rollups, consent records, and notifications. These remain proposals, not implemented schema.
 
 ## Review checklist for every migration
 
@@ -68,5 +141,5 @@ These are proposals, not implemented schema. Their exact definitions, indexes, r
 - [ ] Indexes are justified by actual query patterns.
 - [ ] Migration is safe to retry or has a documented idempotency strategy.
 - [ ] Rollback note explains the safe forward-recovery path; no destructive rollback is proposed.
-- [ ] Tests cover the new schema behavior without touching production.
+- [ ] Tests cover new schema behavior without touching production.
 - [ ] Owner explicitly approves any production execution.

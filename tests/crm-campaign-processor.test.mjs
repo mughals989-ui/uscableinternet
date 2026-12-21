@@ -53,6 +53,7 @@ test("processor keeps provider sends manual and treats ambiguous send results as
   assert.match(source, /status='uncertain'/);
   assert.match(source, /provider_synced_at/);
   assert.match(source, /consent_source LIKE '%explicit consent%'/);
+  assert.match(source, /unlinkListIds/);
   assert.match(source, /emailCampaigns\/" \+ campaignId \+ "\?statistics=globalStats/);
   assert.match(source, /brevoStatus !== "sent"/);
   assert.match(source, /LIMIT \?/);

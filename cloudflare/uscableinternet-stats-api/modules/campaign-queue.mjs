@@ -1,4 +1,5 @@
 import { json, cleanText } from "./shared.mjs";
+import { processCampaignBatch, campaignSendingEnabled } from "./campaign-processor.mjs";
 
 const BASE = "/admin/stats/api/campaign-queue";
 const emailPattern = /^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/;
@@ -14,7 +15,7 @@ export async function campaignQueueRoute(request, env, url) {
     const result = await db.prepare(
       "SELECT j.id,j.list_id,j.campaign_name,j.subject,j.status,j.total_recipients,j.sent_count,j.failed_count,j.suppressed_count,j.created_at,j.updated_at,j.last_error,(SELECT COUNT(*) FROM crm_campaign_recipients r WHERE r.campaign_job_id=j.id AND r.status='pending') AS pending_count,(SELECT COUNT(*) FROM crm_campaign_recipients r WHERE r.campaign_job_id=j.id AND r.status='uncertain') AS uncertain_count FROM crm_campaign_jobs j ORDER BY j.id DESC LIMIT 50"
     ).all();
-    return json({ jobs: result.results || [], sending_enabled: false });
+    return json({ jobs: result.results || [], sending_enabled: campaignSendingEnabled(env) });
   }
   if (path === BASE && method === "POST") {
     const b = await readBody(request);
@@ -66,7 +67,12 @@ export async function campaignQueueRoute(request, env, url) {
     if (!Number.isSafeInteger(id) || id < 1) return json({ error: "Invalid campaign job." }, 400);
     if (method !== "POST") return json({ error: "Method not allowed." }, 405);
     if (action === "process") {
-      return json({ error: "Campaign sending is disabled. No emails were sent. Processing requires a separate owner-approved activation.", code: "CAMPAIGN_SENDING_DISABLED" }, 423);
+      const b = await readBody(request);
+      if (b.confirm_send !== true) return json({ error: "Confirm sending this queued campaign to its consented recipient snapshot." }, 400);
+      if (!campaignSendingEnabled(env)) return json({ error: "Campaign sending is disabled or Brevo is not configured. No emails were sent.", code: "CAMPAIGN_SENDING_DISABLED" }, 423);
+      const result = await processCampaignBatch(db, env, { jobId: id, leaseToken: crypto.randomUUID(), batchSize: 25, leaseSeconds: 120 });
+      const status = result.ok ? 200 : result.code === "CAMPAIGN_NOT_FOUND" ? 404 : result.code === "CAMPAIGN_ALREADY_CLAIMED" ? 409 : result.code === "CAMPAIGN_SENDING_DISABLED" ? 423 : 502;
+      return json(result, status);
     }
     if (action === "queue") {
       const job = await db.prepare("SELECT id,status,total_recipients FROM crm_campaign_jobs WHERE id=?").bind(id).first();

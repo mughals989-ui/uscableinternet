@@ -231,7 +231,7 @@ export async function crmRoute(request, env, url) {
       const parent=await db.prepare("SELECT * FROM email_messages WHERE id=? AND direction='inbound'").bind(id).first();
       if(!parent)return json({error:"Incoming email not found."},404);
       if(!parent.sender_email||!/^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/.test(parent.sender_email))return json({error:"Sender address is invalid."},400);
-      const sent=await sendCrmEmail(env,db,{recipient:parent.sender_email,subject:/^re:/i.test(parent.subject)?"Re: "+parent.subject:"Re: "+parent.subject,message,parent});
+      const sent=await sendCrmEmail(env,db,{recipient:parent.sender_email,subject:/^re:/i.test(parent.subject)?parent.subject:"Re: "+parent.subject,message,parent});
       if(sent.error)return json({error:sent.error,detail:sent.detail},sent.status);
       return json({ok:true,message_id:sent.message_id,history_saved:sent.history_saved,warning:sent.warning},201);
     }

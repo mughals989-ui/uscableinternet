@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
+import { parseMailPart, mailHtmlToText } from "../cloudflare/uscableinternet-stats-api/modules/mail.mjs";
 const read = (path) => readFile(new URL(path, import.meta.url), "utf8");
 
 test("Web Push base64url encoder replaces plus and slash characters, not backslashes", async () => {

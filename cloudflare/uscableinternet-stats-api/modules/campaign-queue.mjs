@@ -33,7 +33,7 @@ export async function campaignQueueRoute(request, env, url) {
     }
     const list = await db.prepare("SELECT id,name FROM email_lists WHERE id=?").bind(listId).first();
     if (!list) return json({ error: "CRM email list not found." }, 404);
-    const contactsResult = await db.prepare("SELECT email,name FROM email_list_contacts WHERE list_id=? ORDER BY id LIMIT 1000").bind(listId).all();
+    const contactsResult = await db.prepare("SELECT email,name FROM email_list_contacts WHERE list_id=? AND consent_source LIKE '%explicit consent%' ORDER BY id LIMIT 1000").bind(listId).all();
     const contacts = (contactsResult.results || []).filter(row => emailPattern.test(String(row.email || "")));
     if (!contacts.length) return json({ error: "This list has no valid contacts." }, 400);
     const html = "<!doctype html><html><body style=\"font-family:Arial,sans-serif;color:#24344f\"><main style=\"max-width:620px;margin:auto;padding:24px\"><h2>US Cable Internet</h2>" +
@@ -44,14 +44,21 @@ export async function campaignQueueRoute(request, env, url) {
       .bind(listId, campaignName, subject, html, contacts.length).run();
     const jobId = Number(inserted.meta && inserted.meta.last_row_id || 0);
     if (!jobId) return json({ error: "Campaign draft could not be created. Refresh the queue before retrying." }, 500);
-    for (let i = 0; i < contacts.length; i += 50) {
-      const statements = contacts.slice(i, i + 50).map(row =>
-        db.prepare("INSERT OR IGNORE INTO crm_campaign_recipients(campaign_job_id,email,recipient_name,status) VALUES(?,?,?,'pending')")
-          .bind(jobId, String(row.email).toLowerCase(), cleanText(row.name,120) || null)
-      );
-      await db.batch(statements);
+    try {
+      for (let i = 0; i < contacts.length; i += 50) {
+        const statements = contacts.slice(i, i + 50).map(row =>
+          db.prepare("INSERT OR IGNORE INTO crm_campaign_recipients(campaign_job_id,email,recipient_name,status) VALUES(?,?,?,'pending')")
+            .bind(jobId, String(row.email).toLowerCase(), cleanText(row.name,120) || null)
+        );
+        await db.batch(statements);
+      }
+      const actual = await db.prepare("SELECT COUNT(*) AS total FROM crm_campaign_recipients WHERE campaign_job_id=?").bind(jobId).first();
+      await db.prepare("UPDATE crm_campaign_jobs SET total_recipients=?,updated_at=CURRENT_TIMESTAMP WHERE id=?").bind(Number(actual?.total || 0), jobId).run();
+      return json({ ok: true, job: { id: jobId, campaign_name: campaignName, subject, status: "draft", total_recipients: Number(actual?.total || 0) } }, 201);
+    } catch {
+      await db.prepare("UPDATE crm_campaign_jobs SET status='failed',last_error='Recipient snapshot was incomplete; review before retrying.',updated_at=CURRENT_TIMESTAMP WHERE id=?").bind(jobId).run();
+      return json({ error: "Campaign draft was only partially saved and has been marked failed. Review the queue before creating another draft.", job_id: jobId }, 500);
     }
-    return json({ ok: true, job: { id: jobId, campaign_name: campaignName, subject, status: "draft", total_recipients: contacts.length } }, 201);
   }
   const match = path.match(/^\/admin\/stats\/api\/campaign-queue\/(\d+)\/(queue|cancel|process)$/);
   if (match) {
@@ -66,7 +73,8 @@ export async function campaignQueueRoute(request, env, url) {
       if (!job) return json({ error: "Campaign job not found." }, 404);
       if (job.status !== "draft") return json({ error: "Only draft campaigns can be queued." }, 409);
       if (Number(job.total_recipients) < 1) return json({ error: "Campaign has no recipients." }, 400);
-      await db.prepare("UPDATE crm_campaign_jobs SET status='queued',updated_at=CURRENT_TIMESTAMP WHERE id=? AND status='draft'").bind(id).run();
+      const updated = await db.prepare("UPDATE crm_campaign_jobs SET status='queued',updated_at=CURRENT_TIMESTAMP WHERE id=? AND status='draft'").bind(id).run();
+      if (!updated.meta || updated.meta.changes !== 1) return json({ error: "Campaign changed while being queued. Refresh and try again." }, 409);
       return json({ ok: true, status: "queued", sending_enabled: false });
     }
     const result = await db.prepare("UPDATE crm_campaign_jobs SET status='cancelled',updated_at=CURRENT_TIMESTAMP WHERE id=? AND status IN ('draft','queued')").bind(id).run();

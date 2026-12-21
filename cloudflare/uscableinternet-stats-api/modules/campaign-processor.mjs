@@ -181,6 +181,20 @@ export async function processCampaignBatch(db, env, options = {}) {
       await markUncertain(db, jobId, leaseToken, "Brevo send result is ambiguous: " + sent.error);
       return { ok: false, code: "BREVO_SEND_UNCERTAIN", campaign_id: campaignId, error: "Brevo did not confirm the send. The campaign is marked uncertain to prevent duplicates. Check Brevo campaign " + campaignId + " before any retry." };
     }
+    const report = await brevoApiRequest(env, "emailCampaigns/" + campaignId + "?statistics=globalStats");
+    if (report.error) {
+      await markUncertain(db, jobId, leaseToken, "Brevo accepted the send request but final campaign status could not be verified.");
+      return { ok: false, code: "BREVO_SEND_NOT_VERIFIED", campaign_id: campaignId, error: "Brevo accepted the send request, but CRM could not verify the final status. The job is marked uncertain; check campaign " + campaignId + " in Brevo before retrying." };
+    }
+    const brevoStatus = String(report.payload?.status || "").toLowerCase();
+    const reportedSent = Number(report.payload?.statistics?.globalStats?.sent || 0);
+    if (brevoStatus !== "sent" || reportedSent < ready) {
+      await db.batch([
+        db.prepare("UPDATE crm_campaign_recipients SET status='uncertain',last_error='Brevo send accepted; final recipient count is not fully confirmed.',updated_at=CURRENT_TIMESTAMP WHERE campaign_job_id=? AND status='sending'").bind(jobId),
+        db.prepare("UPDATE crm_campaign_jobs SET status='uncertain',sent_count=?,suppressed_count=?,last_error=?,lease_token=NULL,lease_expires_at=NULL,updated_at=CURRENT_TIMESTAMP WHERE id=? AND status='processing' AND lease_token=?").bind(reportedSent, totalSuppressed, ("Brevo status " + (brevoStatus || "unknown") + "; reported " + reportedSent + " of " + ready + " sends. Check Brevo before retrying.").slice(0, 220), jobId, leaseToken)
+      ]);
+      return { ok: false, code: "BREVO_SEND_NOT_FULLY_CONFIRMED", campaign_id: campaignId, brevo_status: brevoStatus || "unknown", reported_sent: reportedSent, expected_sent: ready, error: "Brevo has not confirmed that every recipient was sent. The job is marked uncertain to prevent duplicates; check the campaign in Brevo." };
+    }
     await db.batch([
       db.prepare("UPDATE crm_campaign_recipients SET status='sent',sent_at=CURRENT_TIMESTAMP,last_error=NULL,updated_at=CURRENT_TIMESTAMP WHERE campaign_job_id=? AND status='sending' AND provider_synced_at IS NOT NULL").bind(jobId),
       db.prepare("UPDATE crm_campaign_jobs SET status='completed',sent_count=?,suppressed_count=?,completed_at=CURRENT_TIMESTAMP,lease_token=NULL,lease_expires_at=NULL,last_error=NULL,updated_at=CURRENT_TIMESTAMP WHERE id=? AND status='processing' AND lease_token=?").bind(ready, totalSuppressed, jobId, leaseToken)

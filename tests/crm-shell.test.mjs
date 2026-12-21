@@ -18,10 +18,14 @@ test("CRM workspace navigation is grouped and searchable", () => {
   assert.match(html, /event\.key==="Escape"/);
 });
 
-test("existing tab activation and content panel behavior remain wired", () => {
+test("tab activation restores valid URL hash and supports browser history", () => {
   assert.match(html, /function activateTab\(name\)/);
   assert.match(html, /panel\.hidden=panel\.dataset\.tabPanel!==name/);
-  assert.match(html, /activateTab\("overview"\)/);
+  assert.match(html, /function tabFromLocation\(\)/);
+  assert.match(html, /validTabNames\.has\(name\)\?name:"overview"/);
+  assert.match(html, /window\.location\.hash=name/);
+  assert.match(html, /window\.addEventListener\("hashchange",\(\)=>activateTab\(tabFromLocation\(\)\)\)/);
+  assert.match(html, /activateTab\(tabFromLocation\(\)\)/);
   assert.match(html, /data-tab-panel="crm"/);
   assert.match(html, /data-tab-panel="email"/);
   assert.match(html, /data-tab-panel="chat"/);

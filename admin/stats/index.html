@@ -813,7 +813,7 @@ iframe{border-radius:10px}
       </div>
     </div>
     <div class="panel wide">
-      <div class="crm-heading"><h2>Sales pipeline</h2><div class="crm-filters"><input id="crmSearch" type="search" placeholder="Search name, email, phone…" aria-label="Search leads"><select id="crmStatusFilter" aria-label="Filter leads by status"><option value="all">All stages</option><option value="new">New</option><option value="contacted">Contacted</option><option value="qualified">Qualified</option><option value="proposal">Proposal</option><option value="won">Won</option><option value="lost">Lost</option></select></div></div>
+      <div class="crm-heading"><h2>Sales pipeline</h2><div class="crm-filters"><input id="crmSearch" type="search" placeholder="Search name, email, phone…" aria-label="Search leads"><select id="crmStatusFilter" aria-label="Filter leads by stage"><option value="all">All stages</option><option value="new">New</option><option value="contacted">Contacted</option><option value="qualified">Qualified</option><option value="proposal">Proposal</option><option value="won">Won</option><option value="lost">Lost</option></select><select id="crmArchiveFilter" aria-label="Filter active and archived leads"><option value="active">Active leads</option><option value="archived">Archived leads</option><option value="all">All leads</option></select></div></div>
       <div id="crmLeadTable" class="table-wrap"><div class="empty">Loading leads…</div></div>
     </div>
     <div class="panel wide" id="crmDetail" hidden>
@@ -1309,12 +1309,12 @@ iframe{border-radius:10px}
   const localDateValue=value=>{if(!value)return "";const date=new Date(value);if(Number.isNaN(date.getTime()))return "";const offset=date.getTimezoneOffset();return new Date(date.getTime()-offset*60000).toISOString().slice(0,16);};
   const isoDateValue=value=>value?new Date(value).toISOString():null;
   async function loadCrm(){
-    const q=$("crmSearch").value.trim(),status=$("crmStatusFilter").value;
+    const q=$("crmSearch").value.trim(),status=$("crmStatusFilter").value,archived=$("crmArchiveFilter").value;
     $("crmLeadTable").innerHTML='<div class="empty">Loading leads…</div>';
     try{
-      const data=await crmRequest("/admin/stats/api/leads?q="+encodeURIComponent(q)+"&status="+encodeURIComponent(status));
+      const data=await crmRequest("/admin/stats/api/leads?q="+encodeURIComponent(q)+"&status="+encodeURIComponent(status)+"&archived="+encodeURIComponent(archived));
       const leads=data.leads||[];
-      $("crmLeadTable").innerHTML=leads.length?'<table class="crm-table"><thead><tr><th>Lead</th><th>Contact</th><th>Stage</th><th>Priority</th><th>Follow-up</th><th>Tasks</th><th></th></tr></thead><tbody>'+leads.map(l=>'<tr><td><strong>'+escapeHtml(l.name)+'</strong><br><small>'+escapeHtml(l.company||l.source||"")+'</small></td><td>'+escapeHtml(l.email||"—")+'<br>'+escapeHtml(l.phone||"")+'</td><td><span class="crm-stage">'+escapeHtml(l.status)+'</span></td><td><span class="crm-priority '+escapeHtml(l.priority)+'">'+escapeHtml(l.priority)+'</span></td><td>'+escapeHtml(l.follow_up_at?new Date(l.follow_up_at).toLocaleString():"—")+'</td><td>'+number(l.open_tasks)+'</td><td><button type="button" data-crm-open="'+Number(l.id)+'">Open</button> <button type="button" data-crm-delete="'+Number(l.id)+'">Delete</button></td></tr>').join("")+'</tbody></table>':'<div class="empty">No leads found. Add your first lead above.</div>';
+      $("crmLeadTable").innerHTML=leads.length?'<table class="crm-table"><thead><tr><th>Lead</th><th>Contact</th><th>Stage</th><th>Priority</th><th>Follow-up</th><th>Tasks</th><th></th></tr></thead><tbody>'+leads.map(l=>'<tr><td><strong>'+escapeHtml(l.name)+'</strong><br><small>'+escapeHtml(l.company||l.source||"")+'</small></td><td>'+escapeHtml(l.email||"—")+'<br>'+escapeHtml(l.phone||"")+'</td><td><span class="crm-stage">'+escapeHtml(l.status)+'</span></td><td><span class="crm-priority '+escapeHtml(l.priority)+'">'+escapeHtml(l.priority)+'</span></td><td>'+escapeHtml(l.follow_up_at?new Date(l.follow_up_at).toLocaleString():"—")+'</td><td>'+number(l.open_tasks)+'</td><td><button type="button" data-crm-open="'+Number(l.id)+'">Open</button> '+(l.archived_at?'<button type="button" data-crm-restore="'+Number(l.id)+'">Restore</button>':'<button type="button" data-crm-archive="'+Number(l.id)+'">Archive</button>')+'</td></tr>').join("")+'</tbody></table>':'<div class="empty">No leads found. Add your first lead above.</div>';
       const summary=data.summary||{};
       $("crmTotal").textContent=number(summary.total??leads.length);
       $("crmOpen").textContent=number(summary.scheduled_followups??leads.filter(l=>l.follow_up_at&&new Date(l.follow_up_at)>=new Date()&&l.status!=="won"&&l.status!=="lost").length);
@@ -1432,22 +1432,28 @@ iframe{border-radius:10px}
     try{await crmRequest("/admin/stats/api/leads/"+id,{method:"PATCH",body:JSON.stringify(data)});$("crmEditMessage").textContent="Changes saved.";await loadCrm();await openCrmLead(id);}catch(error){$("crmEditMessage").textContent=error.message;}
   });
   $("crmLeadTable").addEventListener("click",async event=>{
-    const remove=event.target.closest("[data-crm-delete]");
-    if(remove){
-      const id=Number(remove.dataset.crmDelete);
-      if(!Number.isInteger(id)||id<1||!window.confirm("Permanently delete lead #"+id+" and its related tasks and activity notes? This cannot be undone."))return;
-      remove.disabled=true;
-      try{
-        await crmRequest("/admin/stats/api/leads/"+id,{method:"DELETE"});
-        if(selectedLeadId===id){$("crmDetail").hidden=true;selectedLeadId=null;}
-        await loadCrm();
-      }catch(error){window.alert(error.message||"Could not delete this lead.");remove.disabled=false;}
+    const archive=event.target.closest("[data-crm-archive]");
+    if(archive){
+      const id=Number(archive.dataset.crmArchive);
+      if(!Number.isInteger(id)||id<1||!window.confirm("Archive lead #"+id+"? Its notes and tasks will be kept and you can restore it later."))return;
+      archive.disabled=true;
+      try{await crmRequest("/admin/stats/api/leads/"+id,{method:"DELETE"});if(selectedLeadId===id){$("crmDetail").hidden=true;selectedLeadId=null;}await loadCrm();}
+      catch(error){window.alert(error.message||"Could not archive this lead.");archive.disabled=false;}
+      return;
+    }
+    const restore=event.target.closest("[data-crm-restore]");
+    if(restore){
+      const id=Number(restore.dataset.crmRestore);
+      if(!Number.isInteger(id)||id<1)return;
+      restore.disabled=true;
+      try{await crmRequest("/admin/stats/api/leads/"+id+"/restore",{method:"POST",body:"{}"});await loadCrm();}
+      catch(error){window.alert(error.message||"Could not restore this lead.");restore.disabled=false;}
       return;
     }
     const button=event.target.closest("[data-crm-open]");
     if(button)openCrmLead(Number(button.dataset.crmOpen));
   });
-  $("crmSearch").addEventListener("input",loadCrm);$("crmStatusFilter").addEventListener("change",loadCrm);$("crmReload").addEventListener("click",loadCrm);
+  $("crmSearch").addEventListener("input",loadCrm);$("crmStatusFilter").addEventListener("change",loadCrm);$("crmArchiveFilter").addEventListener("change",loadCrm);$("crmReload").addEventListener("click",loadCrm);
   document.querySelector('[data-tab-button="email"]').addEventListener("click",loadEmails);
   $("emailReload").addEventListener("click",loadEmails);
   $("emailInboxReload").addEventListener("click",loadEmails);

@@ -5,7 +5,7 @@ import { brevoCampaignRequest, brevoApiRequest, crmCampaignHtml } from "./brevo.
 import { campaignQueueRoute } from "./campaign-queue.mjs";
 export async function crmRoute(request, env, url) {
   const db=env.DB,path=url.pathname,method=request.method;
-  const idMatch=path.match(/^\/admin\/stats\/api\/leads\/(\d+)(?:\/(activity))?$/);
+  const idMatch=path.match(/^\/admin\/stats\/api\/leads\/(\d+)(?:\/(activity|restore))?$/);
   const taskMatch=path.match(/^\/admin\/stats\/api\/tasks\/(\d+)$/);
   const body=async()=>{const limit=(path==="/admin/stats/api/leads/import"||path==="/admin/stats/api/email-lists/import")?500000:20000;if(Number(request.headers.get("content-length")||0)>limit)throw new Error("Request too large.");try{return await request.json();}catch{throw new Error("Invalid JSON body.");}};
   const queueResponse=await campaignQueueRoute(request,env,url);if(queueResponse)return queueResponse;
@@ -293,13 +293,16 @@ export async function crmRoute(request, env, url) {
     return json({ok:true,imported:normalized.length,duplicates,invalid},201);
   }
   if(path==="/admin/stats/api/leads"&&method==="GET"){
-    const status=cleanText(url.searchParams.get("status"),30),search=cleanText(url.searchParams.get("q"),100),clauses=[],params=[];
+    const status=cleanText(url.searchParams.get("status"),30),search=cleanText(url.searchParams.get("q"),100),archive=cleanText(url.searchParams.get("archived"),10)||"active",clauses=[],params=[];
+    if(!["active","archived","all"].includes(archive))return json({error:"Invalid archive filter."},400);
+    if(archive==="active")clauses.push("l.archived_at IS NULL");
+    else if(archive==="archived")clauses.push("l.archived_at IS NOT NULL");
     if(status&&status!=="all"){clauses.push("l.status = ?");params.push(status);}
     if(search){clauses.push("(l.name LIKE ? OR l.email LIKE ? OR l.phone LIKE ? OR l.company LIKE ?)");params.push("%"+search+"%","%"+search+"%","%"+search+"%","%"+search+"%");}
     const where=clauses.length?"WHERE "+clauses.join(" AND "):"";
     const [result,summary]=await Promise.all([
-      db.prepare("SELECT l.id,l.name,l.email,l.phone,l.source,l.status,l.notes,l.created_at,l.updated_at,l.company,l.priority,l.follow_up_at,l.email_consent,(SELECT COUNT(*) FROM tasks t WHERE t.lead_id=l.id AND t.status='open') AS open_tasks FROM leads l "+where+" ORDER BY CASE l.priority WHEN 'high' THEN 0 WHEN 'normal' THEN 1 ELSE 2 END,COALESCE(l.follow_up_at,'9999-12-31'),l.updated_at DESC LIMIT 200").bind(...params).all(),
-      db.prepare("SELECT (SELECT COUNT(*) FROM leads) AS total,(SELECT COUNT(*) FROM leads WHERE follow_up_at IS NOT NULL AND status NOT IN ('won','lost')) AS scheduled_followups,(SELECT COUNT(*) FROM tasks WHERE status='open' AND due_at IS NOT NULL AND datetime(due_at) < CURRENT_TIMESTAMP) AS overdue_tasks,(SELECT COUNT(*) FROM leads WHERE status='won') AS won").first()
+      db.prepare("SELECT l.id,l.name,l.email,l.phone,l.source,l.status,l.notes,l.created_at,l.updated_at,l.company,l.priority,l.follow_up_at,l.email_consent,l.archived_at,(SELECT COUNT(*) FROM tasks t WHERE t.lead_id=l.id AND t.status='open') AS open_tasks FROM leads l "+where+" ORDER BY CASE l.priority WHEN 'high' THEN 0 WHEN 'normal' THEN 1 ELSE 2 END,COALESCE(l.follow_up_at,'9999-12-31'),l.updated_at DESC LIMIT 200").bind(...params).all(),
+      db.prepare("SELECT (SELECT COUNT(*) FROM leads WHERE archived_at IS NULL) AS total,(SELECT COUNT(*) FROM leads WHERE archived_at IS NULL AND follow_up_at IS NOT NULL AND status NOT IN ('won','lost')) AS scheduled_followups,(SELECT COUNT(*) FROM tasks WHERE status='open' AND due_at IS NOT NULL AND datetime(due_at) < CURRENT_TIMESTAMP) AS overdue_tasks,(SELECT COUNT(*) FROM leads WHERE archived_at IS NULL AND status='won') AS won,(SELECT COUNT(*) FROM leads WHERE archived_at IS NOT NULL) AS archived").first()
     ]);
     return json({leads:result.results||[],summary});
   }
@@ -315,14 +318,24 @@ export async function crmRoute(request, env, url) {
   if(idMatch){
     const leadId=Number(idMatch[1]);
     if(method==="DELETE"&&!idMatch[2]){
-      const existing=await db.prepare("SELECT id FROM leads WHERE id=?").bind(leadId).first();
+      const existing=await db.prepare("SELECT id,archived_at FROM leads WHERE id=?").bind(leadId).first();
       if(!existing)return json({error:"Lead not found."},404);
+      if(existing.archived_at)return json({ok:true,archived:true,already_archived:true});
       await db.batch([
-        db.prepare("DELETE FROM tasks WHERE lead_id=?").bind(leadId),
-        db.prepare("DELETE FROM lead_activity WHERE lead_id=?").bind(leadId),
-        db.prepare("DELETE FROM leads WHERE id=?").bind(leadId)
+        db.prepare("UPDATE leads SET archived_at=CURRENT_TIMESTAMP,updated_at=CURRENT_TIMESTAMP WHERE id=? AND archived_at IS NULL").bind(leadId),
+        db.prepare("INSERT INTO lead_activity(lead_id,activity_type,details) VALUES(?,'archived','Lead archived; related tasks and activity retained')").bind(leadId)
       ]);
-      return json({ok:true,deleted:true});
+      return json({ok:true,archived:true});
+    }
+    if(idMatch[2]==="restore"&&method==="POST"){
+      const existing=await db.prepare("SELECT id,archived_at FROM leads WHERE id=?").bind(leadId).first();
+      if(!existing)return json({error:"Lead not found."},404);
+      if(!existing.archived_at)return json({ok:true,restored:true,already_active:true});
+      await db.batch([
+        db.prepare("UPDATE leads SET archived_at=NULL,updated_at=CURRENT_TIMESTAMP WHERE id=? AND archived_at IS NOT NULL").bind(leadId),
+        db.prepare("INSERT INTO lead_activity(lead_id,activity_type,details) VALUES(?,'restored','Lead restored from archive')").bind(leadId)
+      ]);
+      return json({ok:true,restored:true});
     }
     if(idMatch[2]==="activity"&&method==="GET"){
       const [activities,tasks]=await Promise.all([

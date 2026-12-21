@@ -74,7 +74,7 @@ export async function campaignQueueRoute(request, env, url) {
       const b = await readBody(request);
       if (b.confirm_send !== true) return json({ error: "Confirm sending this queued campaign to its consented recipient snapshot." }, 400);
       const result = await processCampaignBatch(db, env, { jobId: id, leaseToken: crypto.randomUUID(), batchSize: 25, leaseSeconds: 120 });
-      const status = result.ok ? 200 : result.code === "CAMPAIGN_NOT_FOUND" ? 404 : result.code === "CAMPAIGN_ALREADY_CLAIMED" || result.code === "CAMPAIGN_NOT_QUEUED" || result.code === "CAMPAIGN_SEND_UNCERTAIN" ? 409 : result.code === "CAMPAIGN_SENDING_DISABLED" ? 423 : 502;
+      const status = result.ok ? 200 : result.code === "CAMPAIGN_NOT_FOUND" ? 404 : result.code === "CAMPAIGN_ALREADY_CLAIMED" || result.code === "CAMPAIGN_NOT_QUEUED" || result.code === "CAMPAIGN_SEND_UNCERTAIN" || result.code === "BREVO_SEND_NOT_VERIFIED" || result.code === "BREVO_SEND_NOT_FULLY_CONFIRMED" ? 409 : result.code === "CAMPAIGN_SENDING_DISABLED" ? 423 : 502;
       return json(result, status);
     }
     if (action === "queue") {

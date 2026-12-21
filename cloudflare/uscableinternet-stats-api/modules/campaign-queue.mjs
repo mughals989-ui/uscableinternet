@@ -13,7 +13,7 @@ export async function campaignQueueRoute(request, env, url) {
   const path = url.pathname, method = request.method, db = env.DB;
   if (path === BASE && method === "GET") {
     const result = await db.prepare(
-      "SELECT j.id,j.list_id,j.campaign_name,j.subject,j.status,j.total_recipients,j.sent_count,j.failed_count,j.suppressed_count,j.created_at,j.updated_at,j.last_error,(SELECT COUNT(*) FROM crm_campaign_recipients r WHERE r.campaign_job_id=j.id AND r.status='pending') AS pending_count,(SELECT COUNT(*) FROM crm_campaign_recipients r WHERE r.campaign_job_id=j.id AND r.status='uncertain') AS uncertain_count FROM crm_campaign_jobs j ORDER BY j.id DESC LIMIT 50"
+      "SELECT j.id,j.list_id,j.campaign_name,j.subject,j.status,j.total_recipients,j.sent_count,j.failed_count,j.suppressed_count,j.created_at,j.updated_at,j.last_error,(SELECT COUNT(*) FROM crm_campaign_recipients r WHERE r.campaign_job_id=j.id AND r.status='pending') AS pending_count,(SELECT COUNT(*) FROM crm_campaign_recipients r WHERE r.campaign_job_id=j.id AND r.status='uncertain') AS uncertain_count,(SELECT COUNT(*) FROM crm_campaign_recipients r WHERE r.campaign_job_id=j.id AND r.status='sending' AND r.provider_synced_at IS NOT NULL) AS prepared_count FROM crm_campaign_jobs j ORDER BY j.id DESC LIMIT 50"
     ).all();
     return json({ jobs: result.results || [], sending_enabled: campaignSendingEnabled(env) });
   }
@@ -40,7 +40,7 @@ export async function campaignQueueRoute(request, env, url) {
     const html = "<!doctype html><html><body style=\"font-family:Arial,sans-serif;color:#24344f\"><main style=\"max-width:620px;margin:auto;padding:24px\"><h2>US Cable Internet</h2>" +
       message.split(/\n{2,}/).map(p => "<p>" + p.replace(/[&<>"]/g, ch => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;" }[ch])).replace(/\n/g,"<br>") + "</p>").join("") +
       (buttonUrl ? "<p><a href=\"" + buttonUrl.replace(/&/g,"&amp;").replace(/"/g,"&quot;") + "\">" + (cleanText(b.button_text,80) || "Learn more").replace(/[&<>"]/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[ch])) + "</a></p>" : "") +
-      "</main></body></html>";
+      "<footer style=\"margin-top:28px;padding-top:16px;border-top:1px solid #e5e7eb;font-size:12px;color:#667085\">You are receiving this email because you opted in to updates from US Cable Internet. <a href=\"{{ unsubscribe }}\">Unsubscribe</a>.</footer></main></body></html>";
     const inserted = await db.prepare("INSERT INTO crm_campaign_jobs(list_id,campaign_name,subject,html_content,status,total_recipients) VALUES(?,?,?,?,'draft',?)")
       .bind(listId, campaignName, subject, html, contacts.length).run();
     const jobId = Number(inserted.meta && inserted.meta.last_row_id || 0);
@@ -67,9 +67,9 @@ export async function campaignQueueRoute(request, env, url) {
     if (!Number.isSafeInteger(id) || id < 1) return json({ error: "Invalid campaign job." }, 400);
     if (method !== "POST") return json({ error: "Method not allowed." }, 405);
     if (action === "process") {
+      if (!campaignSendingEnabled(env)) return json({ error: "Campaign sending is disabled or Brevo is not configured. No emails were sent.", code: "CAMPAIGN_SENDING_DISABLED" }, 423);
       const b = await readBody(request);
       if (b.confirm_send !== true) return json({ error: "Confirm sending this queued campaign to its consented recipient snapshot." }, 400);
-      if (!campaignSendingEnabled(env)) return json({ error: "Campaign sending is disabled or Brevo is not configured. No emails were sent.", code: "CAMPAIGN_SENDING_DISABLED" }, 423);
       const result = await processCampaignBatch(db, env, { jobId: id, leaseToken: crypto.randomUUID(), batchSize: 25, leaseSeconds: 120 });
       const status = result.ok ? 200 : result.code === "CAMPAIGN_NOT_FOUND" ? 404 : result.code === "CAMPAIGN_ALREADY_CLAIMED" ? 409 : result.code === "CAMPAIGN_SENDING_DISABLED" ? 423 : 502;
       return json(result, status);

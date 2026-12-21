@@ -310,21 +310,21 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,te
 .tabbar:before{content:"WORKSPACE";display:block;padding:3px 11px 10px;color:#7f91ad;font-size:9px;font-weight:850;letter-spacing:.16em}
 .tab-button{position:relative;width:100%;min-height:41px;display:flex;align-items:center;justify-content:flex-start;gap:11px;padding:10px 12px;border:1px solid transparent;border-radius:10px;background:transparent;color:#b9c6d9;text-align:left;font-size:11px;font-weight:680;white-space:nowrap;box-shadow:none}
 .tab-button:before{display:grid;place-items:center;width:19px;height:19px;flex:0 0 19px;border-radius:6px;background:#ffffff0b;color:#9eafca;font-size:11px;font-weight:800}
-.tab-button:nth-child(1):before{content:"⌂"}
-.tab-button:nth-child(2):before{content:"◉"}
-.tab-button:nth-child(3):before{content:"⌕"}
-.tab-button:nth-child(4):before{content:"◇"}
-.tab-button:nth-child(5):before{content:"↗"}
-.tab-button:nth-child(6):before{content:"⌁"}
-.tab-button:nth-child(7):before{content:"$"}
-.tab-button:nth-child(8):before{content:"▤"}
-.tab-button:nth-child(9):before{content:"▦"}
-.tab-button:nth-child(10):before{content:"◌"}
-.tab-button:nth-child(11):before{content:"✉"}
-.tab-button:nth-child(12):before{content:"◷"}
-.tab-button:nth-child(13):before{content:"▥"}
-.tab-button:nth-child(9){margin-top:13px;padding-top:14px;border-top:1px solid #ffffff17;border-radius:0 0 10px 10px}
-.tab-button:nth-child(12){margin-top:10px;padding-top:14px;border-top:1px solid #ffffff17;border-radius:0 0 10px 10px}
+.tab-button[data-icon="home"]:before{content:"⌂"}
+.tab-button[data-icon="audience"]:before{content:"◉"}
+.tab-button[data-icon="address"]:before{content:"⌕"}
+.tab-button[data-icon="providers"]:before{content:"◇"}
+.tab-button[data-icon="seo"]:before{content:"↗"}
+.tab-button[data-icon="technical"]:before{content:"⌁"}
+.tab-button[data-icon="revenue"]:before{content:"$"}
+.tab-button[data-icon="leads"]:before{content:"▤"}
+.tab-button[data-icon="crm"]:before{content:"▦"}
+.tab-button[data-icon="chat"]:before{content:"◌"}
+.tab-button[data-icon="email"]:before{content:"✉"}
+.tab-button[data-icon="live"]:before{content:"◷"}
+.tab-button[data-icon="reports"]:before{content:"▥"}
+.tab-button[data-group-start="true"]{margin-top:5px;padding-top:12px;border-top:1px solid #ffffff16;border-radius:0 0 10px 10px}
+
 .tab-button:hover{background:#ffffff0d;color:#fff;box-shadow:none}
 .tab-button.is-active{border-color:#536ff0;background:linear-gradient(100deg,#4568ef35,#4568ef14);color:#fff;box-shadow:inset 3px 0 #7892ff,0 5px 14px #07152d30}
 .tab-button.is-active:before{background:#4568ef;color:#fff}
@@ -410,7 +410,7 @@ footer{max-width:none;margin-left:266px;padding:0 clamp(22px,3vw,48px) 30px;colo
   .tabbar:before{display:none}
   .tab-button{width:auto;min-height:38px;flex:0 0 auto;justify-content:center;padding:9px 12px}
   .tab-button:before{display:none}
-  .tab-button:nth-child(9),.tab-button:nth-child(12){margin-top:0;padding-top:9px;border-top:1px solid transparent;border-radius:10px}
+  .tab-button[data-group-start="true"]{margin-top:0;padding-top:9px;border-top:1px solid transparent;border-radius:10px}
   .heading{padding:0}
 }
 @media(max-width:850px){
@@ -533,19 +533,19 @@ footer{max-width:none;margin:0;padding:0 34px 26px 34px;color:#98a2b2;font-size:
   display:inline-grid;place-items:center;flex:0 0 25px;width:25px;height:25px;border-radius:8px;
   background:#ffffff0c;color:#aebfe0;font-size:12px;font-weight:800;
 }
-.tab-button:nth-child(1):before{content:"⌂"}
-.tab-button:nth-child(2):before{content:"◉"}
-.tab-button:nth-child(3):before{content:"⌖"}
-.tab-button:nth-child(4):before{content:"◇"}
-.tab-button:nth-child(5):before{content:"↗"}
-.tab-button:nth-child(6):before{content:"⌘"}
-.tab-button:nth-child(7):before{content:"$"}
-.tab-button:nth-child(8):before{content:"▤"}
-.tab-button:nth-child(9):before{content:"▦"}
-.tab-button:nth-child(10):before{content:"◌"}
-.tab-button:nth-child(11):before{content:"✉"}
-.tab-button:nth-child(12):before{content:"≋"}
-.tab-button:nth-child(13):before{content:"▧"}
+.tab-button[data-icon="home"]:before{content:"⌂"}
+.tab-button[data-icon="audience"]:before{content:"◉"}
+.tab-button[data-icon="address"]:before{content:"⌖"}
+.tab-button[data-icon="providers"]:before{content:"◇"}
+.tab-button[data-icon="seo"]:before{content:"↗"}
+.tab-button[data-icon="technical"]:before{content:"⌘"}
+.tab-button[data-icon="revenue"]:before{content:"$"}
+.tab-button[data-icon="leads"]:before{content:"▤"}
+.tab-button[data-icon="crm"]:before{content:"▦"}
+.tab-button[data-icon="chat"]:before{content:"◌"}
+.tab-button[data-icon="email"]:before{content:"✉"}
+.tab-button[data-icon="live"]:before{content:"≋"}
+.tab-button[data-icon="reports"]:before{content:"▧"}
 .tab-button:hover{background:#ffffff0d;color:#fff;border-color:#ffffff0c}
 .tab-button.is-active{background:linear-gradient(100deg,#304d8a66,#29416d33);color:#fff;border-color:#4768a755;box-shadow:inset 3px 0 #7d9aff}
 .tab-button.is-active:before{background:#5d7fe833;color:#c4d3ff}
@@ -595,8 +595,8 @@ iframe{border-radius:10px}
     box-shadow:0 14px 34px rgba(10,24,48,.2);
   }
   .tabbar:before{content:"WORKSPACE";display:block;padding:5px 12px 9px;color:#7486a5;font-size:9px;font-weight:850;letter-spacing:.16em}
-  .tab-button:nth-child(3),.tab-button:nth-child(5),.tab-button:nth-child(7),.tab-button:nth-child(9),.tab-button:nth-child(12){margin-top:8px;padding-top:12px;border-top:1px solid #ffffff13;border-radius:0 0 10px 10px}
-  .tab-button:nth-child(3):before,.tab-button:nth-child(5):before,.tab-button:nth-child(7):before,.tab-button:nth-child(9):before,.tab-button:nth-child(12):before{margin-top:1px}
+  .tab-button[data-group-start="true"]{margin-top:5px;padding-top:12px;border-top:1px solid #ffffff16;border-radius:0 0 10px 10px}
+  .tab-button[data-icon="address"]:before,.tab-button[data-icon="seo"]:before,.tab-button[data-icon="revenue"]:before,.tab-button[data-icon="crm"]:before,.tab-button[data-icon="live"]:before{margin-top:1px}
   .tab-button{flex:0 0 auto;width:100%;justify-content:flex-start}
   .heading{padding-bottom:21px}
 }
@@ -616,8 +616,8 @@ iframe{border-radius:10px}
   .tab-button{width:auto;min-height:39px;flex:0 0 auto;padding:8px 10px;background:#f6f8fc;color:#5c6d86}
   .tab-button:before{display:none}
   .tab-button.is-active{background:#eaf0ff;color:#3155c3;box-shadow:inset 0 -2px #4569e8}
-  .tab-button:nth-child(n){margin-top:0;border:1px solid transparent;border-radius:9px;padding:8px 10px}
-  .tab-button.is-active:nth-child(n){border-color:#dce5ff}
+  .tab-button[data-group-start="true"]{margin-top:0;border:1px solid transparent;border-radius:9px;padding:8px 10px}
+  .tab-button.is-active[data-group-start="true"]{border-color:#dce5ff}
   .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
   .panels{grid-template-columns:1fr}
   .panel.wide{grid-column:auto}
@@ -659,7 +659,7 @@ iframe{border-radius:10px}
 @media(max-width:850px){#utmBuilderForm .crm-fields{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){#utmBuilderForm .crm-fields{grid-template-columns:1fr}#utmBuilderForm .crm-full{grid-column:1}}
 /* Campaign Links navigation icon */
-.tab-button:nth-child(14):before{content:"↗"}
+.tab-button[data-icon="campaigns"]:before{content:"↗"}
 
 /* Free rule-based Email Command Assistant */
 .email-command-panel{background:linear-gradient(135deg,#f8faff,#f1f5ff);border:1px solid #dce6f8;border-radius:14px;padding:18px;margin:14px 0}
@@ -671,6 +671,38 @@ iframe{border-radius:10px}
 .email-command-examples{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
 .email-command-examples code{font-size:10px;color:#36527c;background:#e8eefb;border-radius:6px;padding:5px 7px}
 @media(max-width:600px){.email-command-row{flex-direction:column}.email-command-row button{width:100%}}
+
+/* Phase 2 workspace navigation: searchable, grouped and responsive. */
+.nav-search{display:flex;flex-direction:column;gap:6px;padding:5px 7px 12px;color:#8292ad;font-size:9px;font-weight:850;letter-spacing:.12em}
+.nav-search input{width:100%;min-height:36px;padding:8px 10px;border:1px solid #ffffff20;border-radius:9px;background:#ffffff0d;color:#fff;font:inherit;font-size:11px;letter-spacing:0}
+.nav-search input::placeholder{color:#8797b1}
+.nav-search input:focus{border-color:#7894ff;background:#ffffff14}
+.nav-section-label{padding:11px 11px 5px;color:#7486a5;font-size:9px;font-weight:850;letter-spacing:.13em;text-transform:uppercase}
+.nav-section-label[data-nav-heading="analytics"]{padding-top:3px}
+.tab-button[data-group-start="true"]{margin-top:5px;padding-top:12px;border-top:1px solid #ffffff16;border-radius:0 0 10px 10px}
+.tab-button[data-icon="home"]:before{content:"⌂"}
+.tab-button[data-icon="audience"]:before{content:"◉"}
+.tab-button[data-icon="address"]:before{content:"⌖"}
+.tab-button[data-icon="providers"]:before{content:"◇"}
+.tab-button[data-icon="seo"]:before{content:"↗"}
+.tab-button[data-icon="technical"]:before{content:"⌘"}
+.tab-button[data-icon="revenue"]:before{content:"$"}
+.tab-button[data-icon="leads"]:before{content:"▤"}
+.tab-button[data-icon="live"]:before{content:"◌"}
+.tab-button[data-icon="reports"]:before{content:"▥"}
+.tab-button[data-icon="crm"]:before{content:"▦"}
+.tab-button[data-icon="chat"]:before{content:"◍"}
+.tab-button[data-icon="email"]:before{content:"✉"}
+.tab-button[data-icon="campaigns"]:before{content:"↗"}
+@media(max-width:900px){
+  .nav-search{flex:0 0 220px;justify-content:center;padding:0 4px}
+  .nav-search span{display:none}
+  .nav-search input{min-height:37px;background:#f6f8fc;color:#35445e;border-color:#e2e8f2}
+  .nav-search input::placeholder{color:#8491a5}
+  .nav-section-label{display:none}
+}
+@media(max-width:600px){.nav-search{flex-basis:175px}.nav-search input{font-size:10px}}
+
 </style>
 </head>
 <body>
@@ -687,6 +719,25 @@ iframe{border-radius:10px}
   </div>
   <div id="error" class="error" hidden role="alert"></div>
   <nav class="tabbar" aria-label="Dashboard sections">
+    <label class="nav-search"><span>FIND A SECTION</span><input id="crmNavSearch" type="search" autocomplete="off" placeholder="Search workspace…" aria-label="Search dashboard sections"></label>
+    <div class="nav-section-label" data-nav-heading="analytics">Analytics</div>
+    <button type="button" class="tab-button is-active" data-tab-button="overview" data-nav-group="analytics" data-icon="home" data-group-start="true" aria-pressed="true">Overview</button>
+    <button type="button" class="tab-button" data-tab-button="audience" data-nav-group="analytics" data-icon="audience" aria-pressed="false">Audience</button>
+    <button type="button" class="tab-button" data-tab-button="address" data-nav-group="analytics" data-icon="address" aria-pressed="false">Address Checker</button>
+    <button type="button" class="tab-button" data-tab-button="providers" data-nav-group="analytics" data-icon="providers" aria-pressed="false">Providers</button>
+    <button type="button" class="tab-button" data-tab-button="seo" data-nav-group="analytics" data-icon="seo" aria-pressed="false">SEO &amp; Search</button>
+    <button type="button" class="tab-button" data-tab-button="technical" data-nav-group="analytics" data-icon="technical" aria-pressed="false">Technical Health</button>
+    <button type="button" class="tab-button" data-tab-button="revenue" data-nav-group="analytics" data-icon="revenue" aria-pressed="false">Revenue</button>
+    <button type="button" class="tab-button" data-tab-button="leads" data-nav-group="analytics" data-icon="leads" aria-pressed="false">Lead Analytics</button>
+    <button type="button" class="tab-button" data-tab-button="live" data-nav-group="analytics" data-icon="live" aria-pressed="false">Live Activity</button>
+    <button type="button" class="tab-button" data-tab-button="reports" data-nav-group="analytics" data-icon="reports" aria-pressed="false">Reports</button>
+    <div class="nav-section-label" data-nav-heading="customers">Customer management</div>
+    <button type="button" class="tab-button" data-tab-button="crm" data-nav-group="customers" data-icon="crm" data-group-start="true" aria-pressed="false">CRM Workspace</button>
+    <button type="button" class="tab-button" data-tab-button="chat" data-nav-group="customers" data-icon="chat" aria-pressed="false">Live Chat <span id="chatUnreadBadge" hidden>0</span></button>
+    <button type="button" class="tab-button" data-tab-button="email" data-nav-group="customers" data-icon="email" aria-pressed="false">Email Center <span id="emailUnreadBadge" hidden>0</span></button>
+    <div class="nav-section-label" data-nav-heading="marketing">Marketing</div>
+    <button type="button" class="tab-button" data-tab-button="campaigns" data-nav-group="marketing" data-icon="campaigns" data-group-start="true" aria-pressed="false">Campaign Links</button>
+  <section class="grid" data-tab-panel="overview"
     <button type="button" class="tab-button is-active" data-tab-button="overview" aria-pressed="true">Overview</button>
     <button type="button" class="tab-button" data-tab-button="audience" aria-pressed="false">Audience</button>
     <button type="button" class="tab-button" data-tab-button="address" aria-pressed="false">Address Checker</button>
@@ -999,6 +1050,26 @@ iframe{border-radius:10px}
   function activateTab(name) {
     document.querySelectorAll("[data-tab-panel]").forEach(panel=>{panel.hidden=panel.dataset.tabPanel!==name;});
     document.querySelectorAll("[data-tab-button]").forEach(button=>{const active=button.dataset.tabButton===name;button.classList.toggle("is-active",active);button.setAttribute("aria-pressed",String(active));});
+  }
+  const navSearch=$("crmNavSearch");
+  if(navSearch){
+    const navButtons=Array.from(document.querySelectorAll("[data-tab-button]"));
+    const navHeadings=Array.from(document.querySelectorAll("[data-nav-heading]"));
+    navSearch.addEventListener("input",()=>{
+      const query=navSearch.value.trim().toLocaleLowerCase();
+      navButtons.forEach(button=>{button.hidden=!!query&&!button.textContent.toLocaleLowerCase().includes(query);});
+      navHeadings.forEach(heading=>{
+        const group=heading.dataset.navHeading;
+        heading.hidden=!!query&&!navButtons.some(button=>button.dataset.navGroup===group&&!button.hidden);
+      });
+    });
+    navSearch.addEventListener("keydown",event=>{
+      if(event.key==="Escape"&&navSearch.value){navSearch.value="";navSearch.dispatchEvent(new Event("input"));navSearch.blur();}
+      if(event.key==="Enter"){
+        const first=navButtons.find(button=>!button.hidden);
+        if(first){activateTab(first.dataset.tabButton);first.focus();}
+      }
+    });
   }
   document.querySelectorAll("[data-tab-button]").forEach(button=>button.addEventListener("click",()=>activateTab(button.dataset.tabButton)));
   activateTab("overview");

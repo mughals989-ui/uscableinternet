@@ -10,6 +10,8 @@ import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[1]
 SITE_HOSTS = {"uscableinternet.com", "www.uscableinternet.com"}
+# Google currently indexes these core section hubs at their no-trailing-slash URLs.
+CORE_NO_SLASH_ROUTES = {"/internet", "/fiber", "/tv", "/wireless"}
 # These section hubs are generated during the GitHub Pages build, after the standalone SEO workflow checks source HTML.
 GENERATED_ROOT_ROUTES = {"/rural-internet/", "/moving/", "/home-security/", "/utilities/"}
 
@@ -290,7 +292,7 @@ def main():
                     for child in value: check_jsonld_urls(child)
                 elif isinstance(value, str) and (value.startswith("/") or value.startswith("https://") or value.startswith("http://")):
                     parsed = urlparse(value)
-                    if (not parsed.netloc or parsed.netloc.lower() in SITE_HOSTS) and parsed.path in directory_routes and not parsed.path.endswith("/"):
+                    if (not parsed.netloc or parsed.netloc.lower() in SITE_HOSTS) and parsed.path in directory_routes and not parsed.path.endswith("/") and parsed.path not in CORE_NO_SLASH_ROUTES:
                         errors.append(f"{relative}: JSON-LD URL points to a redirecting directory route; use trailing slash: {value}")
             check_jsonld_urls(structured)
             objects = structured if isinstance(structured, list) else [structured]
@@ -351,13 +353,15 @@ def main():
         elif name == "index.html" and path.parent.name.startswith("internet-providers-"):
             expected = "https://uscableinternet.com/" + path.parent.name + "/"
         elif name == "index.html" and path.parent != ROOT:
-            expected = "https://uscableinternet.com/" + path.parent.relative_to(ROOT).as_posix() + "/"
+            route = "/" + path.parent.relative_to(ROOT).as_posix()
+            expected = "https://uscableinternet.com" + (route if route in CORE_NO_SLASH_ROUTES else route + "/")
         elif path.suffix == ".html" and (ROOT / path.relative_to(ROOT).with_suffix("") / "index.html").is_file():
-            expected = "https://uscableinternet.com/" + path.relative_to(ROOT).with_suffix("").as_posix() + "/"
+            route = "/" + path.relative_to(ROOT).with_suffix("").as_posix()
+            expected = "https://uscableinternet.com" + (route if route in CORE_NO_SLASH_ROUTES else route + "/")
         else:
             expected = {
-                "att-fiber-plans.html": "https://uscableinternet.com/fiber/",
-                "xfinity-internet-plans.html": "https://uscableinternet.com/internet/",
+                "att-fiber-plans.html": "https://uscableinternet.com/fiber",
+                "xfinity-internet-plans.html": "https://uscableinternet.com/internet",
             }.get(name, "https://uscableinternet.com/" + path.relative_to(ROOT).with_suffix("").as_posix())
         if name == "404.html":
             if p.canonicals:
@@ -413,7 +417,7 @@ def main():
                 continue
             if u.netloc and u.netloc.lower() not in SITE_HOSTS:
                 continue
-            if u.path in directory_routes and not u.path.endswith("/"):
+            if u.path in directory_routes and not u.path.endswith("/") and u.path not in CORE_NO_SLASH_ROUTES:
                 errors.append(f"{name}: internal link points to a redirecting directory URL; use trailing slash: {href}")
             if u.path.lower().endswith(".html"):
                 errors.append(f"{name}: internal link still uses a .html URL; use the clean canonical URL: {href}")
@@ -638,7 +642,7 @@ def main():
                     continue
                 if u.query or u.fragment:
                     errors.append(f"sitemap URL must not contain query parameters or fragments: {loc}")
-                if u.path in directory_routes and not u.path.endswith("/"):
+                if u.path in directory_routes and not u.path.endswith("/") and u.path not in CORE_NO_SLASH_ROUTES:
                     errors.append(f"sitemap URL points to a redirecting directory route; use trailing slash: {loc}")
                 target = url_to_file(u.path)
                 if not target.is_file():

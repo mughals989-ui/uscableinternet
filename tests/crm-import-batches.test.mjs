@@ -70,6 +70,7 @@ test("email-list imports write in bounded batches and report actual inserted row
   assert.equal(payload.duplicates, 0);
   assert.deepEqual(batchSizes, [50, 50, 20]);
   assert.equal(contacts.size, 120);
+  assert.ok(batchSizes.every(size => size <= 50));
 });
 
 test("email-list import UI previews and commits in retry-safe 100-row requests", async () => {
@@ -77,4 +78,7 @@ test("email-list import UI previews and commits in retry-safe 100-row requests",
   assert.match(html, /parsedRows\.length>1000/);
   assert.match(html, /i\+=100/);
   assert.match(html, /Any completed batches are safe to retry/);
+  const route = await readFile(new URL("../cloudflare/uscableinternet-stats-api/modules/crm-route.mjs", import.meta.url), "utf8");
+  assert.match(route, /existingCount:currentCount/);
+  assert.match(route, /email IN \("\+placeholders\+"\)/);
 });

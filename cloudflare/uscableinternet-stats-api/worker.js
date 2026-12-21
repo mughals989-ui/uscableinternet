@@ -1,6 +1,6 @@
 import { authorized, json, cleanText } from "./modules/shared.mjs";
 import { publicChatRoute } from "./modules/chat.mjs";
-import { parseMailPart, decodeMailHeader } from "./modules/mail.mjs";
+import { parseMailPart, decodeMailHeader, mailHtmlToText } from "./modules/mail.mjs";
 import { pushNotify } from "./modules/push.mjs";
 import { crmRoute } from "./modules/crm-route.mjs";
 import { crmV2Route } from "./modules/v2-route.mjs";
@@ -12,7 +12,7 @@ export default {
       if(Number(message.rawSize||0)>1500000){message.setReject("This message is too large for the CRM inbox.");return;}
       const raw=await new Response(message.raw).text();if(raw.length>1500000){message.setReject("This message is too large for the CRM inbox.");return;}
       const n=raw.search(/\r?\n\r?\n/),head=n>=0?raw.slice(0,n):"";
-      const get=k=>{const m=head.match(new RegExp("(?:^|\\r?\\n)"+k+":\s*([^\\r\\n]*(?:\\r?\\n[ \\t][^\\r\\n]*)*)","i"));return m?m[1].replace(/\r?\n[ \t]+/g," ").trim():"";};
+      const get=k=>{const m=head.match(new RegExp("(?:^|\\r?\\n)"+k+":\\s*([^\\r\\n]*(?:\\r?\\n[ \\t][^\\r\\n]*)*)","i"));return m?m[1].replace(/\r?\n[ \t]+/g," ").trim():"";};
       const parsed=parseMailPart(raw),subject=decodeMailHeader(get("subject")).slice(0,180)||"(no subject)";
       const sender=String(message.from||"").toLowerCase().slice(0,254),recipient=String(message.to||"").toLowerCase().slice(0,254);
       if(!/^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/.test(sender)){message.setReject("A valid sender address is required.");return;}

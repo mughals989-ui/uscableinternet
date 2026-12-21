@@ -9,7 +9,7 @@ export function parseMailPart(raw,depth=0){
   if(depth>5)return {text:"",html:"",attachments:0};
   const n=raw.search(/\r?\n\r?\n/);if(n<0)return {text:"",html:"",attachments:0};
   const h=raw.slice(0,n),b=raw.slice(n).replace(/^\r?\n\r?\n/,"");
-  const get=k=>{const m=h.match(new RegExp("(?:^|\\r?\\n)"+k+":\s*([^\\r\\n]*(?:\\r?\\n[ \\t][^\\r\\n]*)*)","i"));return m?m[1].replace(/\r?\n[ \t]+/g," ").trim():"";};
+  const get=k=>{const m=h.match(new RegExp("(?:^|\\r?\\n)"+k+":\\s*([^\\r\\n]*(?:\\r?\\n[ \\t][^\\r\\n]*)*)","i"));return m?m[1].replace(/\r?\n[ \t]+/g," ").trim():"";};
   const type=get("content-type")||"text/plain",enc=(get("content-transfer-encoding")||"").toLowerCase(),disp=get("content-disposition")||"";
   const boundary=(type.match(/boundary="?([^";]+)"?/i)||[])[1];
   if(/attachment/i.test(disp)||/filename=/i.test(disp))return {text:"",html:"",attachments:1};
@@ -17,7 +17,7 @@ export function parseMailPart(raw,depth=0){
   const decoded=decodeMailPart(b.trimEnd(),enc);
   return /^text\/html/i.test(type)?{text:"",html:decoded,attachments:0}:/^text\/plain/i.test(type)?{text:decoded,html:"",attachments:0}:{text:"",html:"",attachments:0};
 }
-function mailHtmlToText(v){
+export function mailHtmlToText(v){
   let html=String(v||"").replace(/<style[\s\S]*?<\/style>|<script[\s\S]*?<\/script>/gi," ");
   html=html.replace(/<a\b([^>]*)>([\s\S]*?)<\/a>/gi,(_,attrs,inner)=>{
     const hrefMatch=attrs.match(/\bhref\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/i);

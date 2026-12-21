@@ -28,7 +28,7 @@ The database contains these 19 application tables:
 - `historical_search_pages`
 - `historical_search_queries`
 
-Cloudflare's internal `_cf_KV` and SQLite's `sqlite_sequence` were also present. Existing indexes were inspected, including the lead-status, task-due, email-list, inbox/thread, visitor-event and visitor-session indexes.
+Cloudflare's internal `_cf_KV` and SQLite's `sqlite_sequence` were also present. Existing indexes were inspected, including lead-status, task-due, email-list, inbox/thread, visitor-event and visitor-session indexes.
 
 ## Previously undocumented table definitions — verified live DDL
 
@@ -36,87 +36,50 @@ These seven definitions were missing from the repository baseline and have now b
 
 ```sql
 CREATE TABLE leads (
-  id INTEGER PRIMARY KEY AUTOINCREMENT,
-  name TEXT NOT NULL,
-  email TEXT,
-  phone TEXT,
-  source TEXT,
-  status TEXT NOT NULL DEFAULT 'new',
-  notes TEXT,
-  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  company TEXT,
-  priority TEXT NOT NULL DEFAULT 'normal',
-  follow_up_at TEXT,
-  email_consent INTEGER NOT NULL DEFAULT 0
+  id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, email TEXT, phone TEXT, source TEXT,
+  status TEXT NOT NULL DEFAULT 'new', notes TEXT, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, company TEXT, priority TEXT NOT NULL DEFAULT 'normal',
+  follow_up_at TEXT, email_consent INTEGER NOT NULL DEFAULT 0
 );
-
 CREATE TABLE lead_activity (
-  id INTEGER PRIMARY KEY AUTOINCREMENT,
-  lead_id INTEGER NOT NULL,
-  activity_type TEXT NOT NULL,
-  details TEXT,
-  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  FOREIGN KEY(lead_id) REFERENCES leads(id)
+  id INTEGER PRIMARY KEY AUTOINCREMENT, lead_id INTEGER NOT NULL, activity_type TEXT NOT NULL,
+  details TEXT, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, FOREIGN KEY(lead_id) REFERENCES leads(id)
 );
-
 CREATE TABLE tasks (
-  id INTEGER PRIMARY KEY AUTOINCREMENT,
-  lead_id INTEGER,
-  title TEXT NOT NULL,
-  due_at TEXT,
-  status TEXT NOT NULL DEFAULT 'open',
-  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  completed_at TEXT,
-  FOREIGN KEY(lead_id) REFERENCES leads(id)
+  id INTEGER PRIMARY KEY AUTOINCREMENT, lead_id INTEGER, title TEXT NOT NULL, due_at TEXT,
+  status TEXT NOT NULL DEFAULT 'open', created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  completed_at TEXT, FOREIGN KEY(lead_id) REFERENCES leads(id)
 );
-
 CREATE TABLE email_lists (
-  id INTEGER PRIMARY KEY AUTOINCREMENT,
-  name TEXT NOT NULL COLLATE NOCASE UNIQUE,
-  brevo_list_id INTEGER,
-  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+  id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL COLLATE NOCASE UNIQUE,
+  brevo_list_id INTEGER, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
-
 CREATE TABLE email_list_contacts (
-  id INTEGER PRIMARY KEY AUTOINCREMENT,
-  list_id INTEGER NOT NULL REFERENCES email_lists(id) ON DELETE CASCADE,
-  email TEXT NOT NULL COLLATE NOCASE,
-  name TEXT,
-  consent_source TEXT NOT NULL DEFAULT 'CSV import',
-  added_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  UNIQUE(list_id, email)
+  id INTEGER PRIMARY KEY AUTOINCREMENT, list_id INTEGER NOT NULL REFERENCES email_lists(id) ON DELETE CASCADE,
+  email TEXT NOT NULL COLLATE NOCASE, name TEXT, consent_source TEXT NOT NULL DEFAULT 'CSV import',
+  added_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, UNIQUE(list_id, email)
 );
-
 CREATE TABLE visitor_sessions (
-  session_id TEXT PRIMARY KEY,
-  first_seen TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  last_seen TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  current_path TEXT,
-  page_views INTEGER NOT NULL DEFAULT 0,
-  city TEXT,
-  region TEXT,
-  postal_code TEXT
+  session_id TEXT PRIMARY KEY, first_seen TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  last_seen TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, current_path TEXT,
+  page_views INTEGER NOT NULL DEFAULT 0, city TEXT, region TEXT, postal_code TEXT
 );
-
 CREATE TABLE visitor_events (
-  id INTEGER PRIMARY KEY AUTOINCREMENT,
-  session_id TEXT NOT NULL,
-  event_type TEXT NOT NULL,
-  page_path TEXT NOT NULL,
-  referrer_host TEXT,
-  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+  id INTEGER PRIMARY KEY AUTOINCREMENT, session_id TEXT NOT NULL, event_type TEXT NOT NULL,
+  page_path TEXT NOT NULL, referrer_host TEXT, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 ```
 
-Relevant verified indexes include:
+Relevant verified indexes include `idx_leads_status`, `idx_lead_activity_lead`, `idx_tasks_due`, `idx_email_list_contacts_list`, visitor-event indexes and visitor-session indexes.
 
-- `idx_leads_status` on `leads(status)`
-- `idx_lead_activity_lead` on `lead_activity(lead_id, created_at DESC)`
-- `idx_tasks_due` on `tasks(status, due_at)`
-- `idx_email_list_contacts_list` on `email_list_contacts(list_id, added_at DESC)`
-- `idx_events_created`, `idx_events_session`, and `idx_events_type_created` on `visitor_events`
-- `idx_visitor_sessions_first_seen` and `idx_visitor_sessions_last_seen` on `visitor_sessions`
+## Proposed campaign queue tables (not yet applied)
+
+PR #352 proposes two additive tables in `cloudflare/uscableinternet-stats-api/migrations/0001_crm_campaign_queue.sql`:
+
+- `crm_campaign_jobs`: campaign content snapshot, lifecycle status, counts, scheduling time, and worker lease.
+- `crm_campaign_recipients`: per-recipient state, unique job/email identity, attempt timestamps, provider message reference, and error details.
+
+The schema explicitly models `uncertain` outcomes. If a send request may have reached Brevo but no definitive response was received, the processing layer must not automatically retry it. The migration is a proposal only and has not been applied to production.
 
 ## Migration and data-safety policy
 
@@ -128,10 +91,6 @@ Relevant verified indexes include:
 6. Use soft deletion for future user-facing deletion workflows.
 7. Backfills must be separate, idempotent, bounded, and reviewed.
 8. Production migration execution requires the owner's explicit approval.
-
-## Proposed future additions
-
-The CRM blueprint proposes tables for pipeline stages, tags, lead-tag relationships, email templates, canned replies, deals, automations and run logs, users, saved views, settings, audit logs, daily rollups, consent records, and notifications. These remain proposals, not implemented schema.
 
 ## Review checklist for every migration
 

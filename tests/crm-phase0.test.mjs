@@ -43,5 +43,5 @@ test("Phase 0 documentation does not authorize runtime or production changes", a
   const combined = runbook + schema + workers;
   assert.match(combined, /Do not run any D1 command against production/);
   assert.match(combined, /Do not change production D1 data/);
-  assert.match(combined, /do not deploy/);
+  assert.match(combined, /Never[^\\n]*deploy/i, "runbook must prohibit owner-side deployment by the assistant");
 });

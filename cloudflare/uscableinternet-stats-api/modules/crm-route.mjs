@@ -2,11 +2,13 @@ import { json, CRM_STATUSES, CRM_PRIORITIES, cleanText, validDate } from "./shar
 import { sendCrmEmail } from "./mail.mjs";
 import { pushNotify } from "./push.mjs";
 import { brevoCampaignRequest, brevoApiRequest, crmCampaignHtml } from "./brevo.mjs";
+import { campaignQueueRoute } from "./campaign-queue.mjs";
 export async function crmRoute(request, env, url) {
   const db=env.DB,path=url.pathname,method=request.method;
   const idMatch=path.match(/^\/admin\/stats\/api\/leads\/(\d+)(?:\/(activity))?$/);
   const taskMatch=path.match(/^\/admin\/stats\/api\/tasks\/(\d+)$/);
   const body=async()=>{const limit=(path==="/admin/stats/api/leads/import"||path==="/admin/stats/api/email-lists/import")?500000:20000;if(Number(request.headers.get("content-length")||0)>limit)throw new Error("Request too large.");try{return await request.json();}catch{throw new Error("Invalid JSON body.");}};
+  const queueResponse=await campaignQueueRoute(request,env,url);if(queueResponse)return queueResponse;
 
   if(path==="/admin/stats/api/push/config"&&method==="GET")return json({publicKey:env.VAPID_PUBLIC_KEY||VAPID_PUBLIC_KEY});
   if(path==="/admin/stats/api/push/test"&&method==="POST"){const result=await pushNotify(env,{title:"US Cable CRM test alert",body:"Your phone push notifications are connected.",url:"/admin/stats/"});return json({ok:result.sent>0,...result},result.configured?200:503);}

@@ -856,7 +856,7 @@ iframe{border-radius:10px}
 <div class="panel wide"><div class="crm-heading"><div><h2>Brevo marketing campaigns</h2><p class="muted">Live, read-only campaign status and performance from your connected Brevo account. Refresh to sync the latest figures.</p></div><button id="emailCampaignReload" type="button">Refresh campaigns</button></div><div id="emailCampaigns" class="table-wrap"><div class="empty">Campaigns will load when you open Email Center.</div></div><div id="emailCampaignDetail" class="email-detail" style="margin-top:14px"><div class="empty">Select a campaign to review its delivery, opens, clicks and bounce report.</div></div></div>
 
 <div class="panel wide">
-  <div class="crm-heading"><div><h2>CRM campaign queue</h2><p class="muted">Save campaign drafts and queue them for review. Queueing does not send email; the sending processor is disabled until separately approved.</p></div><button id="campaignQueueReload" type="button">Refresh queue</button></div>
+  <div class="crm-heading"><div><h2>CRM campaign queue</h2><p class="muted">Save drafts, queue them, then manually prepare and send through Brevo. Sending stays disabled until the Worker feature flag is explicitly enabled.</p></div><button id="campaignQueueReload" type="button">Refresh queue</button></div>
   <form id="campaignQueueForm" class="crm-form">
     <div class="crm-fields">
       <label class="crm-full">Campaign name<input id="campaignQueueName" maxlength="100" required placeholder="Example: January internet update"></label>
@@ -867,7 +867,7 @@ iframe{border-radius:10px}
       <label class="crm-full">Optional HTTPS button URL<input id="campaignQueueButtonUrl" type="url" maxlength="1000" placeholder="https://uscableinternet.com/"></label>
     </div>
     <label class="crm-consent"><input id="campaignQueueConsent" type="checkbox" required> I confirm this list contains only contacts who explicitly agreed to receive marketing emails.</label>
-    <div class="chat-reply-actions"><span id="campaignQueueMessage" class="muted" role="status" aria-live="polite">Saving a draft does not send or schedule an email.</span><button class="crm-primary" type="submit">Save campaign draft</button></div>
+    <div class="chat-reply-actions"><span id="campaignQueueNotice" class="muted" role="status" aria-live="polite">Saving a draft does not send or schedule an email.</span><button class="crm-primary" type="submit">Save campaign draft</button></div>
   </form>
   <div id="campaignQueueTable" class="table-wrap" style="margin-top:14px"><div class="empty">Campaign queue will load when Email Center opens.</div></div>
 </div>
@@ -1031,7 +1031,7 @@ iframe{border-radius:10px}
       const sentByMessageId=new Map(messages.filter(x=>x.direction==="outbound"&&x.message_id).map(x=>[x.message_id,x]));
       const badge=$("emailUnreadBadge");if(badge){badge.textContent=String(data.unread||0);badge.hidden=!(data.unread>0);}
       inbox.innerHTML=incoming.length?incoming.map(item=>'<div class="email-inbox-row"><button type="button" class="email-inbox-item '+(!item.is_read?'is-unread':'')+'" data-email-open="'+Number(item.id)+'"><strong>'+escapeHtml(item.subject||"(no subject)")+'</strong><small>'+escapeHtml(item.sender_email)+' · '+escapeHtml(item.received_at?new Date(item.received_at+"Z").toLocaleString():"")+'</small><small>'+escapeHtml(item.preview||"")+'</small></button><button type="button" class="email-inbox-delete" data-email-delete="'+Number(item.id)+'" aria-label="Delete email">Delete</button></div>').join(""):'<div class="empty">Your CRM inbox is empty. New mail to info@uscableinternet.com will appear here.</div>';
-      target.innerHTML=rows.length?'<table class="crm-table"><thead><tr><th>Recipient</th><th>Subject</th><th>Sent</th><th>Status</th><th>Brevo reference</th><th>Action</th></tr></thead><tbody>'+rows.map(item=>{const sentMessage=sentByMessageId.get(item.message_id);return '<tr><td>'+escapeHtml(item.recipient_name||"")+'<br><small>'+escapeHtml(item.recipient_email)+'</small></td><td>'+escapeHtml(item.subject)+'</td><td>'+escapeHtml(item.sent_at?new Date(item.sent_at+"Z").toLocaleString():"—")+'</td><td><span class="crm-stage">'+escapeHtml(item.status==="accepted"?"Accepted by email service":item.status==="not_configured"?"Confirmation email not configured":item.status==="failed"?"Failed":item.status)+'</span></td><td><small>'+escapeHtml(item.message_id||"—")+'</small></td><td>'+(sentMessage?'<button type="button" class="email-history-open" data-email-open="'+Number(sentMessage.id)+'">Open email</button>':'<span class="muted">Body not retained</span>')+' <button type="button" class="email-inbox-delete" data-email-log-delete="'+Number(item.id)+'">Delete</button></td></tr>';}).join("")+'</tbody></table>':'<div class="empty">No emails have been sent from this portal yet.</div>';
+      target.innerHTML=rows.length?'<table class="crm-table"><thead><tr><th>Campaign</th><th>Status</th><th>Recipients</th><th>Pending</th><th>Uncertain</th><th>Created</th><th>Action</th></tr></thead><tbody>'+rows.map(j=>'<tr><td><strong>'+escapeHtml(j.campaign_name)+'</strong><br><small>'+escapeHtml(j.subject)+'</small></td><td><span class="crm-stage">'+escapeHtml(j.status)+'</span></td><td>'+number(j.total_recipients)+'</td><td>'+number(j.pending_count)+'</td><td>'+number(j.uncertain_count)+'</td><td>'+escapeHtml(j.created_at||"—")+'</td><td>'+(j.status==="draft"?'<button type="button" data-campaign-queue="'+Number(j.id)+'">Queue</button>':j.status==="queued"?(queue.sending_enabled?'<button type="button" data-campaign-process="'+Number(j.id)+'" data-campaign-name="'+escapeHtml(j.campaign_name)+'" data-campaign-count="'+Number(j.total_recipients)+'">Prepare &amp; send</button> <button type="button" data-campaign-cancel="'+Number(j.id)+'">Cancel</button>':'<span class="muted">Brevo sending disabled</span>'):j.status==="processing"?'<span class="muted">Processing</span>':'—')+'</td></tr>').join("")+'</tbody></table>':'<div class="empty">No CRM campaign drafts yet.</div>';
     }catch(error){target.innerHTML='<div class="empty">'+escapeHtml(error.message)+'</div>';inbox.innerHTML=target.innerHTML;}
   }
   const emailListImportState={rows:[],ready:false,duplicateRows:0};
@@ -1075,20 +1075,36 @@ iframe{border-radius:10px}
     const button=form.querySelector('button[type="submit"]');button.disabled=true;
     try{
       const result=await crmRequest("/admin/stats/api/campaign-queue",{method:"POST",body:JSON.stringify({campaign_name:$("campaignQueueName").value, list_id:Number($("campaignQueueList").value),subject:$("campaignQueueSubject").value,message:$("campaignQueueMessage").value,button_text:$("campaignQueueButtonText").value,button_url:$("campaignQueueButtonUrl").value,confirm_draft:true})});
-      $("campaignQueueMessage").textContent="Draft #"+result.job.id+" saved for "+number(result.job.total_recipients)+" recipients. No email was sent.";
+      $("campaignQueueNotice").textContent="Draft #"+result.job.id+" saved for "+number(result.job.total_recipients)+" recipients. No email was sent.";
       $("campaignQueueName").value="";$("campaignQueueSubject").value="";$("campaignQueueMessage").value="";$("campaignQueueButtonText").value="";$("campaignQueueButtonUrl").value="";$("campaignQueueConsent").checked=false;
       await loadCampaignQueue();
-    }catch(error){$("campaignQueueMessage").textContent=error.message;}
+    }catch(error){$("campaignQueueNotice").textContent=error.message;}
     finally{button.disabled=false;}
   });
   $("campaignQueueReload").addEventListener("click",loadCampaignQueue);
   $("campaignQueueTable").addEventListener("click",async event=>{
-    const queueButton=event.target.closest("[data-campaign-queue]"),cancelButton=event.target.closest("[data-campaign-cancel]");
-    const id=queueButton?queueButton.dataset.campaignQueue:cancelButton?cancelButton.dataset.campaignCancel:null;if(!id)return;
+    const queueButton=event.target.closest("[data-campaign-queue]"),cancelButton=event.target.closest("[data-campaign-cancel]"),processButton=event.target.closest("[data-campaign-process]");
+    const id=queueButton?queueButton.dataset.campaignQueue:cancelButton?cancelButton.dataset.campaignCancel:processButton?processButton.dataset.campaignProcess:null;if(!id)return;
+    if(processButton){
+      const name=processButton.dataset.campaignName||("Campaign #"+id),count=Number(processButton.dataset.campaignCount)||0;
+      if(!window.confirm("Send “"+name+"” through Brevo to up to "+count+" consented contacts? Brevo will send the campaign once recipient preparation finishes."))return;
+      processButton.disabled=true;
+      try{
+        let result;
+        do{
+          result=await crmRequest("/admin/stats/api/campaign-queue/"+Number(id)+"/process",{method:"POST",body:JSON.stringify({confirm_send:true})});
+          $("campaignQueueNotice").textContent=result.status==="processing"?"Prepared another recipient batch; "+number(result.remaining)+" remain. Continuing…":result.message||"Campaign processing finished.";
+        }while(result.status==="processing"&&Number(result.remaining)>0);
+        if(result.status==="completed")$("campaignQueueNotice").textContent="Campaign #"+id+" completed. "+number(result.sent||0)+" sent; "+number(result.suppressed||0)+" suppressed. Brevo campaign ID: "+(result.campaign_id||"—")+".";
+        await loadCampaignQueue();
+      }catch(error){$("campaignQueueNotice").textContent=error.message||"Campaign processing stopped. Refresh Brevo and the queue before retrying.";}
+      finally{processButton.disabled=false;}
+      return;
+    }
     const action=queueButton?"queue":"cancel";
     if(!window.confirm(action==="queue"?"Add this saved draft to the queue? This will not send email.":"Cancel this campaign draft?"))return;
     try{await crmRequest("/admin/stats/api/campaign-queue/"+Number(id)+"/"+action,{method:"POST",body:"{}"});await loadCampaignQueue();}
-    catch(error){$("campaignQueueMessage").textContent=error.message;}
+    catch(error){$("campaignQueueNotice").textContent=error.message;}
   });
   $("emailListFile").addEventListener("change",async event=>{
     const file=event.target.files&&event.target.files[0];emailListImportState.rows=[];emailListImportState.ready=false;$("emailListImportButton").disabled=true;

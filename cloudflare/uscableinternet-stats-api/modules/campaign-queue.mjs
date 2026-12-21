@@ -37,7 +37,7 @@ export async function campaignQueueRoute(request, env, url) {
     if (!list) return json({ error: "CRM email list not found." }, 404);
     const configuredLimit = Number(env.BREVO_DAILY_CAMPAIGN_LIMIT || 300);
     const dailyLimit = Number.isInteger(configuredLimit) && configuredLimit > 0 ? Math.min(configuredLimit, 1000) : 300;
-    const contactsResult = await db.prepare("SELECT email,name FROM email_list_contacts WHERE list_id=? AND consent_source LIKE '%explicit consent%' ORDER BY id LIMIT ?").bind(listId, dailyLimit + 1).all();
+    const contactsResult = await db.prepare("SELECT email,name FROM email_list_contacts WHERE list_id=? AND consent_source LIKE '%explicit consent%' ORDER BY id LIMIT 1000").bind(listId).all();
     const contacts = (contactsResult.results || []).filter(row => emailPattern.test(String(row.email || "")));
     if (!contacts.length) return json({ error: "This list has no valid contacts." }, 400);
     if (contacts.length > dailyLimit) return json({ error: "This campaign contains more than the configured Brevo daily limit of " + dailyLimit + " recipients. Split the list into smaller daily batches before creating the draft." }, 400);

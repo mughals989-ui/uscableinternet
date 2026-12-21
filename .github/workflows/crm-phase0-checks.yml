@@ -18,7 +18,7 @@ jobs:
         with:
           node-version: "22"
       - name: Run CRM Phase 0 documentation tests
-        run: node --test tests/crm-phase0.test.mjs tests/crm-shell.test.mjs tests/crm-lead-archive.test.mjs
+        run: node --test tests/crm-phase0.test.mjs tests/crm-shell.test.mjs tests/crm-lead-archive.test.mjs tests/crm-revenue.test.mjs
       - name: Check Worker entrypoint syntax
         run: node --check --input-type=module < cloudflare/uscableinternet-stats-api/worker.js
       - name: Check extracted module syntax

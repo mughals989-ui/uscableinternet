@@ -856,7 +856,7 @@ iframe{border-radius:10px}
 <div class="panel wide"><div class="crm-heading"><div><h2>Brevo marketing campaigns</h2><p class="muted">Live, read-only campaign status and performance from your connected Brevo account. Refresh to sync the latest figures.</p></div><button id="emailCampaignReload" type="button">Refresh campaigns</button></div><div id="emailCampaigns" class="table-wrap"><div class="empty">Campaigns will load when you open Email Center.</div></div><div id="emailCampaignDetail" class="email-detail" style="margin-top:14px"><div class="empty">Select a campaign to review its delivery, opens, clicks and bounce report.</div></div></div>
 
 <div class="panel wide">
-  <div class="crm-heading"><div><h2>CRM campaign queue</h2><p class="muted">Save drafts, queue them, then manually prepare and send through Brevo. Sending stays disabled until the Worker feature flag is explicitly enabled.</p></div><button id="campaignQueueReload" type="button">Refresh queue</button></div>
+  <div class="crm-heading"><div><h2>CRM campaign queue</h2><p class="muted">Save drafts, queue them, then manually prepare and send through Brevo. The current Free plan allows 300 campaign sends per day; campaigns with unverified or partial sends are held for review.</p></div><button id="campaignQueueReload" type="button">Refresh queue</button></div>
   <form id="campaignQueueForm" class="crm-form">
     <div class="crm-fields">
       <label class="crm-full">Campaign name<input id="campaignQueueName" maxlength="100" required placeholder="Example: January internet update"></label>
@@ -1097,7 +1097,7 @@ iframe{border-radius:10px}
         }while(result.status==="processing"&&Number(result.remaining)>0);
         if(result.status==="completed")$("campaignQueueNotice").textContent="Campaign #"+id+" completed. "+number(result.sent||0)+" sent; "+number(result.suppressed||0)+" suppressed. Brevo campaign ID: "+(result.campaign_id||"—")+".";
         await loadCampaignQueue();
-      }catch(error){$("campaignQueueNotice").textContent=error.message||"Campaign processing stopped. Refresh Brevo and the queue before retrying.";}
+      }catch(error){$("campaignQueueNotice").textContent=error.message||"Campaign processing stopped. Refresh Brevo and the queue before retrying.";await loadCampaignQueue();}
       finally{processButton.disabled=false;}
       return;
     }

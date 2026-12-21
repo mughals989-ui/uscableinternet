@@ -29,17 +29,22 @@ export async function claimCampaignBatch(db, options = {}) {
   ).bind(leaseToken, leaseSeconds, jobId).run();
   if (!claim.meta || claim.meta.changes !== 1) return { claimed: false, reason: "not_queued_or_already_claimed", recipients: [] };
 
-  const selected = await db.prepare(
-    "SELECT id,email,recipient_name FROM crm_campaign_recipients WHERE campaign_job_id=? AND status='pending' ORDER BY id LIMIT ?"
-  ).bind(jobId, batchSize).all();
-  const rows = selected.results || [];
-  if (!rows.length) return { claimed: true, completed: false, leaseToken, recipients: [] };
+  try {
+    const selected = await db.prepare(
+      "SELECT id,email,recipient_name FROM crm_campaign_recipients WHERE campaign_job_id=? AND status='pending' ORDER BY id LIMIT ?"
+    ).bind(jobId, batchSize).all();
+    const rows = selected.results || [];
+    if (!rows.length) return { claimed: true, completed: false, leaseToken, recipients: [] };
 
-  const reservations = rows.map(row => db.prepare(
-    "UPDATE crm_campaign_recipients SET status='sending',attempt_count=attempt_count+1,send_started_at=CURRENT_TIMESTAMP,updated_at=CURRENT_TIMESTAMP WHERE id=? AND campaign_job_id=? AND status='pending' AND EXISTS (SELECT 1 FROM crm_campaign_jobs WHERE id=? AND status='processing' AND lease_token=?)"
-  ).bind(row.id, jobId, jobId, leaseToken));
-  const results = await db.batch(reservations);
-  return { claimed: true, completed: false, leaseToken, recipients: rows.filter((row, index) => results[index]?.meta?.changes === 1) };
+    const reservations = rows.map(row => db.prepare(
+      "UPDATE crm_campaign_recipients SET status='sending',attempt_count=attempt_count+1,send_started_at=CURRENT_TIMESTAMP,updated_at=CURRENT_TIMESTAMP WHERE id=? AND campaign_job_id=? AND status='pending' AND EXISTS (SELECT 1 FROM crm_campaign_jobs WHERE id=? AND status='processing' AND lease_token=?)"
+    ).bind(row.id, jobId, jobId, leaseToken));
+    const results = await db.batch(reservations);
+    return { claimed: true, completed: false, leaseToken, recipients: rows.filter((row, index) => results[index]?.meta?.changes === 1) };
+  } catch (error) {
+    await db.prepare("UPDATE crm_campaign_jobs SET status='queued',lease_token=NULL,lease_expires_at=NULL,last_error='Batch reservation failed before Brevo contact preparation; safe to resume.',updated_at=CURRENT_TIMESTAMP WHERE id=? AND status='processing' AND lease_token=?").bind(jobId, leaseToken).run().catch(() => null);
+    throw error;
+  }
 }
 
 async function ensureCampaignList(env, db, job) {
@@ -88,7 +93,7 @@ async function syncRecipient(env, db, jobId, crmListId, brevoListId, recipient) 
   const attributes = {};
   if (parts[0]) attributes.FIRSTNAME = parts[0];
   if (parts.length > 1) attributes.LASTNAME = parts.slice(1).join(" ");
-  const data = { attributes, listIds: [listId] };
+  const data = { attributes, listIds: [brevoListId] };
   const saved = existing.payload
     ? await brevoApiRequest(env, "contacts/" + key, "PUT", data)
     : await brevoApiRequest(env, "contacts", "POST", { email: recipient.email, ...data, updateEnabled: true });

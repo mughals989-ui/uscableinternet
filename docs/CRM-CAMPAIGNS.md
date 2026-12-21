@@ -49,3 +49,5 @@ Routes:
 ## Validation
 
 The CRM CI workflow syntax-checks the modules and runs tests for bounded limits, feature-flag defaults, per-campaign confirmation, additive migration shape, and the ambiguous-send boundary, alongside the existing CRM regression suite.
+
+\n## Expired processing lease recovery\n\nThe campaign queue exposes lease expiry and in-flight recipient counts. When a processing lease expires, the CRM offers an explicit **Recover expired batch** action. Recovery never sends email automatically:\n\n- If neither a Brevo campaign ID nor a send-attempt timestamp exists, the job is returned to queued. Recipients whose Brevo contact sync was not recorded return to pending; successfully prepared recipients remain prepared. The owner must manually continue processing.\n- If a Brevo campaign may have been created or a send may have been attempted, in-flight recipients and the job become uncertain. The CRM blocks retry and requires Brevo review to avoid duplicate sends.\n- Recovery is conditional on the lease actually expiring and the job still being in processing state.\n

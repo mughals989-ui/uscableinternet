@@ -6,7 +6,7 @@ import { crmRoute } from "./modules/crm-route.mjs";
 import { crmV2Route } from "./modules/v2-route.mjs";
 
 export default {
-  async email(message, env) {
+  async email(message, env, ctx) {
     try {
       if(String(message.to||"").toLowerCase()!=="info@uscableinternet.com"){message.setReject("This address is not configured for CRM delivery.");return;}
       if(Number(message.rawSize||0)>1500000){message.setReject("This message is too large for the CRM inbox.");return;}
@@ -21,13 +21,13 @@ export default {
       const prior=priorId?await env.DB.prepare("SELECT thread_id,message_id FROM email_messages WHERE message_id=? LIMIT 1").bind(priorId).first():null;
       const threadId=prior?(prior.thread_id||prior.message_id):messageId||crypto.randomUUID();
       await env.DB.prepare("INSERT OR IGNORE INTO email_messages(direction,sender_email,recipient_email,subject,body_text,message_id,in_reply_to,references_header,thread_id,status,is_read,received_at) VALUES('inbound',?,?,?,?,?,?,?,?, 'received',0,CURRENT_TIMESTAMP)").bind(sender,recipient,subject,body,messageId,inReplyTo,refs,threadId).run();
-      await pushNotify(env,{title:"New email received",body:sender+" · "+subject,url:"/admin/stats/"});
+      if(ctx&&typeof ctx.waitUntil==="function")ctx.waitUntil(pushNotify(env,{title:"New email received",body:sender+" · "+subject,url:"/admin/stats/"}).catch(()=>null));
 
     } catch { try{message.setReject("The CRM could not safely store this message. Please try again later.");}catch{} }
   },
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const url = new URL(request.url);
-    if (url.pathname.startsWith("/chat-api/")) { try { return await publicChatRoute(request, env, url); } catch (error) { return new Response("Chat is temporarily unavailable.", { status: 503, headers: { "cache-control": "no-store" } }); } }
+    if (url.pathname.startsWith("/chat-api/")) { try { return await publicChatRoute(request, env, url, ctx); } catch (error) { return new Response("Chat is temporarily unavailable.", { status: 503, headers: { "cache-control": "no-store" } }); } }
     if (!url.pathname.startsWith("/admin/stats/api/")) return new Response("Not found", { status: 404 });
     if (!["GET","POST","PATCH","DELETE"].includes(request.method)) return json({ error: "Method not allowed" }, 405);
     if (!await authorized(request)) {

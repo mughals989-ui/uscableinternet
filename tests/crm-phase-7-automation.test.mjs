@@ -5,8 +5,8 @@ const read = (path) => readFile(new URL(path, import.meta.url), "utf8");
 
 test("Web Push base64url encoder replaces plus and slash characters, not backslashes", async () => {
   const source = await read("../cloudflare/uscableinternet-stats-api/modules/push.mjs");
-  assert.match(source, /replace\(\/\\\+\/g,"-"\)/);
-  assert.match(source, /replace\(\/\\\\\/\/g,"_"\)/);
+  assert.ok(source.includes(String.raw`replace(/\+/g,"-")`));
+  assert.ok(source.includes(String.raw`replace(/\//g,"_")`));
   assert.doesNotMatch(source, /replace\(\/\\\\\+\/g/);
 });
 

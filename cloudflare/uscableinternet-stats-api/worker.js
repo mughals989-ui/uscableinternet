@@ -673,6 +673,13 @@ async function crmRoute(request, env, url) {
   return json({error:"Not found."},404);
 }
 
+import { authorized, json, cleanText } from "./modules/shared.mjs";
+import { publicChatRoute } from "./modules/chat.mjs";
+import { parseMailPart, decodeMailHeader } from "./modules/mail.mjs";
+import { pushNotify } from "./modules/push.mjs";
+import { crmRoute } from "./modules/crm-route.mjs";
+import { crmV2Route } from "./modules/v2-route.mjs";
+
 export default {
   async email(message, env) {
     try {
@@ -700,6 +707,11 @@ export default {
     if (!["GET","POST","PATCH","DELETE"].includes(request.method)) return json({ error: "Method not allowed" }, 405);
     if (!await authorized(request)) {
       return new Response("Unauthorized", { status: 401, headers: { "cache-control": "no-store" } });
+    }
+    if (url.pathname.startsWith("/admin/stats/api/v2/")) {
+      try { return await crmV2Route(request, env, url); } catch {
+        return json({ ok: false, error: { code: "INTERNAL_ERROR", message: "CRM API v2 request failed." } }, 500);
+      }
     }
     if (url.pathname !== "/admin/stats/api/data") {
       try { return await crmRoute(request, env, url); } catch (error) {

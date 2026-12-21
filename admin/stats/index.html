@@ -1017,7 +1017,7 @@ iframe{border-radius:10px}
       target.innerHTML=rows.length?'<table class="crm-table"><thead><tr><th>Recipient</th><th>Subject</th><th>Sent</th><th>Status</th><th>Brevo reference</th><th>Action</th></tr></thead><tbody>'+rows.map(item=>{const sentMessage=sentByMessageId.get(item.message_id);return '<tr><td>'+escapeHtml(item.recipient_name||"")+'<br><small>'+escapeHtml(item.recipient_email)+'</small></td><td>'+escapeHtml(item.subject)+'</td><td>'+escapeHtml(item.sent_at?new Date(item.sent_at+"Z").toLocaleString():"—")+'</td><td><span class="crm-stage">'+escapeHtml(item.status==="accepted"?"Accepted by email service":item.status==="not_configured"?"Confirmation email not configured":item.status==="failed"?"Failed":item.status)+'</span></td><td><small>'+escapeHtml(item.message_id||"—")+'</small></td><td>'+(sentMessage?'<button type="button" class="email-history-open" data-email-open="'+Number(sentMessage.id)+'">Open email</button>':'<span class="muted">Body not retained</span>')+' <button type="button" class="email-inbox-delete" data-email-log-delete="'+Number(item.id)+'">Delete</button></td></tr>';}).join("")+'</tbody></table>':'<div class="empty">No emails have been sent from this portal yet.</div>';
     }catch(error){target.innerHTML='<div class="empty">'+escapeHtml(error.message)+'</div>';inbox.innerHTML=target.innerHTML;}
   }
-  const emailListImportState={rows:[],ready:false};
+  const emailListImportState={rows:[],ready:false,duplicateRows:0};
   function normalizeEmailListCsv(rows){
     if(rows.length<2)throw new Error("The CSV needs a header row and at least one contact.");
     const headers=rows[0].map(v=>String(v||"").replace(/^\uFEFF/,"").trim().toLowerCase().replace(/[\s_-]+/g," "));
@@ -1049,14 +1049,28 @@ iframe{border-radius:10px}
     if(file.size>300000){$("emailListImportMessage").textContent="CSV file must be 300 KB or smaller.";return;}
     if(!/\.csv$/i.test(file.name)){$("emailListImportMessage").textContent="Please choose a .csv file.";return;}
     try{
-      const rows=normalizeEmailListCsv(parseCrmCsv(await file.text()));
-      if(rows.length>500)throw new Error("Upload up to 500 rows per CSV file.");
-      emailListImportState.rows=rows;
+      const parsedRows=normalizeEmailListCsv(parseCrmCsv(await file.text()));
+      if(parsedRows.length>1000)throw new Error("A CRM email list supports up to 1,000 contacts per import.");
+      const seenEmails=new Set(),rows=[];let duplicateRows=0;
+      for(const row of parsedRows){
+        const email=String(row.email||"").trim().toLowerCase();
+        if(email&&seenEmails.has(email)){duplicateRows++;continue;}
+        if(email)seenEmails.add(email);
+        rows.push({...row,email});
+      }
+      emailListImportState.rows=rows;emailListImportState.duplicateRows=duplicateRows;
       const listName=$("emailListName").value.trim();if(!listName)throw new Error("Enter a list name before previewing.");
-      const result=await crmRequest("/admin/stats/api/email-lists/import",{method:"POST",body:JSON.stringify({name:listName,rows,preview:true})});
-      $("emailListImportPreview").innerHTML='<p>'+number(result.valid)+' consented contacts ready · '+number(result.noConsent)+' without consent excluded · '+number(result.duplicates)+' duplicates skipped · '+number(result.invalid)+' invalid rows skipped.</p>'+(result.preview.length?'<div class="table-wrap"><table class="crm-table"><thead><tr><th>Name</th><th>Email</th></tr></thead><tbody>'+result.preview.map(c=>'<tr><td>'+escapeHtml(c.name||"—")+'</td><td>'+escapeHtml(c.email)+'</td></tr>').join("")+'</tbody></table></div>':'<div class="empty">No consented, valid contacts to import.</div>');
-      emailListImportState.ready=result.valid>0;$("emailListImportButton").disabled=!emailListImportState.ready;
-      $("emailListImportMessage").textContent=result.existingList?"This will add new contacts to the existing CRM list.":"Review the preview before importing.";
+      const summary={valid:0,duplicates:duplicateRows,noConsent:0,invalid:0,existingList:false,preview:[]};
+      for(let i=0;i<rows.length;i+=100){
+        const result=await crmRequest("/admin/stats/api/email-lists/import",{method:"POST",body:JSON.stringify({name:listName,rows:rows.slice(i,i+100),preview:true})});
+        summary.valid+=Number(result.valid||0);summary.duplicates+=Number(result.duplicates||0);
+        summary.noConsent+=Number(result.noConsent||0);summary.invalid+=Number(result.invalid||0);
+        summary.existingList=summary.existingList||!!result.existingList;
+        if(summary.preview.length<10)summary.preview.push(...(result.preview||[]).slice(0,10-summary.preview.length));
+      }
+      $("emailListImportPreview").innerHTML='<p>'+number(summary.valid)+' consented contacts ready · '+number(summary.noConsent)+' without consent excluded · '+number(summary.duplicates)+' duplicates skipped · '+number(summary.invalid)+' invalid rows skipped.</p>'+(summary.preview.length?'<div class="table-wrap"><table class="crm-table"><thead><tr><th>Name</th><th>Email</th></tr></thead><tbody>'+summary.preview.map(c=>'<tr><td>'+escapeHtml(c.name||"—")+'</td><td>'+escapeHtml(c.email)+'</td></tr>').join("")+'</tbody></table></div>':'<div class="empty">No consented, valid contacts to import.</div>');
+      emailListImportState.ready=summary.valid>0;$("emailListImportButton").disabled=!emailListImportState.ready;
+      $("emailListImportMessage").textContent=summary.existingList?"This will add new contacts to the existing CRM list. Large imports are uploaded in resumable batches.":"Review the preview before importing. Large imports are uploaded in resumable batches.";
     }catch(error){$("emailListImportPreview").innerHTML='<div class="empty">'+escapeHtml(error.message)+'</div>';$("emailListImportMessage").textContent=error.message;}
   });
   $("emailListName").addEventListener("change",()=>{if($("emailListFile").files.length)$("emailListFile").dispatchEvent(new Event("change"));});
@@ -1066,11 +1080,19 @@ iframe{border-radius:10px}
     if(!window.confirm("Import only contacts marked as opted in into the CRM list “"+name+"”?"))return;
     const button=$("emailListImportButton");button.disabled=true;$("emailListImportMessage").textContent="Importing contacts into your CRM…";
     try{
-      const result=await crmRequest("/admin/stats/api/email-lists/import",{method:"POST",body:JSON.stringify({name,rows:emailListImportState.rows,commit:true})});
-      $("emailListImportMessage").textContent=number(result.imported)+" consented contacts imported · "+number(result.noConsent)+" without consent excluded · "+number(result.duplicates)+" duplicates skipped · "+number(result.invalid)+" invalid rows skipped.";
-      emailListImportState.rows=[];emailListImportState.ready=false;$("emailListFile").value="";$("emailListImportPreview").textContent="Import completed.";
+      const rows=emailListImportState.rows,totalBatches=Math.ceil(rows.length/100);
+      let imported=0,duplicates=emailListImportState.duplicateRows,noConsent=0,invalid=0;
+      for(let i=0;i<rows.length;i+=100){
+        const batchNumber=Math.floor(i/100)+1;
+        $("emailListImportMessage").textContent="Importing batch "+batchNumber+" of "+totalBatches+"…";
+        const result=await crmRequest("/admin/stats/api/email-lists/import",{method:"POST",body:JSON.stringify({name,rows:rows.slice(i,i+100),commit:true})});
+        imported+=Number(result.imported||0);duplicates+=Number(result.duplicates||0);
+        noConsent+=Number(result.noConsent||0);invalid+=Number(result.invalid||0);
+      }
+      $("emailListImportMessage").textContent=number(imported)+" consented contacts imported · "+number(noConsent)+" without consent excluded · "+number(duplicates)+" duplicates skipped · "+number(invalid)+" invalid rows skipped.";
+      emailListImportState.rows=[];emailListImportState.ready=false;emailListImportState.duplicateRows=0;$("emailListFile").value="";$("emailListImportPreview").textContent="Import completed.";
       await loadEmailLists();
-    }catch(error){$("emailListImportMessage").textContent=error.message;button.disabled=false;}
+    }catch(error){$("emailListImportMessage").textContent=error.message+" Any completed batches are safe to retry; duplicate contacts are ignored.";button.disabled=false;}
   });
   $("emailListsReload").addEventListener("click",loadEmailLists);
   let pendingEmailCampaign=null;

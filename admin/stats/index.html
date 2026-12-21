@@ -1151,10 +1151,11 @@ iframe{border-radius:10px}
       const data=await crmRequest("/admin/stats/api/leads?q="+encodeURIComponent(q)+"&status="+encodeURIComponent(status));
       const leads=data.leads||[];
       $("crmLeadTable").innerHTML=leads.length?'<table class="crm-table"><thead><tr><th>Lead</th><th>Contact</th><th>Stage</th><th>Priority</th><th>Follow-up</th><th>Tasks</th><th></th></tr></thead><tbody>'+leads.map(l=>'<tr><td><strong>'+escapeHtml(l.name)+'</strong><br><small>'+escapeHtml(l.company||l.source||"")+'</small></td><td>'+escapeHtml(l.email||"—")+'<br>'+escapeHtml(l.phone||"")+'</td><td><span class="crm-stage">'+escapeHtml(l.status)+'</span></td><td><span class="crm-priority '+escapeHtml(l.priority)+'">'+escapeHtml(l.priority)+'</span></td><td>'+escapeHtml(l.follow_up_at?new Date(l.follow_up_at).toLocaleString():"—")+'</td><td>'+number(l.open_tasks)+'</td><td><button type="button" data-crm-open="'+Number(l.id)+'">Open</button> <button type="button" data-crm-delete="'+Number(l.id)+'">Delete</button></td></tr>').join("")+'</tbody></table>':'<div class="empty">No leads found. Add your first lead above.</div>';
-      $("crmTotal").textContent=number(leads.length);
-      $("crmOpen").textContent=number(leads.filter(l=>l.follow_up_at&&new Date(l.follow_up_at)>=new Date()&&l.status!=="won"&&l.status!=="lost").length);
-      $("crmWon").textContent=number(leads.filter(l=>l.status==="won").length);
-      $("crmDue").textContent=number(leads.filter(l=>Number(l.open_tasks)>0&&l.follow_up_at&&new Date(l.follow_up_at)<new Date()).length);
+      const summary=data.summary||{};
+      $("crmTotal").textContent=number(summary.total??leads.length);
+      $("crmOpen").textContent=number(summary.scheduled_followups??leads.filter(l=>l.follow_up_at&&new Date(l.follow_up_at)>=new Date()&&l.status!=="won"&&l.status!=="lost").length);
+      $("crmWon").textContent=number(summary.won??leads.filter(l=>l.status==="won").length);
+      $("crmDue").textContent=number(summary.overdue_tasks??0);
     }catch(error){$("crmLeadTable").innerHTML='<div class="empty">'+escapeHtml(error.message)+'</div>';}
   }
   async function openCrmLead(id){

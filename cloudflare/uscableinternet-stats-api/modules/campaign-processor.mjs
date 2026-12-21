@@ -69,7 +69,13 @@ async function ensureCampaignList(env, db, job) {
   return id;
 }
 
-async function syncRecipient(env, db, jobId, listId, recipient) {
+async function syncRecipient(env, db, jobId, crmListId, brevoListId, recipient) {
+  const consent = await db.prepare("SELECT id FROM email_list_contacts WHERE list_id=? AND lower(email)=lower(?) AND consent_source LIKE '%explicit consent%' LIMIT 1").bind(crmListId, recipient.email).first();
+  if (!consent) {
+    const updated = await db.prepare("UPDATE crm_campaign_recipients SET status='suppressed',last_error='Contact no longer has explicit consent in the CRM list.',updated_at=CURRENT_TIMESTAMP WHERE id=? AND campaign_job_id=? AND status='sending'").bind(recipient.id, jobId).run();
+    if (!updated.meta || updated.meta.changes !== 1) throw new Error("CRM could not save the current-consent suppression result.");
+    return "suppressed";
+  }
   const key = encodeURIComponent(recipient.email);
   const existing = await brevoApiRequest(env, "contacts/" + key);
   if (existing.error && existing.status !== 404) throw new Error(existing.error);
@@ -121,7 +127,7 @@ export async function processCampaignBatch(db, env, options = {}) {
     let synced = 0, suppressed = 0, failed = 0;
     for (const recipient of claim.recipients) {
       try {
-        const result = await syncRecipient(env, db, jobId, listId, recipient);
+        const result = await syncRecipient(env, db, jobId, job.list_id, listId, recipient);
         if (result === "suppressed") suppressed++; else synced++;
       } catch (error) {
         failed++;

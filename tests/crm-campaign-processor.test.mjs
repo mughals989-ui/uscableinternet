@@ -58,7 +58,7 @@ test("processor keeps provider sends manual and treats ambiguous send results as
   assert.match(source, /brevoStatus !== "sent"/);
   assert.match(source, /LIMIT \?/);
   assert.match(source, /listIds: \[brevoListId\]/);
-  assert.match(source, /const data = \\{ attributes, listIds: \\[brevoListId\\] \\}/);
+  assert.ok(source.includes("const data = { attributes, listIds: [brevoListId] }"));
 });
 
 

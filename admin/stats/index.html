@@ -854,6 +854,23 @@ iframe{border-radius:10px}
   </form>
 </div>
 <div class="panel wide"><div class="crm-heading"><div><h2>Brevo marketing campaigns</h2><p class="muted">Live, read-only campaign status and performance from your connected Brevo account. Refresh to sync the latest figures.</p></div><button id="emailCampaignReload" type="button">Refresh campaigns</button></div><div id="emailCampaigns" class="table-wrap"><div class="empty">Campaigns will load when you open Email Center.</div></div><div id="emailCampaignDetail" class="email-detail" style="margin-top:14px"><div class="empty">Select a campaign to review its delivery, opens, clicks and bounce report.</div></div></div>
+
+<div class="panel wide">
+  <div class="crm-heading"><div><h2>CRM campaign queue</h2><p class="muted">Save campaign drafts and queue them for review. Queueing does not send email; the sending processor is disabled until separately approved.</p></div><button id="campaignQueueReload" type="button">Refresh queue</button></div>
+  <form id="campaignQueueForm" class="crm-form">
+    <div class="crm-fields">
+      <label class="crm-full">Campaign name<input id="campaignQueueName" maxlength="100" required placeholder="Example: January internet update"></label>
+      <label class="crm-full">Consented CRM list<select id="campaignQueueList" required><option value="">Choose a CRM email list</option></select></label>
+      <label class="crm-full">Subject<input id="campaignQueueSubject" maxlength="180" required></label>
+      <label class="crm-full">Message<textarea id="campaignQueueMessage" rows="6" maxlength="12000" required></textarea></label>
+      <label>Optional button text<input id="campaignQueueButtonText" maxlength="80" placeholder="Learn more"></label>
+      <label class="crm-full">Optional HTTPS button URL<input id="campaignQueueButtonUrl" type="url" maxlength="1000" placeholder="https://uscableinternet.com/"></label>
+    </div>
+    <label class="crm-consent"><input id="campaignQueueConsent" type="checkbox" required> I confirm this list contains only contacts who explicitly agreed to receive marketing emails.</label>
+    <div class="chat-reply-actions"><span id="campaignQueueMessage" class="muted" role="status" aria-live="polite">Saving a draft does not send or schedule an email.</span><button class="crm-primary" type="submit">Save campaign draft</button></div>
+  </form>
+  <div id="campaignQueueTable" class="table-wrap" style="margin-top:14px"><div class="empty">Campaign queue will load when Email Center opens.</div></div>
+</div>
 </section>
 
 
@@ -1006,7 +1023,7 @@ iframe{border-radius:10px}
   let selectedLeadId=null;
   let selectedEmailId=null;
   async function loadEmails(){
-     loadEmailCampaigns();loadEmailLists();
+     loadEmailCampaigns();loadEmailLists();loadCampaignQueue();
     const target=$("emailHistory"),inbox=$("emailInbox");if(!target||!inbox)return;
     target.innerHTML='<div class="empty">Loading email history…</div>';inbox.innerHTML='<div class="empty">Loading inbox…</div>';
     try{
@@ -1043,6 +1060,36 @@ iframe{border-radius:10px}
       if(lists.some(l=>String(l.id)===current))select.value=current;
     }catch(error){target.innerHTML='<div class="empty">'+escapeHtml(error.message)+'</div>';}
   }
+  async function loadCampaignQueue(){
+    const target=$("campaignQueueTable"),select=$("campaignQueueList");if(!target)return;
+    try{
+      const [queue,lists]=await Promise.all([crmRequest("/admin/stats/api/campaign-queue"),crmRequest("/admin/stats/api/email-lists")]);
+      const current=select.value;select.innerHTML='<option value="">Choose a CRM email list</option>'+(lists.lists||[]).map(l=>'<option value="'+Number(l.id)+'">'+escapeHtml(l.name)+' ('+number(l.contacts)+' contacts)</option>').join("");
+      if((lists.lists||[]).some(l=>String(l.id)===current))select.value=current;
+      const rows=queue.jobs||[];
+      target.innerHTML=rows.length?'<table class="crm-table"><thead><tr><th>Campaign</th><th>Status</th><th>Recipients</th><th>Pending</th><th>Uncertain</th><th>Created</th><th>Action</th></tr></thead><tbody>'+rows.map(j=>'<tr><td><strong>'+escapeHtml(j.campaign_name)+'</strong><br><small>'+escapeHtml(j.subject)+'</small></td><td><span class="crm-stage">'+escapeHtml(j.status)+'</span></td><td>'+number(j.total_recipients)+'</td><td>'+number(j.pending_count)+'</td><td>'+number(j.uncertain_count)+'</td><td>'+escapeHtml(j.created_at||"—")+'</td><td>'+(j.status==="draft"?'<button type="button" data-campaign-queue="'+Number(j.id)+'">Queue</button>':j.status==="queued"?'<button type="button" data-campaign-cancel="'+Number(j.id)+'">Cancel</button>':'—')+'</td></tr>').join("")+'</tbody></table>':'<div class="empty">No CRM campaign drafts yet.</div>';
+    }catch(error){target.innerHTML='<div class="empty">'+escapeHtml(error.message||"Could not load the campaign queue.")+'</div>';}
+  }
+  $("campaignQueueForm").addEventListener("submit",async event=>{
+    event.preventDefault();const form=event.currentTarget;if(!form.reportValidity()||!$("campaignQueueConsent").checked)return;
+    const button=form.querySelector('button[type="submit"]');button.disabled=true;
+    try{
+      const result=await crmRequest("/admin/stats/api/campaign-queue",{method:"POST",body:JSON.stringify({campaign_name:$("campaignQueueName").value, list_id:Number($("campaignQueueList").value),subject:$("campaignQueueSubject").value,message:$("campaignQueueMessage").value,button_text:$("campaignQueueButtonText").value,button_url:$("campaignQueueButtonUrl").value,confirm_draft:true})});
+      $("campaignQueueMessage").textContent="Draft #"+result.job.id+" saved for "+number(result.job.total_recipients)+" recipients. No email was sent.";
+      $("campaignQueueName").value="";$("campaignQueueSubject").value="";$("campaignQueueMessage").value="";$("campaignQueueButtonText").value="";$("campaignQueueButtonUrl").value="";$("campaignQueueConsent").checked=false;
+      await loadCampaignQueue();
+    }catch(error){$("campaignQueueMessage").textContent=error.message;}
+    finally{button.disabled=false;}
+  });
+  $("campaignQueueReload").addEventListener("click",loadCampaignQueue);
+  $("campaignQueueTable").addEventListener("click",async event=>{
+    const queueButton=event.target.closest("[data-campaign-queue]"),cancelButton=event.target.closest("[data-campaign-cancel]");
+    const id=queueButton?queueButton.dataset.campaignQueue:cancelButton?cancelButton.dataset.campaignCancel:null;if(!id)return;
+    const action=queueButton?"queue":"cancel";
+    if(!window.confirm(action==="queue"?"Add this saved draft to the queue? This will not send email.":"Cancel this campaign draft?"))return;
+    try{await crmRequest("/admin/stats/api/campaign-queue/"+Number(id)+"/"+action,{method:"POST",body:"{}"});await loadCampaignQueue();}
+    catch(error){$("campaignQueueMessage").textContent=error.message;}
+  });
   $("emailListFile").addEventListener("change",async event=>{
     const file=event.target.files&&event.target.files[0];emailListImportState.rows=[];emailListImportState.ready=false;$("emailListImportButton").disabled=true;
     if(!file)return;

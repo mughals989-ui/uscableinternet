@@ -1303,7 +1303,7 @@ iframe{border-radius:10px}
     const button=event.target.closest("[data-email-open]");if(button)openEmail(Number(button.dataset.emailOpen));
   });
   $("emailDetail").addEventListener("click",event=>{const remove=event.target.closest("[data-email-current-delete]");if(remove)deleteEmailRecord("/admin/stats/api/emails/"+Number(remove.dataset.emailCurrentDelete)+"/delete","email");});
-  $("emailHistory").addEventListener("click",event=>{const remove=event.target.closest("[data-email-log-delete]");if(remove)deleteEmailRecord("/admin/stats/api/email-logs/"+Number(remove.dataset.emailLogDelete),"sent email");});
+  $("emailHistory").addEventListener("click",event=>{const open=event.target.closest("[data-email-open]");if(open){openEmail(Number(open.dataset.emailOpen));return;}const remove=event.target.closest("[data-email-log-delete]");if(remove)deleteEmailRecord("/admin/stats/api/email-logs/"+Number(remove.dataset.emailLogDelete),"sent email");});
   $("emailReplyForm").addEventListener("submit",async event=>{
     event.preventDefault();if(!selectedEmailId)return;
     const form=event.currentTarget,message=form.elements.message.value.trim();if(!message)return;

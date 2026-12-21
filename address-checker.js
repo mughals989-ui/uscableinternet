@@ -24,7 +24,7 @@ function trackUciEvent(name, params) {
   if (typeof window.gtag === "function") {
     try { window.gtag("event", name, params || {}); } catch (e) {}
   }
-  if (["address_check_submit", "address_check_results", "address_check_error"].indexOf(name) !== -1) {
+  if (["address_check_start", "address_check_submit", "address_check_results", "address_check_error"].indexOf(name) !== -1) {
     try {
       if (typeof window.uciQueueCrmEvent === "function") window.uciQueueCrmEvent(name);
       else if (typeof window.uciCrmEvent === "function") window.uciCrmEvent(name);
@@ -93,6 +93,13 @@ function geo(params) {
 (function() {
   var form = $("af");
   if (!form) return;
+  var addressInput = $("a-query"), addressStarted = false;
+  if (addressInput) addressInput.addEventListener("input", function() {
+    var current = addressInput.value.trim();
+    if (addressStarted || !current) return;
+    addressStarted = true;
+    trackUciEvent("address_check_start", {lookup_type:/^\d{5}(?:-\d{4})?$/.test(current) ? "zip_code" : "full_address"});
+  });
   form.onsubmit = function(e) {
     e.preventDefault();
     var err = $("ae");

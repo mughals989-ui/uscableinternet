@@ -1,4 +1,4 @@
-name: CRM Phase 0 checks
+name: CRM validation checks
 
 on:
   pull_request:
@@ -8,7 +8,7 @@ permissions:
   contents: read
 
 jobs:
-  crm-phase0:
+  crm:
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
@@ -19,3 +19,12 @@ jobs:
           node-version: "22"
       - name: Run CRM Phase 0 documentation tests
         run: node --test tests/crm-phase0.test.mjs
+      - name: Check Worker entrypoint syntax
+        run: node --check --input-type=module < cloudflare/uscableinternet-stats-api/worker.js
+      - name: Check extracted module syntax
+        run: |
+          for file in cloudflare/uscableinternet-stats-api/modules/*.mjs; do
+            node --check "$file"
+          done
+      - name: Run CRM Worker and regression tests
+        run: node --test tests/crm-worker-v2.test.mjs

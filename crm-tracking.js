@@ -48,11 +48,19 @@
         }
         window.uciCrmEvent = function (type) {
           var allowed = [
-            "address_check_home_submit", "address_check_submit", "address_check_results", "address_check_error",
+            "address_check_start", "address_check_home_submit", "address_check_submit", "address_check_results", "address_check_error", "rural_lead_submit", "affiliate_click",
             "provider_click", "phone_click", "email_click", "address_checker_click"
           ];
           if (allowed.indexOf(type) !== -1) crmBeacon(type);
         };
+        document.addEventListener("click", function (event) {
+          var link = event.target && event.target.closest ? event.target.closest("a[href]") : null;
+          if (!link) return;
+          var rel = String(link.getAttribute("rel") || "").toLowerCase().split(/\s+/);
+          if (rel.indexOf("sponsored") !== -1 || link.hasAttribute("data-affiliate")) {
+            window.uciCrmEvent("affiliate_click");
+          }
+        });
         crmBeacon("page_view");
         var queued = Array.isArray(window.uciCrmQueue) ? window.uciCrmQueue.splice(0, 40) : [];
         queued.forEach(function (type) { window.uciCrmEvent(type); });

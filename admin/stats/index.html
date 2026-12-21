@@ -748,21 +748,6 @@ iframe{border-radius:10px}
     <button type="button" class="tab-button" data-tab-button="email" data-nav-group="customers" data-icon="email" aria-pressed="false">Email Center <span id="emailUnreadBadge" hidden>0</span></button>
     <div class="nav-section-label" data-nav-heading="marketing">Marketing</div>
     <button type="button" class="tab-button" data-tab-button="campaigns" data-nav-group="marketing" data-icon="campaigns" data-group-start="true" aria-pressed="false">Campaign Links</button>
-  <section class="grid" data-tab-panel="overview"
-    <button type="button" class="tab-button is-active" data-tab-button="overview" aria-pressed="true">Overview</button>
-    <button type="button" class="tab-button" data-tab-button="audience" aria-pressed="false">Audience</button>
-    <button type="button" class="tab-button" data-tab-button="address" aria-pressed="false">Address Checker</button>
-    <button type="button" class="tab-button" data-tab-button="providers" aria-pressed="false">Providers</button>
-    <button type="button" class="tab-button" data-tab-button="seo" aria-pressed="false">SEO &amp; Search</button>
-    <button type="button" class="tab-button" data-tab-button="technical" aria-pressed="false">Technical Health</button>
-    <button type="button" class="tab-button" data-tab-button="revenue" aria-pressed="false">Revenue</button>
-    <button type="button" class="tab-button" data-tab-button="leads" aria-pressed="false">Lead Analytics</button>
-    <button type="button" class="tab-button" data-tab-button="crm" aria-pressed="false">CRM Workspace</button>
-    <button type="button" class="tab-button" data-tab-button="chat" aria-pressed="false">Live Chat <span id="chatUnreadBadge" hidden>0</span></button>
-    <button type="button" class="tab-button" data-tab-button="email" aria-pressed="false">Email Center <span id="emailUnreadBadge" hidden>0</span></button>
-    <button type="button" class="tab-button" data-tab-button="live" aria-pressed="false">Live Activity</button>
-    <button type="button" class="tab-button" data-tab-button="reports" aria-pressed="false">Reports</button>
-    <button type="button" class="tab-button" data-tab-button="campaigns" aria-pressed="false">Campaign Links</button>
   </nav>
   <section class="grid" data-tab-panel="overview" aria-label="Overview key metrics">
     <div class="metric"><div class="metric-label">Page views</div><div class="metric-value" id="pageViews">—</div></div>
@@ -1194,7 +1179,7 @@ iframe{border-radius:10px}
       const current=select.value;select.innerHTML='<option value="">Choose a CRM email list</option>'+(lists.lists||[]).map(l=>'<option value="'+Number(l.id)+'">'+escapeHtml(l.name)+' ('+number(l.contacts)+' contacts)</option>').join("");
       if((lists.lists||[]).some(l=>String(l.id)===current))select.value=current;
       const rows=queue.jobs||[];
-      target.innerHTML=rows.length?'<table class="crm-table"><thead><tr><th>Campaign</th><th>Status</th><th>Recipients</th><th>Pending</th><th>Uncertain</th><th>Created</th><th>Action</th></tr></thead><tbody>'+rows.map(j=>'<tr><td><strong>'+escapeHtml(j.campaign_name)+'</strong><br><small>'+escapeHtml(j.subject)+(j.provider_campaign_id?' · Brevo #'+Number(j.provider_campaign_id):'')+'</small></td><td><span class="crm-stage">'+escapeHtml(j.status)+'</span></td><td>'+number(j.total_recipients)+'</td><td>'+number(j.pending_count)+'</td><td>'+number(j.uncertain_count)+'</td><td>'+escapeHtml(j.created_at||"—")+'</td><td>'+(j.status==="draft"?'<button type="button" data-campaign-queue="'+Number(j.id)+'">Queue</button>':j.status==="queued"?(queue.sending_enabled?'<button type="button" data-campaign-process="'+Number(j.id)+'" data-campaign-name="'+escapeHtml(j.campaign_name)+'" data-campaign-count="'+Number(j.total_recipients)+'">Prepare &amp; send</button> <button type="button" data-campaign-cancel="'+Number(j.id)+'">Cancel</button>':'<span class="muted">Brevo sending disabled</span>'):j.status==="uncertain"&&j.provider_campaign_id?'<button type="button" data-campaign-reconcile="'+Number(j.id)+'">Check Brevo status</button>':j.status==="processing"?'<span class="muted">Processing</span>':'—')+'</td></tr>').join("")+'</tbody></table>':'<div class="empty">No CRM campaign drafts yet.</div>';
+      target.innerHTML=rows.length?'<table class="crm-table"><thead><tr><th>Campaign</th><th>Status</th><th>Recipients</th><th>Pending</th><th>Uncertain</th><th>Created</th><th>Action</th></tr></thead><tbody>'+rows.map(j=>'<tr><td><strong>'+escapeHtml(j.campaign_name)+'</strong><br><small>'+escapeHtml(j.subject)+(j.provider_campaign_id?' · Brevo #'+Number(j.provider_campaign_id):'')+'</small></td><td><span class="crm-stage">'+escapeHtml(j.status)+'</span></td><td>'+number(j.total_recipients)+'</td><td>'+number(j.pending_count)+'</td><td>'+number(j.uncertain_count)+'</td><td>'+escapeHtml(j.created_at||"—")+'</td><td>'+(j.status==="draft"?'<button type="button" data-campaign-queue="'+Number(j.id)+'">Queue</button>':j.status==="queued"?(queue.sending_enabled?'<button type="button" data-campaign-process="'+Number(j.id)+'" data-campaign-name="'+escapeHtml(j.campaign_name)+'" data-campaign-count="'+Number(j.total_recipients)+'">Prepare &amp; send</button> <button type="button" data-campaign-cancel="'+Number(j.id)+'">Cancel</button>':'<span class="muted">Brevo sending disabled</span>'):j.status==="uncertain"&&j.provider_campaign_id?'<button type="button" data-campaign-reconcile="'+Number(j.id)+'">Check Brevo status</button>':j.status==="processing"?(j.lease_expires_at&&Date.parse(String(j.lease_expires_at).replace(" ","T")+"Z")<=Date.now()?'<button type="button" data-campaign-recover="'+Number(j.id)+'">Recover expired batch</button> <span class="muted">Lease expired · '+number(j.sending_count)+' in flight</span>':'<span class="muted">Processing · lease active</span>'):'—')+'</td></tr>').join("")+'</tbody></table>':'<div class="empty">No CRM campaign drafts yet.</div>';
     }catch(error){target.innerHTML='<div class="empty">'+escapeHtml(error.message||"Could not load the campaign queue.")+'</div>';}
   }
   $("campaignQueueForm").addEventListener("submit",async event=>{

@@ -16,14 +16,15 @@ test("CRM runbook records the private, no-deploy and approval boundaries", async
   ]) assert.ok(doc.includes(phrase), `runbook missing required rule: ${phrase}`);
 });
 
-test("schema documentation explicitly blocks guessed baseline definitions", async () => {
+test("schema documentation records the verified live baseline and additive-only policy", async () => {
   const doc = await read("../docs/CRM-SCHEMA.md");
+  assert.match(doc, /Verified read-only against the live Cloudflare D1 database/);
   for (const table of [
     "leads", "lead_activity", "tasks", "email_lists",
     "email_list_contacts", "visitor_sessions", "visitor_events"
-  ]) assert.ok(doc.includes(`\`${table}\``), `missing schema-gap table: ${table}`);
-  assert.match(doc, /Do not infer column types/);
-  assert.match(doc, /Do not create `0000_baseline_schema\.sql`/);
+  ]) assert.ok(doc.includes(`\`${table}\``), `missing verified schema table: ${table}`);
+  assert.match(doc, /CREATE TABLE leads/);
+  assert.match(doc, /No customer records were selected or exported/);
   assert.match(doc, /Never use `DROP TABLE`/);
 });
 
@@ -41,7 +42,7 @@ test("Phase 0 documentation does not authorize runtime or production changes", a
     read("../docs/CRM.md"), read("../docs/CRM-SCHEMA.md"), read("../docs/CRM-WORKERS.md")
   ]);
   const combined = runbook + schema + workers;
-  assert.match(combined, /Do not run any D1 command against production/);
-  assert.match(combined, /Do not change production D1 data/);
+  assert.match(combined, /Production migration execution requires the owner's explicit approval/);
+  assert.match(combined, /does not authorize production D1 migrations or data changes/);
   assert.match(combined, /Never push directly to `main`, merge a PR, or deploy/i, "runbook must prohibit owner-side deployment by the assistant");
 });

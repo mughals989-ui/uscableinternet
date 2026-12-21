@@ -88,19 +88,31 @@ export async function crmRoute(request, env, url) {
     const existingList=await db.prepare("SELECT id FROM email_lists WHERE name=? COLLATE NOCASE").bind(listName).first();
     let duplicates=counts.duplicates;
     if(existingList&&valid.length){
-      for(const row of valid){if(await db.prepare("SELECT id FROM email_list_contacts WHERE list_id=? AND email=? COLLATE NOCASE").bind(existingList.id,row.email).first()){duplicates++;row.skip=true;}}
+      const existingEmails=new Set();
+      for(let i=0;i<valid.length;i+=80){
+        const chunk=valid.slice(i,i+80),placeholders=chunk.map(()=>"?").join(",");
+        const found=await db.prepare("SELECT email FROM email_list_contacts WHERE list_id=? AND email IN ("+placeholders+")").bind(existingList.id,...chunk.map(row=>row.email)).all();
+        for(const item of found.results||[])existingEmails.add(String(item.email||"").toLowerCase());
+      }
+      for(const row of valid){if(existingEmails.has(row.email)){duplicates++;row.skip=true;}}
     }
     const accepted=valid.filter(x=>!x.skip);
-    if(existingList){const current=await db.prepare("SELECT COUNT(*) AS total FROM email_list_contacts WHERE list_id=?").bind(existingList.id).first();if(Number(current&&current.total||0)+accepted.length>1000)return json({error:"Each CRM email list supports up to 1,000 consented contacts. Create a separate list for additional contacts."},400);}
-    else if(accepted.length>1000)return json({error:"Each CRM email list supports up to 1,000 consented contacts. Split the upload into separate lists."},400);
-    if(b.preview===true)return json({valid:accepted.length,duplicates,noConsent:counts.noConsent,invalid:counts.invalid,existingList:!!existingList,preview:accepted.slice(0,10)});
+    const currentCount=existingList?Number((await db.prepare("SELECT COUNT(*) AS total FROM email_list_contacts WHERE list_id=?").bind(existingList.id).first())?.total||0):0;
+    if(b.preview===true)return json({valid:accepted.length,duplicates,noConsent:counts.noConsent,invalid:counts.invalid,existingList:!!existingList,existingCount:currentCount,preview:accepted.slice(0,10)});
+    if(currentCount+accepted.length>1000)return json({error:"Each CRM email list supports up to 1,000 consented contacts. Create a separate list for additional contacts."},400);
     if(b.commit!==true)return json({error:"Confirm the import before saving contacts."},400);
     if(!accepted.length)return json({imported:0,duplicates,noConsent:counts.noConsent,invalid:counts.invalid});
     await db.prepare("INSERT OR IGNORE INTO email_lists(name) VALUES(?)").bind(listName).run();
     const list=await db.prepare("SELECT id FROM email_lists WHERE name=? COLLATE NOCASE").bind(listName).first();
-    const statements=accepted.map(row=>db.prepare("INSERT OR IGNORE INTO email_list_contacts(list_id,email,name,consent_source) VALUES(?,?,?,'CSV import with explicit consent')").bind(list.id,row.email,row.name));
-    await db.batch(statements);
-    return json({ok:true,imported:accepted.length,duplicates,noConsent:counts.noConsent,invalid:counts.invalid,list_id:list.id},201);
+    let imported=0;
+    for(let i=0;i<accepted.length;i+=50){
+      const chunk=accepted.slice(i,i+50);
+      const statements=chunk.map(row=>db.prepare("INSERT OR IGNORE INTO email_list_contacts(list_id,email,name,consent_source) VALUES(?,?,?,'CSV import with explicit consent')").bind(list.id,row.email,row.name));
+      const results=await db.batch(statements);
+      imported+=(results||[]).reduce((total,result)=>total+Number(result&&result.meta&&result.meta.changes||0),0);
+    }
+    duplicates+=accepted.length-imported;
+    return json({ok:true,imported,duplicates,noConsent:counts.noConsent,invalid:counts.invalid,list_id:list.id},201);
   }
   const emailListSendMatch=path.match(/^\/admin\/stats\/api\/email-lists\/(\d+)\/send$/);
   if(emailListSendMatch&&method==="POST"){

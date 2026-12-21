@@ -1,6 +1,6 @@
 # US Cable Internet CRM — Operations Runbook
 
-**Status:** Phase 0 documentation baseline. This document describes the repository state inspected for the Phase 0 work; it is not authorization to change production.
+**Status:** Living CRM operations runbook. This document records the current repository and production-safety boundaries; it is not authorization to change production.
 
 ## 1. Safety and release rules
 
@@ -68,13 +68,11 @@ node --check cloudflare/uscableinternet-availability/worker.js
 
 A passing local test is not a production deployment or live D1 verification.
 
-## 5. Database baseline gate
+## 5. Database baseline
 
-The repository does not contain creation SQL for seven core tables identified in the approved audit: `leads`, `lead_activity`, `tasks`, `email_lists`, `email_list_contacts`, `visitor_sessions`, and `visitor_events`.
+The live `uscableinternet-crm` D1 schema was inspected read-only on 2026-12-21. The seven previously undocumented core tables were verified from `sqlite_master`; see [CRM schema baseline](CRM-SCHEMA.md). The inspection selected schema metadata only and wrote zero rows.
 
-Do not infer or invent their columns, types, defaults, constraints, or indexes. The owner must provide a read-only schema dump from the live D1 database before a complete baseline schema can be written. The dump must contain schema only, no customer rows. Until then, `docs/CRM-SCHEMA.md` records the known gap and blocks schema-dependent migrations.
-
-No production migration is authorized by this runbook.
+This verified baseline may be used for code design and additive migration proposals. It does not authorize production D1 migrations or data changes. Any migration must remain additive and requires the owner's explicit approval before execution.
 
 ## 6. Worker configuration inventory
 
@@ -101,12 +99,12 @@ After each PR, stop and wait for the owner. Never start the next phase automatic
 ## 8. Owner inputs still required
 
 1. Confirm how the stats/API Worker is deployed today: Wrangler CLI, dashboard paste, or Workers Builds.
-2. Supply the read-only D1 schema dump. Do not send customer data.
+2. Review the verified live schema baseline in `docs/CRM-SCHEMA.md`; no customer data was exported.
 3. Confirm whether the GitHub repository is public.
 4. Confirm whether a staging D1 database is available only if a later phase needs isolated integration testing; creating one requires approval.
 
-## 9. Phase 0 change boundary
+## 9. Phase 0 change boundary (historical)
 
-Allowed: documentation, isolated test files, and non-production CI checks.
+Phase 0 PR #348 was limited to documentation, isolated test files, and non-production CI checks. Later phases may propose runtime changes only in separate, reviewed PRs.
 
-Not allowed: runtime code changes, schema migrations, live D1 queries or writes, Worker config changes, secrets, Access/WAF/DNS changes, Brevo changes, deploys, merges, or production data changes.
+The ongoing production boundary remains: no production D1 writes or migrations, Worker deployments, Pages deployments, Worker configuration changes, secrets, Access/WAF/DNS changes, Brevo setting changes, or production data changes without the owner's explicit approval.

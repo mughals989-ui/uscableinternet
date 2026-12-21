@@ -119,3 +119,19 @@ test("address funnel and consent-gated event allowlist include the missing event
   assert.match(tracking, /"affiliate_click"/);
   assert.match(collector, /"address_check_start"/);
 });
+
+test("email inbox exposes safe threaded history and searchable read-state filters", async () => {
+  const [route, html] = await Promise.all([
+    read("../cloudflare/uscableinternet-stats-api/modules/crm-route.mjs"),
+    read("../admin/stats/index.html")
+  ]);
+  assert.match(route, /read\|reply\|delete\|thread/);
+  assert.match(route, /action==="thread"&&method==="GET"/);
+  assert.match(route, /WHERE thread_id=\? OR id=\?/);
+  assert.match(route, /\.bind\(threadId,id\)\.all\(\)/);
+  assert.match(html, /id="emailInboxSearch"/);
+  assert.match(html, /id="emailInboxFilter"/);
+  assert.match(html, /function renderEmailInbox\(\)/);
+  assert.match(html, /\/admin\/stats\/api\/emails\/"\+id\+"\/thread/);
+  assert.match(html, /email-thread-message/);
+});

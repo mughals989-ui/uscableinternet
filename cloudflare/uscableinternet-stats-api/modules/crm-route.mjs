@@ -7,6 +7,7 @@ export async function crmRoute(request, env, url) {
   const db=env.DB,path=url.pathname,method=request.method;
   const idMatch=path.match(/^\/admin\/stats\/api\/leads\/(\d+)(?:\/(activity|restore))?$/);
   const taskMatch=path.match(/^\/admin\/stats\/api\/tasks\/(\d+)$/);
+  const moneyCents=value=>{if(value==null||value==="")return 0;const amount=Number(value);if(!Number.isFinite(amount)||amount<0||amount>100000000)return undefined;return Math.round(amount*100);};
   const body=async()=>{const limit=(path==="/admin/stats/api/leads/import"||path==="/admin/stats/api/email-lists/import")?500000:20000;if(Number(request.headers.get("content-length")||0)>limit)throw new Error("Request too large.");try{return await request.json();}catch{throw new Error("Invalid JSON body.");}};
   const queueResponse=await campaignQueueRoute(request,env,url);if(queueResponse)return queueResponse;
 
@@ -309,16 +310,17 @@ export async function crmRoute(request, env, url) {
     if(search){clauses.push("(l.name LIKE ? OR l.email LIKE ? OR l.phone LIKE ? OR l.company LIKE ?)");params.push("%"+search+"%","%"+search+"%","%"+search+"%","%"+search+"%");}
     const where=clauses.length?"WHERE "+clauses.join(" AND "):"";
     const [result,summary]=await Promise.all([
-      db.prepare("SELECT l.id,l.name,l.email,l.phone,l.source,l.status,l.notes,l.created_at,l.updated_at,l.company,l.priority,l.follow_up_at,l.email_consent,l.archived_at,(SELECT COUNT(*) FROM tasks t WHERE t.lead_id=l.id AND t.status='open') AS open_tasks FROM leads l "+where+" ORDER BY CASE l.priority WHEN 'high' THEN 0 WHEN 'normal' THEN 1 ELSE 2 END,COALESCE(l.follow_up_at,'9999-12-31'),l.updated_at DESC LIMIT 200").bind(...params).all(),
-      db.prepare("SELECT (SELECT COUNT(*) FROM leads WHERE archived_at IS NULL) AS total,(SELECT COUNT(*) FROM leads WHERE archived_at IS NULL AND follow_up_at IS NOT NULL AND status NOT IN ('won','lost')) AS scheduled_followups,(SELECT COUNT(*) FROM tasks WHERE status='open' AND due_at IS NOT NULL AND datetime(due_at) < CURRENT_TIMESTAMP) AS overdue_tasks,(SELECT COUNT(*) FROM leads WHERE archived_at IS NULL AND status='won') AS won,(SELECT COUNT(*) FROM leads WHERE archived_at IS NOT NULL) AS archived").first()
+      db.prepare("SELECT l.id,l.name,l.email,l.phone,l.source,l.status,l.notes,l.created_at,l.updated_at,l.company,l.priority,l.follow_up_at,l.email_consent,l.archived_at,l.deal_value_cents,l.won_at,(SELECT COUNT(*) FROM tasks t WHERE t.lead_id=l.id AND t.status='open') AS open_tasks FROM leads l "+where+" ORDER BY CASE l.priority WHEN 'high' THEN 0 WHEN 'normal' THEN 1 ELSE 2 END,COALESCE(l.follow_up_at,'9999-12-31'),l.updated_at DESC LIMIT 200").bind(...params).all(),
+      db.prepare("SELECT (SELECT COUNT(*) FROM leads WHERE archived_at IS NULL) AS total,(SELECT COUNT(*) FROM leads WHERE archived_at IS NULL AND follow_up_at IS NOT NULL AND status NOT IN ('won','lost')) AS scheduled_followups,(SELECT COUNT(*) FROM tasks WHERE status='open' AND due_at IS NOT NULL AND datetime(due_at) < CURRENT_TIMESTAMP) AS overdue_tasks,(SELECT COUNT(*) FROM leads WHERE archived_at IS NULL AND status='won') AS won,(SELECT COUNT(*) FROM leads WHERE archived_at IS NOT NULL) AS archived,(SELECT COALESCE(SUM(deal_value_cents),0) FROM leads WHERE archived_at IS NULL AND status NOT IN ('won','lost')) AS pipeline_value_cents,(SELECT COALESCE(SUM(deal_value_cents),0) FROM leads WHERE archived_at IS NULL AND status='won') AS won_value_cents").first()
     ]);
     return json({leads:result.results||[],summary});
   }
   if(path==="/admin/stats/api/leads"&&method==="POST"){
-    const b=await body(),name=cleanText(b.name,120),status=CRM_STATUSES.has(b.status)?b.status:"new",priority=CRM_PRIORITIES.has(b.priority)?b.priority:"normal",follow=validDate(b.follow_up_at);
+    const b=await body(),name=cleanText(b.name,120),status=CRM_STATUSES.has(b.status)?b.status:"new",priority=CRM_PRIORITIES.has(b.priority)?b.priority:"normal",follow=validDate(b.follow_up_at),dealValue=moneyCents(b.deal_value);
     if(!name)return json({error:"A lead name is required."},400);
     if(follow===undefined)return json({error:"Follow-up date is invalid."},400);
-    const result=await db.prepare("INSERT INTO leads(name,email,phone,source,status,notes,company,priority,follow_up_at,email_consent,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?,CURRENT_TIMESTAMP)").bind(name,cleanText(b.email,180),cleanText(b.phone,50),cleanText(b.source,80),status,cleanText(b.notes,4000),cleanText(b.company,120),priority,follow,b.email_consent===true?1:0).run();
+    if(dealValue===undefined)return json({error:"Deal value must be a non-negative amount up to $100,000,000."},400);
+    const result=await db.prepare("INSERT INTO leads(name,email,phone,source,status,notes,company,priority,follow_up_at,email_consent,deal_value_cents,won_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,CURRENT_TIMESTAMP)").bind(name,cleanText(b.email,180),cleanText(b.phone,50),cleanText(b.source,80),status,cleanText(b.notes,4000),cleanText(b.company,120),priority,follow,b.email_consent===true?1:0,dealValue,status==="won"?new Date().toISOString():null).run();
     const leadId=result.meta?.last_row_id;
     await db.prepare("INSERT INTO lead_activity(lead_id,activity_type,details) VALUES(?,?,?)").bind(leadId,"created","Lead created").run();
     return json({lead:await db.prepare("SELECT * FROM leads WHERE id=?").bind(leadId).first()},201);
@@ -360,7 +362,7 @@ export async function crmRoute(request, env, url) {
       return json({ok:true});
     }
     if(method==="PATCH"){
-      const b=await body(),fields={name:"name",email:"email",phone:"phone",source:"source",status:"status",notes:"notes",company:"company",priority:"priority",follow_up_at:"follow_up_at",email_consent:"email_consent"},updates=[],values=[];
+      const b=await body(),fields={name:"name",email:"email",phone:"phone",source:"source",status:"status",notes:"notes",company:"company",priority:"priority",follow_up_at:"follow_up_at",email_consent:"email_consent",deal_value:"deal_value_cents"},updates=[],values=[];
       for(const [key,column] of Object.entries(fields)){
         if(!(key in b))continue;
         let value=b[key];
@@ -369,12 +371,14 @@ export async function crmRoute(request, env, url) {
         else if(key==="priority"){if(!CRM_PRIORITIES.has(value))return json({error:"Invalid priority."},400);}
         else if(key==="follow_up_at"){value=validDate(value);if(value===undefined)return json({error:"Follow-up date is invalid."},400);}
         else if(key==="email_consent")value=value===true||value===1?1:0;
+        else if(key==="deal_value"){value=moneyCents(value);if(value===undefined)return json({error:"Deal value must be a non-negative amount up to $100,000,000."},400);}
         else value=cleanText(value,key==="notes"?4000:key==="email"?180:key==="phone"?50:120);
         updates.push(column+"=?");values.push(value);
       }
       if(!updates.length)return json({error:"No supported fields supplied."},400);
-      const previous=await db.prepare("SELECT id,status FROM leads WHERE id=?").bind(leadId).first();
+      const previous=await db.prepare("SELECT id,status,won_at FROM leads WHERE id=?").bind(leadId).first();
       if(!previous)return json({error:"Lead not found."},404);
+      if(b.status&&b.status!==previous.status){updates.push("won_at=?");values.push(b.status==="won"?(previous.won_at||new Date().toISOString()):null);}
       updates.push("updated_at=CURRENT_TIMESTAMP");
       await db.prepare("UPDATE leads SET "+updates.join(",")+" WHERE id=?").bind(...values,leadId).run();
       if(b.status&&b.status!==previous.status)await db.prepare("INSERT INTO lead_activity(lead_id,activity_type,details) VALUES(?,?,?)").bind(leadId,"status_change","Status changed from "+previous.status+" to "+b.status).run();

@@ -791,7 +791,7 @@ iframe{border-radius:10px}
   <section class="panels crm-workspace" data-tab-panel="crm" aria-label="Lead management workspace">
     <div class="panel wide">
       <div class="crm-heading"><div><h2>Lead management</h2><p class="muted">Manage customer enquiries, sales stages, follow-ups and internal notes. This workspace is private and Access-protected.</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button id="crmImportToggle" type="button">Import contacts</button><button id="crmReload" type="button">Refresh leads</button></div></div>
-      <div class="crm-kpis" id="crmKpis"><div><strong id="crmTotal">—</strong><span>Total leads</span></div><div><strong id="crmOpen">—</strong><span>Scheduled follow-ups</span></div><div><strong id="crmDue">—</strong><span>Overdue tasks</span></div><div><strong id="crmWon">—</strong><span>Won deals</span></div></div>
+      <div class="crm-kpis" id="crmKpis"><div><strong id="crmTotal">—</strong><span>Total leads</span></div><div><strong id="crmOpen">—</strong><span>Scheduled follow-ups</span></div><div><strong id="crmDue">—</strong><span>Overdue tasks</span></div><div><strong id="crmWon">—</strong><span>Won deals</span></div><div><strong id="crmPipelineValue">—</strong><span>Open pipeline value</span></div><div><strong id="crmWonValue">—</strong><span>Won deal value</span></div></div>
       <form id="crmCreateForm" class="crm-form">
         <h3>Add a lead</h3>
         <div class="crm-fields">
@@ -803,6 +803,7 @@ iframe{border-radius:10px}
           <label>Priority<select name="priority"><option value="normal">Normal</option><option value="high">High</option><option value="low">Low</option></select></label>
           <label>Initial status<select name="status"><option value="new">New</option><option value="contacted">Contacted</option><option value="qualified">Qualified</option><option value="proposal">Proposal</option></select></label>
           <label>Follow-up date<input name="follow_up_at" type="datetime-local"></label>
+          <label>Deal value (USD)<input name="deal_value" type="number" min="0" max="100000000" step="0.01" value="0" inputmode="decimal"></label>
         </div>
         <label class="crm-full">Initial notes<textarea name="notes" rows="2" maxlength="4000" placeholder="Enquiry details, requirements, context…"></textarea></label>
         <label class="crm-consent"><input name="email_consent" type="checkbox"> Customer has explicitly consented to email marketing</label>
@@ -840,6 +841,7 @@ iframe{border-radius:10px}
           <label>Status<select name="status"><option value="new">New</option><option value="contacted">Contacted</option><option value="qualified">Qualified</option><option value="proposal">Proposal</option><option value="won">Won</option><option value="lost">Lost</option></select></label>
           <label>Priority<select name="priority"><option value="low">Low</option><option value="normal">Normal</option><option value="high">High</option></select></label>
           <label>Follow-up date<input name="follow_up_at" type="datetime-local"></label>
+          <label>Deal value (USD)<input name="deal_value" type="number" min="0" max="100000000" step="0.01" value="0" inputmode="decimal"></label>
         </div>
         <label class="crm-full">Notes<textarea name="notes" rows="3" maxlength="4000"></textarea></label>
         <label class="crm-consent"><input name="email_consent" type="checkbox"> Explicit email marketing consent recorded</label>
@@ -1042,6 +1044,7 @@ iframe{border-radius:10px}
   "use strict";
   const $ = id => document.getElementById(id);
   const number = value => Number(value || 0).toLocaleString();
+  const money = cents => new Intl.NumberFormat("en-US",{style:"currency",currency:"USD",maximumFractionDigits:2}).format(Number(cents||0)/100);
   const escapeHtml = value => String(value == null ? "" : value).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   function emailBodyMarkup(value){
     const source=String(value==null?"":value).replace(/\r\n?/g,"\n").trim();
@@ -1383,12 +1386,14 @@ iframe{border-radius:10px}
     try{
       const data=await crmRequest("/admin/stats/api/leads?q="+encodeURIComponent(q)+"&status="+encodeURIComponent(status)+"&archived="+encodeURIComponent(archived));
       const leads=data.leads||[];
-      $("crmLeadTable").innerHTML=leads.length?'<table class="crm-table"><thead><tr><th>Lead</th><th>Contact</th><th>Stage</th><th>Priority</th><th>Follow-up</th><th>Tasks</th><th></th></tr></thead><tbody>'+leads.map(l=>'<tr><td><strong>'+escapeHtml(l.name)+'</strong><br><small>'+escapeHtml(l.company||l.source||"")+'</small></td><td>'+escapeHtml(l.email||"—")+'<br>'+escapeHtml(l.phone||"")+'</td><td><span class="crm-stage">'+escapeHtml(l.status)+'</span></td><td><span class="crm-priority '+escapeHtml(l.priority)+'">'+escapeHtml(l.priority)+'</span></td><td>'+escapeHtml(l.follow_up_at?new Date(l.follow_up_at).toLocaleString():"—")+'</td><td>'+number(l.open_tasks)+'</td><td><button type="button" data-crm-open="'+Number(l.id)+'">Open</button> '+(l.archived_at?'<button type="button" data-crm-restore="'+Number(l.id)+'">Restore</button>':'<button type="button" data-crm-archive="'+Number(l.id)+'">Archive</button>')+'</td></tr>').join("")+'</tbody></table>':'<div class="empty">No leads found. Add your first lead above.</div>';
+      $("crmLeadTable").innerHTML=leads.length?'<table class="crm-table"><thead><tr><th>Lead</th><th>Contact</th><th>Stage</th><th>Deal value</th><th>Priority</th><th>Follow-up</th><th>Tasks</th><th></th></tr></thead><tbody>'+leads.map(l=>'<tr><td><strong>'+escapeHtml(l.name)+'</strong><br><small>'+escapeHtml(l.company||l.source||"")+'</small></td><td>'+escapeHtml(l.email||"—")+'<br>'+escapeHtml(l.phone||"")+'</td><td><span class="crm-stage">'+escapeHtml(l.status)+'</span></td><td>'+money(l.deal_value_cents)+'</td><td><span class="crm-priority '+escapeHtml(l.priority)+'">'+escapeHtml(l.priority)+'</span></td><td>'+escapeHtml(l.follow_up_at?new Date(l.follow_up_at).toLocaleString():"—")+'</td><td>'+number(l.open_tasks)+'</td><td><button type="button" data-crm-open="'+Number(l.id)+'">Open</button> '+(l.archived_at?'<button type="button" data-crm-restore="'+Number(l.id)+'">Restore</button>':'<button type="button" data-crm-archive="'+Number(l.id)+'">Archive</button>')+'</td></tr>').join("")+'</tbody></table>':'<div class="empty">No leads found. Add your first lead above.</div>';
       const summary=data.summary||{};
       $("crmTotal").textContent=number(summary.total??leads.length);
       $("crmOpen").textContent=number(summary.scheduled_followups??leads.filter(l=>l.follow_up_at&&new Date(l.follow_up_at)>=new Date()&&l.status!=="won"&&l.status!=="lost").length);
       $("crmWon").textContent=number(summary.won??leads.filter(l=>l.status==="won").length);
       $("crmDue").textContent=number(summary.overdue_tasks??0);
+      $("crmPipelineValue").textContent=money(summary.pipeline_value_cents);
+      $("crmWonValue").textContent=money(summary.won_value_cents);
     }catch(error){$("crmLeadTable").innerHTML='<div class="empty">'+escapeHtml(error.message)+'</div>';}
   }
   async function openCrmLead(id){
@@ -1398,6 +1403,7 @@ iframe{border-radius:10px}
       selectedLeadId=id;$("crmDetail").hidden=false;$("crmDetailTitle").textContent=lead.name;$("crmDetailMeta").textContent="Lead #"+lead.id+" · Created "+new Date(lead.created_at).toLocaleString();
       const form=$("crmEditForm");
       Object.entries(lead).forEach(([key,value])=>{const field=form.elements.namedItem(key);if(!field)return;if(field.type==="checkbox")field.checked=!!value;else if(field.type==="datetime-local")field.value=localDateValue(value);else field.value=value??"";});
+      form.elements.deal_value.value=(Number(lead.deal_value_cents||0)/100).toFixed(2);
       await loadCrmActivity();$("crmDetail").scrollIntoView({behavior:"smooth",block:"start"});
     }catch(error){$("crmEditMessage").textContent=error.message;}
   }

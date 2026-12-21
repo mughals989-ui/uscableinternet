@@ -1,6 +1,6 @@
 # US Cable Internet CRM — Operations Runbook
 
-**Status:** Phase 0 documentation baseline. This document describes the repository state inspected for the Phase 0 work; it is not authorization to change production.
+**Status:** Living CRM operations runbook. This document records the current repository and production-safety boundaries; it is not authorization to change production.
 
 ## 1. Safety and release rules
 
@@ -103,8 +103,8 @@ After each PR, stop and wait for the owner. Never start the next phase automatic
 3. Confirm whether the GitHub repository is public.
 4. Confirm whether a staging D1 database is available only if a later phase needs isolated integration testing; creating one requires approval.
 
-## 9. Phase 0 change boundary
+## 9. Phase 0 change boundary (historical)
 
-Allowed: documentation, isolated test files, and non-production CI checks.
+Phase 0 PR #348 was limited to documentation, isolated test files, and non-production CI checks. Later phases may propose runtime changes only in separate, reviewed PRs.
 
-Not allowed: runtime code changes, schema migrations, live D1 queries or writes, Worker config changes, secrets, Access/WAF/DNS changes, Brevo changes, deploys, merges, or production data changes.
+The ongoing production boundary remains: no production D1 writes or migrations, Worker deployments, Pages deployments, Worker configuration changes, secrets, Access/WAF/DNS changes, Brevo setting changes, or production data changes without the owner's explicit approval.

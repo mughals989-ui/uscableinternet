@@ -98,6 +98,18 @@ async function syncRecipient(env, db, jobId, crmListId, brevoListId, recipient) 
   return "synced";
 }
 
+async function revalidateRecipientsBeforeSend(env, db, jobId, crmListId, brevoListId) {
+  const result = await db.prepare("SELECT id,email FROM crm_campaign_recipients WHERE campaign_job_id=? AND status='sending' AND provider_synced_at IS NOT NULL ORDER BY id").bind(jobId).all();
+  for (const recipient of result.results || []) {
+    const consent = await db.prepare("SELECT id FROM email_list_contacts WHERE list_id=? AND lower(email)=lower(?) AND consent_source LIKE '%explicit consent%' LIMIT 1").bind(crmListId, recipient.email).first();
+    if (consent) continue;
+    const removed = await brevoApiRequest(env, "contacts/" + encodeURIComponent(recipient.email), "PUT", { unlinkListIds: [brevoListId] });
+    if (removed.error && removed.status !== 404) throw new Error("A contact's CRM consent changed, but Brevo could not remove the contact from the campaign list.");
+    const updated = await db.prepare("UPDATE crm_campaign_recipients SET status='suppressed',last_error='Explicit CRM consent was withdrawn before campaign send.',updated_at=CURRENT_TIMESTAMP WHERE id=? AND campaign_job_id=? AND status='sending'").bind(recipient.id, jobId).run();
+    if (!updated.meta || updated.meta.changes !== 1) throw new Error("CRM could not save a withdrawn-consent suppression result.");
+  }
+}
+
 async function releaseForNextBatch(db, jobId, leaseToken) {
   await db.prepare("UPDATE crm_campaign_jobs SET status='queued',lease_token=NULL,lease_expires_at=NULL,updated_at=CURRENT_TIMESTAMP WHERE id=? AND status='processing' AND lease_token=?").bind(jobId, leaseToken).run();
 }
@@ -140,6 +152,7 @@ export async function processCampaignBatch(db, env, options = {}) {
       return { ok: true, status: "processing", processed: claim.recipients.length, synced, suppressed, failed, remaining: pending, message: "Recipient preparation saved. No campaign email has been sent yet." };
     }
 
+    await revalidateRecipientsBeforeSend(env, db, jobId, job.list_id, listId);
     const ready = Number((await db.prepare("SELECT COUNT(*) AS total FROM crm_campaign_recipients WHERE campaign_job_id=? AND status='sending' AND provider_synced_at IS NOT NULL").bind(jobId).first())?.total || 0);
     const totalSuppressed = Number((await db.prepare("SELECT COUNT(*) AS total FROM crm_campaign_recipients WHERE campaign_job_id=? AND status='suppressed'").bind(jobId).first())?.total || 0);
     if (!ready) {

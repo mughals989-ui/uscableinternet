@@ -127,8 +127,20 @@ footer{max-width:1480px;padding:0 26px 30px;color:#8793a7}
 .email-inbox-item.is-unread{border-color:#9ab8f5;background:#f4f8ff}
 .email-inbox-item strong,.email-inbox-item small{display:block;overflow-wrap:anywhere}
 .email-inbox-item small{color:#71809a;margin-top:4px}
-.email-detail{min-height:240px;border:1px solid #e3eaf4;border-radius:10px;padding:14px;background:#fff}
+.email-detail{min-height:240px;border:1px solid #e3eaf4;border-radius:12px;padding:18px;background:#fff;overflow-wrap:anywhere}
+.email-message-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding-bottom:14px;border-bottom:1px solid #edf0f5}
+.email-message-head h3{margin:7px 0 0;font-size:18px;line-height:1.35;color:#1a2c49}
+.email-direction{display:inline-flex;align-items:center;border-radius:20px;padding:4px 9px;background:#edf3ff;color:#3156a3;font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.04em}
+.email-message-meta{display:grid;grid-template-columns:58px minmax(0,1fr);gap:7px 10px;margin:14px 0;padding:13px;background:#f7f9fd;border:1px solid #edf0f5;border-radius:10px;font-size:12px}
+.email-message-meta dt{color:#8190a5;font-weight:700}.email-message-meta dd{margin:0;color:#2b3d59;overflow-wrap:anywhere}
+.email-message-meta a,.email-message-body a{color:#245ac6;text-decoration:underline;text-underline-offset:2px;overflow-wrap:anywhere}
+.email-message-body{padding:8px 2px 2px;color:#263754;font:14px/1.75 system-ui,-apple-system,"Segoe UI",sans-serif;overflow-wrap:anywhere}
+.email-message-body p{margin:0 0 14px}.email-message-body p:last-child{margin-bottom:0}
+.email-message-body blockquote{margin:12px 0;padding:8px 12px;border-left:3px solid #cbd8ee;color:#60718a;background:#f8faff}
+.email-message-empty{color:#8290a4;font-style:italic}
+.email-history-open{white-space:nowrap;background:#edf3ff;color:#2851a0;border-color:#dce6fb}
 .email-detail pre{white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.6 system-ui;color:#263754}
+@media(max-width:600px){.email-detail{padding:13px}.email-message-head h3{font-size:16px}.email-message-meta{grid-template-columns:48px minmax(0,1fr);font-size:11px}}
 .email-reply-form{margin-top:12px}.email-reply-form textarea{width:100%;min-height:100px}
 #emailUnreadBadge{display:inline-block;margin-left:5px;padding:2px 6px;border-radius:20px;background:#dce9ff;color:#214f9f;font-size:10px}
 #emailUnreadBadge[hidden]{display:none}
@@ -936,18 +948,24 @@ iframe{border-radius:10px}
   const $ = id => document.getElementById(id);
   const number = value => Number(value || 0).toLocaleString();
   const escapeHtml = value => String(value == null ? "" : value).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-  function emailBodyWithLinks(value){
-    const source=String(value==null?"":value),urlPattern=/https?:\/\/[^\s<>"']+/gi;
-    let html="",lastIndex=0,match;
-    while((match=urlPattern.exec(source))){
-      let url=match[0],trailing="";
-      while(/[.,!?;:)\]}]$/.test(url)){trailing=url.slice(-1)+trailing;url=url.slice(0,-1);}
-      if(!url)continue;
-      html+=escapeHtml(source.slice(lastIndex,match.index));
-      html+='<a href="'+escapeHtml(url)+'" target="_blank" rel="noopener noreferrer">'+escapeHtml(url)+'</a>'+escapeHtml(trailing);
-      lastIndex=match.index+match[0].length;
-    }
-    return html+escapeHtml(source.slice(lastIndex));
+  function emailBodyMarkup(value){
+    const source=String(value==null?"":value).replace(/\r\n?/g,"\n").trim();
+    if(!source)return '<p class="email-message-empty">No readable message body was stored.</p>';
+    const urlPattern=/(https?:\/\/[^\s<>"']+|www\.[^\s<>"']+)/gi;
+    const linkify=chunk=>{
+      let output="",lastIndex=0,match;
+      while((match=urlPattern.exec(chunk))){
+        let raw=match[0],trailing="";
+        while(/[.,!?;:)\]}]$/.test(raw)){trailing=raw.slice(-1)+trailing;raw=raw.slice(0,-1);}
+        if(!raw)continue;
+        const href=/^https?:\/\//i.test(raw)?raw:"https://"+raw;
+        output+=escapeHtml(chunk.slice(lastIndex,match.index));
+        output+='<a href="'+escapeHtml(href)+'" target="_blank" rel="noopener noreferrer">'+escapeHtml(raw)+'</a>'+escapeHtml(trailing);
+        lastIndex=match.index+match[0].length;
+      }
+      return output+escapeHtml(chunk.slice(lastIndex));
+    };
+    return source.split(/\n{2,}/).map(paragraph=>'<p>'+linkify(paragraph).replace(/\n/g,"<br>")+'</p>').join("");
   }
   function table(rows, headers, render) {
     if (!rows || !rows.length) return '<div class="empty">No data for this period.</div>';
@@ -993,9 +1011,10 @@ iframe{border-radius:10px}
     target.innerHTML='<div class="empty">Loading email history…</div>';inbox.innerHTML='<div class="empty">Loading inbox…</div>';
     try{
       const data=await crmRequest("/admin/stats/api/emails"),rows=data.emails||[],messages=data.messages||[],incoming=messages.filter(x=>x.direction==="inbound");
+      const sentByMessageId=new Map(messages.filter(x=>x.direction==="outbound"&&x.message_id).map(x=>[x.message_id,x]));
       const badge=$("emailUnreadBadge");if(badge){badge.textContent=String(data.unread||0);badge.hidden=!(data.unread>0);}
       inbox.innerHTML=incoming.length?incoming.map(item=>'<div class="email-inbox-row"><button type="button" class="email-inbox-item '+(!item.is_read?'is-unread':'')+'" data-email-open="'+Number(item.id)+'"><strong>'+escapeHtml(item.subject||"(no subject)")+'</strong><small>'+escapeHtml(item.sender_email)+' · '+escapeHtml(item.received_at?new Date(item.received_at+"Z").toLocaleString():"")+'</small><small>'+escapeHtml(item.preview||"")+'</small></button><button type="button" class="email-inbox-delete" data-email-delete="'+Number(item.id)+'" aria-label="Delete email">Delete</button></div>').join(""):'<div class="empty">Your CRM inbox is empty. New mail to info@uscableinternet.com will appear here.</div>';
-      target.innerHTML=rows.length?'<table class="crm-table"><thead><tr><th>Recipient</th><th>Subject</th><th>Sent</th><th>Status</th><th>Brevo reference</th><th>Action</th></tr></thead><tbody>'+rows.map(item=>'<tr><td>'+escapeHtml(item.recipient_name||"")+'<br><small>'+escapeHtml(item.recipient_email)+'</small></td><td>'+escapeHtml(item.subject)+'</td><td>'+escapeHtml(item.sent_at?new Date(item.sent_at+"Z").toLocaleString():"—")+'</td><td><span class="crm-stage">'+escapeHtml(item.status==="accepted"?"Accepted by email service":item.status==="not_configured"?"Confirmation email not configured":item.status==="failed"?"Failed":item.status)+'</span></td><td><small>'+escapeHtml(item.message_id||"—")+'</small></td><td><button type="button" class="email-inbox-delete" data-email-log-delete="'+Number(item.id)+'">Delete</button></td></tr>').join("")+'</tbody></table>':'<div class="empty">No emails have been sent from this portal yet.</div>';
+      target.innerHTML=rows.length?'<table class="crm-table"><thead><tr><th>Recipient</th><th>Subject</th><th>Sent</th><th>Status</th><th>Brevo reference</th><th>Action</th></tr></thead><tbody>'+rows.map(item=>{const sentMessage=sentByMessageId.get(item.message_id);return '<tr><td>'+escapeHtml(item.recipient_name||"")+'<br><small>'+escapeHtml(item.recipient_email)+'</small></td><td>'+escapeHtml(item.subject)+'</td><td>'+escapeHtml(item.sent_at?new Date(item.sent_at+"Z").toLocaleString():"—")+'</td><td><span class="crm-stage">'+escapeHtml(item.status==="accepted"?"Accepted by email service":item.status==="not_configured"?"Confirmation email not configured":item.status==="failed"?"Failed":item.status)+'</span></td><td><small>'+escapeHtml(item.message_id||"—")+'</small></td><td>'+(sentMessage?'<button type="button" class="email-history-open" data-email-open="'+Number(sentMessage.id)+'">Open email</button>':'<span class="muted">Body not retained</span>')+' <button type="button" class="email-inbox-delete" data-email-log-delete="'+Number(item.id)+'">Delete</button></td></tr>';}).join("")+'</tbody></table>':'<div class="empty">No emails have been sent from this portal yet.</div>';
     }catch(error){target.innerHTML='<div class="empty">'+escapeHtml(error.message)+'</div>';inbox.innerHTML=target.innerHTML;}
   }
   const emailListImportState={rows:[],ready:false};
@@ -1110,9 +1129,10 @@ iframe{border-radius:10px}
   async function openEmail(id){
     try{
       const data=await crmRequest("/admin/stats/api/emails/"+id),item=data.email;selectedEmailId=id;
-      $("emailDetail").innerHTML='<strong>'+escapeHtml(item.subject||"(no subject)")+'</strong><p class="muted">From: '+escapeHtml(item.sender_email)+'<br>To: '+escapeHtml(item.recipient_email)+'<br>Received: '+escapeHtml(item.received_at?new Date(item.received_at+"Z").toLocaleString():"")+'</p><hr><pre>'+emailBodyWithLinks(item.body_text||"(No readable text body)")+'</pre><button type="button" class="email-inbox-delete email-delete-current" data-email-current-delete="'+Number(item.id)+'">Delete this email</button>';
+      const date=item.received_at||item.sent_at,when=date?new Date(date.endsWith("Z")?date:date+"Z").toLocaleString():"—";
+      const sender=escapeHtml(item.sender_email||"—"),recipient=escapeHtml(item.recipient_email||"—");
+      $("emailDetail").innerHTML='<div class="email-message-head"><div><span class="email-direction">'+(item.direction==="outbound"?"Sent email":"Received email")+'</span><h3>'+escapeHtml(item.subject||"(no subject)")+'</h3></div><button type="button" class="email-inbox-delete" data-email-current-delete="'+Number(item.id)+'">Delete</button></div><dl class="email-message-meta"><dt>From</dt><dd>'+sender+'</dd><dt>To</dt><dd>'+recipient+'</dd><dt>Date</dt><dd>'+escapeHtml(when)+'</dd></dl><div class="email-message-body">'+emailBodyMarkup(item.body_text||"")+'</div>';
       $("emailReplyForm").hidden=item.direction!=="inbound";
-      if(item.direction==="inbound")$("emailReplyForm").elements.message.focus();
       await loadEmails();
     }catch(error){$("emailDetail").textContent=error.message;}
   }

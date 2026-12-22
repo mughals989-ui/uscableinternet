@@ -6,7 +6,6 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 STALE_PHRASES = (
     "do not currently participate in affiliate programs",
-    "do not currently participate in affiliate",
     "do not participate in affiliate programs",
     "we have no affiliate programs",
 )

@@ -9,6 +9,21 @@ EXCLUDED_ROOT_FILES = {"404.html", "check-address.html", "speed-test.html", "con
 EXCLUDED_ROUTE_DIRS = {"check-address", "speed-test", "admin", "recommendation-request", "contact", "privacy", "terms", "affiliate-disclosure", "live-chat", "chat"}
 ROOT = Path(__file__).resolve().parents[1]
 
+# Normalize legacy sitewide disclosure copy before AdSense validation/deployment.
+# Older editorial and state pages may still contain this exact outdated denial.
+LEGACY_DISCLOSURE = "We link directly to official provider websites and do not currently participate in affiliate programs."
+CURRENT_DISCLOSURE = ("Some links go directly to providers. USCableInternet.com participates in the "
+                     "Frontpoint Consumer Affiliate Program and may receive compensation for qualifying "
+                     "purchases. Certain DIRECTV calls may also be handled by an authorized dealer, "
+                     "with compensation for qualifying sales. See our Affiliate Disclosure.")
+for html_path in ROOT.rglob("*.html"):
+    relative = html_path.relative_to(ROOT)
+    if any(part.startswith(".") or part == "_site" for part in relative.parts):
+        continue
+    page = html_path.read_text(encoding="utf-8")
+    if LEGACY_DISCLOSURE in page:
+        html_path.write_text(page.replace(LEGACY_DISCLOSURE, CURRENT_DISCLOSURE), encoding="utf-8")
+
 updated = 0
 already = 0
 errors = []

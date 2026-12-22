@@ -32,7 +32,7 @@ def main() -> int:
 
     if issues:
         print("GitHub Pages artifact boundary audit failed:")
-        print("\\n".join(f"- {issue}" for issue in issues))
+        print("\n".join(f"- {issue}" for issue in issues))
         return 1
 
     print("GitHub Pages artifact boundary passed: internal source directories excluded; public site and protected admin entrypoint retained.")

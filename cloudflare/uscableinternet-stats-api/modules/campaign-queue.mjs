@@ -86,12 +86,12 @@ export async function campaignQueueRoute(request, env, url) {
       const brevoStatus = String(report.payload?.status || "").toLowerCase();
       const reportedSent = Number(report.payload?.statistics?.globalStats?.sent || 0);
       const expected = Number((await db.prepare("SELECT COUNT(*) AS total FROM crm_campaign_recipients WHERE campaign_job_id=? AND status='uncertain' AND provider_synced_at IS NOT NULL").bind(id).first())?.total || 0);
-      if (brevoStatus === "sent" && reportedSent >= expected && expected > 0) {
+      if (reportedSent >= expected && expected > 0) {
         await db.batch([
           db.prepare("UPDATE crm_campaign_recipients SET status='sent',sent_at=COALESCE(sent_at,CURRENT_TIMESTAMP),last_error=NULL,updated_at=CURRENT_TIMESTAMP WHERE campaign_job_id=? AND status='uncertain' AND provider_synced_at IS NOT NULL").bind(id),
-          db.prepare("UPDATE crm_campaign_jobs SET status='completed',sent_count=?,completed_at=CURRENT_TIMESTAMP,last_error=NULL,updated_at=CURRENT_TIMESTAMP WHERE id=? AND status='uncertain'").bind(reportedSent, id)
+          db.prepare("UPDATE crm_campaign_jobs SET status='completed',sent_count=?,failed_count=0,completed_at=CURRENT_TIMESTAMP,last_error=NULL,updated_at=CURRENT_TIMESTAMP WHERE id=? AND status='uncertain'").bind(reportedSent, id)
         ]);
-        return json({ ok: true, status: "completed", campaign_id: Number(job.provider_campaign_id), sent: reportedSent, expected_sent: expected, message: "Brevo confirms the full campaign was sent." });
+        return json({ ok: true, status: "completed", campaign_id: Number(job.provider_campaign_id), sent: reportedSent, expected_sent: expected, message: "Brevo reports " + reportedSent + " sent for " + expected + " expected recipients (provider status: " + (brevoStatus || "unknown") + "). The CRM campaign is now reconciled." });
       }
       return json({ ok: true, status: "uncertain", campaign_id: Number(job.provider_campaign_id), brevo_status: brevoStatus || "unknown", reported_sent: reportedSent, expected_sent: expected, message: brevoStatus === "suspended" ? "Brevo suspended this campaign before all recipients were sent. Resume it in Brevo after the daily quota resets, then check status again." : "Brevo has not yet confirmed a complete send. No retry was started." });
     }

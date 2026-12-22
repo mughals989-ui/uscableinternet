@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<!-- State-guide URLs use trailing-slash folder canonicals; matching root .html source pages point to these canonical destinations. -->
+
 <url>
 <loc>https://uscableinternet.com/</loc>
 <lastmod>2026-12-12</lastmod>

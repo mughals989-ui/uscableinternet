@@ -154,7 +154,7 @@ export async function processCampaignBatch(db, env, options = {}) {
     const pending = Number((await db.prepare("SELECT COUNT(*) AS total FROM crm_campaign_recipients WHERE campaign_job_id=? AND status='pending'").bind(jobId).first())?.total || 0);
     if (pending > 0 || failed > 0) {
       await releaseForNextBatch(db, jobId, leaseToken);
-      return { ok: true, status: "processing", processed: claim.recipients.length, synced, suppressed, failed, remaining: pending, message: "Recipient preparation saved. No campaign email has been sent yet." };
+      return { ok: true, status: failed > 0 ? "paused" : "processing", processed: claim.recipients.length, synced, suppressed, failed, remaining: pending, message: failed > 0 ? "Preparation paused after " + failed + " contact sync failure(s). " + pending + " recipients remain pending. Review the recipient error details before retrying. No campaign email has been sent." : "Recipient preparation saved. No campaign email has been sent yet." };
     }
 
     await revalidateRecipientsBeforeSend(env, db, jobId, job.list_id, listId);

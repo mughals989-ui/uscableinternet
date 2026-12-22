@@ -61,6 +61,7 @@ test("processor keeps provider sends manual and treats ambiguous send results as
   assert.ok(source.includes("const data = { attributes, listIds: [brevoListId] }"));
   assert.match(source, /status: failed > 0 \? "paused" : "processing"/);
   assert.match(source, /Preparation paused after/);
+  assert.doesNotMatch(source, /tag:\s*"crm-queue-job-/);
 });
 
 

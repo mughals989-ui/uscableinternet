@@ -4,7 +4,7 @@ from pathlib import Path
 import re
 import sys
 
-TAG = '<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9881297789589296" crossorigin="anonymous"></script>'
+TAG = '<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5425916823030535" crossorigin="anonymous"></script>'
 EXCLUDED_ROOT_FILES = {"404.html", "check-address.html", "speed-test.html", "contact.html", "privacy.html", "terms.html", "affiliate-disclosure.html", "recommendation-request.html", "live-chat.html"}
 EXCLUDED_ROUTE_DIRS = {"check-address", "speed-test", "admin", "recommendation-request", "contact", "privacy", "terms", "affiliate-disclosure", "live-chat", "chat"}
 ROOT = Path(__file__).resolve().parents[1]
@@ -34,7 +34,7 @@ for path in ROOT.rglob("*.html"):
     if relative.as_posix() in EXCLUDED_ROOT_FILES or any(part in EXCLUDED_ROUTE_DIRS for part in relative.parts[:-1]):
         continue
     content = path.read_text(encoding="utf-8")
-    if "ca-pub-9881297789589296" in content:
+    if "ca-pub-5425916823030535" in content:
         already += 1
         continue
     match = re.search(r"</head\s*>", content, flags=re.IGNORECASE)
@@ -66,7 +66,7 @@ if missing_sections:
     print("AdSense privacy disclosure is incomplete:", ", ".join(missing_sections))
     sys.exit(1)
 ads_txt_path = ROOT / "ads.txt"
-required_ads_txt_entry = "google.com, pub-9881297789589296, DIRECT, f08c47fec0942fa0"
+required_ads_txt_entry = "google.com, pub-5425916823030535, DIRECT, f08c47fec0942fa0"
 if not ads_txt_path.is_file() or required_ads_txt_entry not in ads_txt_path.read_text(encoding="utf-8"):
     errors.append("ads.txt is missing the authorized Google AdSense seller entry")
 
@@ -75,7 +75,7 @@ for path in ROOT.rglob("*.html"):
     if any(part.startswith(".") or part == "_site" for part in relative.parts):
         continue
     excluded = relative.as_posix() in EXCLUDED_ROOT_FILES or any(part in EXCLUDED_ROUTE_DIRS for part in relative.parts[:-1])
-    has_tag = "ca-pub-9881297789589296" in path.read_text(encoding="utf-8")
+    has_tag = "ca-pub-5425916823030535" in path.read_text(encoding="utf-8")
     if excluded and has_tag:
         errors.append(f"{relative}: excluded page unexpectedly contains AdSense code")
     elif not excluded and not has_tag:

@@ -675,7 +675,7 @@ def main():
             errors.append(f"Could not parse sitemap.xml: {e}")
     # Generator templates must emit the same clean state and wireless routes as public pages.
     legacy_generator_href = re.compile(
-        r"""href\\s*=\\s*(['"])/(?:internet-providers-(?:ohio|new-jersey|oregon|florida|georgia|illinois))(?:\\.html)?\\1|href\\s*=\\s*(['"])/wireless\\3""",
+        r"""href\s*=\s*(['"])/(?:internet-providers-(?:ohio|new-jersey|oregon|florida|georgia|illinois))(?:\.html)?\1|href\s*=\s*(['"])/wireless\3""",
         re.IGNORECASE,
     )
     generator_scripts = sorted(

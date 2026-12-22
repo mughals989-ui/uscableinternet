@@ -46,7 +46,7 @@ def main() -> int:
             continue
         html = page.read_text(encoding="utf-8")
         # Replace outdated affiliate denials across all legacy page variants.
-        legacy_affiliate_sentence = r"(?:We link(?: directly)? to official (?:provider|service) websites and )?do not currently participate in affiliate programs\\."
+        legacy_affiliate_sentence = r"(?:We link(?: directly)? to official (?:provider|service) websites and )?do not currently participate in affiliate programs\."
         has_legacy_affiliate_sentence = bool(re.search(r"do not currently participate in affiliate programs", html, flags=re.I))
         accurate_affiliate_sentence = ("USCableInternet.com participates in the Frontpoint Consumer Affiliate Program and may receive "
             "compensation for qualifying new system purchases attributed through our Frontpoint affiliate link. Other provider links are "
@@ -56,7 +56,7 @@ def main() -> int:
         if has_legacy_affiliate_sentence:
             html = re.sub(notice_pattern, lambda match: "" if re.search(r"do not currently participate in affiliate programs", match.group(), flags=re.I) else match.group(), html, flags=re.I)
         html = re.sub(legacy_affiliate_sentence, accurate_affiliate_sentence, html, flags=re.I)
-        html = re.sub(r"We do not currently participate in affiliate programs\\.", accurate_affiliate_sentence, html, flags=re.I)
+        html = re.sub(r"We do not currently participate in affiliate programs\.", accurate_affiliate_sentence, html, flags=re.I)
         # Replace any legacy disclosure banner with the shared, complete affiliate and dealer disclosure.
         banner_pattern = r"""<div\b(?=[^>]*\bclass\s*=\s*["'][^"']*\bdisc\b[^"']*["'])[^>]*>[\s\S]*?</div>"""
         if has_legacy_affiliate_sentence and re.search(banner_pattern, html, flags=re.I):

@@ -82,3 +82,15 @@ test("campaign queue uses small resumable batches", async () => {
   );
   assert.match(source, /batchSize: 5, leaseSeconds: 240/);
 });
+
+
+test("campaign reconciliation trusts a complete Brevo sent count even when provider status is in_review", async () => {
+  const source = await (await import("node:fs/promises")).readFile(
+    new URL("../cloudflare/uscableinternet-stats-api/modules/campaign-queue.mjs", import.meta.url), "utf8"
+  );
+  assert.match(source, /if \(reportedSent >= expected && expected > 0\)/);
+  assert.doesNotMatch(source, /brevoStatus === "sent" && reportedSent >= expected/);
+  assert.match(source, /failed_count=0/);
+  assert.match(source, /provider status:/);
+  assert.match(source, /No retry was started/);
+});

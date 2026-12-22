@@ -20,6 +20,11 @@ def main() -> int:
         for phrase in STALE_PHRASES:
             if phrase in content:
                 issues.append(f"{path.relative_to(ROOT)}: outdated affiliate statement: {phrase}")
+        notice_blocks = re.findall(r"""<p\\b(?=[^>]*\\bclass\\s*=\\s*["'][^"']*\\bnotice\\b[^"']*["'])[^>]*>[\\s\\S]*?</p>""", content, flags=re.I)
+        if re.search(r'<div\\b(?=[^>]*\\bclass\\s*=\\s*["'][^"']*\\bdisc\\b)', content, flags=re.I):
+            for notice in notice_blocks:
+                if re.search(r"(?:Frontpoint Consumer Affiliate Program|affiliate disclosure|authorized DIRECTV dealer)", notice, flags=re.I):
+                    issues.append(f"{path.relative_to(ROOT)}: duplicate affiliate disclosure in notice paragraph")
     if issues:
         print("Outdated affiliate disclosures found:")
         print("\n".join(f"- {issue}" for issue in issues))

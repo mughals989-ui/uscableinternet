@@ -36,10 +36,9 @@ def normalize_url(value, routes):
     else:
         return value
     route = path.rstrip("/")
-    # Google currently indexes these four core hubs at their no-trailing-slash
-    # URLs. Keep every internal link, canonical/og:url, and sitemap entry aligned
-    # with that observed URL format instead of adding a slash during CI builds.
-    core_no_slash_routes = {"/internet", "/fiber", "/tv", "/wireless"}
+    # Keep the established no-trailing-slash URLs for the three core hubs.
+    # Wireless is a directory route and must consistently use /wireless/.
+    core_no_slash_routes = {"/internet", "/fiber", "/tv"}
     if route in core_no_slash_routes and path.endswith("/") and path != "/":
         path = route
         if absolute:

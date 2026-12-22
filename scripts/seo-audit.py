@@ -11,7 +11,7 @@ import xml.etree.ElementTree as ET
 ROOT = Path(__file__).resolve().parents[1]
 SITE_HOSTS = {"uscableinternet.com", "www.uscableinternet.com"}
 # Google currently indexes these core section hubs at their no-trailing-slash URLs.
-CORE_NO_SLASH_ROUTES = {"/internet", "/fiber", "/tv", "/wireless"}
+CORE_NO_SLASH_ROUTES = {"/internet", "/fiber", "/tv"}
 # These section hubs are generated during the GitHub Pages build, after the standalone SEO workflow checks source HTML.
 GENERATED_ROOT_ROUTES = {"/rural-internet/", "/moving/", "/home-security/", "/utilities/"}
 

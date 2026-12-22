@@ -59,6 +59,8 @@ test("processor keeps provider sends manual and treats ambiguous send results as
   assert.match(source, /LIMIT \?/);
   assert.match(source, /listIds: \[brevoListId\]/);
   assert.ok(source.includes("const data = { attributes, listIds: [brevoListId] }"));
+  assert.match(source, /status: failed > 0 \? "paused" : "processing"/);
+  assert.match(source, /Preparation paused after/);
 });
 
 

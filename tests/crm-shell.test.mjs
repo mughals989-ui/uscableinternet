@@ -43,3 +43,8 @@ test("CRM sidebar has one complete set of 14 navigation options", () => {
   assert.doesNotMatch(nav, /<section class="grid"/);
   assert.match(html, /data-campaign-recover=/);
 });
+
+
+test("campaign UI stops automatic batch retries when recipient preparation fails", () => {
+  assert.match(html, /while\(result\.status===\"processing\"&&Number\(result\.remaining\)>0&&Number\(result\.failed\|\|0\)===0\)/);
+});

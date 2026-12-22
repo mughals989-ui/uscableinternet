@@ -1221,7 +1221,7 @@ iframe{border-radius:10px}
         do{
           result=await crmRequest("/admin/stats/api/campaign-queue/"+Number(id)+"/process",{method:"POST",body:JSON.stringify({confirm_send:true})});
           $("campaignQueueNotice").textContent=result.status==="processing"?"Prepared another recipient batch; "+number(result.remaining)+" remain. Continuing…":result.message||"Campaign processing finished.";
-        }while(result.status==="processing"&&Number(result.remaining)>0);
+        }while(result.status==="processing"&&Number(result.remaining)>0&&Number(result.failed||0)===0);
         if(result.status==="completed")$("campaignQueueNotice").textContent="Campaign #"+id+" completed. "+number(result.sent||0)+" sent; "+number(result.suppressed||0)+" suppressed. Brevo campaign ID: "+(result.campaign_id||"—")+".";
         await loadCampaignQueue();
       }catch(error){$("campaignQueueNotice").textContent=error.message||"Campaign processing stopped. Refresh Brevo and the queue before retrying.";await loadCampaignQueue();}

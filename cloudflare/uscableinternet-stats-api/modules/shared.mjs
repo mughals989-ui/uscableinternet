@@ -16,8 +16,10 @@ export async function authorized(request) {
     const claims = JSON.parse(new TextDecoder().decode(decode64url(parts[1])));
     const now = Date.now() / 1000;
     const audiences = Array.isArray(claims.aud) ? claims.aud : [claims.aud];
-    if (header.alg !== "RS256" || claims.iss !== ISSUER || claims.exp < now ||
-        (claims.nbf && claims.nbf > now) || claims.email !== "info@uscableinternet.com" ||
+    if (header.alg !== "RS256" || typeof header.kid !== "string" || !header.kid ||
+        claims.iss !== ISSUER || !Number.isFinite(claims.exp) || claims.exp <= now ||
+        (claims.nbf !== undefined && (!Number.isFinite(claims.nbf) || claims.nbf > now)) ||
+        claims.email !== "info@uscableinternet.com" ||
         !audiences.includes(AUDIENCE)) return false;
     if (!jwksCache || Date.now() - jwksFetchedAt > 3600000) {
       const response = await fetch(ISSUER + "/cdn-cgi/access/certs");

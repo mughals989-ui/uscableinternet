@@ -1,0 +1,20 @@
+# Publish only the public website and the Access-protected admin interface.
+# Repository internals are build inputs, not public Pages content.
+exclude:
+  - .bundle
+  - .git
+  - .github
+  - .jekyll-cache
+  - .sass-cache
+  - _site
+  - cloudflare
+  - data
+  - docs
+  - scripts
+  - tests
+  - vendor
+  - node_modules
+  - Gemfile
+  - Gemfile.lock
+  - README.md
+  - LICENSE

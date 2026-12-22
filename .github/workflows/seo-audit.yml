@@ -36,7 +36,7 @@ jobs:
           node --check --input-type=module < cloudflare/uscableinternet-stats-api/worker.js
           node --check --input-type=module < cloudflare/uscableinternet-collector/collector.js
       - name: Validate audit script syntax
-        run: python -m py_compile scripts/seo-audit.py scripts/sync-clean-directory-routes.py scripts/enrich-provider-descriptions.py scripts/prepare-cookie-consent.py scripts/analytics-audit.py scripts/provider-content-audit.py scripts/address-checker-audit.py scripts/affiliate-disclosure-audit.py
+        run: python -m py_compile scripts/seo-audit.py scripts/sync-clean-directory-routes.py scripts/enrich-provider-descriptions.py scripts/prepare-cookie-consent.py scripts/analytics-audit.py scripts/provider-content-audit.py scripts/address-checker-audit.py scripts/affiliate-disclosure-audit.py scripts/pages-artifact-audit.py
       - name: Enrich every provider listing with provider-specific descriptions
         run: python3 scripts/enrich-provider-descriptions.py
       - name: Validate provider copy and official destinations
@@ -104,6 +104,8 @@ jobs:
         with:
           source: ./
           destination: ./_site
+      - name: Verify GitHub Pages artifact boundary
+        run: python3 scripts/pages-artifact-audit.py --site-dir ./_site
       - name: Save audit report
         if: always()
         uses: actions/upload-artifact@v6

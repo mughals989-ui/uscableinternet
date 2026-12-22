@@ -27,6 +27,8 @@ jobs:
         uses: actions/setup-python@v7
         with:
           python-version: "3.12"
+      - name: Validate Pages artifact audit syntax
+        run: python3 -m py_compile scripts/pages-artifact-audit.py
 
       - name: Validate page-aware JavaScript modules
         run: |
@@ -114,6 +116,9 @@ jobs:
         with:
           source: ./
           destination: ./_site
+
+      - name: Verify GitHub Pages artifact boundary
+        run: python3 scripts/pages-artifact-audit.py --site-dir ./_site
 
       - name: Upload GitHub Pages artifact
         uses: actions/upload-pages-artifact@v3

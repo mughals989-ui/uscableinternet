@@ -60,6 +60,9 @@ def main() -> int:
         # Replace any legacy disclosure banner with the shared, complete affiliate and dealer disclosure.
         banner_pattern = r"""<div\b(?=[^>]*\bclass\s*=\s*["'][^"']*\bdisc\b[^"']*["'])[^>]*>[\s\S]*?</div>"""
         if has_legacy_affiliate_sentence and re.search(banner_pattern, html, flags=re.I):
+        # Remove redundant disclosure notices when the shared banner already provides the same information.
+        if re.search(banner_pattern, html, flags=re.I):
+            html = re.sub(notice_pattern, lambda match: "" if re.search(r"(?:Frontpoint Consumer Affiliate Program|affiliate disclosure|authorized DIRECTV dealer)", match.group(), flags=re.I) else match.group(), html, flags=re.I)
             html = re.sub(banner_pattern, lambda _: BANNER, html, count=1, flags=re.I)
         has_header = bool(re.search(r"<header\b", html, flags=re.I))
         has_footer = bool(re.search(r"<footer\b", html, flags=re.I))

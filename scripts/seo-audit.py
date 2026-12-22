@@ -673,6 +673,22 @@ def main():
             print(f"Audited {len(html_files)} HTML files and {len(locs)} sitemap URLs.")
         except Exception as e:
             errors.append(f"Could not parse sitemap.xml: {e}")
+    # Generator templates must emit the same clean state and wireless routes as public pages.
+    legacy_generator_href = re.compile(
+        r"""href\\s*=\\s*(['"])/(?:internet-providers-(?:ohio|new-jersey|oregon|florida|georgia|illinois))(?:\\.html)?\\1|href\\s*=\\s*(['"])/wireless\\3""",
+        re.IGNORECASE,
+    )
+    generator_scripts = sorted(
+        list((ROOT / "scripts").glob("generate-*.py"))
+        + list((ROOT / "scripts").glob("sync-*.py"))
+    )
+    for generator in generator_scripts:
+        generator_text = generator.read_text(encoding="utf-8", errors="replace")
+        if legacy_generator_href.search(generator_text):
+            errors.append(
+                f"{generator.relative_to(ROOT)}: generator template contains a legacy state or wireless href"
+            )
+
     for item in warnings:
         print("WARNING:", item)
     for item in errors:

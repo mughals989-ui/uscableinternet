@@ -172,8 +172,7 @@ export async function processCampaignBatch(db, env, options = {}) {
       sender: { name: "Cable Internet US", email: "info@uscableinternet.com" },
       replyTo: "info@uscableinternet.com",
       recipients: { listIds: [listId] },
-      htmlContent: job.html_content,
-      tag: "crm-queue-job-" + jobId
+      htmlContent: job.html_content
     });
     if (created.error) {
       await db.batch([

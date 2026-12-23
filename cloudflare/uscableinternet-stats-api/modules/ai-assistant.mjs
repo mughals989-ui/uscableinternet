@@ -1,11 +1,14 @@
 const MAX_PROMPT = 2000;
-const clean = (value, max) => String(value == null ? "" : value).replace(/[\\u0000-\\u001f\\u007f]/g, " ").trim().slice(0, max);
+const clean = (value, max) => String(value == null ? "" : value).replace(/[\x00-\x1f\x7f]/g, " ").trim().slice(0, max);
 const json = (data, status=200) => Response.json(data,{status,headers:{"cache-control":"no-store","x-content-type-options":"nosniff","referrer-policy":"no-referrer"}});
 export async function geminiAssistantRoute(request, env) {
   if (request.method !== "POST") return json({error:"Method not allowed."},405);
   if (!env.GEMINI_API_KEY) return json({error:"Gemini is not configured. Add GEMINI_API_KEY as a Worker secret."},503);
-  if (Number(request.headers.get("content-length")||0)>12000) return json({error:"Request is too large."},413);
-  let body; try { body=await request.json(); } catch { return json({error:"Invalid request."},400); }
+  const declaredLength = Number(request.headers.get("content-length") || 0);
+  if (Number.isFinite(declaredLength) && declaredLength > 12000) return json({error:"Request is too large."},413);
+  let rawBody; try { rawBody = await request.text(); } catch { return json({error:"Invalid request."},400); }
+  if (new TextEncoder().encode(rawBody).byteLength > 12000) return json({error:"Request is too large."},413);
+  let body; try { body = JSON.parse(rawBody); } catch { return json({error:"Invalid request."},400); }
   const prompt=clean(body && body.message,MAX_PROMPT);
   if (!prompt) return json({error:"Enter a question for the CRM assistant."},400);
   const history=Array.isArray(body.history)?body.history.slice(-8).map(item=>({role:item&&item.role==="model"?"model":"user",parts:[{text:clean(item&&item.text,1200)}]})).filter(item=>item.parts[0].text):[];

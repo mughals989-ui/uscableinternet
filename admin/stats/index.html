@@ -1467,8 +1467,8 @@ iframe{border-radius:10px}
   }
   const crmImportState={rows:[],ready:false};
   function parseCrmCsv(text){
-    const source=String(text||"").replace(/^\\uFEFF/,"");
-    const firstLine=(source.split(/\\r?\\n/,1)[0]||"");
+    const source=String(text||"").replace(/^\uFEFF/,"");
+    const firstLine=(source.split(/\r?\n/,1)[0]||"");
     const countDelimiter=delimiter=>{
       let quoted=false,count=0;
       for(let i=0;i<firstLine.length;i++){
@@ -1479,7 +1479,7 @@ iframe{border-radius:10px}
       }
       return count;
     };
-    const delimiters=[",",";","\\t","|"];
+    const delimiters=[",",";","\t","|"];
     const delimiter=delimiters.sort((a,b)=>countDelimiter(b)-countDelimiter(a))[0];
     if(!countDelimiter(delimiter))throw new Error("Could not detect CSV columns. Export the sheet as a comma-, semicolon-, or tab-separated CSV.");
     const rows=[];let row=[],cell="",quoted=false;
@@ -1488,8 +1488,8 @@ iframe{border-radius:10px}
       if(quoted){if(ch==='"'&&source[i+1]==='"'){cell+='"';i++;}else if(ch==='"')quoted=false;else cell+=ch;}
       else if(ch==='"'&&cell==="")quoted=true;
       else if(ch===delimiter){row.push(cell);cell="";}
-      else if(ch==="\\n"){row.push(cell);rows.push(row);row=[];cell="";}
-      else if(ch!=="\\r")cell+=ch;
+      else if(ch==="\n"){row.push(cell);rows.push(row);row=[];cell="";}
+      else if(ch!=="\r")cell+=ch;
     }
     if(quoted)throw new Error("The CSV contains an unfinished quoted field.");
     if(cell.length||row.length){row.push(cell);rows.push(row);}

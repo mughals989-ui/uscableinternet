@@ -46,7 +46,7 @@ def main() -> int:
             continue
         html = page.read_text(encoding="utf-8")
         # Keep legacy page variants and generated pages pointed at the dedicated deals page.
-        legacy_deals_link = r'href=(["\\'])/#provider-deals\\1'
+        legacy_deals_link = r"""href=(["'])/#provider-deals\1"""
         html, legacy_deals_count = re.subn(legacy_deals_link, lambda match: f'href={match.group(1)}/deals/{match.group(1)}', html)
         if args.check and legacy_deals_count:
             raise ValueError(f"{page.relative_to(ROOT)}: outdated /#provider-deals link; use /deals/")

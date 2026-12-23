@@ -714,7 +714,7 @@ iframe{border-radius:10px}
 }
 @media(max-width:600px){.nav-search{flex-basis:175px}.nav-search input{font-size:10px}}
 
-</style>
+\n.crm-ai-messages{display:flex;flex-direction:column;gap:10px;max-height:460px;overflow:auto;padding:14px;margin:14px 0;background:#f7f9fd;border:1px solid #e7edf6;border-radius:12px}.crm-ai-message{max-width:92%;padding:12px 14px;border-radius:12px;font-size:13px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere}.crm-ai-assistant{align-self:flex-start;background:#fff;border:1px solid #e4eaf4;color:#263754}.crm-ai-user{align-self:flex-end;background:#eaf1ff;color:#1c3e7c}.crm-ai-form{display:flex;gap:9px;align-items:flex-end}.crm-ai-form textarea{flex:1;min-width:0;resize:vertical;border:1px solid #dce4f0;border-radius:10px;padding:12px;font:inherit}.crm-ai-form button{min-height:44px}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}@media(max-width:600px){.crm-ai-form{flex-direction:column;align-items:stretch}.crm-ai-form button{width:100%}}\n</style>
 </head>
 <body>
 <a class="skip-link" href="#main-content">Skip to content</a>
@@ -744,7 +744,7 @@ iframe{border-radius:10px}
     <button type="button" class="tab-button" data-tab-button="reports" data-nav-group="analytics" data-icon="reports" aria-pressed="false">Reports</button>
     <div class="nav-section-label" data-nav-heading="customers">Customer management</div>
     <button type="button" class="tab-button" data-tab-button="crm" data-nav-group="customers" data-icon="crm" data-group-start="true" aria-pressed="false">CRM Workspace</button>
-    <button type="button" class="tab-button" data-tab-button="chat" data-nav-group="customers" data-icon="chat" aria-pressed="false">Live Chat <span id="chatUnreadBadge" hidden>0</span></button>
+    <button type="button" class="tab-button" data-tab-button="chat" data-nav-group="customers" data-icon="chat" aria-pressed="false">Live Chat <span id="chatUnreadBadge" hidden>0</span></button>\n    <button type="button" class="tab-button" data-tab-button="ai" data-nav-group="customers" data-icon="ai" aria-pressed="false">Gemini Assistant</button>
     <button type="button" class="tab-button" data-tab-button="email" data-nav-group="customers" data-icon="email" aria-pressed="false">Email Center <span id="emailUnreadBadge" hidden>0</span></button>
     <div class="nav-section-label" data-nav-heading="marketing">Marketing</div>
     <button type="button" class="tab-button" data-tab-button="campaigns" data-nav-group="marketing" data-icon="campaigns" data-group-start="true" aria-pressed="false">Campaign Links</button>
@@ -850,6 +850,14 @@ iframe{border-radius:10px}
           <form id="chatReplyForm" class="chat-reply-form" hidden><textarea name="message" maxlength="2000" required placeholder="Write your reply…"></textarea><div class="chat-reply-actions"><span id="chatStatusMessage" class="muted" role="status" aria-live="polite">Replies are sent only in this chat.</span><button class="crm-primary" type="submit">Send reply</button></div></form>
         </section>
       </div>
+    </div>
+  </section>
+  <section class="panels" data-tab-panel="ai" aria-label="Gemini CRM assistant">
+    <div class="panel wide">
+      <div class="crm-heading"><div><h2>Gemini CRM Assistant</h2><p class="muted">Ask questions about leads, pipeline, email lists, live chat, tasks and website traffic.</p></div><span class="status">Read-only access</span></div>
+      <div id="crmAiMessages" class="crm-ai-messages" role="log" aria-live="polite"><div class="crm-ai-message crm-ai-assistant">Hi! I can analyze your CRM data. What would you like to know?</div></div>
+      <form id="crmAiForm" class="crm-ai-form"><label class="sr-only" for="crmAiPrompt">Ask Gemini about your CRM</label><textarea id="crmAiPrompt" name="message" maxlength="2000" rows="2" required placeholder="e.g. How many qualified leads do we have, and what is our current pipeline value?"></textarea><button id="crmAiSend" class="crm-primary" type="submit">Ask Gemini</button></form>
+      <p id="crmAiStatus" class="muted" role="status" aria-live="polite">Your question and a limited CRM summary are sent to Google Gemini to generate an answer. No contact email addresses, phone numbers, or message bodies are included.</p>
     </div>
   </section>
   <section class="panels" data-tab-panel="email" aria-label="Business email center">
@@ -1020,7 +1028,7 @@ iframe{border-radius:10px}
   window.addEventListener("resize",function(){if(window.innerWidth>900)closeMenu();},{passive:true});
 })();
 </script>
-<script defer src="/admin-live-chat.js?v=1"></script>
+<script defer src="/admin-live-chat.js?v=1"></script>\n<script defer src="/admin-ai-assistant.js?v=1"></script>
 <script defer src="/admin-notifications.js?v=2"></script>
 <script defer src="/admin-push.js?v=2"></script>
 <script defer src="/admin-pwa.js?v=1"></script>

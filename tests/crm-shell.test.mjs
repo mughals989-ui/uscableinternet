@@ -10,7 +10,7 @@ test("CRM workspace navigation is grouped and searchable", () => {
   for (const group of ["analytics", "customers", "marketing"]) {
     assert.match(html, new RegExp('data-nav-heading="' + group + '"'));
   }
-  for (const section of ["overview", "audience", "address", "providers", "seo", "technical", "revenue", "leads", "crm", "chat", "email", "live", "reports", "campaigns"]) {
+  for (const section of ["overview", "audience", "address", "providers", "seo", "technical", "revenue", "leads", "crm", "chat", "email", "ai", "live", "reports", "campaigns"]) {
     assert.match(html, new RegExp('data-tab-button="' + section + '"'));
   }
   assert.match(html, /navButtons\.forEach\(button=>\{button\.hidden=/);
@@ -32,14 +32,14 @@ test("tab activation restores valid URL hash and supports browser history", () =
 });
 
 
-test("CRM sidebar has one complete set of 14 navigation options", () => {
+test("CRM sidebar has one complete set of 15 navigation options", () => {
   const start = html.indexOf('<nav class="tabbar"');
   const end = html.indexOf("</nav>", start);
   assert.ok(start >= 0 && end > start);
   const nav = html.slice(start, end);
   const buttons = [...nav.matchAll(/data-tab-button="([^"]+)"/g)].map(match => match[1]);
-  assert.equal(buttons.length, 14);
-  assert.equal(new Set(buttons).size, 14);
+  assert.equal(buttons.length, 15);
+  assert.equal(new Set(buttons).size, 15);
   assert.doesNotMatch(nav, /<section class="grid"/);
   assert.match(html, /data-campaign-recover=/);
 });

@@ -4,6 +4,7 @@ import { parseMailPart, decodeMailHeader, mailHtmlToText } from "./modules/mail.
 import { pushNotify } from "./modules/push.mjs";
 import { crmRoute } from "./modules/crm-route.mjs";
 import { crmV2Route } from "./modules/v2-route.mjs";
+import { geminiAssistantRoute } from "./modules/ai-assistant.mjs";
 
 export default {
   async email(message, env, ctx) {
@@ -32,6 +33,9 @@ export default {
     if (!["GET","POST","PATCH","DELETE"].includes(request.method)) return json({ error: "Method not allowed" }, 405);
     if (!await authorized(request)) {
       return new Response("Unauthorized", { status: 401, headers: { "cache-control": "no-store" } });
+    }
+    if (url.pathname === "/admin/stats/api/ai/assistant") {
+      try { return await geminiAssistantRoute(request, env); } catch { return json({ error: "CRM AI request failed." }, 500); }
     }
     if (url.pathname.startsWith("/admin/stats/api/v2/")) {
       try { return await crmV2Route(request, env, url); } catch {

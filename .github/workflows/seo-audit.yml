@@ -104,6 +104,38 @@ jobs:
         with:
           source: ./
           destination: ./_site
+      - name: Verify skip link stays hidden until keyboard focus on desktop and mobile
+        run: |
+          npm install --no-save --no-package-lock playwright
+          npx playwright install chromium
+          python3 -m http.server 8765 --directory ./_site > /tmp/uci-preview-server.log 2>&1 &
+          for attempt in $(seq 1 20); do
+            if curl -fsS http://127.0.0.1:8765/ >/dev/null; then break; fi
+            sleep 1
+          done
+          node --input-type=module <<'NODE'
+          import { chromium } from 'playwright';
+          const browser = await chromium.launch({ headless: true });
+          try {
+            for (const viewport of [{ name: 'desktop', width: 1440, height: 1000 }, { name: 'mobile', width: 390, height: 844 }]) {
+              const page = await browser.newPage({ viewport: { width: viewport.width, height: viewport.height } });
+              const css = await page.request.get('http://127.0.0.1:8765/accessibility.css?v=1');
+              if (!css.ok()) throw new Error(viewport.name + ': accessibility.css HTTP ' + css.status());
+              await page.goto('http://127.0.0.1:8765/', { waitUntil: 'domcontentloaded' });
+              await page.waitForFunction(() => [...document.styleSheets].some(sheet => sheet.href && sheet.href.includes('accessibility.css')), { timeout: 15000 });
+              const link = page.locator('a.skip-link[href="#main-content"]');
+              if (await link.count() !== 1) throw new Error(viewport.name + ': expected one skip link');
+              const before = await link.evaluate(el => ({ y: el.getBoundingClientRect().y, display: getComputedStyle(el).display, visibility: getComputedStyle(el).visibility }));
+              if (before.display === 'none' || before.visibility === 'hidden' || before.y >= 0) throw new Error(viewport.name + ': link visible before focus: ' + JSON.stringify(before));
+              await page.keyboard.press('Tab');
+              await page.keyboard.press('Tab');
+              const after = await link.evaluate(el => ({ focused: document.activeElement === el, y: el.getBoundingClientRect().y, outline: getComputedStyle(el).outlineStyle }));
+              if (!after.focused || after.y < 0 || after.outline === 'none') throw new Error(viewport.name + ': link not visible on focus: ' + JSON.stringify(after));
+              console.log(viewport.name + ': hidden before focus; visible after keyboard focus.');
+              await page.close();
+            }
+          } finally { await browser.close(); }
+          NODE
       - name: Verify GitHub Pages artifact boundary
         run: python3 scripts/pages-artifact-audit.py --site-dir ./_site
       - name: Save audit report

@@ -168,7 +168,7 @@ export async function crmRoute(request, env, url) {
     const allContacts=rows.results||[],totalContacts=allContacts.length;
     if(!totalContacts)return json({error:"This list has no consented contacts to sync."},400);
     const offset=Math.max(0,Math.min(totalContacts,Math.floor(Number(b.offset)||0)));
-    const limit=Math.max(1,Math.min(20,Math.floor(Number(b.limit)||20)));
+    const limit=Math.max(1,Math.min(5,Math.floor(Number(b.limit)||5)));
     const contacts=allContacts.slice(offset,offset+limit);
     const result=await syncCrmEmailList(env,db,list,contacts);
     if(result.error)return json({error:result.error},result.status||502);

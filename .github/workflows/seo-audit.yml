@@ -5,7 +5,7 @@ on:
   pull_request:
     branches: [main, 'fix/sitewide-*']
   push:
-    branches: [main]
+    branches: [main, 'homepage/compact-mobile-refresh']
   workflow_dispatch:
 
 permissions:

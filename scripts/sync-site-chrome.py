@@ -45,6 +45,7 @@ def main() -> int:
         if "admin" in page.relative_to(ROOT).parts:
             continue
         html = page.read_text(encoding="utf-8")
+        original_html = html
         # Keep legacy page variants and generated pages pointed at the dedicated deals page.
         legacy_deals_link = r"""href=(["'])/#provider-deals\1"""
         html, legacy_deals_count = re.subn(legacy_deals_link, lambda match: f'href={match.group(1)}/deals/{match.group(1)}', html)
@@ -75,7 +76,7 @@ def main() -> int:
             raise ValueError(f"{page.relative_to(ROOT)}: page has only one of header/footer")
         updated, _ = replace_one(r"<header\b[^>]*>.*?</header\s*>", HEADER, html, "header", page, args.check)
         updated, _ = replace_one(r"<footer\b[^>]*>.*?</footer\s*>", FOOTER, updated, "footer", page, args.check)
-        if updated != html:
+        if updated != original_html:
             if not args.check:
                 page.write_text(updated, encoding="utf-8")
                 changed += 1

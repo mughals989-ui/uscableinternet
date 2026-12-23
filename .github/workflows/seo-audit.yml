@@ -5,7 +5,7 @@ on:
   pull_request:
     branches: [main, 'fix/sitewide-*']
   push:
-    branches: [main]
+    branches: [main, 'homepage/compact-mobile-refresh']
   workflow_dispatch:
 
 permissions:
@@ -136,6 +136,22 @@ jobs:
             }
           } finally { await browser.close(); }
           NODE
+      - name: Capture new homepage screenshots
+        run: |
+          mkdir -p homepage-screenshots
+          python3 -m http.server 8766 --directory ./_site > /tmp/uci-screenshot-server.log 2>&1 &
+          for attempt in $(seq 1 20); do
+            if curl -fsS http://127.0.0.1:8766/ >/dev/null; then break; fi
+            sleep 1
+          done
+          npx playwright screenshot --browser chromium --viewport-size "1440,1000" --full-page --wait-for-timeout 1200 http://127.0.0.1:8766/ homepage-screenshots/homepage-desktop-1440.png
+          npx playwright screenshot --browser chromium --viewport-size "390,844" --full-page --wait-for-timeout 1200 http://127.0.0.1:8766/ homepage-screenshots/homepage-mobile-390.png
+      - name: Upload new homepage screenshots
+        uses: actions/upload-artifact@v6
+        with:
+          name: homepage-after-screenshots
+          path: homepage-screenshots/*.png
+          if-no-files-found: error
       - name: Verify GitHub Pages artifact boundary
         run: python3 scripts/pages-artifact-audit.py --site-dir ./_site
       - name: Save audit report

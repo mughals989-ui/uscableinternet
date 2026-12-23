@@ -3,7 +3,7 @@ import { publicChatRoute } from "./modules/chat.mjs";
 import { parseMailPart, decodeMailHeader, mailHtmlToText } from "./modules/mail.mjs";
 import { pushNotify } from "./modules/push.mjs";
 import { crmRoute } from "./modules/crm-route.mjs";
-import { crmV2Route } from "./modules/v2-route.mjs";
+import { crmV2Route } from "./modules/v2-route.mjs";\nimport { geminiAssistantRoute } from "./modules/ai-assistant.mjs";
 
 export default {
   async email(message, env, ctx) {
@@ -33,7 +33,7 @@ export default {
     if (!await authorized(request)) {
       return new Response("Unauthorized", { status: 401, headers: { "cache-control": "no-store" } });
     }
-    if (url.pathname.startsWith("/admin/stats/api/v2/")) {
+    if (url.pathname === "/admin/stats/api/ai/assistant") {\n      try { return await geminiAssistantRoute(request, env); } catch { return json({ error: "CRM AI request failed." }, 500); }\n    }\n    if (url.pathname.startsWith("/admin/stats/api/v2/")) {
       try { return await crmV2Route(request, env, url); } catch {
         return json({ ok: false, error: { code: "INTERNAL_ERROR", message: "CRM API v2 request failed." } }, 500);
       }

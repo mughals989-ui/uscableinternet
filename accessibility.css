@@ -2,7 +2,7 @@
 .skip-link{
   position:fixed;
   left:16px;
-  top:-100px;
+  top:calc(-100vh - 16px);
   z-index:1000;
   padding:12px 18px;
   border-radius:10px;

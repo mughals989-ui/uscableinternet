@@ -3,7 +3,8 @@ import { publicChatRoute } from "./modules/chat.mjs";
 import { parseMailPart, decodeMailHeader, mailHtmlToText } from "./modules/mail.mjs";
 import { pushNotify } from "./modules/push.mjs";
 import { crmRoute } from "./modules/crm-route.mjs";
-import { crmV2Route } from "./modules/v2-route.mjs";\nimport { geminiAssistantRoute } from "./modules/ai-assistant.mjs";
+import { crmV2Route } from "./modules/v2-route.mjs";
+import { geminiAssistantRoute } from "./modules/ai-assistant.mjs";
 
 export default {
   async email(message, env, ctx) {

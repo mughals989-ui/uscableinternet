@@ -157,7 +157,7 @@ export async function crmRoute(request, env, url) {
     duplicates+=accepted.length-imported;
     return json({ok:true,imported,duplicates,noConsent:counts.noConsent,invalid:counts.invalid,list_id:list.id},201);
   }
-  const emailListSyncMatch=path.match(/^\\/admin\\/stats\\/api\\/email-lists\\/(\\d+)\\/sync$/);
+  const emailListSyncMatch=path.match(/^\/admin\/stats\/api\/email-lists\/(\d+)\/sync$/);
   if(emailListSyncMatch&&method==="POST"){
     const listId=Number(emailListSyncMatch[1]),b=await body();
     if(!Number.isSafeInteger(listId)||listId<1)return json({error:"Invalid email list."},400);
@@ -171,13 +171,13 @@ export async function crmRoute(request, env, url) {
     if(result.error)return json({error:result.error},result.status||502);
     return json({ok:result.failed===0,...result});
   }
-  const emailListSendMatch=path.match(/^\\/admin\\/stats\\/api\\/email-lists\\/(\\d+)\\/send$/);
+  const emailListSendMatch=path.match(/^\/admin\/stats\/api\/email-lists\/(\d+)\/send$/);
   if(emailListSendMatch&&method==="POST"){
     const listId=Number(emailListSendMatch[1]),b=await body();
     if(!Number.isSafeInteger(listId)||listId<1)return json({error:"Invalid email list."},400);
     if(b.confirm_send!==true)return json({error:"Explicit send confirmation is required."},400);
-    const subject=cleanText(b.subject,180),message=typeof b.message==="string"?b.message.replace(/\\r\\n?/g,"\\n").trim():"";
-    if(!subject||/[\\r\\n]/.test(subject))return json({error:"Enter a valid subject."},400);
+    const subject=cleanText(b.subject,180),message=typeof b.message==="string"?b.message.replace(/\r\n?/g,"\n").trim():"";
+    if(!subject||/[\r\n]/.test(subject))return json({error:"Enter a valid subject."},400);
     if(!message||message.length>12000)return json({error:"Email body must contain 1–12,000 characters."},400);
     let buttonUrl=cleanText(b.button_url,1000),buttonText=cleanText(b.button_text,80);
     if(buttonUrl){try{const u=new URL(buttonUrl);if(u.protocol!=="https:")throw new Error();buttonUrl=u.toString();}catch{return json({error:"The button link must be a valid HTTPS URL."},400);}}

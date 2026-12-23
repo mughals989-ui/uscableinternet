@@ -1,0 +1,34 @@
+name: Deploy CRM Stats Worker
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "cloudflare/uscableinternet-stats-api/**"
+      - ".github/workflows/deploy-crm-worker.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: crm-stats-worker-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Validate Worker JavaScript
+        run: node --check --input-type=module < cloudflare/uscableinternet-stats-api/worker.js
+
+      - name: Deploy CRM Stats Worker
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ff280631244d32a104ca9fb8ea5afe67
+          workingDirectory: cloudflare/uscableinternet-stats-api
+          command: deploy

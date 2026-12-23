@@ -34,7 +34,10 @@ export default {
     if (!await authorized(request)) {
       return new Response("Unauthorized", { status: 401, headers: { "cache-control": "no-store" } });
     }
-    if (url.pathname === "/admin/stats/api/ai/assistant") {\n      try { return await geminiAssistantRoute(request, env); } catch { return json({ error: "CRM AI request failed." }, 500); }\n    }\n    if (url.pathname.startsWith("/admin/stats/api/v2/")) {
+    if (url.pathname === "/admin/stats/api/ai/assistant") {
+      try { return await geminiAssistantRoute(request, env); } catch { return json({ error: "CRM AI request failed." }, 500); }
+    }
+    if (url.pathname.startsWith("/admin/stats/api/v2/")) {
       try { return await crmV2Route(request, env, url); } catch {
         return json({ ok: false, error: { code: "INTERNAL_ERROR", message: "CRM API v2 request failed." } }, 500);
       }

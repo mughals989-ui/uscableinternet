@@ -272,7 +272,7 @@ def build():
         if 'href="/moving/"' not in t and "</nav>" in t:
             t=t.replace("</nav>",'<a href="/moving/">Moving</a><a href="/home-security/">Home Security</a><a href="/utilities/">Utilities</a></nav>',1); nav_added+=1
         # Shared footer already contains these links; do not append a duplicate link strip.
-        if f.name=="index.html" and "</main>" in t and 'aria-label="Moving and home setup resources"' not in t:
+        if f != ROOT / "index.html" and f.name=="index.html" and "</main>" in t and 'aria-label="Moving and home setup resources"' not in t:
             block='<section aria-label="Moving and home setup resources" style="max-width:1100px;margin:32px auto;padding:20px"><h2>Moving, Home Security &amp; Utilities</h2><p>Plan a move, compare home security and find official utility setup contacts in 30 U.S. cities.</p><p><a href="/moving/">Moving guides</a> · <a href="/home-security/">Home Security</a> · <a href="/utilities/">Utilities</a></p></section>'
             t=t.replace("</main>",block+"</main>",1); links_added+=1
         if f.name in {"internet.html","tv.html"} and "</main>" in t and 'aria-label="Moving and security resources"' not in t:

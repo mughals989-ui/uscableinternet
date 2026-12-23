@@ -1296,7 +1296,7 @@ iframe{border-radius:10px}
     try{
       let offset=0,synced=0,suppressed=0,failed=0,total=0,done=false;
       while(!done){
-        const result=await crmRequest("/admin/stats/api/email-lists/"+listId+"/sync",{method:"POST",body:JSON.stringify({confirm_sync:true,offset,limit:20})});
+        const result=await crmRequest("/admin/stats/api/email-lists/"+listId+"/sync",{method:"POST",body:JSON.stringify({confirm_sync:true,offset,limit:5})});
         synced+=Number(result.synced||0);suppressed+=Number(result.suppressed||0);failed+=Number(result.failed||0);
         total=Number(result.total_contacts||total);offset=Number(result.next_offset||offset);done=!!result.done;
         $("emailCampaignSendMessage").textContent="Brevo contact sync: "+number(offset)+" of "+number(total)+" processed · "+number(synced)+" synced · "+number(suppressed)+" suppressed · "+number(failed)+" failed.";

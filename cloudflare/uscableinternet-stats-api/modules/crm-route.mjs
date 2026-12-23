@@ -165,40 +165,19 @@ export async function crmRoute(request, env, url) {
     const list=await db.prepare("SELECT id,name,brevo_list_id FROM email_lists WHERE id=?").bind(listId).first();
     if(!list)return json({error:"Email list not found."},404);
     const rows=await db.prepare("SELECT email,name FROM email_list_contacts WHERE list_id=? ORDER BY id LIMIT 1000").bind(listId).all();
-    const contacts=rows.results||[];
-    if(!contacts.length)return json({error:"This list has no consented contacts to sync."},400);
+    const allContacts=rows.results||[],totalContacts=allContacts.length;
+    if(!totalContacts)return json({error:"This list has no consented contacts to sync."},400);
+    const offset=Math.max(0,Math.min(totalContacts,Math.floor(Number(b.offset)||0)));
+    const limit=Math.max(1,Math.min(5,Math.floor(Number(b.limit)||5)));
+    const contacts=allContacts.slice(offset,offset+limit);
     const result=await syncCrmEmailList(env,db,list,contacts);
     if(result.error)return json({error:result.error},result.status||502);
-    return json({ok:result.failed===0,...result});
+    const nextOffset=offset+contacts.length;
+    return json({ok:result.failed===0,...result,offset,next_offset:nextOffset,total_contacts:totalContacts,done:nextOffset>=totalContacts});
   }
   const emailListSendMatch=path.match(/^\/admin\/stats\/api\/email-lists\/(\d+)\/send$/);
   if(emailListSendMatch&&method==="POST"){
-    const listId=Number(emailListSendMatch[1]),b=await body();
-    if(!Number.isSafeInteger(listId)||listId<1)return json({error:"Invalid email list."},400);
-    if(b.confirm_send!==true)return json({error:"Explicit send confirmation is required."},400);
-    const subject=cleanText(b.subject,180),message=typeof b.message==="string"?b.message.replace(/\r\n?/g,"\n").trim():"";
-    if(!subject||/[\r\n]/.test(subject))return json({error:"Enter a valid subject."},400);
-    if(!message||message.length>12000)return json({error:"Email body must contain 1–12,000 characters."},400);
-    let buttonUrl=cleanText(b.button_url,1000),buttonText=cleanText(b.button_text,80);
-    if(buttonUrl){try{const u=new URL(buttonUrl);if(u.protocol!=="https:")throw new Error();buttonUrl=u.toString();}catch{return json({error:"The button link must be a valid HTTPS URL."},400);}}
-    const list=await db.prepare("SELECT id,name,brevo_list_id FROM email_lists WHERE id=?").bind(listId).first();
-    if(!list)return json({error:"Email list not found."},404);
-    const rows=await db.prepare("SELECT email,name FROM email_list_contacts WHERE list_id=? ORDER BY id LIMIT 1000").bind(listId).all();
-    const contacts=rows.results||[];
-    if(!contacts.length)return json({error:"This list has no consented contacts to send to."},400);
-    const sync=await syncCrmEmailList(env,db,list,contacts);
-    if(sync.error)return json({error:sync.error},sync.status||502);
-    if(sync.failed)return json({error:"Brevo contact sync was incomplete. No campaign was sent. "+sync.synced+" synced, "+sync.suppressed+" suppressed, "+sync.failed+" failed.",...sync},502);
-    if(!sync.synced)return json({error:"All contacts were suppressed by Brevo; no campaign was sent.",...sync},400);
-    const htmlContent=crmCampaignHtml(message,buttonText,buttonUrl);
-    const campaignName=("CRM - "+list.name+" - "+subject).slice(0,100);
-    const created=await brevoApiRequest(env,"emailCampaigns","POST",{name:campaignName,subject,sender:{name:"US Cable Internet",email:"info@uscableinternet.com"},replyTo:"info@uscableinternet.com",recipients:{listIds:[sync.brevo_list_id]},htmlContent,tag:"crm-email-center"});
-    if(created.error)return json({error:"Contacts synced, but Brevo could not create the campaign: "+created.error},502);
-    const campaignId=Number(created.payload.id);
-    if(!campaignId)return json({error:"Brevo did not return a campaign ID. No send was attempted."},502);
-    const sent=await brevoApiRequest(env,"emailCampaigns/"+campaignId+"/sendNow","POST",{});
-    if(sent.error)return json({error:"Campaign "+campaignId+" was created but Brevo did not confirm sending. Check CRM campaign reports before retrying to avoid a duplicate send.",campaign_id:campaignId},502);
-    return json({ok:true,campaign_id:campaignId,list_id:listId,recipient_count:sync.synced,suppressed_count:sync.suppressed,status:"sent"},201);
+    return json({error:"Direct bulk sending is disabled. Use the resumable CRM campaign queue; no emails were sent."},409);
   }
   if(path==="/admin/stats/api/email-campaigns"&&method==="GET"){
     const result=await brevoCampaignRequest(env,"emailCampaigns?type=classic&limit=50&offset=0&sort=desc&statistics=globalStats");

@@ -75,7 +75,7 @@ async function ensureCampaignList(env, db, job) {
 }
 
 async function syncRecipient(env, db, jobId, crmListId, brevoListId, recipient) {
-  const consent = await db.prepare("SELECT id FROM email_list_contacts WHERE list_id=? AND lower(email)=lower(?) AND consent_source LIKE '%explicit consent%' LIMIT 1").bind(crmListId, recipient.email).first();
+  const consent = await db.prepare("SELECT id FROM email_list_contacts WHERE list_id=? AND lower(email)=lower(?) AND (LOWER(consent_source) LIKE '%explicit consent%' OR LOWER(consent_source) LIKE '%user-confirmed permission%') LIMIT 1").bind(crmListId, recipient.email).first();
   if (!consent) {
     const updated = await db.prepare("UPDATE crm_campaign_recipients SET status='suppressed',last_error='Contact no longer has explicit consent in the CRM list.',updated_at=CURRENT_TIMESTAMP WHERE id=? AND campaign_job_id=? AND status='sending'").bind(recipient.id, jobId).run();
     if (!updated.meta || updated.meta.changes !== 1) throw new Error("CRM could not save the current-consent suppression result.");
@@ -106,7 +106,7 @@ async function syncRecipient(env, db, jobId, crmListId, brevoListId, recipient) 
 async function revalidateRecipientsBeforeSend(env, db, jobId, crmListId, brevoListId) {
   const result = await db.prepare("SELECT id,email FROM crm_campaign_recipients WHERE campaign_job_id=? AND status='sending' AND provider_synced_at IS NOT NULL ORDER BY id").bind(jobId).all();
   for (const recipient of result.results || []) {
-    const consent = await db.prepare("SELECT id FROM email_list_contacts WHERE list_id=? AND lower(email)=lower(?) AND consent_source LIKE '%explicit consent%' LIMIT 1").bind(crmListId, recipient.email).first();
+    const consent = await db.prepare("SELECT id FROM email_list_contacts WHERE list_id=? AND lower(email)=lower(?) AND (LOWER(consent_source) LIKE '%explicit consent%' OR LOWER(consent_source) LIKE '%user-confirmed permission%') LIMIT 1").bind(crmListId, recipient.email).first();
     if (consent) continue;
     const removed = await brevoApiRequest(env, "contacts/" + encodeURIComponent(recipient.email), "PUT", { unlinkListIds: [brevoListId] });
     if (removed.error && removed.status !== 404) throw new Error("A contact's CRM consent changed, but Brevo could not remove the contact from the campaign list.");

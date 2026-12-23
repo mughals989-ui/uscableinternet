@@ -1292,15 +1292,20 @@ iframe{border-radius:10px}
     if(!$("emailCampaignConsentConfirm").checked){$("emailCampaignSendMessage").textContent="Confirm that this list contains only people who agreed to receive marketing emails.";return;}
     const selected=$("emailAudienceSelect").selectedOptions[0],audience=selected?selected.textContent:"selected list";
     if(!window.confirm("Sync consented contacts from "+audience+" to Brevo? This will not create or send a campaign."))return;
-    const button=$("emailCampaignSyncButton");button.disabled=true;$("emailCampaignSendMessage").textContent="Syncing contacts to Brevo. No campaign will be sent…";
+    const button=$("emailCampaignSyncButton");button.disabled=true;$("emailCampaignSendMessage").textContent="Syncing contacts to Brevo in safe batches. No campaign will be sent…";
     try{
-      const result=await crmRequest("/admin/stats/api/email-lists/"+listId+"/sync",{method:"POST",body:JSON.stringify({confirm_sync:true})});
-      $("emailCampaignSendMessage").textContent="Contact sync finished: "+number(result.synced)+" synced, "+number(result.suppressed)+" suppressed, "+number(result.failed)+" failed."+(result.failure_samples&&result.failure_samples.length?" First errors: "+result.failure_samples.map(x=>"HTTP "+x.status+" — "+x.message).join(" | "):"");
+      let offset=0,synced=0,suppressed=0,failed=0,total=0,done=false;
+      while(!done){
+        const result=await crmRequest("/admin/stats/api/email-lists/"+listId+"/sync",{method:"POST",body:JSON.stringify({confirm_sync:true,offset,limit:5})});
+        synced+=Number(result.synced||0);suppressed+=Number(result.suppressed||0);failed+=Number(result.failed||0);
+        total=Number(result.total_contacts||total);offset=Number(result.next_offset||offset);done=!!result.done;
+        $("emailCampaignSendMessage").textContent="Brevo contact sync: "+number(offset)+" of "+number(total)+" processed · "+number(synced)+" synced · "+number(suppressed)+" suppressed · "+number(failed)+" failed.";
+        if(failed>0)throw new Error("Sync paused after "+number(failed)+" failure(s). First errors: "+(result.failure_samples||[]).map(x=>"HTTP "+x.status+" — "+x.message).join(" | "));
+        if(!done&&offset===0)throw new Error("Brevo sync made no progress. Refresh and retry.");
+      }
+      $("emailCampaignSendMessage").textContent="Contact sync finished: "+number(synced)+" synced, "+number(suppressed)+" suppressed, "+number(failed)+" failed.";
       await loadEmailLists();
-    }catch(error){
-      const details=error.data&&Array.isArray(error.data.failure_samples)?error.data.failure_samples:[];
-      $("emailCampaignSendMessage").textContent=error.message+(details.length?" First errors: "+details.map(x=>"HTTP "+x.status+" — "+x.message).join(" | "):"");
-    }
+    }catch(error){$("emailCampaignSendMessage").textContent=error.message;}
     finally{button.disabled=false;}
   });
   let pendingEmailCampaign=null;
@@ -1320,15 +1325,40 @@ iframe{border-radius:10px}
     if(!pendingEmailCampaign)return;
     const campaign=pendingEmailCampaign;
     if(!window.confirm("Send this marketing email from info@uscableinternet.com to "+campaign.audience+" now? This is a real send through Brevo."))return;
-    const button=$("emailCampaignConfirmSend");button.disabled=true;$("emailCampaignSendButton").disabled=true;$("emailCampaignSendMessage").textContent="Syncing contacts and sending through Brevo…";
+    const button=$("emailCampaignConfirmSend");button.disabled=true;$("emailCampaignSendButton").disabled=true;$("emailCampaignSyncButton").disabled=true;
+    $("emailCampaignSendMessage").textContent="Saving a protected campaign job…";
+    let jobId=0;
     try{
-      const result=await crmRequest("/admin/stats/api/email-lists/"+campaign.listId+"/send",{method:"POST",body:JSON.stringify({subject:campaign.subject,message:campaign.message,button_text:campaign.buttonText,button_url:campaign.buttonUrl,confirm_send:true})});
-      $("emailCampaignSendMessage").textContent="Campaign sent to "+number(result.recipient_count)+" contacts. "+number(result.suppressed_count)+" Brevo-suppressed contacts excluded. Campaign ID "+result.campaign_id+".";
-      $("emailCampaignSubject").value="";$("emailCampaignMessage").value="";$("emailCampaignButtonText").value="";$("emailCampaignButtonUrl").value="";$("emailCampaignConsentConfirm").checked=false;
-      $("emailCampaignPreview").hidden=true;pendingEmailCampaign=null;
-      await loadEmailCampaigns();
-    }catch(error){$("emailCampaignSendMessage").textContent=error.message;}
-    finally{button.disabled=false;$("emailCampaignSendButton").disabled=false;}
+      const draft=await crmRequest("/admin/stats/api/campaign-queue",{method:"POST",body:JSON.stringify({
+        list_id:campaign.listId,
+        campaign_name:("Email Center - "+campaign.subject).slice(0,100),
+        subject:campaign.subject,
+        message:campaign.message,
+        button_text:campaign.buttonText,
+        button_url:campaign.buttonUrl,
+        confirm_draft:true
+      })});
+      jobId=Number(draft.job&&draft.job.id||0);
+      if(!jobId)throw new Error("CRM did not return a campaign job ID. Refresh the queue before retrying.");
+      await crmRequest("/admin/stats/api/campaign-queue/"+jobId+"/queue",{method:"POST",body:"{}"});
+      $("emailCampaignSendMessage").textContent="Preparing and sending campaign #"+jobId+" in small, resumable batches…";
+      let result;
+      do{
+        result=await crmRequest("/admin/stats/api/campaign-queue/"+jobId+"/process",{method:"POST",body:JSON.stringify({confirm_send:true})});
+        $("emailCampaignSendMessage").textContent=result.status==="processing"
+          ?"Prepared another batch · "+number(result.remaining)+" contacts remain. Continuing…"
+          :(result.message||"Campaign processing finished.");
+      }while(result.status==="processing"&&Number(result.remaining)>0&&Number(result.failed||0)===0);
+      if(result.status!=="completed")throw new Error(result.message||"Campaign processing stopped. Review the CRM campaign queue before retrying.");
+      $("emailCampaignSendMessage").textContent="Campaign sent to "+number(result.sent||0)+" contacts. "+number(result.suppressed||0)+" suppressed. Brevo campaign ID "+result.campaign_id+".";
+      $("emailCampaignSubject").value="";$("emailCampaignMessage").value="";$("emailCampaignButtonText").value="";$("emailCampaignButtonUrl").value="";
+      $("emailCampaignConsentConfirm").checked=false;$("emailCampaignPreview").hidden=true;pendingEmailCampaign=null;
+      await Promise.all([loadEmailCampaigns(),loadCampaignQueue()]);
+    }catch(error){
+      $("emailCampaignSendMessage").textContent=(jobId?"Campaign job #"+jobId+" is saved in the CRM queue; no duplicate job was created. ":"")+error.message;
+      if(jobId)await loadCampaignQueue();
+    }
+    finally{button.disabled=false;$("emailCampaignSendButton").disabled=false;$("emailCampaignSyncButton").disabled=false;}
   });
   let emailCampaignRows=[];
   function renderEmailCampaigns(){

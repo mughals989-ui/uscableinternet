@@ -1297,7 +1297,10 @@ iframe{border-radius:10px}
       const result=await crmRequest("/admin/stats/api/email-lists/"+listId+"/sync",{method:"POST",body:JSON.stringify({confirm_sync:true})});
       $("emailCampaignSendMessage").textContent="Contact sync finished: "+number(result.synced)+" synced, "+number(result.suppressed)+" suppressed, "+number(result.failed)+" failed."+(result.failure_samples&&result.failure_samples.length?" First errors: "+result.failure_samples.map(x=>"HTTP "+x.status+" — "+x.message).join(" | "):"");
       await loadEmailLists();
-    }catch(error){$("emailCampaignSendMessage").textContent=error.message;}
+    }catch(error){
+      const details=error.data&&Array.isArray(error.data.failure_samples)?error.data.failure_samples:[];
+      $("emailCampaignSendMessage").textContent=error.message+(details.length?" First errors: "+details.map(x=>"HTTP "+x.status+" — "+x.message).join(" | "):"");
+    }
     finally{button.disabled=false;}
   });
   let pendingEmailCampaign=null;
@@ -1394,7 +1397,7 @@ iframe{border-radius:10px}
   async function crmRequest(path,options={}) {
     const response=await fetch(path,{credentials:"same-origin",cache:"no-store",headers:{Accept:"application/json",...(options.body?{"Content-Type":"application/json"}:{})},...options});
     const data=await response.json().catch(()=>({error:"Unexpected server response."}));
-    if(!response.ok)throw new Error(data.error||"CRM request failed ("+response.status+").");
+    if(!response.ok){const error=new Error(data.error||"CRM request failed ("+response.status+").");error.status=response.status;error.data=data;throw error;}
     return data;
   }
   const localDateValue=value=>{if(!value)return "";const date=new Date(value);if(Number.isNaN(date.getTime()))return "";const offset=date.getTimezoneOffset();return new Date(date.getTime()-offset*60000).toISOString().slice(0,16);};

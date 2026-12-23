@@ -18,18 +18,34 @@ export async function brevoCampaignRequest(env, path) {
 
 export async function brevoApiRequest(env, path, method="GET", data=null) {
   if(!env.BREVO_API_KEY)return {error:"Brevo is not configured.",status:503};
-  let response;
-  try{
-    response=await fetch("https://api.brevo.com/v3/"+path,{
-      method,
-      headers:{"api-key":env.BREVO_API_KEY,"accept":"application/json",...(data?{"content-type":"application/json"}:{})},
-      ...(data?{body:JSON.stringify(data)}:{}),
-      signal:AbortSignal.timeout(20000)
-    });
-  }catch{return {error:"Brevo could not be reached. Please try again.",status:502};}
-  const payload=await response.json().catch(()=>({}));
-  if(!response.ok)return {error:response.status===401||response.status===403?"Brevo authorization failed. Reconnect the Brevo integration.":cleanText(payload.message||payload.code||"Brevo rejected the request.",220),status:response.status};
-  return {payload,status:response.status};
+  let response,payload={};
+  for(let attempt=0;attempt<4;attempt++){
+    try{
+      response=await fetch("https://api.brevo.com/v3/"+path,{
+        method,
+        headers:{"api-key":env.BREVO_API_KEY,"accept":"application/json",...(data?{"content-type":"application/json"}:{})},
+        ...(data?{body:JSON.stringify(data)}:{}),
+        signal:AbortSignal.timeout(20000)
+      });
+      payload=await response.json().catch(()=>({}));
+    }catch{
+      if(attempt===3)return {error:"Brevo could not be reached after 4 attempts. Please retry the sync.",status:502};
+      await new Promise(resolve=>setTimeout(resolve,500*Math.pow(2,attempt)));
+      continue;
+    }
+    if(response.ok)return {payload,status:response.status};
+    const retryable=response.status===429||response.status>=500;
+    if(retryable&&attempt<3){
+      const retryAfter=Number(response.headers.get("retry-after"));
+      const delay=Number.isFinite(retryAfter)&&retryAfter>0
+        ?Math.min(8000,retryAfter*1000)
+        :Math.min(8000,500*Math.pow(2,attempt));
+      await new Promise(resolve=>setTimeout(resolve,delay));
+      continue;
+    }
+    return {error:response.status===401||response.status===403?"Brevo authorization failed. Reconnect the Brevo integration.":cleanText(payload.message||payload.code||"Brevo rejected the request.",220),status:response.status};
+  }
+  return {error:"Brevo request could not be completed.",status:502};
 }
 function campaignEscape(value){
   return String(value||"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));

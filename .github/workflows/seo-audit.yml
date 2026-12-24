@@ -140,6 +140,8 @@ jobs:
               if (await menus.count() !== 4) throw new Error(viewport.name + ': expected four dropdown menus');
               const names = await menus.evaluateAll(items => items.map(item => item.getAttribute('name')));
               if (names.some(name => name !== names[0]) || names[0] !== 'primary-navigation') throw new Error(viewport.name + ': dropdowns do not share the native group name');
+              // Remove native grouping in this test page so the JavaScript fallback is exercised.
+              await menus.evaluateAll(items => items.forEach(item => item.removeAttribute('name')));
               await menus.nth(0).locator('summary').click();
               if (!await menus.nth(0).evaluate(item => item.open)) throw new Error(viewport.name + ': Internet menu did not open');
               await menus.nth(1).locator('summary').click();

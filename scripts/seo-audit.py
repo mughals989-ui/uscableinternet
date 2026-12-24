@@ -529,7 +529,7 @@ def main():
             "30-day risk-free trial",
             "authorized directv dealer",
             "compensation may be received for qualifying sales",
-            "calls to 888-630-3881",
+            "calls to our listed phone number",
         )
         if "we may earn commissions." in terms_text or not all(
             phrase in terms_text for phrase in required_terms_disclosure

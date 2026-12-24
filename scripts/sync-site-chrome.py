@@ -9,13 +9,14 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from site_templates import DISCLOSURE, disclosure_banner
 BANNER = disclosure_banner()
+NAVIGATION_SCRIPT_VERSION = "3"
 HEADER = """<header><a class="skip-link" href="#main-content">Skip to content</a><div class="w bar"><a class="logo" href="/">US Cable Internet</a>
 <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="primary-navigation"><span class="nav-toggle-bars" aria-hidden="true"></span><span>Menu</span></button>
 <nav id="primary-navigation" aria-label="Main navigation">
-<details class="nav-menu"><summary>Internet</summary><div class="nav-menu-panel"><a href="/internet/">Home Internet</a><a href="/fiber/">Fiber</a><a href="/wireless/">5G Wireless</a><a href="/rural-internet/">Rural Internet</a><a href="/check-address">Check Address</a><a href="/states">By State</a></div></details>
-<details class="nav-menu"><summary>TV &amp; Streaming</summary><div class="nav-menu-panel"><a href="/tv/">TV</a><a href="/streaming/">Streaming</a><a href="/deals/">Special Offers</a></div></details>
-<details class="nav-menu"><summary>Home Services</summary><div class="nav-menu-panel"><a href="/moving/">Moving</a><a href="/home-security/">Home Security</a><a href="/utilities/">Utilities</a></div></details>
-<details class="nav-menu"><summary>Resources</summary><div class="nav-menu-panel"><a href="/guides">Guides</a><a href="/blog/">Blog</a><a href="/about">About</a><a href="/contact">Contact</a></div></details>
+<details class="nav-menu" name="primary-navigation"><summary>Internet</summary><div class="nav-menu-panel"><a href="/internet/">Home Internet</a><a href="/fiber/">Fiber</a><a href="/wireless/">5G Wireless</a><a href="/rural-internet/">Rural Internet</a><a href="/check-address">Check Address</a><a href="/states">By State</a></div></details>
+<details class="nav-menu" name="primary-navigation"><summary>TV &amp; Streaming</summary><div class="nav-menu-panel"><a href="/tv/">TV</a><a href="/streaming/">Streaming</a><a href="/deals/">Special Offers</a></div></details>
+<details class="nav-menu" name="primary-navigation"><summary>Home Services</summary><div class="nav-menu-panel"><a href="/moving/">Moving</a><a href="/home-security/">Home Security</a><a href="/utilities/">Utilities</a></div></details>
+<details class="nav-menu" name="primary-navigation"><summary>Resources</summary><div class="nav-menu-panel"><a href="/guides">Guides</a><a href="/blog/">Blog</a><a href="/about">About</a><a href="/contact">Contact</a></div></details>
 <a class="nav-call" href="tel:8886303881">Call</a></nav></div></header>"""
 FOOTER = f"""<footer><div class="w"><div class="cols">
 <div><h2 class="footer-heading">Internet</h2><a href="/internet/">Home Internet</a><a href="/fiber/">Fiber</a><a href="/wireless/">5G Wireless</a><a href="/rural-internet/">Rural Internet</a><a href="/check-address">Check Address</a><a href="/states">By State</a></div>
@@ -46,6 +47,16 @@ def main() -> int:
             continue
         html = page.read_text(encoding="utf-8")
         original_html = html
+        # Bump the shared navigation script on every page that loads it.
+        navigation_script_pattern = r'''(<script\b[^>]*\bsrc\s*=\s*)(["'])/navigation\.js(?:\?v=(?!3)\d+)?\2'''
+        html, navigation_script_updates = re.subn(
+            navigation_script_pattern,
+            lambda match: f'{match.group(1)}{match.group(2)}/navigation.js?v={NAVIGATION_SCRIPT_VERSION}{match.group(2)}',
+            html,
+            flags=re.I,
+        )
+        if args.check and navigation_script_updates:
+            raise ValueError(f"{page.relative_to(ROOT)}: navigation.js cache version is outdated; expected v{NAVIGATION_SCRIPT_VERSION}")
         # Keep legacy page variants and generated pages pointed at the dedicated deals page.
         legacy_deals_link = r"""href=(["'])/#provider-deals\1"""
         html, legacy_deals_count = re.subn(legacy_deals_link, lambda match: f'href={match.group(1)}/deals/{match.group(1)}', html)

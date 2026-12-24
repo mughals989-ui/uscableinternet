@@ -21,10 +21,12 @@ jobs:
         run: node --test tests/crm-phase0.test.mjs tests/crm-shell.test.mjs tests/crm-lead-archive.test.mjs tests/crm-revenue.test.mjs tests/crm-phase-7-automation.test.mjs
       - name: Check Worker entrypoint syntax
         run: node --check --input-type=module < cloudflare/uscableinternet-stats-api/worker.js
+      - name: Check Gemini CRM browser assistant syntax
+        run: node --check admin-ai-assistant.js
       - name: Check extracted module syntax
         run: |
           for file in cloudflare/uscableinternet-stats-api/modules/*.mjs; do
             node --check "$file"
           done
       - name: Run CRM Worker and regression tests
-        run: node --test tests/crm-worker-v2.test.mjs tests/crm-import-batches.test.mjs tests/crm-campaign-queue.test.mjs tests/crm-campaign-queue-api.test.mjs tests/crm-campaign-processor.test.mjs tests/crm-marketing-dashboard.test.mjs
+        run: node --test tests/crm-worker-v2.test.mjs tests/crm-import-batches.test.mjs tests/crm-campaign-queue.test.mjs tests/crm-campaign-queue-api.test.mjs tests/crm-campaign-processor.test.mjs tests/crm-marketing-dashboard.test.mjs tests/gemini-assistant.test.mjs

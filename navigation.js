@@ -68,16 +68,23 @@
       });
     }
 
-    document.addEventListener("pointerdown", function (event) {
+    document.addEventListener("click", function (event) {
       var target = event.target;
-      if (!target || typeof target.closest !== "function" || !target.closest("details.nav-menu")) {
-        closeOpenMenus();
-      }
+      var clickedInsideMenu = menus.some(function (menu) {
+        return target && (menu === target || menu.contains(target));
+      });
+      if (!clickedInsideMenu) closeOpenMenus();
     }, true);
 
     document.addEventListener("keydown", function (event) {
-      if (event.key !== "Escape") return;
-      var openMenu = menus.find(function (menu) { return menu.open; });
+      if (event.key !== "Escape" && event.keyCode !== 27) return;
+      var openMenu = null;
+      for (var index = 0; index < menus.length; index += 1) {
+        if (menus[index].open) {
+          openMenu = menus[index];
+          break;
+        }
+      }
       if (!openMenu) return;
       event.preventDefault();
       closeOpenMenus();

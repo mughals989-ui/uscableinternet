@@ -23,7 +23,7 @@ FOOTER = f"""<footer><div class="w"><div class="cols">
 <div><h2 class="footer-heading">Home Services</h2><a href="/moving/">Moving</a><a href="/home-security/">Home Security</a><a href="/utilities/">Utilities</a></div>
 <div><h2 class="footer-heading">Resources</h2><a href="/guides">Guides</a><a href="/blog/">Blog</a></div>
 <div><h2 class="footer-heading">Company &amp; Legal</h2><a href="/about">About</a><a href="/contact">Contact</a><a href="tel:8886303881">Call 888-630-3881</a><a href="/privacy">Privacy Policy</a><a href="/terms">Terms of Use</a><a href="/affiliate-disclosure">Affiliate Disclosure</a><a href="/privacy#do-not-sell">Do Not Sell My Info</a></div>
-</div><p style="margin-top:24px">© 2026 USCableInternet.com. {DISCLOSURE} <a href="tel:8886303881">888-630-3881</a></p></div></footer>"""
+</div><p style="margin-top:24px">© 2026 USCableInternet.com. {DISCLOSURE}</p></div></footer>"""
 
 def replace_one(pattern: str, replacement: str, html: str, label: str, path: Path, check: bool) -> tuple[str, bool]:
     updated, count = re.subn(pattern, lambda _: replacement, html, count=1, flags=re.I | re.S)

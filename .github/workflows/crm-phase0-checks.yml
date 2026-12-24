@@ -1,6 +1,8 @@
 name: CRM validation checks
 
 on:
+  push:
+    branches: [feature/gemini-crm-command-actions]
   pull_request:
     branches: [main]
 

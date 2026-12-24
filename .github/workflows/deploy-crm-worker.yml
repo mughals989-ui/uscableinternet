@@ -26,17 +26,19 @@ jobs:
         run: node --check --input-type=module < cloudflare/uscableinternet-stats-api/worker.js
 
       - name: Apply CRM D1 migrations
-        uses: cloudflare/wrangler-action@v3
+        uses: cloudflare/wrangler-action@v4
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ff280631244d32a104ca9fb8ea5afe67
+          wranglerVersion: "4.177.0"
           workingDirectory: cloudflare/uscableinternet-stats-api
           command: d1 migrations apply uscableinternet-crm --remote
 
       - name: Deploy CRM Stats Worker
-        uses: cloudflare/wrangler-action@v3
+        uses: cloudflare/wrangler-action@v4
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ff280631244d32a104ca9fb8ea5afe67
+          wranglerVersion: "4.177.0"
           workingDirectory: cloudflare/uscableinternet-stats-api
           command: deploy

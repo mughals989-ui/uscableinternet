@@ -80,6 +80,12 @@ def main() -> int:
             raise ValueError(f"{page.relative_to(ROOT)}: page has only one of header/footer")
         updated, _ = replace_one(r"<header\b[^>]*>.*?</header\s*>", HEADER, html, "header", page, args.check)
         updated, _ = replace_one(r"<footer\b[^>]*>.*?</footer\s*>", FOOTER, updated, "footer", page, args.check)
+        footer_match = re.search(r"<footer\\b[^>]*>(.*?)</footer\\s*>", updated, flags=re.I | re.S)
+        footer_html = footer_match.group(1) if footer_match else ""
+        footer_phone_links = re.findall(r"<a\\b[^>]*href=[\\\"\\\']tel:8886303881[\\\"\\\'][^>]*>.*?</a>", footer_html, flags=re.I | re.S)
+        footer_phone_text = re.findall(r"888-630-3881", re.sub(r"<a\\b[^>]*>.*?</a>", "", footer_html, flags=re.I | re.S), flags=re.I)
+        if len(footer_phone_links) != 1 or footer_phone_text:
+            raise ValueError(f"{page.relative_to(ROOT)}: footer must contain exactly one clickable phone link and no standalone phone-number copy")
         if updated != original_html:
             if not args.check:
                 page.write_text(updated, encoding="utf-8")

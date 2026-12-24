@@ -23,19 +23,6 @@ var PROVIDER_RESULT_LOGOS = {
   "skywire networks":"/assets/skywire-networks-logo.png",
   "starry":"/assets/starry-internet-logo.png","starry internet":"/assets/starry-internet-logo.png",
   "smartway communications":"/assets/smart-way-communications.png",
-  "bluepeak":"/assets/provider-logos/bluepeak.png",
-  "clearwave fiber":"/assets/provider-logos/clearwave-fiber.png",
-  "c spire":"/assets/provider-logos/cspire-fiber.png",
-  "dobson fiber":"/assets/provider-logos/dobson-fiber.png",
-  "earthlink":"/assets/provider-logos/earthlink-fiber.png",
-  "epb":"/assets/provider-logos/epb-fiber.png","ezee fiber":"/assets/provider-logos/ezee-fiber.png",
-  "glo fiber":"/assets/provider-logos/glo-fiber.png",
-  "greenlight networks":"/assets/provider-logos/greenlight-networks.png",
-  "hawaiian telcom":"/assets/provider-logos/hawaiian-telcom.png",
-  "iq fiber":"/assets/provider-logos/iq-fiber.png","lumos":"/assets/provider-logos/lumos.png",
-  "ripple fiber":"/assets/provider-logos/ripple-fiber.png",
-  "vexus fiber":"/assets/provider-logos/vexus-fiber.png",
-  "wyyerd fiber":"/assets/provider-logos/wyyerd-fiber.png"
 };
 
 function resultProviderLogo(name) {

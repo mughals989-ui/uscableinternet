@@ -61,6 +61,11 @@ def main() -> int:
         banner_pattern = r"""<div\b(?=[^>]*\bclass\s*=\s*["'][^"']*\bdisc\b[^"']*["'])[^>]*>[\s\S]*?</div>"""
         html = re.sub(legacy_affiliate_sentence, accurate_affiliate_sentence, html, flags=re.I)
         html = re.sub(r"We do not currently participate in affiliate programs\.", accurate_affiliate_sentence, html, flags=re.I)
+        # Standardize old inline phone disclosures as well as the shared banner.
+        legacy_phone_disclosure = r"(?:certain\s+)?calls to 888-630-3881"
+        html = re.sub(legacy_phone_disclosure, "Calls to our listed phone number", html, flags=re.I)
+        if args.check and re.search(legacy_phone_disclosure, html, flags=re.I):
+            raise ValueError(f"{page.relative_to(ROOT)}: outdated phone-number disclosure wording")
         if re.search(banner_pattern, html, flags=re.I):
             html = re.sub(banner_pattern, lambda _: BANNER, html, count=1, flags=re.I)
         # Remove redundant affiliate notices whenever the shared disclosure banner is present.

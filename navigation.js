@@ -43,6 +43,70 @@
     syncViewport();
   }
 
+  // Keep the four public dropdowns mutually exclusive. The shared details
+  // name attribute provides native grouping; toggle listeners provide a fallback
+  // for browsers that do not implement named details groups.
+  function initializeDropdownNavigation() {
+    var navigation = document.querySelector("#primary-navigation");
+    if (!navigation) return;
+    var menus = Array.prototype.slice.call(navigation.querySelectorAll("details.nav-menu"));
+    if (!menus.length) return;
+
+    menus.forEach(function (menu) {
+      menu.setAttribute("name", "primary-navigation");
+      menu.addEventListener("toggle", function () {
+        if (!menu.open) return;
+        menus.forEach(function (other) {
+          if (other !== menu && other.open) other.open = false;
+        });
+      });
+    });
+
+    function closeOpenMenus() {
+      menus.forEach(function (menu) {
+        if (menu.open) menu.open = false;
+      });
+    }
+
+    // Close the previous menu synchronously before the summary's default
+    // action opens the newly selected menu (works even without native grouping).
+    navigation.addEventListener("click", function (event) {
+      var target = event.target;
+      menus.forEach(function (menu) {
+        var summary = menu.querySelector("summary");
+        if (summary && (summary === target || summary.contains(target)) && !menu.open) {
+          menus.forEach(function (other) {
+            if (other !== menu && other.open) other.open = false;
+          });
+        }
+      });
+    });
+
+    document.addEventListener("click", function (event) {
+      var target = event.target;
+      var clickedInsideMenu = menus.some(function (menu) {
+        return target && (menu === target || menu.contains(target));
+      });
+      if (!clickedInsideMenu) closeOpenMenus();
+    }, true);
+
+    document.addEventListener("keydown", function (event) {
+      if (event.key !== "Escape" && event.keyCode !== 27) return;
+      var openMenu = null;
+      for (var index = 0; index < menus.length; index += 1) {
+        if (menus[index].open) {
+          openMenu = menus[index];
+          break;
+        }
+      }
+      if (!openMenu) return;
+      event.preventDefault();
+      closeOpenMenus();
+      var summary = openMenu.querySelector("summary");
+      if (summary) summary.focus();
+    });
+  }
+
   // Some provider-logo files were saved as HTML documents instead of images.
   // Replace failed self-hosted provider logos with an accessible text lockup,
   // including images that failed before this deferred script executed.
@@ -100,8 +164,10 @@
 
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", initializeMobileNavigation);
+    document.addEventListener("DOMContentLoaded", initializeDropdownNavigation);
   } else {
     initializeMobileNavigation();
+    initializeDropdownNavigation();
   }
 
   // Keep the public live-chat widget off the private CRM workspace.

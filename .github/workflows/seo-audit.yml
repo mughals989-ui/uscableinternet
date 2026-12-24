@@ -132,6 +132,33 @@ jobs:
               const after = await link.evaluate(el => ({ focused: document.activeElement === el, y: el.getBoundingClientRect().y, outline: getComputedStyle(el).outlineStyle }));
               if (!after.focused || after.y < 0 || after.outline === 'none') throw new Error(viewport.name + ': link not visible on focus: ' + JSON.stringify(after));
               console.log(viewport.name + ': hidden before focus; visible after keyboard focus.');
+              if (viewport.name === 'mobile') {
+                await page.locator('.nav-toggle').click();
+                if (await page.locator('.nav-toggle').getAttribute('aria-expanded') !== 'true') throw new Error('mobile: navigation toggle did not open');
+              }
+              const menus = page.locator('nav#primary-navigation details.nav-menu');
+              if (await menus.count() !== 4) throw new Error(viewport.name + ': expected four dropdown menus');
+              const names = await menus.evaluateAll(items => items.map(item => item.getAttribute('name')));
+              if (names.some(name => name !== names[0]) || names[0] !== 'primary-navigation') throw new Error(viewport.name + ': dropdowns do not share the native group name');
+              // Remove native grouping in this test page so the JavaScript fallback is exercised.
+              await menus.evaluateAll(items => items.forEach(item => item.removeAttribute('name')));
+              await menus.nth(0).locator('summary').click();
+              if (!await menus.nth(0).evaluate(item => item.open)) throw new Error(viewport.name + ': Internet menu did not open');
+              await menus.nth(1).locator('summary').click();
+              let openCount = await menus.evaluateAll(items => items.filter(item => item.open).length);
+              if (openCount !== 1 || !await menus.nth(1).evaluate(item => item.open)) throw new Error(viewport.name + ': opening TV & Streaming did not close Internet');
+              await menus.nth(2).locator('summary').focus();
+              await page.keyboard.press('Enter');
+              openCount = await menus.evaluateAll(items => items.filter(item => item.open).length);
+              if (openCount !== 1 || !await menus.nth(2).evaluate(item => item.open)) throw new Error(viewport.name + ': keyboard activation did not enforce one open menu');
+              await page.keyboard.press('Escape');
+              if (await menus.evaluateAll(items => items.some(item => item.open))) throw new Error(viewport.name + ': Escape did not close the open menu');
+              if (!await menus.nth(2).locator('summary').evaluate(item => document.activeElement === item)) throw new Error(viewport.name + ': Escape did not restore focus to the menu summary');
+              await menus.nth(3).locator('summary').click();
+              await page.locator('main h1').first().click();
+              if (await menus.evaluateAll(items => items.some(item => item.open))) throw new Error(viewport.name + ': outside click did not close the open menu');
+              console.log(viewport.name + ': exclusive menus, keyboard, Escape and outside-click behavior passed.');
+
               await page.close();
             }
           } finally { await browser.close(); }

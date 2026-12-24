@@ -54,6 +54,28 @@
 .home-faq summary{font-weight:750;color:#172b45;cursor:pointer}
 .home-faq p{margin:8px 0 0;color:#5d6c7d;line-height:1.55}
 @media(max-width:640px){.home-hero{padding:32px 0 28px}.home-address-form{flex-direction:column}.home-address-form button{width:100%}.home-section{padding:26px 0}.home-types{grid-template-columns:1fr;gap:10px}.home-type{padding:13px}.home-compare{min-width:0}.home-compare thead{display:none}.home-compare tbody,.home-compare tr,.home-compare td{display:block;width:100%}.home-compare tr{padding:9px 12px;border-bottom:1px solid #e7edf2}.home-compare td{padding:3px 0;border:0}.home-compare td:first-child{font-size:1rem;font-weight:750}.home-compare td:nth-child(2)::before{content:'Connection: ';font-weight:700}.home-compare td:nth-child(3)::before{content:'Plan details: ';font-weight:700}}
+
+/* Lightweight, accessible provider logo marquee */
+.provider-marquee-section{padding:22px 0 28px;background:#fff;border-bottom:1px solid #e6ebf1;overflow:hidden}
+.provider-marquee-heading-row{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-bottom:12px}
+.provider-marquee-heading-row h2{margin:0 0 4px;color:#14243a;font-size:clamp(1.25rem,2.7vw,1.65rem)}
+.provider-marquee-heading-row p{margin:0;color:#64748b;font-size:.88rem;line-height:1.4}
+.provider-marquee-toggle{flex:0 0 auto;border:1px solid #cbd5e1;border-radius:999px;background:#fff;color:#24364b;padding:7px 13px;font:inherit;font-size:.85rem;font-weight:700;cursor:pointer}
+.provider-marquee-toggle:hover,.provider-marquee-toggle:focus-visible{background:#f1f5f9;outline:2px solid #0f766e;outline-offset:2px}
+.provider-marquee-viewport{width:100%;overflow:hidden;contain:paint;mask-image:linear-gradient(90deg,transparent,#000 3%,#000 97%,transparent)}
+.provider-marquee-track{display:flex;width:max-content;animation:provider-marquee-scroll 68s linear infinite;will-change:transform}
+.provider-marquee-group{display:flex;align-items:center;gap:30px;padding:8px 15px}
+.provider-marquee-item{display:flex;align-items:center;justify-content:center;flex:0 0 148px;width:148px;height:62px;text-decoration:none;border-radius:9px}
+.provider-marquee-item img{display:block;width:136px;height:52px;max-width:100%;object-fit:contain;object-position:center}
+.provider-marquee-wordmark{color:#25364a;font-size:17px;font-weight:850;letter-spacing:-.035em;white-space:nowrap}
+.provider-marquee-wordmark.directv{color:#111827;font-size:19px;letter-spacing:.015em}
+.provider-marquee-wordmark.earthlink{color:#1379b8}
+.provider-marquee-item:focus-visible{outline:2px solid #0f766e;outline-offset:2px}
+.provider-marquee-section.is-paused .provider-marquee-track,.provider-marquee-section:focus-within .provider-marquee-track,.provider-marquee-section:hover .provider-marquee-track{animation-play-state:paused}
+@keyframes provider-marquee-scroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@media(max-width:640px){.provider-marquee-section{padding:18px 0 22px}.provider-marquee-heading-row{align-items:flex-start}.provider-marquee-heading-row p{max-width:260px;font-size:.8rem}.provider-marquee-group{gap:18px}.provider-marquee-item{flex-basis:122px;width:122px;height:54px}.provider-marquee-item img{width:112px;height:44px}.provider-marquee-wordmark{font-size:15px}}
+@media(prefers-reduced-motion:reduce){.provider-marquee-track{animation:none;transform:none}.provider-marquee-viewport{overflow-x:auto;mask-image:none}.provider-marquee-group{flex-wrap:nowrap;justify-content:flex-start;width:max-content;box-sizing:border-box}.provider-marquee-item{flex-basis:calc(33.333% - 14px);width:auto}}
+
 </style>
 
 
@@ -80,6 +102,39 @@
 </form>
 <p id="home-address-status" role="status" aria-live="polite" hidden></p>
 </div>
+</section>
+<section class="provider-marquee-section" aria-labelledby="provider-marquee-heading">
+  <div class="home-shell">
+    <div class="provider-marquee-heading-row">
+      <div><h2 id="provider-marquee-heading">Providers you can compare</h2><p>Explore provider options. Logos are trademarks of their respective owners; no partnership or endorsement is implied.</p></div>
+      <button class="provider-marquee-toggle" type="button" aria-pressed="false" aria-label="Pause provider logos">Pause</button>
+    </div>
+    <div class="provider-marquee-viewport" role="region" aria-label="Scrolling internet provider logos">
+      <div class="provider-marquee-track">
+        <div class="provider-marquee-group">
+          <a class="provider-marquee-item" href="/deals/" aria-label="DIRECTV"><span class="provider-marquee-wordmark directv">DIRECTV</span></a>
+          <a class="provider-marquee-item" href="/deals/" aria-label="AT&amp;T"><img src="/assets/provider-logos/att-fiber.png" alt="AT&amp;T" width="150" height="56" loading="lazy" decoding="async"></a>
+          <a class="provider-marquee-item" href="/deals/" aria-label="Xfinity"><img src="/xfinity.png" alt="Xfinity" width="150" height="56" loading="lazy" decoding="async"></a>
+          <a class="provider-marquee-item" href="/deals/" aria-label="Spectrum"><img src="/spectrum.png" alt="Spectrum" width="150" height="56" loading="lazy" decoding="async"></a>
+          <a class="provider-marquee-item" href="/deals/" aria-label="Verizon"><img src="/verizon.png" alt="Verizon" width="150" height="56" loading="lazy" decoding="async"></a>
+          <a class="provider-marquee-item" href="/deals/" aria-label="T-Mobile"><img src="/assets/provider-logos/tmobile-fiber.png" alt="T-Mobile" width="150" height="56" loading="lazy" decoding="async"></a>
+          <a class="provider-marquee-item" href="/deals/" aria-label="Frontier"><img src="/assets/provider-logos/frontier-fiber.png" alt="Frontier" width="150" height="56" loading="lazy" decoding="async"></a>
+          <a class="provider-marquee-item" href="/deals/" aria-label="Optimum"><img src="/Optimum.png" alt="Optimum" width="150" height="56" loading="lazy" decoding="async"></a>
+          <a class="provider-marquee-item" href="/deals/" aria-label="Brightspeed"><img src="/Brightspeed.png" alt="Brightspeed" width="150" height="56" loading="lazy" decoding="async"></a>
+          <a class="provider-marquee-item" href="/deals/" aria-label="Kinetic"><img src="/assets/provider-logos/kinetic-fiber.png" alt="Kinetic" width="150" height="56" loading="lazy" decoding="async"></a>
+          <a class="provider-marquee-item" href="/deals/" aria-label="Astound"><img src="/assets/provider-logos/astound-broadband.png" alt="Astound" width="150" height="56" loading="lazy" decoding="async"></a>
+          <a class="provider-marquee-item" href="/deals/" aria-label="Ziply"><img src="/assets/provider-logos/ziply-fiber.png" alt="Ziply" width="150" height="56" loading="lazy" decoding="async"></a>
+          <a class="provider-marquee-item" href="/deals/" aria-label="Fidium"><img src="/assets/provider-logos/fidium-fiber.png" alt="Fidium" width="150" height="56" loading="lazy" decoding="async"></a>
+          <a class="provider-marquee-item" href="/deals/" aria-label="WOW!"><img src="/assets/wow.png" alt="WOW!" width="150" height="56" loading="lazy" decoding="async"></a>
+          <a class="provider-marquee-item" href="/deals/" aria-label="Mediacom"><span class="provider-marquee-wordmark">Mediacom</span></a>
+          <a class="provider-marquee-item" href="/deals/" aria-label="EarthLink"><span class="provider-marquee-wordmark earthlink">EarthLink</span></a>
+          <a class="provider-marquee-item" href="/deals/" aria-label="Starlink"><img src="/Starlink.png" alt="Starlink" width="150" height="56" loading="lazy" decoding="async"></a>
+          <a class="provider-marquee-item" href="/deals/" aria-label="Viasat"><img src="/Viasat.png" alt="Viasat" width="150" height="56" loading="lazy" decoding="async"></a>
+          <a class="provider-marquee-item" href="/deals/" aria-label="Hughesnet"><img src="/hughesnet.png" alt="Hughesnet" width="150" height="56" loading="lazy" decoding="async"></a>
+        </div>
+      </div>
+    </div>
+  </div>
 </section>
 <section class="home-section" aria-labelledby="providers-heading">
 <div class="home-shell">
@@ -136,6 +191,32 @@
 </div>
 </section>
 </main>
+<script>
+(function(){
+  var section=document.querySelector('.provider-marquee-section');
+  if(!section)return;
+  var track=section.querySelector('.provider-marquee-track');
+  var group=section.querySelector('.provider-marquee-group');
+  var button=section.querySelector('.provider-marquee-toggle');
+  if(!track||!group||!button)return;
+  var reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(!reduced){
+    var clone=group.cloneNode(true);
+    clone.setAttribute('aria-hidden','true');
+    clone.querySelectorAll('a').forEach(function(a){a.setAttribute('tabindex','-1');});
+    track.appendChild(clone);
+  }else{
+    button.hidden=true;
+    section.classList.add('is-paused');
+  }
+  button.addEventListener('click',function(){
+    var paused=section.classList.toggle('is-paused');
+    button.setAttribute('aria-pressed',String(paused));
+    button.textContent=paused?'Play':'Pause';
+    button.setAttribute('aria-label',paused?'Resume provider logos':'Pause provider logos');
+  });
+})();
+</script>
 
 <footer><div class="w"><div class="cols">
 <div><h2 class="footer-heading">Compare</h2><a href="/internet">Internet</a><a href="/fiber">Fiber</a><a href="/tv">TV</a><a href="/streaming">Streaming</a><a href="/wireless/">5G Wireless</a></div>

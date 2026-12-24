@@ -7,8 +7,8 @@ DISCLOSURE = (
     "link. Frontpoint states that qualifying customers must activate the system and complete the "
     "30-day risk-free trial; payout is subject to program rules and agreement terms. Promo code 961 "
     "is for orders placed with a Frontpoint sales team member. Other provider links are direct links "
-    "to official provider websites unless specifically identified as affiliate links. Calls to "
-    "888-630-3881, including certain DIRECTV inquiries, may be handled by an authorized DIRECTV "
+    "to official provider websites unless specifically identified as affiliate links. Calls to our "
+    "listed phone number, including certain DIRECTV inquiries, may be handled by an authorized DIRECTV "
     "dealer, and compensation may be received for qualifying sales."
 )
 
@@ -25,6 +25,5 @@ def footer():
 <div><h2 class="footer-heading">Compare</h2><a href="/internet">Internet</a><a href="/fiber">Fiber</a><a href="/tv">TV</a><a href="/streaming">Streaming</a><a href="/wireless">5G Wireless</a></div>
 <div><h2 class="footer-heading">Home Services</h2><a href="/rural-internet/">Rural Internet</a><a href="/moving/">Moving</a><a href="/home-security/">Home Security</a><a href="/utilities/">Utilities</a></div>
 <div><h2 class="footer-heading">Tools &amp; Guides</h2><a href="/check-address">Check Address</a><a href="/states">By State</a><a href="/guides">Guides</a><a href="/blog">Blog</a></div>
-<div><h2 class="footer-heading">Company</h2><a href="/about">About</a><a href="/contact">Contact</a><a href="tel:{PHONE_TEL}">Call {PHONE_DISPLAY}</a></div>
-<div><h2 class="footer-heading">Legal</h2><a href="/privacy">Privacy Policy</a><a href="/terms">Terms of Use</a><a href="/affiliate-disclosure">Affiliate Disclosure</a><a href="/privacy#do-not-sell">Do Not Sell My Info</a></div>
-</div><p style="margin-top:24px">© 2026 USCableInternet.com. {DISCLOSURE} <a href="tel:{PHONE_TEL}">{PHONE_DISPLAY}</a></p></div></footer>'''
+<div><h2 class="footer-heading">Company &amp; Legal</h2><a href="/about">About</a><a href="/contact">Contact</a><a href="tel:{PHONE_TEL}">Call {PHONE_DISPLAY}</a><a href="/privacy">Privacy Policy</a><a href="/terms">Terms of Use</a><a href="/affiliate-disclosure">Affiliate Disclosure</a><a href="/privacy#do-not-sell">Do Not Sell My Info</a></div>
+</div><p style="margin-top:24px">© 2026 USCableInternet.com. {DISCLOSURE}</p></div></footer>'''

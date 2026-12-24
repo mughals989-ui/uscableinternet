@@ -68,6 +68,20 @@
       });
     }
 
+    // Close the previous menu synchronously before the summary's default
+    // action opens the newly selected menu (works even without native grouping).
+    navigation.addEventListener("click", function (event) {
+      var target = event.target;
+      menus.forEach(function (menu) {
+        var summary = menu.querySelector("summary");
+        if (summary && (summary === target || summary.contains(target)) && !menu.open) {
+          menus.forEach(function (other) {
+            if (other !== menu && other.open) other.open = false;
+          });
+        }
+      });
+    });
+
     document.addEventListener("click", function (event) {
       var target = event.target;
       var clickedInsideMenu = menus.some(function (menu) {

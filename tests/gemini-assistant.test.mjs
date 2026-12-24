@@ -71,10 +71,10 @@ test("safe lead creation is executed only through the CRM route handler",async()
       assert.equal(url.pathname,"/admin/stats/api/leads");
       const body=await req.json();
       assert.equal(body.name,"Test Contact");
-      return Response.json({lead:{id:42,name:body.name}},201);
+      return Response.json({lead:{id:42,name:body.name}},{status:201});
     });
     const data=await response.json();
-    assert.equal(response.status,200,JSON.stringify(await response.clone().json()));
+    assert.equal(response.status,200,JSON.stringify(data));
     assert.equal(called,true);
     assert.equal(data.result.lead.id,42);
   }finally{globalThis.fetch=original;}
@@ -85,7 +85,7 @@ test("email sending requires a one-time confirmation before calling CRM",async()
   globalThis.fetch=geminiPlan({kind:"action",answer:"Review this email before sending.",operation:"send_email",args:{recipient_email:"customer@example.com",subject:"Your internet options",message:"Hello there"}});
   const db=mockDb();
   let sent=false;
-  const crm=async(req,env,url)=>{sent=true;assert.equal(url.pathname,"/admin/stats/api/emails");return Response.json({ok:true,message_id:"sent-1"},201);};
+  const crm=async(req,env,url)=>{sent=true;assert.equal(url.pathname,"/admin/stats/api/emails");return Response.json({ok:true,message_id:"sent-1"},{status:201});};
   try{
     const proposed=await geminiAssistantRoute(request({message:"Send this email"}),{GEMINI_API_KEY:"test-key",DB:db},crm);
     const proposal=await proposed.json();
@@ -93,7 +93,8 @@ test("email sending requires a one-time confirmation before calling CRM",async()
     assert.ok(proposal.confirm_id);
     assert.equal(sent,false);
     const confirmed=await geminiAssistantRoute(request({confirm_id:proposal.confirm_id}),{GEMINI_API_KEY:"test-key",DB:db},crm);
-    assert.equal(confirmed.status,200,JSON.stringify(await confirmed.clone().json()));
+    const confirmedData=await confirmed.json();
+    assert.equal(confirmed.status,200,JSON.stringify(confirmedData));
     assert.equal(sent,true);
     const replay=await geminiAssistantRoute(request({confirm_id:proposal.confirm_id}),{GEMINI_API_KEY:"test-key",DB:db},crm);
     assert.equal(replay.status,409);

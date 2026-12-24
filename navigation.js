@@ -43,6 +43,49 @@
     syncViewport();
   }
 
+  // Keep the four public dropdowns mutually exclusive. The shared details
+  // name attribute provides native grouping; toggle listeners provide a fallback
+  // for browsers that do not implement named details groups.
+  function initializeDropdownNavigation() {
+    var navigation = document.querySelector("#primary-navigation");
+    if (!navigation) return;
+    var menus = Array.prototype.slice.call(navigation.querySelectorAll("details.nav-menu"));
+    if (!menus.length) return;
+
+    menus.forEach(function (menu) {
+      menu.setAttribute("name", "primary-navigation");
+      menu.addEventListener("toggle", function () {
+        if (!menu.open) return;
+        menus.forEach(function (other) {
+          if (other !== menu && other.open) other.open = false;
+        });
+      });
+    });
+
+    function closeOpenMenus() {
+      menus.forEach(function (menu) {
+        if (menu.open) menu.open = false;
+      });
+    }
+
+    document.addEventListener("pointerdown", function (event) {
+      var target = event.target;
+      if (!target || typeof target.closest !== "function" || !target.closest("details.nav-menu")) {
+        closeOpenMenus();
+      }
+    }, true);
+
+    document.addEventListener("keydown", function (event) {
+      if (event.key !== "Escape") return;
+      var openMenu = menus.find(function (menu) { return menu.open; });
+      if (!openMenu) return;
+      event.preventDefault();
+      closeOpenMenus();
+      var summary = openMenu.querySelector("summary");
+      if (summary) summary.focus();
+    });
+  }
+
   // Some provider-logo files were saved as HTML documents instead of images.
   // Replace failed self-hosted provider logos with an accessible text lockup,
   // including images that failed before this deferred script executed.
@@ -100,8 +143,10 @@
 
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", initializeMobileNavigation);
+    document.addEventListener("DOMContentLoaded", initializeDropdownNavigation);
   } else {
     initializeMobileNavigation();
+    initializeDropdownNavigation();
   }
 
   // Keep the public live-chat widget off the private CRM workspace.

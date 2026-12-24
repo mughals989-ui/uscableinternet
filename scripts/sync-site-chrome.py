@@ -23,7 +23,7 @@ FOOTER = f"""<footer><div class="w"><div class="cols">
 <div><h2 class="footer-heading">Home Services</h2><a href="/moving/">Moving</a><a href="/home-security/">Home Security</a><a href="/utilities/">Utilities</a></div>
 <div><h2 class="footer-heading">Resources</h2><a href="/guides">Guides</a><a href="/blog/">Blog</a></div>
 <div><h2 class="footer-heading">Company &amp; Legal</h2><a href="/about">About</a><a href="/contact">Contact</a><a href="tel:8886303881">Call 888-630-3881</a><a href="/privacy">Privacy Policy</a><a href="/terms">Terms of Use</a><a href="/affiliate-disclosure">Affiliate Disclosure</a><a href="/privacy#do-not-sell">Do Not Sell My Info</a></div>
-</div><p style="margin-top:24px">© 2026 USCableInternet.com. {DISCLOSURE} <a href="tel:8886303881">888-630-3881</a></p></div></footer>"""
+</div><p style="margin-top:24px">© 2026 USCableInternet.com. {DISCLOSURE}</p></div></footer>"""
 
 def replace_one(pattern: str, replacement: str, html: str, label: str, path: Path, check: bool) -> tuple[str, bool]:
     updated, count = re.subn(pattern, lambda _: replacement, html, count=1, flags=re.I | re.S)
@@ -54,7 +54,6 @@ def main() -> int:
         # Replace outdated affiliate denials across all legacy page variants.
         # Replace outdated affiliate denials across all legacy page variants.
         legacy_affiliate_sentence = r"(?:We link(?: directly)? to official (?:provider|service) websites and )?do not currently participate in affiliate programs\."
-        has_legacy_affiliate_sentence = bool(re.search(r"do not currently participate in affiliate programs", html, flags=re.I))
         accurate_affiliate_sentence = ("USCableInternet.com participates in the Frontpoint Consumer Affiliate Program and may receive "
             "compensation for qualifying new system purchases attributed through our Frontpoint affiliate link. Other provider links are "
             "direct links to official provider websites unless specifically identified as affiliate links.")
@@ -62,7 +61,7 @@ def main() -> int:
         banner_pattern = r"""<div\b(?=[^>]*\bclass\s*=\s*["'][^"']*\bdisc\b[^"']*["'])[^>]*>[\s\S]*?</div>"""
         html = re.sub(legacy_affiliate_sentence, accurate_affiliate_sentence, html, flags=re.I)
         html = re.sub(r"We do not currently participate in affiliate programs\.", accurate_affiliate_sentence, html, flags=re.I)
-        if has_legacy_affiliate_sentence and re.search(banner_pattern, html, flags=re.I):
+        if re.search(banner_pattern, html, flags=re.I):
             html = re.sub(banner_pattern, lambda _: BANNER, html, count=1, flags=re.I)
         # Remove redundant affiliate notices whenever the shared disclosure banner is present.
         if re.search(banner_pattern, html, flags=re.I):

@@ -74,7 +74,7 @@ test("safe lead creation is executed only through the CRM route handler",async()
       return Response.json({lead:{id:42,name:body.name}},201);
     });
     const data=await response.json();
-    assert.equal(response.status,200);
+    assert.equal(response.status,200,JSON.stringify(await response.clone().json()));
     assert.equal(called,true);
     assert.equal(data.result.lead.id,42);
   }finally{globalThis.fetch=original;}
@@ -93,7 +93,7 @@ test("email sending requires a one-time confirmation before calling CRM",async()
     assert.ok(proposal.confirm_id);
     assert.equal(sent,false);
     const confirmed=await geminiAssistantRoute(request({confirm_id:proposal.confirm_id}),{GEMINI_API_KEY:"test-key",DB:db},crm);
-    assert.equal(confirmed.status,200);
+    assert.equal(confirmed.status,200,JSON.stringify(await confirmed.clone().json()));
     assert.equal(sent,true);
     const replay=await geminiAssistantRoute(request({confirm_id:proposal.confirm_id}),{GEMINI_API_KEY:"test-key",DB:db},crm);
     assert.equal(replay.status,409);

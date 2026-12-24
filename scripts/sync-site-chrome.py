@@ -54,7 +54,6 @@ def main() -> int:
         # Replace outdated affiliate denials across all legacy page variants.
         # Replace outdated affiliate denials across all legacy page variants.
         legacy_affiliate_sentence = r"(?:We link(?: directly)? to official (?:provider|service) websites and )?do not currently participate in affiliate programs\."
-        has_legacy_affiliate_sentence = bool(re.search(r"do not currently participate in affiliate programs", html, flags=re.I))
         accurate_affiliate_sentence = ("USCableInternet.com participates in the Frontpoint Consumer Affiliate Program and may receive "
             "compensation for qualifying new system purchases attributed through our Frontpoint affiliate link. Other provider links are "
             "direct links to official provider websites unless specifically identified as affiliate links.")
@@ -62,7 +61,7 @@ def main() -> int:
         banner_pattern = r"""<div\b(?=[^>]*\bclass\s*=\s*["'][^"']*\bdisc\b[^"']*["'])[^>]*>[\s\S]*?</div>"""
         html = re.sub(legacy_affiliate_sentence, accurate_affiliate_sentence, html, flags=re.I)
         html = re.sub(r"We do not currently participate in affiliate programs\.", accurate_affiliate_sentence, html, flags=re.I)
-        if has_legacy_affiliate_sentence and re.search(banner_pattern, html, flags=re.I):
+        if re.search(banner_pattern, html, flags=re.I):
             html = re.sub(banner_pattern, lambda _: BANNER, html, count=1, flags=re.I)
         # Remove redundant affiliate notices whenever the shared disclosure banner is present.
         if re.search(banner_pattern, html, flags=re.I):

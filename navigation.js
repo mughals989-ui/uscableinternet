@@ -29,6 +29,10 @@
 
     document.addEventListener("keydown", function (event) {
       if (event.key === "Escape" && toggle.getAttribute("aria-expanded") === "true") {
+        // If a category submenu is open, let its handler close that submenu
+        // and restore focus to its summary. A second Escape closes the drawer.
+        var openSubmenu = navigation.querySelector("details.nav-menu[open]");
+        if (openSubmenu) return;
         closeMenu();
         toggle.focus();
       }

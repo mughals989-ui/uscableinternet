@@ -507,3 +507,30 @@ nav#primary-navigation .nav-menu-panel a:hover{background:#eff6ff;color:#1d4ed8}
 .earnings-panel h3{margin:15px 0 5px;color:#26364b;font-size:.98rem}
 .earnings-panel p{margin:0 0 8px;color:#526078;font-size:.92rem;line-height:1.6}
 @media(max-width:640px){.earnings-strip{padding:7px 10px}.earnings-disclosure>summary{font-size:11px}.earnings-panel{padding:18px 16px}}
+
+
+
+/* Mobile navigation: keep the category links inside a working menu drawer. */
+.nav-toggle{display:none;align-items:center;justify-content:center;gap:9px;min-height:42px;padding:9px 13px;border:1px solid #d5e0ea;border-radius:10px;background:#fff;color:#17324d;font:700 14px/1 system-ui,-apple-system,"Segoe UI",sans-serif;cursor:pointer;box-shadow:0 2px 7px rgba(15,23,42,.06)}
+.nav-toggle:focus-visible{outline:3px solid #9be4dc;outline-offset:2px}
+.nav-toggle-bars{position:relative;display:inline-block;width:18px;height:2px;background:currentColor;border-radius:2px}
+.nav-toggle-bars:before,.nav-toggle-bars:after{content:"";position:absolute;left:0;width:18px;height:2px;background:currentColor;border-radius:2px}
+.nav-toggle-bars:before{top:-6px}
+.nav-toggle-bars:after{top:6px}
+@media(max-width:900px){
+  header .bar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;padding:11px 0}
+  header.mobile-nav-ready .nav-toggle{display:inline-flex}
+  header.mobile-nav-ready nav#primary-navigation{display:none;flex:0 0 100%;width:100%;max-width:none;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:3px;padding:10px 0 3px;border-top:1px solid #e5ebf1;overflow:visible}
+  header.mobile-nav-ready nav#primary-navigation.is-open{display:flex}
+  nav#primary-navigation .nav-menu{width:100%;flex:0 0 auto;border-bottom:1px solid #edf1f5}
+  nav#primary-navigation .nav-menu>summary{display:flex;align-items:center;justify-content:space-between;width:100%;padding:13px 12px;font-size:15px;white-space:normal}
+  nav#primary-navigation .nav-menu>summary:after{content:"＋";font-size:15px;color:#64748b}
+  nav#primary-navigation .nav-menu[open]>summary:after{content:"−"}
+  nav#primary-navigation .nav-menu-panel{position:static;display:grid;width:100%;min-width:0;margin:0 0 8px;padding:5px 8px 8px 16px;border:0;border-radius:8px;background:#f6f9fc;box-shadow:none;gap:2px}
+  nav#primary-navigation .nav-menu-panel a{padding:10px 12px;font-size:14px;white-space:normal}
+  nav#primary-navigation a.nav-call{display:block;width:100%;margin:8px 0 0;padding:12px;text-align:center}
+}
+@media(min-width:901px){
+  .nav-toggle{display:none!important}
+  nav#primary-navigation{display:flex!important}
+}

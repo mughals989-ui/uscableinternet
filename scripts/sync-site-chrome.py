@@ -9,7 +9,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from site_templates import DISCLOSURE, disclosure_banner
 BANNER = disclosure_banner()
-NAVIGATION_SCRIPT_VERSION = "3"
+NAVIGATION_SCRIPT_VERSION = "4"
 HEADER = """<div class="earnings-strip"><details class="earnings-disclosure"><summary>We may earn money when you click on our links</summary><section class="earnings-panel"><h2>How USCableInternet.com Works</h2><h3>Our Process</h3><p>We help consumers explore internet, TV, and home-service options and make informed decisions. Our website is free to use.</p><h3>How We Compare Providers</h3><p>We consider availability, pricing, technology, features, customer support, and other relevant factors. Confirm current service details directly with the provider.</p><h3>How We Do Our Research</h3><p>We review publicly available provider information, official websites, service details, and other relevant sources to keep our information useful and accurate.</p><h3>How We Make Money</h3><p>USCableInternet.com may receive compensation through qualifying purchases made using our Frontpoint affiliate link. Other provider links generally lead directly to official provider websites unless clearly identified as affiliate links.</p><p>USCableInternet.com is an independent comparison website, not an authorized dealer, agent, or representative of any service provider.</p></section></details></div><header><a class="skip-link" href="#main-content">Skip to content</a><div class="w bar"><a class="logo" href="/">US Cable Internet</a>
 <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="primary-navigation"><span class="nav-toggle-bars" aria-hidden="true"></span><span>Menu</span></button>
 <nav id="primary-navigation" aria-label="Main navigation">
@@ -48,7 +48,7 @@ def main() -> int:
         html = page.read_text(encoding="utf-8")
         original_html = html
         # Bump the shared navigation script on every page that loads it.
-        navigation_script_pattern = r'''(<script\b[^>]*\bsrc\s*=\s*)(["'])/navigation\.js(?:\?v=(?!3)\d+)?\2'''
+        navigation_script_pattern = r'''(<script\b[^>]*\bsrc\s*=\s*)(["'])/navigation\.js(?:\?v=(?!4)\d+)?\2'''
         html, navigation_script_updates = re.subn(
             navigation_script_pattern,
             lambda match: f'{match.group(1)}{match.group(2)}/navigation.js?v={NAVIGATION_SCRIPT_VERSION}{match.group(2)}',

@@ -527,9 +527,9 @@ def main():
             "frontpoint consumer affiliate program",
             "qualifying new system purchases",
             "30-day risk-free trial",
-            "authorized directv dealer",
-            "compensation may be received for qualifying sales",
-            "calls to our listed phone number",
+            "not an authorized dealer, agent, or representative of any service provider",
+            "do not claim compensation from directv inquiries or phone sales",
+            "other provider links lead directly to official provider websites",
         )
         if "we may earn commissions." in terms_text or not all(
             phrase in terms_text for phrase in required_terms_disclosure

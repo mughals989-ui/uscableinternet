@@ -65,9 +65,7 @@ def main() -> int:
         # Replace outdated affiliate denials across all legacy page variants.
         # Replace outdated affiliate denials across all legacy page variants.
         legacy_affiliate_sentence = r"(?:We link(?: directly)? to official (?:provider|service) websites and )?do not currently participate in affiliate programs\."
-        accurate_affiliate_sentence = ("USCableInternet.com participates in the Frontpoint Consumer Affiliate Program and may receive "
-            "compensation for qualifying new system purchases attributed through our Frontpoint affiliate link. Other provider links are "
-            "direct links to official provider websites unless specifically identified as affiliate links.")
+        accurate_affiliate_sentence = DISCLOSURE
         notice_pattern = r"""<p\b(?=[^>]*\bclass\s*=\s*["'][^"']*\bnotice\b[^"']*["'])[^>]*>[\s\S]*?</p>"""
         banner_pattern = r"""<div\b(?=[^>]*\bclass\s*=\s*["'][^"']*\bdisc\b[^"']*["'])[^>]*>[\s\S]*?</div>"""
         html = re.sub(legacy_affiliate_sentence, accurate_affiliate_sentence, html, flags=re.I)

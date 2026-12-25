@@ -87,7 +87,7 @@ def main() -> int:
             continue  # Lightweight redirect/alias documents do not render site chrome.
         if has_header != has_footer:
             raise ValueError(f"{page.relative_to(ROOT)}: page has only one of header/footer")
-        updated, _ = replace_one(r"<header\b[^>]*>.*?</header\s*>", HEADER, html, "header", page, args.check)
+        updated, _ = replace_one(r"(?:<div class=\"earnings-strip\">.*?</section></details></div>\s*)?<header\b[^>]*>.*?</header\s*>", HEADER, html, "header", page, args.check)
         updated, _ = replace_one(r"<footer\b[^>]*>.*?</footer\s*>", FOOTER, updated, "footer", page, args.check)
         footer_match = re.search(r"<footer\b[^>]*>(.*?)</footer\s*>", updated, flags=re.I | re.S)
         footer_html = footer_match.group(1) if footer_match else ""

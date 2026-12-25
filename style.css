@@ -494,3 +494,16 @@ nav#primary-navigation .nav-menu-panel a:hover{background:#eff6ff;color:#1d4ed8}
 .grid>.card{display:flex;flex-direction:column;min-width:0}
 .grid>.card>.btn:last-child,.grid>.card>a.btn:last-child,.grid>.card>.go:last-child,.grid>.card>button.go:last-child{margin-top:auto;align-self:flex-start}
 @media(max-width:760px){nav#primary-navigation{justify-content:flex-start;gap:2px}nav#primary-navigation .nav-menu>summary{padding:8px 9px;font-size:13px}nav#primary-navigation .nav-menu-panel{position:static;min-width:0;box-shadow:none;margin:0 0 6px}nav#primary-navigation .nav-call{width:auto}}
+
+
+/* Compact, expandable earnings disclosure above the main site header */
+.earnings-strip{position:relative;z-index:120;background:#f5f7fa;border-bottom:1px solid #e3e8ef;padding:7px 16px;text-align:center}
+.earnings-disclosure{display:inline-block;max-width:min(100%,980px);text-align:left}
+.earnings-disclosure>summary{cursor:pointer;list-style:none;color:#43536a;font-size:12px;font-weight:650;line-height:1.4;text-align:center;text-decoration:underline;text-decoration-color:#9aa8b8;text-underline-offset:3px}
+.earnings-disclosure>summary::-webkit-details-marker{display:none}
+.earnings-disclosure>summary:focus-visible{outline:2px solid #0f766e;outline-offset:4px;border-radius:3px}
+.earnings-panel{position:absolute;top:calc(100% + 1px);left:50%;transform:translateX(-50%);width:min(760px,calc(100vw - 28px));max-height:min(72vh,620px);overflow:auto;padding:22px 24px;background:#fff;border:1px solid #dce4ec;border-radius:0 0 12px 12px;box-shadow:0 14px 34px rgba(15,23,42,.18);text-align:left}
+.earnings-panel h2{margin:0 0 12px;color:#14243a;font-size:1.25rem}
+.earnings-panel h3{margin:15px 0 5px;color:#26364b;font-size:.98rem}
+.earnings-panel p{margin:0 0 8px;color:#526078;font-size:.92rem;line-height:1.6}
+@media(max-width:640px){.earnings-strip{padding:7px 10px}.earnings-disclosure>summary{font-size:11px}.earnings-panel{padding:18px 16px}}

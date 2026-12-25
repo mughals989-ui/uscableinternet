@@ -10,7 +10,7 @@ sys.path.insert(0, str(ROOT))
 from site_templates import DISCLOSURE, disclosure_banner
 BANNER = disclosure_banner()
 NAVIGATION_SCRIPT_VERSION = "3"
-HEADER = """<header><a class="skip-link" href="#main-content">Skip to content</a><div class="w bar"><a class="logo" href="/">US Cable Internet</a>
+HEADER = """<div class="earnings-strip"><details class="earnings-disclosure"><summary>We may earn money when you click on our links</summary><section class="earnings-panel"><h2>How USCableInternet.com Works</h2><h3>Our Process</h3><p>We help consumers explore internet, TV, and home-service options and make informed decisions. Our website is free to use.</p><h3>How We Compare Providers</h3><p>We consider availability, pricing, technology, features, customer support, and other relevant factors. Confirm current service details directly with the provider.</p><h3>How We Do Our Research</h3><p>We review publicly available provider information, official websites, service details, and other relevant sources to keep our information useful and accurate.</p><h3>How We Make Money</h3><p>USCableInternet.com may receive compensation through qualifying purchases made using our Frontpoint affiliate link. Other provider links generally lead directly to official provider websites unless clearly identified as affiliate links.</p><p>USCableInternet.com is an independent comparison website, not an authorized dealer, agent, or representative of any service provider.</p></section></details></div><header><a class="skip-link" href="#main-content">Skip to content</a><div class="w bar"><a class="logo" href="/">US Cable Internet</a>
 <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="primary-navigation"><span class="nav-toggle-bars" aria-hidden="true"></span><span>Menu</span></button>
 <nav id="primary-navigation" aria-label="Main navigation">
 <details class="nav-menu" name="primary-navigation"><summary>Internet</summary><div class="nav-menu-panel"><a href="/internet/">Home Internet</a><a href="/fiber/">Fiber</a><a href="/wireless/">5G Wireless</a><a href="/rural-internet/">Rural Internet</a><a href="/check-address">Check Address</a><a href="/states">By State</a></div></details>
@@ -24,7 +24,7 @@ FOOTER = f"""<footer><div class="w"><div class="cols">
 <div><h2 class="footer-heading">Home Services</h2><a href="/moving/">Moving</a><a href="/home-security/">Home Security</a><a href="/utilities/">Utilities</a></div>
 <div><h2 class="footer-heading">Resources</h2><a href="/guides">Guides</a><a href="/blog/">Blog</a></div>
 <div><h2 class="footer-heading">Company &amp; Legal</h2><a href="/about">About</a><a href="/contact">Contact</a><a href="tel:8886303881">Call 888-630-3881</a><a href="/privacy">Privacy Policy</a><a href="/terms">Terms of Use</a><a href="/affiliate-disclosure">Affiliate Disclosure</a><a href="/privacy#do-not-sell">Do Not Sell My Info</a></div>
-</div><p style="margin-top:24px">© 2026 USCableInternet.com. {DISCLOSURE}</p></div></footer>"""
+</div><p style="margin-top:24px">© 2026 USCableInternet.com.</p></div></footer>"""
 
 def replace_one(pattern: str, replacement: str, html: str, label: str, path: Path, check: bool) -> tuple[str, bool]:
     updated, count = re.subn(pattern, lambda _: replacement, html, count=1, flags=re.I | re.S)
@@ -87,7 +87,7 @@ def main() -> int:
             continue  # Lightweight redirect/alias documents do not render site chrome.
         if has_header != has_footer:
             raise ValueError(f"{page.relative_to(ROOT)}: page has only one of header/footer")
-        updated, _ = replace_one(r"<header\b[^>]*>.*?</header\s*>", HEADER, html, "header", page, args.check)
+        updated, _ = replace_one(r"(?:<div class=\"earnings-strip\">.*?</section></details></div>\s*)?<header\b[^>]*>.*?</header\s*>", HEADER, html, "header", page, args.check)
         updated, _ = replace_one(r"<footer\b[^>]*>.*?</footer\s*>", FOOTER, updated, "footer", page, args.check)
         footer_match = re.search(r"<footer\b[^>]*>(.*?)</footer\s*>", updated, flags=re.I | re.S)
         footer_html = footer_match.group(1) if footer_match else ""

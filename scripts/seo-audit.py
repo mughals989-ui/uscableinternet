@@ -527,8 +527,8 @@ def main():
             "frontpoint consumer affiliate program",
             "qualifying new system purchases",
             "30-day risk-free trial",
-            "not an authorized dealer, agent, or representative of any service provider",
-            "do not claim compensation from directv inquiries or phone sales",
+            "uscableinternet is an independent comparison site",
+            "some calls may be handled by an authorized directv dealer, and we may be compensated for qualifying calls",
             "other provider links lead directly to official provider websites",
         )
         if "we may earn commissions." in terms_text or not all(

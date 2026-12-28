@@ -23,6 +23,7 @@ LEGACY_DIRECTV_PATTERNS = (
     re.compile(r"Calls to our listed phone number, including certain DIRECTV inquiries", re.I),
     re.compile(r"Calls to 888-630-3881, including certain DIRECTV inquiries", re.I),
     re.compile(r"Certain calls to 888-630-3881, including DIRECTV inquiries", re.I),
+    re.compile(r"Certain calls to 888-630-3881, including DIRECTV inquiries", re.I),
     re.compile(r"We do not claim compensation from DIRECTV inquiries or phone sales", re.I),
     re.compile(r"does not claim compensation from DIRECTV calls or phone sales", re.I),
     re.compile(r"Certain qualifying DIRECTV inquiries may", re.I),

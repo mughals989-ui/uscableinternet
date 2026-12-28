@@ -126,7 +126,11 @@ def main() -> int:
         # Add the disclosure immediately after every visible call-number link.
         phone_note = '<small class="phone-disclosure" style="display:block;margin-top:4px;font-size:.78rem;line-height:1.35">USCableInternet is an independent comparison site. Some calls may be handled by an authorized DIRECTV dealer.</small>'
         phone_link_pattern = r'(<a\b(?![^>]*\bnav-call\b)(?=[^>]*\bhref\s*=\s*["\']tel:8886303881["\'])[^>]*>[\s\S]*?</a>)(?!\s*<small class="phone-disclosure")'
-        updated = re.sub(phone_link_pattern, lambda match: match.group(1) + phone_note, updated, flags=re.I)
+        footer_start = re.search(r"<footer\\b", updated, flags=re.I)
+        body_before_footer = updated[:footer_start.start()] if footer_start else updated
+        footer_after = updated[footer_start.start():] if footer_start else ""
+        body_before_footer = re.sub(phone_link_pattern, lambda match: match.group(1) + phone_note, body_before_footer, flags=re.I)
+        updated = body_before_footer + footer_after
         if updated != original_html:
             if not args.check:
                 page.write_text(updated, encoding="utf-8")

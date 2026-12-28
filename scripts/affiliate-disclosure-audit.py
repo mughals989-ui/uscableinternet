@@ -24,12 +24,12 @@ LEGACY_DIRECTV_PATTERNS = (
     re.compile(r"Certain calls to 888-630-3881, including DIRECTV inquiries", re.I),
     re.compile(r"Certain DIRECTV calls may", re.I),
     re.compile(r"qualifying DIRECTV phone referrals", re.I),
-    re.compile(r"USCableInternet\\.com is not an authorized dealer, agent, or representative", re.I),
-    re.compile(r"USCableInternet\\.com does not claim authorized dealer", re.I),
+    re.compile(r"USCableInternet\.com is not an authorized dealer, agent, or representative", re.I),
+    re.compile(r"USCableInternet\.com does not claim authorized dealer", re.I),
     re.compile(r"We are an independent comparison website and are not an authorized dealer", re.I),
 )
 PHONE_LINK_PATTERN = re.compile(
-    r'<a\\b(?![^>]*\\bnav-call\\b)(?=[^>]*\\bhref\\s*=\\s*["\\']tel:8886303881["\\'])[^>]*>[\\s\\S]*?</a>',
+    r'<a\b(?![^>]*\bnav-call\b)(?=[^>]*\bhref\s*=\s*["\']tel:8886303881["\'])[^>]*>[\s\S]*?</a>',
     re.I,
 )
 PHONE_DISCLOSURE_PATTERN = re.compile(
@@ -58,7 +58,7 @@ def main() -> int:
                 break
         for phone_link in PHONE_LINK_PATTERN.finditer(content):
             following = content[phone_link.end():]
-            if not re.match(r"\\s*" + PHONE_DISCLOSURE_PATTERN.pattern, following, re.I):
+            if not re.match(r"\s*" + PHONE_DISCLOSURE_PATTERN.pattern, following, re.I):
                 issues.append(f"{path.relative_to(ROOT)}: phone link is missing its adjacent DIRECTV call disclosure")
         if BANNER_PATTERN.search(content):
             for notice in NOTICE_PATTERN.findall(content):

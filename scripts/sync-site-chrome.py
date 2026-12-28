@@ -82,6 +82,8 @@ def main() -> int:
             r"USCableInternet\.com is not an authorized dealer, agent, or representative of any service provider\.",
             r"We are an independent comparison website and are not an authorized dealer, agent, or representative of any service provider\.",
             r"USCableInternet\.com is not an authorized dealer, agent, or representative of DIRECTV or any other internet, television, wireless, or home-service provider\.",
+            r"USCableInternet\.com is not an authorized dealer, agent, or representative of DIRECTV or any other service provider\.",
+            r"(?:Certain |Certain qualifying )?DIRECTV (?:calls|inquiries) may be handled by an authorized (?:DIRECTV )?dealer(?: that may receive compensation for qualifying sales| and may result in compensation|, with compensation for qualifying sales|; compensation may be received for qualifying sales)?\.",
             r"USCableInternet\.com does not claim authorized dealer, agent, or representative status with any provider\.",
         )
         for legacy_pattern in legacy_directv_disclosures:

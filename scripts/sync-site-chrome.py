@@ -73,6 +73,7 @@ def main() -> int:
         # Replace all legacy DIRECTV-call and authorized-dealer wording.
         approved_phone_disclosure = "USCableInternet is an independent comparison site. Some calls may be handled by an authorized DIRECTV dealer, and we may be compensated for qualifying calls."
         legacy_directv_disclosures = (
+            r"Calls to our listed phone number, including certain DIRECTV inquiries, may be handled by an authorized DIRECTV dealer, and compensation may be received for qualifying sales\.",
             r"Calls to 888-630-3881, including certain DIRECTV inquiries, may be handled by an authorized DIRECTV dealer, and compensation may be received for qualifying sales\.",
             r"Certain calls to 888-630-3881, including DIRECTV inquiries, may be handled by an authorized DIRECTV dealer; compensation may be received for qualifying sales\.",
             r"Certain DIRECTV calls may (?:also )?be handled by an authorized dealer, with compensation for qualifying sales\.",

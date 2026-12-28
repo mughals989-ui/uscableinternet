@@ -181,12 +181,12 @@
     "terrain": "Piedmont farmland, rolling hills and expanding suburban corridors",
     "serviceOutlook": "New development along major corridors can attract fiber and cable, but farms between towns may have fewer choices.",
     "localResearch": {
-      "intro": "Jackson County's clearest named broadband evidence is a 2022 TruVista/Jackson EMC fiber partnership. The announcement described a planned build across Jackson, Banks and Madison counties and expected construction to finish by the end of 2023. A separate 2026 announcement concerns acquisition of Commerce's municipal telecom network; it does not establish new residential availability across Jackson County.",
+      "intro": "Jackson County's clearest named broadband evidence is a TruVista/Jackson EMC fiber partnership announced in February 2022 for unserved and underserved areas in Jackson, Banks and Madison counties. The announcement expected construction to be complete by the end of 2023. The official sources reviewed do not confirm whether that project was completed or whether service is currently available at a particular Jackson County address, so residents should check their address directly with TruVista. A separate 2026 announcement concerns acquisition of Commerce's municipal telecom network; it does not establish new residential availability across Jackson County.",
       "fccNote": "County-level FCC National Broadband Map data was not independently retrieved for this update. The claims below rely only on the linked official provider and cooperative announcements.",
       "faq": [
         [
           "What did the TruVista and Jackson EMC partnership promise?",
-          "The 2022 announcement described a planned fiber deployment in Jackson, Banks and Madison counties, with construction expected to finish by the end of 2023 and service to begin for Jackson EMC members in Jackson County. The cited release does not verify current address-level residential availability."
+          "The partnership was announced in February 2022 for Jackson, Banks and Madison counties, with construction expected to be complete by the end of 2023. The official sources reviewed do not confirm completion or current service at a specific address. Residents should check their address with TruVista using its [coverage checker](https://gettruvista.com/coverage/)."
         ],
         [
           "Does the Commerce network agreement prove new residential coverage?",
@@ -202,20 +202,20 @@
           "provider": "TruVista + Jackson EMC",
           "technology": "Fiber-optic broadband deployment",
           "places": "Jackson County within the Jackson EMC service area; the partnership covered Jackson, Banks and Madison counties.",
-          "claim": "TruVista and Jackson EMC announced a planned fiber deployment for unserved and underserved areas across Jackson, Banks and Madison counties; the release expected construction completion by the end of 2023.",
-          "status": "Planned project announcement — the cited source does not verify current residential service availability at individual Jackson County addresses.",
+          "claim": "TruVista and Jackson EMC announced their fiber-broadband partnership in February 2022 for unserved and underserved areas across Jackson, Banks and Madison counties; the announcement expected construction to be complete by the end of 2023.",
+          "status": "Announced in February 2022; construction was expected to be complete by the end of 2023. The official sources reviewed do not confirm project completion or current residential service at a specific Jackson County address. Residents should check their address directly with TruVista.",
           "sources": [
             {
               "label": "TruVista's official partnership announcement",
-              "date": "2022-02-02",
-              "url": "https://www.truvista.net/article/name/TruVista-Jackson-EMC-Partnership-Reaps-Praise-from-Elected-Officials",
-              "quote": "Truvista expects construction to be complete by the end of 2023 and will begin offering broadband service to Jackson EMC members in Jackson County [source sentence excerpt]."
+              "date": "2022-02-03",
+              "url": "https://www.truvista.net/article/name/press-conference-at-the-capitol-with-jemc",
+              "quote": "In Atlanta, GA, on February 3rd, 2022, Truvista and Jackson Electric Membership Corp. announced an agreement to deliver fiber broadband to 8,000 homes and businesses in three counties in Jackson EMC’s service area: Jackson, Banks, and Madison."
             },
             {
-              "label": "Jackson EMC's official partnership announcement",
+              "label": "Jackson EMC's official partnership and construction timeline announcement",
               "date": "2022-02-04",
               "url": "https://news.jacksonemc.com/jackson-emc-and-truvista-broadband/",
-              "quote": "The collaboration means TruVista will install hundreds of miles of fiber-optic cable in the three-county service area."
+              "quote": "TruVista plans to begin offering broadband service to unserved and underserved Jackson EMC members and expects construction to be complete by the end of 2023."
             }
           ]
         },

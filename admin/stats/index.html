@@ -1686,7 +1686,6 @@ iframe{border-radius:10px}
     const remove=event.target.closest("[data-email-delete]");if(remove){deleteEmailRecord("/admin/stats/api/emails/"+Number(remove.dataset.emailDelete)+"/delete","message permanently");return;}
     const button=event.target.closest("[data-email-open]");if(button)openEmail(Number(button.dataset.emailOpen));
   });
-  $("emailInbox").addEventListener("click",event=>{});
   $("emailDetail").addEventListener("click",event=>{
     const unsubscribe=event.target.closest("[data-email-unsubscribe]");if(unsubscribe){unsubscribeEmailSender(Number(unsubscribe.dataset.emailUnsubscribe));return;}
     const move=event.target.closest("[data-email-current-folder]");if(move){moveEmailToFolder(selectedEmailId,move.dataset.emailCurrentFolder);return;}

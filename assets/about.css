@@ -1,6 +1,4 @@
 /* About page only: clean editorial layout without changing shared site styles. */
-.about-earnings-strip{padding:9px 16px;text-align:center;background:#f5f7fa;border-bottom:1px solid #e3e8ef;color:#43536a;font-size:12px;line-height:1.5}
-.about-earnings-strip a{margin-left:4px;color:#087b73;font-weight:750;text-underline-offset:3px}
 .about-page{max-width:1080px!important;margin:0 auto;padding-top:48px;padding-bottom:54px}
 .about-hero{max-width:850px;margin:0 auto 30px;padding:38px 42px;border:1px solid #dce5ef;border-radius:20px;background:linear-gradient(135deg,#f5f9ff 0%,#fff 72%);box-shadow:0 12px 34px rgba(15,35,63,.06)}
 .about-eyebrow{margin:0 0 9px;color:#087b73;font-size:11px;font-weight:850;letter-spacing:.13em}
@@ -12,7 +10,6 @@
 .about-contact-details{display:grid;align-content:center;gap:7px}
 .about-contact-details a{font-weight:750;text-decoration:none}
 .about-contact-details span{color:#64748b;font-size:.86rem}
-.about-call-note{grid-column:1/-1;margin:4px 0 0;padding:12px 14px;border-radius:10px;background:#f5f8fc;color:#53647a;font-size:.85rem;line-height:1.55}
 .about-section-heading{max-width:850px;margin:0 auto 18px}
 .about-section-heading h2{margin:0 0 6px;color:#10233f;font-size:clamp(1.55rem,3vw,2rem);letter-spacing:-.025em}
 .about-section-heading>p:last-child{margin:0;color:#64748b}
@@ -33,7 +30,6 @@
  .about-hero h1{font-size:1.9rem}
  .about-intro{font-size:1rem}
  .about-contact{margin-bottom:34px;padding:20px;grid-template-columns:1fr;gap:14px}
- .about-call-note{grid-column:auto}
  .about-section-heading{margin-bottom:14px}
  .about-sections{grid-template-columns:1fr;gap:12px}
  .about-card,.about-card-wide{grid-column:auto;padding:20px}

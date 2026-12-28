@@ -114,6 +114,10 @@ footer{max-width:1480px;padding:0 26px 30px;color:#8793a7}
 .crm-full{margin-top:12px}.crm-consent{display:flex!important;flex-direction:row!important;align-items:center;margin:12px 0}.crm-consent input{width:auto}
 .crm-primary{background:#315ee8;color:white;border-color:#315ee8}.crm-danger{background:#fff1f1;color:#a32626;border-color:#f0caca}.crm-filters{display:flex;gap:8px;min-width:min(100%,420px)}.crm-filters input{flex:1}
 .crm-table{min-width:720px}.crm-table td{vertical-align:middle}.crm-table button{padding:6px 9px;font-size:11px}
+.email-folder-tabs{display:flex;gap:7px;overflow-x:auto;padding:5px 0 3px;margin-top:14px}
+.email-folder-tab{white-space:nowrap;border:1px solid #dfe6f1;background:#fff;color:#586a83;border-radius:9px;padding:9px 13px;font-size:11px;font-weight:750}
+.email-folder-tab.is-active{background:#244fca;color:#fff;border-color:#244fca}
+.email-detail-actions{display:flex;align-items:center;justify-content:flex-end;gap:6px;flex-wrap:wrap}
 .email-inbox-grid{display:grid;grid-template-columns:minmax(240px,.8fr) minmax(0,1.4fr);gap:14px;margin-top:12px}
 .email-inbox-tools{display:flex;align-items:end;gap:10px;flex-wrap:wrap;margin:12px 0 0}
 .email-inbox-search{display:flex;flex:1;min-width:190px;flex-direction:column;gap:5px;color:#65748c;font-size:11px;font-weight:700}
@@ -863,9 +867,17 @@ iframe{border-radius:10px}
   <section class="panels" data-tab-panel="email" aria-label="Business email center">
 <div class="panel wide">
   <div class="crm-heading"><div><h2>Inbox</h2><p class="muted">Incoming messages to info@uscableinternet.com are stored here and are not forwarded to your regular mailbox.</p></div><button id="emailInboxReload" type="button">Refresh inbox</button></div>
+  <nav class="email-folder-tabs" aria-label="Email folders">
+    <button type="button" class="email-folder-tab is-active" data-email-folder="inbox" aria-pressed="true">Inbox</button>
+    <button type="button" class="email-folder-tab" data-email-folder="sent" aria-pressed="false">Sent</button>
+    <button type="button" class="email-folder-tab" data-email-folder="archived" aria-pressed="false">Archived</button>
+    <button type="button" class="email-folder-tab" data-email-folder="spam" aria-pressed="false">Spam</button>
+    <button type="button" class="email-folder-tab" data-email-folder="trash" aria-pressed="false">Deleted</button>
+    <button type="button" class="email-folder-tab" data-email-folder="all" aria-pressed="false">All mail</button>
+  </nav>
   <div class="email-inbox-tools">
-    <label class="email-inbox-search" for="emailInboxSearch">Search inbox<input id="emailInboxSearch" type="search" maxlength="160" placeholder="Search sender, subject or message"></label>
-    <label class="email-inbox-filter" for="emailInboxFilter">Show<select id="emailInboxFilter"><option value="all">All incoming</option><option value="unread">Unread</option><option value="read">Read</option></select></label>
+    <label class="email-inbox-search" for="emailInboxSearch">Search messages<input id="emailInboxSearch" type="search" maxlength="160" placeholder="Search sender, subject or message"></label>
+    <label class="email-inbox-filter" for="emailInboxFilter">Show<select id="emailInboxFilter"><option value="all">All messages</option><option value="unread">Unread</option><option value="read">Read</option></select></label>
     <span id="emailInboxCount" class="muted" role="status" aria-live="polite">Loading messages…</span>
   </div>
   <div class="email-inbox-grid">
@@ -1129,25 +1141,49 @@ iframe{border-radius:10px}
   let selectedLeadId=null;
   let selectedEmailId=null;
   let emailInboxMessages=[];
+  let emailFolder="inbox";
+  const emailFolderLabels={inbox:"Inbox",sent:"Sent",archived:"Archived",spam:"Spam",trash:"Deleted",all:"All mail"};
   function renderEmailInbox(){
     const inbox=$("emailInbox"),query=String($("emailInboxSearch")?.value||"").trim().toLowerCase(),filter=$("emailInboxFilter")?.value||"all";
-    const filtered=emailInboxMessages.filter(item=>{
+    document.querySelectorAll("[data-email-folder]").forEach(button=>{const active=button.dataset.emailFolder===emailFolder;button.classList.toggle("is-active",active);button.setAttribute("aria-pressed",String(active));});
+    const folderRows=emailInboxMessages.filter(item=>{
+      const folder=item.mailbox_folder||(item.direction==="outbound"?"sent":"inbox");
+      if(emailFolder==="inbox")return item.direction==="inbound"&&folder==="inbox";
+      if(emailFolder==="sent")return item.direction==="outbound"&&folder==="sent";
+      if(emailFolder==="all")return folder!=="spam"&&folder!=="trash";
+      return folder===emailFolder;
+    });
+    const filtered=folderRows.filter(item=>{
       const read=!!item.is_read;
       if(filter==="unread"&&read)return false;
       if(filter==="read"&&!read)return false;
-      return !query||[item.subject,item.sender_email,item.preview].join(" ").toLowerCase().includes(query);
+      const address=item.direction==="outbound"?item.recipient_email:item.sender_email;
+      return !query||[item.subject,address,item.preview].join(" ").toLowerCase().includes(query);
     });
     const count=$("emailInboxCount");
-    if(count)count.textContent=filtered.length+" of "+emailInboxMessages.length+" incoming messages";
-    inbox.innerHTML=filtered.length?filtered.map(item=>'<div class="email-inbox-row"><button type="button" class="email-inbox-item '+(!item.is_read?'is-unread':'')+'" data-email-open="'+Number(item.id)+'"><strong>'+escapeHtml(item.subject||"(no subject)")+'</strong><small>'+escapeHtml(item.sender_email)+' · '+escapeHtml(item.received_at?new Date(item.received_at+"Z").toLocaleString():"")+'</small><small>'+escapeHtml(item.preview||"")+'</small></button><button type="button" class="email-inbox-delete" data-email-delete="'+Number(item.id)+'" aria-label="Delete email">Delete</button></div>').join(""):'<div class="empty">'+(emailInboxMessages.length?"No messages match this search or filter.":"Your CRM inbox is empty. New mail to info@uscableinternet.com will appear here.")+'</div>';
+    if(count)count.textContent=filtered.length+" of "+folderRows.length+" messages in "+emailFolderLabels[emailFolder];
+    inbox.innerHTML=filtered.length?filtered.map(item=>{
+      const folder=item.mailbox_folder||(item.direction==="outbound"?"sent":"inbox"),outbound=item.direction==="outbound";
+      const address=outbound?item.recipient_email:item.sender_email,date=item.received_at||item.sent_at;
+      const actions=emailFolder==="trash"
+        ?'<button type="button" class="email-inbox-delete" data-email-folder-action="'+(outbound?"sent":"inbox")+'" data-email-id="'+Number(item.id)+'">Restore</button><button type="button" class="email-inbox-delete" data-email-delete="'+Number(item.id)+'" aria-label="Delete forever">Delete forever</button>'
+        :emailFolder==="spam"
+          ?'<button type="button" class="email-inbox-delete" data-email-folder-action="inbox" data-email-id="'+Number(item.id)+'">Not spam</button><button type="button" class="email-inbox-delete" data-email-folder-action="trash" data-email-id="'+Number(item.id)+'">Delete</button>'
+          :emailFolder==="archived"
+            ?'<button type="button" class="email-inbox-delete" data-email-folder-action="'+(outbound?"sent":"inbox")+'" data-email-id="'+Number(item.id)+'">'+(outbound?"Move to Sent":"Move to inbox")+'</button><button type="button" class="email-inbox-delete" data-email-folder-action="trash" data-email-id="'+Number(item.id)+'">Delete</button>'
+            :outbound
+              ?'<button type="button" class="email-inbox-delete" data-email-folder-action="trash" data-email-id="'+Number(item.id)+'">Delete</button>'
+              :'<button type="button" class="email-inbox-delete" data-email-folder-action="spam" data-email-id="'+Number(item.id)+'">Spam</button><button type="button" class="email-inbox-delete" data-email-folder-action="archived" data-email-id="'+Number(item.id)+'">Archive</button><button type="button" class="email-inbox-delete" data-email-folder-action="trash" data-email-id="'+Number(item.id)+'">Delete</button>';
+      return '<div class="email-inbox-row"><button type="button" class="email-inbox-item '+(!item.is_read&& !outbound?'is-unread':'')+'" data-email-open="'+Number(item.id)+'"><strong>'+escapeHtml(item.subject||"(no subject)")+'</strong><small>'+escapeHtml(outbound?"To: ":"From: ")+escapeHtml(address||"—")+' · '+escapeHtml(date?new Date(date.endsWith("Z")?date:date+"Z").toLocaleString():"")+'</small><small>'+escapeHtml(item.preview||"")+'</small></button>'+actions+'</div>';
+    }).join(""):'<div class="empty">'+(folderRows.length?"No messages match this search or filter.":"No messages in "+emailFolderLabels[emailFolder]+".")+'</div>';
   }
   async function loadEmails(){
      loadEmailCampaigns();loadEmailLists();loadCampaignQueue();
     const target=$("emailHistory"),inbox=$("emailInbox");if(!target||!inbox)return;
     target.innerHTML='<div class="empty">Loading email history…</div>';inbox.innerHTML='<div class="empty">Loading inbox…</div>';
     try{
-      const data=await crmRequest("/admin/stats/api/emails"),rows=data.emails||[],messages=data.messages||[],incoming=messages.filter(x=>x.direction==="inbound");
-      emailInboxMessages=incoming;
+      const data=await crmRequest("/admin/stats/api/emails"),rows=data.emails||[],messages=data.messages||[];
+      emailInboxMessages=messages;
       const sentByMessageId=new Map(messages.filter(x=>x.direction==="outbound"&&x.message_id).map(x=>[x.message_id,x]));
       const badge=$("emailUnreadBadge");if(badge){badge.textContent=String(data.unread||0);badge.hidden=!(data.unread>0);}
       renderEmailInbox();
@@ -1427,7 +1463,18 @@ iframe{border-radius:10px}
         const address=message.direction==="outbound"?message.recipient_email:message.sender_email;
         return '<article class="email-thread-message '+(message.direction==="outbound"?"is-outbound":"")+'"><header><strong>'+direction+' · '+escapeHtml(address||"—")+'</strong><time>'+escapeHtml(when)+'</time></header><h4>'+escapeHtml(message.subject||"(no subject)")+'</h4><div class="email-message-body">'+emailBodyMarkup(message.body_text||"")+'</div></article>';
       }).join("");
-      $("emailDetail").innerHTML='<div class="email-message-head"><div><span class="email-direction">Email conversation</span><h3>'+escapeHtml(item.subject||"(no subject)")+'</h3></div><button type="button" class="email-inbox-delete" data-email-current-delete="'+Number(item.id)+'">Delete</button></div>'+messagesMarkup;
+      const currentFolder=item.mailbox_folder||(item.direction==="outbound"?"sent":"inbox");
+      const detailActions=currentFolder==="trash"
+        ?'<button type="button" class="email-inbox-delete" data-email-current-folder="'+(item.direction==="outbound"?"sent":"inbox")+'">Restore</button><button type="button" class="email-inbox-delete" data-email-current-delete="'+Number(item.id)+'">Delete forever</button>'
+        :currentFolder==="spam"
+          ?'<button type="button" class="email-inbox-delete" data-email-current-folder="inbox">Not spam</button><button type="button" class="email-inbox-delete" data-email-current-folder="trash">Delete</button>'
+          :currentFolder==="archived"
+            ?'<button type="button" class="email-inbox-delete" data-email-current-folder="'+(item.direction==="outbound"?"sent":"inbox")+'">'+(item.direction==="outbound"?"Move to Sent":"Move to inbox")+'</button><button type="button" class="email-inbox-delete" data-email-current-folder="trash">Delete</button>'
+            :item.direction==="outbound"
+              ?'<button type="button" class="email-inbox-delete" data-email-current-folder="trash">Delete</button>'
+              :'<button type="button" class="email-inbox-delete" data-email-current-folder="spam">Mark as spam</button><button type="button" class="email-inbox-delete" data-email-current-folder="archived">Archive</button><button type="button" class="email-inbox-delete" data-email-current-folder="trash">Delete</button>';
+      const unsubscribeAction=item.direction==="inbound"?'<button type="button" class="email-inbox-delete" data-email-unsubscribe="'+Number(item.id)+'">Unsubscribe sender</button>':"";
+      $("emailDetail").innerHTML='<div class="email-message-head"><div><span class="email-direction">Email conversation</span><h3>'+escapeHtml(item.subject||"(no subject)")+'</h3></div><div class="email-detail-actions">'+detailActions+unsubscribeAction+'</div></div>'+messagesMarkup;
       $("emailReplyForm").hidden=item.direction!=="inbound";
       await loadEmails();
     }catch(error){$("emailDetail").textContent=error.message;}
@@ -1623,11 +1670,29 @@ iframe{border-radius:10px}
       await loadEmails();
     }catch(error){window.alert(error.message||"Could not delete this email.");}
   }
+  async function moveEmailToFolder(id,folder){
+    try{await crmRequest("/admin/stats/api/emails/"+Number(id)+"/folder",{method:"PATCH",body:JSON.stringify({folder})});if(selectedEmailId===Number(id)){selectedEmailId=null;$("emailDetail").innerHTML='<div class="empty">Message moved to '+escapeHtml(emailFolderLabels[folder]||folder)+'.</div>';$("emailReplyForm").hidden=true;}await loadEmails();}
+    catch(error){window.alert(error.message||"Could not move this email.");}
+  }
+  async function unsubscribeEmailSender(id){
+    const item=emailInboxMessages.find(message=>Number(message.id)===Number(id));
+    if(!item||item.direction!=="inbound")return;
+    const email=String(item.sender_email||"").trim().toLowerCase();if(!email)return;
+    if(!window.confirm("Unsubscribe "+email+" from marketing emails? This will add the address to Brevo's suppression list when the contact exists, remove it from CRM marketing lists, and block future imports from restoring consent."))return;
+    try{await crmRequest("/admin/stats/api/email-unsubscribe",{method:"POST",body:JSON.stringify({email,confirm:true,source:"CRM email inbox"})});await loadEmailLists();await loadEmails();if(selectedEmailId===Number(id))await openEmail(Number(id));window.alert("The address is now unsubscribed from marketing emails.");}
+    catch(error){window.alert(error.message||"Could not unsubscribe this address.");}
+  }
   $("emailInbox").addEventListener("click",event=>{
-    const remove=event.target.closest("[data-email-delete]");if(remove){deleteEmailRecord("/admin/stats/api/emails/"+Number(remove.dataset.emailDelete)+"/delete","incoming email");return;}
+    const move=event.target.closest("[data-email-folder-action]");if(move){moveEmailToFolder(Number(move.dataset.emailId),move.dataset.emailFolderAction);return;}
+    const remove=event.target.closest("[data-email-delete]");if(remove){deleteEmailRecord("/admin/stats/api/emails/"+Number(remove.dataset.emailDelete)+"/delete","message permanently");return;}
     const button=event.target.closest("[data-email-open]");if(button)openEmail(Number(button.dataset.emailOpen));
   });
-  $("emailDetail").addEventListener("click",event=>{const remove=event.target.closest("[data-email-current-delete]");if(remove)deleteEmailRecord("/admin/stats/api/emails/"+Number(remove.dataset.emailCurrentDelete)+"/delete","email");});
+  $("emailDetail").addEventListener("click",event=>{
+    const unsubscribe=event.target.closest("[data-email-unsubscribe]");if(unsubscribe){unsubscribeEmailSender(Number(unsubscribe.dataset.emailUnsubscribe));return;}
+    const move=event.target.closest("[data-email-current-folder]");if(move){moveEmailToFolder(selectedEmailId,move.dataset.emailCurrentFolder);return;}
+    const remove=event.target.closest("[data-email-current-delete]");if(remove)deleteEmailRecord("/admin/stats/api/emails/"+Number(remove.dataset.emailCurrentDelete)+"/delete","message permanently");
+  });
+  document.querySelectorAll("[data-email-folder]").forEach(button=>button.addEventListener("click",()=>{emailFolder=button.dataset.emailFolder;renderEmailInbox();$("emailDetail").innerHTML='<div class="empty">Select a message to read.</div>';$("emailReplyForm").hidden=true;}));
   $("emailHistory").addEventListener("click",event=>{const open=event.target.closest("[data-email-open]");if(open){openEmail(Number(open.dataset.emailOpen));return;}const remove=event.target.closest("[data-email-log-delete]");if(remove)deleteEmailRecord("/admin/stats/api/email-logs/"+Number(remove.dataset.emailLogDelete),"sent email");});
   $("emailReplyForm").addEventListener("submit",async event=>{
     event.preventDefault();if(!selectedEmailId)return;

@@ -38,7 +38,7 @@ export async function sendCrmEmail(env,db,o){
   try {
     await db.batch([
       db.prepare("INSERT INTO email_logs(recipient_email,recipient_name,subject,message_id,status) VALUES(?,?,?,?,'accepted')").bind(o.recipient,o.recipientName||null,o.subject,messageId),
-      db.prepare("INSERT INTO email_messages(direction,sender_email,recipient_email,subject,body_text,message_id,in_reply_to,references_header,thread_id,status,is_read,sent_at) VALUES('outbound','info@uscableinternet.com',?,?,?,?,?,?,?,'accepted',1,CURRENT_TIMESTAMP)").bind(o.recipient,o.subject,o.message,messageId,o.parent&&o.parent.message_id||null,headers.References||null,threadId)
+      db.prepare("INSERT INTO email_messages(direction,sender_email,recipient_email,subject,body_text,message_id,in_reply_to,references_header,thread_id,status,is_read,sent_at,mailbox_folder) VALUES('outbound','info@uscableinternet.com',?,?,?,?,?,?,?,'accepted',1,CURRENT_TIMESTAMP,'sent')").bind(o.recipient,o.subject,o.message,messageId,o.parent&&o.parent.message_id||null,headers.References||null,threadId)
     ]);
     return {ok:true,message_id:messageId,history_saved:true};
   } catch {

@@ -19,7 +19,7 @@ BANNER_PATTERN = re.compile(
     re.I,
 )
 DUPLICATE_NOTICE_PATTERN = re.compile(
-    r"(?:Frontpoint Consumer Affiliate Program|affiliate disclosure|authorized DIRECTV dealer)",
+    r"(?:Frontpoint Consumer Affiliate Program|affiliate disclosure|Calls to 888-630-3881|Certain DIRECTV calls)",
     re.I,
 )
 

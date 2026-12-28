@@ -94,7 +94,7 @@ def main() -> int:
                 end = first + len(approved_phone_disclosure)
                 inner = inner[:end] + inner[end:].replace(approved_phone_disclosure, "")
             return match.group(1) + inner + match.group(3)
-        html = re.sub(r"(<p\\b[^>]*>)([\\s\\S]*?)(</p>)", dedupe_approved_in_paragraph, html, flags=re.I)
+        html = re.sub(r"(<p\b[^>]*>)([\s\S]*?)(</p>)", dedupe_approved_in_paragraph, html, flags=re.I)
         if args.check and any(re.search(pattern, html, flags=re.I) for pattern in legacy_directv_disclosures):
             raise ValueError(f"{page.relative_to(ROOT)}: outdated DIRECTV call/dealer disclosure wording")
         if re.search(banner_pattern, html, flags=re.I):

@@ -126,7 +126,9 @@ export async function crmRoute(request, env, url) {
     await db.batch([
       db.prepare("INSERT OR IGNORE INTO email_unsubscribes(email,source) VALUES(?,?)").bind(email,cleanText(b.source,80)||"CRM"),
       db.prepare("UPDATE leads SET email_consent=0,updated_at=CURRENT_TIMESTAMP WHERE lower(trim(email))=?").bind(email),
-      db.prepare("DELETE FROM email_list_contacts WHERE lower(trim(email))=?").bind(email)
+      db.prepare("DELETE FROM email_list_contacts WHERE lower(trim(email))=?").bind(email),
+      db.prepare("UPDATE crm_campaign_recipients SET status='suppressed',last_error='Contact unsubscribed before send',updated_at=CURRENT_TIMESTAMP WHERE lower(trim(email))=? AND status='pending'").bind(email),
+      db.prepare("UPDATE crm_campaign_jobs SET suppressed_count=(SELECT COUNT(*) FROM crm_campaign_recipients r WHERE r.campaign_job_id=crm_campaign_jobs.id AND r.status='suppressed'),updated_at=CURRENT_TIMESTAMP WHERE id IN (SELECT campaign_job_id FROM crm_campaign_recipients WHERE lower(trim(email))=?)").bind(email)
     ]);
     return json({ok:true,unsubscribed:true,email,brevo_suppressed:!!existing.payload});
   }

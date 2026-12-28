@@ -22,6 +22,8 @@ APPROVED_CALL_DISCLOSURE = "USCableInternet is an independent comparison site. S
 LEGACY_DIRECTV_PATTERNS = (
     re.compile(r"Calls to 888-630-3881, including certain DIRECTV inquiries", re.I),
     re.compile(r"Certain calls to 888-630-3881, including DIRECTV inquiries", re.I),
+    re.compile(r"Certain DIRECTV inquiries may", re.I),
+    re.compile(r"USCableInternet\.com is an independent comparison website(?: and)?(?:, not| is not) an authorized dealer, agent, or representative", re.I),
     re.compile(r"Certain DIRECTV calls may", re.I),
     re.compile(r"qualifying DIRECTV phone referrals", re.I),
     re.compile(r"USCableInternet\.com is not an authorized dealer, agent, or representative", re.I),

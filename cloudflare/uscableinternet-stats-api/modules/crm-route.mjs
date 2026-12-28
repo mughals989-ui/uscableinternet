@@ -167,7 +167,7 @@ export async function crmRoute(request, env, url) {
     if(b.preview===true)return json({valid:accepted.length,duplicates,noConsent:counts.noConsent,unsubscribed:counts.unsubscribed||0,invalid:counts.invalid,existingList:!!existingList,existingCount:currentCount,preview:accepted.slice(0,10)});
     if(currentCount+accepted.length>1000)return json({error:"Each CRM email list supports up to 1,000 consented contacts. Create a separate list for additional contacts."},400);
     if(b.commit!==true)return json({error:"Confirm the import before saving contacts."},400);
-    if(!accepted.length)return json({imported:0,duplicates,noConsent:counts.noConsent,invalid:counts.invalid});
+    if(!accepted.length)return json({imported:0,duplicates,noConsent:counts.noConsent,unsubscribed:counts.unsubscribed||0,invalid:counts.invalid});
     await db.prepare("INSERT OR IGNORE INTO email_lists(name) VALUES(?)").bind(listName).run();
     const list=await db.prepare("SELECT id FROM email_lists WHERE name=? COLLATE NOCASE").bind(listName).first();
     let imported=0;
@@ -246,7 +246,7 @@ export async function crmRoute(request, env, url) {
     const [sent,messages,unread]=await Promise.all([
       db.prepare("SELECT id,recipient_email,recipient_name,subject,message_id,status,sent_at FROM email_logs ORDER BY id DESC LIMIT 100").all(),
       db.prepare("SELECT id,direction,sender_email,recipient_email,subject,substr(body_text,1,220) AS preview,status,is_read,received_at,sent_at,thread_id,mailbox_folder FROM email_messages ORDER BY COALESCE(received_at,sent_at) DESC,id DESC LIMIT 250").all(),
-      db.prepare("SELECT COUNT(*) AS total FROM email_messages WHERE direction='inbound' AND is_read=0").first()
+      db.prepare("SELECT COUNT(*) AS total FROM email_messages WHERE direction='inbound' AND mailbox_folder='inbox' AND is_read=0").first()
     ]);
     return json({emails:sent.results||[],messages:messages.results||[],unread:unread&&unread.total||0});
   }
@@ -255,10 +255,11 @@ export async function crmRoute(request, env, url) {
 
     if(action==="folder"&&method==="PATCH"){
       const b=await body(),folder=cleanText(b.folder,20);
-      if(!["inbox","spam","trash","archived"].includes(folder))return json({error:"Choose a valid destination folder."},400);
+      if(!["inbox","sent","spam","trash","archived"].includes(folder))return json({error:"Choose a valid destination folder."},400);
       const existing=await db.prepare("SELECT id,direction FROM email_messages WHERE id=?").bind(id).first();
       if(!existing)return json({error:"Email not found."},404);
       if(folder==="inbox"&&existing.direction==="outbound")return json({error:"Sent messages cannot be moved into the inbox."},400);
+      if(folder==="sent"&&existing.direction!=="outbound")return json({error:"Only sent messages can be moved to Sent."},400);
       await db.prepare("UPDATE email_messages SET mailbox_folder=? WHERE id=?").bind(folder,id).run();
       return json({ok:true,folder});
     }
@@ -271,8 +272,9 @@ export async function crmRoute(request, env, url) {
     }
     if(action==="read"&&method==="POST"){const r=await db.prepare("UPDATE email_messages SET is_read=1 WHERE id=? AND direction='inbound'").bind(id).run();if(!r.meta||r.meta.changes!==1)return json({error:"Incoming email not found."},404);return json({ok:true});}
     if(action==="delete"&&method==="DELETE"){
-      const existing=await db.prepare("SELECT id,direction,message_id FROM email_messages WHERE id=?").bind(id).first();
+      const existing=await db.prepare("SELECT id,direction,message_id,mailbox_folder FROM email_messages WHERE id=?").bind(id).first();
       if(!existing)return json({error:"Email not found."},404);
+      if(existing.mailbox_folder!=="trash")return json({error:"Move this message to Trash before permanently deleting it."},409);
       if(existing.direction==="outbound"&&existing.message_id){
         await db.batch([
           db.prepare("DELETE FROM email_logs WHERE message_id=?").bind(existing.message_id),

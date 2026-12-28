@@ -135,3 +135,24 @@ test("email inbox exposes safe threaded history and searchable read-state filter
   assert.match(html, /\/admin\/stats\/api\/emails\/"\+id\+"\/thread/);
   assert.match(html, /email-thread-message/);
 });
+
+test("CRM email center has folder views and durable Brevo unsubscribe suppression", async () => {
+  const [html, route, mail, migration] = await Promise.all([
+    read("../admin/stats/index.html"),
+    read("../cloudflare/uscableinternet-stats-api/modules/crm-route.mjs"),
+    read("../cloudflare/uscableinternet-stats-api/modules/mail.mjs"),
+    read("../cloudflare/uscableinternet-stats-api/migrations/0006_email_center_folders_unsubscribe.sql")
+  ]);
+  for (const folder of ["inbox", "sent", "archived", "spam", "trash", "all"]) {
+    assert.match(html, new RegExp('data-email-folder="' + folder + '"'));
+  }
+  assert.match(html, /Unsubscribe sender/);
+  assert.match(html, /\/admin\/stats\/api\/email-unsubscribe/);
+  assert.match(route, /email_unsubscribes/);
+  assert.match(route, /emailBlacklisted:true/);
+  assert.match(route, /status='suppressed'.*status='pending'/s);
+  assert.match(route, /DELETE FROM email_list_contacts WHERE lower\(trim\(email\)\)=\?/);
+  assert.match(mail, /mailbox_folder\) VALUES\('outbound'/);
+  assert.match(migration, /ALTER TABLE email_messages ADD COLUMN mailbox_folder/);
+  assert.match(migration, /CREATE TABLE IF NOT EXISTS email_unsubscribes/);
+});

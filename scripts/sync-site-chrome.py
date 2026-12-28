@@ -73,14 +73,14 @@ def main() -> int:
         # Replace all legacy DIRECTV-call and authorized-dealer wording.
         approved_phone_disclosure = "USCableInternet is an independent comparison site. Some calls may be handled by an authorized DIRECTV dealer."
         legacy_directv_disclosures = (
-            r"Calls to 888-630-3881, including certain DIRECTV inquiries, may be handled by an authorized DIRECTV dealer, and compensation may be received for qualifying sales\\.",
-            r"Certain calls to 888-630-3881, including DIRECTV inquiries, may be handled by an authorized DIRECTV dealer; compensation may be received for qualifying sales\\.",
-            r"Certain DIRECTV calls may (?:also )?be handled by an authorized dealer, with compensation for qualifying sales\\.",
-            r"Certain DIRECTV calls may be handled by an authorized dealer that may receive compensation for qualifying sales\\.",
+            r"Calls to 888-630-3881, including certain DIRECTV inquiries, may be handled by an authorized DIRECTV dealer, and compensation may be received for qualifying sales\.",
+            r"Certain calls to 888-630-3881, including DIRECTV inquiries, may be handled by an authorized DIRECTV dealer; compensation may be received for qualifying sales\.",
+            r"Certain DIRECTV calls may (?:also )?be handled by an authorized dealer, with compensation for qualifying sales\.",
+            r"Certain DIRECTV calls may be handled by an authorized dealer that may receive compensation for qualifying sales\.",
             r"qualifying DIRECTV phone referrals",
-            r"USCableInternet\\.com is an independent comparison website(?: and)?(?:, not| is not) an authorized dealer, agent, or representative of any service provider\\.",
-            r"USCableInternet\\.com is not an authorized dealer, agent, or representative of DIRECTV or any other internet, television, wireless, or home-service provider\\.",
-            r"USCableInternet\\.com does not claim authorized dealer, agent, or representative status with any provider\\.",
+            r"USCableInternet\.com is an independent comparison website(?: and)?(?:, not| is not) an authorized dealer, agent, or representative of any service provider\.",
+            r"USCableInternet\.com is not an authorized dealer, agent, or representative of DIRECTV or any other internet, television, wireless, or home-service provider\.",
+            r"USCableInternet\.com does not claim authorized dealer, agent, or representative status with any provider\.",
         )
         for legacy_pattern in legacy_directv_disclosures:
             html = re.sub(legacy_pattern, approved_phone_disclosure, html, flags=re.I)
@@ -110,7 +110,7 @@ def main() -> int:
             raise ValueError(f"{page.relative_to(ROOT)}: footer must contain exactly one clickable phone link and no standalone phone-number copy")
         # Add the disclosure immediately after every visible call-number link.
         phone_note = '<small class="phone-disclosure">USCableInternet is an independent comparison site. Some calls may be handled by an authorized DIRECTV dealer.</small>'
-        phone_link_pattern = r'(<a\\b(?![^>]*\\bnav-call\\b)(?=[^>]*\\bhref\\s*=\\s*["\\']tel:8886303881["\\'])[^>]*>[\\s\\S]*?</a>)(?!\\s*<small class="phone-disclosure")'
+        phone_link_pattern = r'(<a\b(?![^>]*\bnav-call\b)(?=[^>]*\bhref\s*=\s*["\']tel:8886303881["\'])[^>]*>[\s\S]*?</a>)(?!\s*<small class="phone-disclosure")'
         updated = re.sub(phone_link_pattern, lambda match: match.group(1) + phone_note, updated, flags=re.I)
         if updated != original_html:
             if not args.check:

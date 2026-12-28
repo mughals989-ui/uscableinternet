@@ -117,6 +117,7 @@ footer{max-width:1480px;padding:0 26px 30px;color:#8793a7}
 .email-folder-tabs{display:flex;gap:7px;overflow-x:auto;padding:5px 0 3px;margin-top:14px}
 .email-folder-tab{white-space:nowrap;border:1px solid #dfe6f1;background:#fff;color:#586a83;border-radius:9px;padding:9px 13px;font-size:11px;font-weight:750}
 .email-folder-tab.is-active{background:#244fca;color:#fff;border-color:#244fca}
+.email-detail-actions{display:flex;align-items:center;justify-content:flex-end;gap:6px;flex-wrap:wrap}
 .email-inbox-grid{display:grid;grid-template-columns:minmax(240px,.8fr) minmax(0,1.4fr);gap:14px;margin-top:12px}
 .email-inbox-tools{display:flex;align-items:end;gap:10px;flex-wrap:wrap;margin:12px 0 0}
 .email-inbox-search{display:flex;flex:1;min-width:190px;flex-direction:column;gap:5px;color:#65748c;font-size:11px;font-weight:700}
@@ -1165,11 +1166,11 @@ iframe{border-radius:10px}
       const folder=item.mailbox_folder||(item.direction==="outbound"?"sent":"inbox"),outbound=item.direction==="outbound";
       const address=outbound?item.recipient_email:item.sender_email,date=item.received_at||item.sent_at;
       const actions=emailFolder==="trash"
-        ?'<button type="button" class="email-inbox-delete" data-email-folder-action="inbox" data-email-id="'+Number(item.id)+'">Restore</button><button type="button" class="email-inbox-delete" data-email-delete="'+Number(item.id)+'" aria-label="Delete forever">Delete forever</button>'
+        ?'<button type="button" class="email-inbox-delete" data-email-folder-action="'+(outbound?"sent":"inbox")+'" data-email-id="'+Number(item.id)+'">Restore</button><button type="button" class="email-inbox-delete" data-email-delete="'+Number(item.id)+'" aria-label="Delete forever">Delete forever</button>'
         :emailFolder==="spam"
           ?'<button type="button" class="email-inbox-delete" data-email-folder-action="inbox" data-email-id="'+Number(item.id)+'">Not spam</button><button type="button" class="email-inbox-delete" data-email-folder-action="trash" data-email-id="'+Number(item.id)+'">Delete</button>'
           :emailFolder==="archived"
-            ?'<button type="button" class="email-inbox-delete" data-email-folder-action="inbox" data-email-id="'+Number(item.id)+'">Move to inbox</button><button type="button" class="email-inbox-delete" data-email-folder-action="trash" data-email-id="'+Number(item.id)+'">Delete</button>'
+            ?'<button type="button" class="email-inbox-delete" data-email-folder-action="'+(outbound?"sent":"inbox")+'" data-email-id="'+Number(item.id)+'">'+(outbound?"Move to Sent":"Move to inbox")+'</button><button type="button" class="email-inbox-delete" data-email-folder-action="trash" data-email-id="'+Number(item.id)+'">Delete</button>'
             :outbound
               ?'<button type="button" class="email-inbox-delete" data-email-folder-action="trash" data-email-id="'+Number(item.id)+'">Delete</button>'
               :'<button type="button" class="email-inbox-delete" data-email-folder-action="spam" data-email-id="'+Number(item.id)+'">Spam</button><button type="button" class="email-inbox-delete" data-email-folder-action="archived" data-email-id="'+Number(item.id)+'">Archive</button><button type="button" class="email-inbox-delete" data-email-folder-action="trash" data-email-id="'+Number(item.id)+'">Delete</button>';
@@ -1464,11 +1465,11 @@ iframe{border-radius:10px}
       }).join("");
       const currentFolder=item.mailbox_folder||(item.direction==="outbound"?"sent":"inbox");
       const detailActions=currentFolder==="trash"
-        ?'<button type="button" class="email-inbox-delete" data-email-current-folder="inbox">Restore</button><button type="button" class="email-inbox-delete" data-email-current-delete="'+Number(item.id)+'">Delete forever</button>'
+        ?'<button type="button" class="email-inbox-delete" data-email-current-folder="'+(item.direction==="outbound"?"sent":"inbox")+'">Restore</button><button type="button" class="email-inbox-delete" data-email-current-delete="'+Number(item.id)+'">Delete forever</button>'
         :currentFolder==="spam"
           ?'<button type="button" class="email-inbox-delete" data-email-current-folder="inbox">Not spam</button><button type="button" class="email-inbox-delete" data-email-current-folder="trash">Delete</button>'
           :currentFolder==="archived"
-            ?'<button type="button" class="email-inbox-delete" data-email-current-folder="inbox">Move to inbox</button><button type="button" class="email-inbox-delete" data-email-current-folder="trash">Delete</button>'
+            ?'<button type="button" class="email-inbox-delete" data-email-current-folder="'+(item.direction==="outbound"?"sent":"inbox")+'">'+(item.direction==="outbound"?"Move to Sent":"Move to inbox")+'</button><button type="button" class="email-inbox-delete" data-email-current-folder="trash">Delete</button>'
             :item.direction==="outbound"
               ?'<button type="button" class="email-inbox-delete" data-email-current-folder="trash">Delete</button>'
               :'<button type="button" class="email-inbox-delete" data-email-current-folder="spam">Mark as spam</button><button type="button" class="email-inbox-delete" data-email-current-folder="archived">Archive</button><button type="button" class="email-inbox-delete" data-email-current-folder="trash">Delete</button>';

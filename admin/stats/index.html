@@ -872,7 +872,7 @@ iframe{border-radius:10px}
     <button type="button" class="email-folder-tab" data-email-folder="sent" aria-pressed="false">Sent</button>
     <button type="button" class="email-folder-tab" data-email-folder="archived" aria-pressed="false">Archived</button>
     <button type="button" class="email-folder-tab" data-email-folder="spam" aria-pressed="false">Spam</button>
-    <button type="button" class="email-folder-tab" data-email-folder="trash" aria-pressed="false">Trash</button>
+    <button type="button" class="email-folder-tab" data-email-folder="trash" aria-pressed="false">Deleted</button>
     <button type="button" class="email-folder-tab" data-email-folder="all" aria-pressed="false">All mail</button>
   </nav>
   <div class="email-inbox-tools">
@@ -1142,7 +1142,7 @@ iframe{border-radius:10px}
   let selectedEmailId=null;
   let emailInboxMessages=[];
   let emailFolder="inbox";
-  const emailFolderLabels={inbox:"Inbox",sent:"Sent",archived:"Archived",spam:"Spam",trash:"Trash",all:"All mail"};
+  const emailFolderLabels={inbox:"Inbox",sent:"Sent",archived:"Archived",spam:"Spam",trash:"Deleted",all:"All mail"};
   function renderEmailInbox(){
     const inbox=$("emailInbox"),query=String($("emailInboxSearch")?.value||"").trim().toLowerCase(),filter=$("emailInboxFilter")?.value||"all";
     document.querySelectorAll("[data-email-folder]").forEach(button=>{const active=button.dataset.emailFolder===emailFolder;button.classList.toggle("is-active",active);button.setAttribute("aria-pressed",String(active));});

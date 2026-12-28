@@ -22,6 +22,8 @@ async function syncCrmEmailList(env,db,list,contacts){
   for(let i=0;i<contacts.length;i+=4){
     const chunk=contacts.slice(i,i+4);
     const outcomes=await Promise.all(chunk.map(async contact=>{
+      const localSuppression=await db.prepare("SELECT email FROM email_unsubscribes WHERE email=? COLLATE NOCASE").bind(contact.email).first();
+      if(localSuppression)return {suppressed:true};
       const key=encodeURIComponent(contact.email);
       const existing=await brevoApiRequest(env,"contacts/"+key);
       if(existing.error&&existing.status!==404)return {error:existing.error,status:existing.status};
@@ -111,6 +113,23 @@ export async function crmRoute(request, env, url) {
     }
   }
 
+  if(path==="/admin/stats/api/email-unsubscribe"&&method==="POST"){
+    const b=await body(),email=cleanText(b.email,254)?.toLowerCase();
+    if(b.confirm!==true)return json({error:"Explicit unsubscribe confirmation is required."},400);
+    if(!email||!/^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/.test(email))return json({error:"Enter one valid email address."},400);
+    const key=encodeURIComponent(email),existing=await brevoApiRequest(env,"contacts/"+key);
+    if(existing.error&&existing.status!==404)return json({error:existing.error},existing.status||502);
+    if(existing.payload&&!existing.payload.emailBlacklisted){
+      const updated=await brevoApiRequest(env,"contacts/"+key,"PUT",{emailBlacklisted:true});
+      if(updated.error)return json({error:updated.error},updated.status||502);
+    }
+    await db.batch([
+      db.prepare("INSERT OR IGNORE INTO email_unsubscribes(email,source) VALUES(?,?)").bind(email,cleanText(b.source,80)||"CRM"),
+      db.prepare("UPDATE leads SET email_consent=0,updated_at=CURRENT_TIMESTAMP WHERE lower(trim(email))=?").bind(email),
+      db.prepare("DELETE FROM email_list_contacts WHERE lower(trim(email))=?").bind(email)
+    ]);
+    return json({ok:true,unsubscribed:true,email,brevo_suppressed:!!existing.payload});
+  }
   if(path==="/admin/stats/api/email-lists"&&method==="GET"){
     const result=await db.prepare("SELECT l.id,l.name,l.created_at,l.brevo_list_id,COUNT(c.id) AS contacts FROM email_lists l LEFT JOIN email_list_contacts c ON c.list_id=l.id GROUP BY l.id ORDER BY l.created_at DESC,l.id DESC").all();
     return json({lists:result.results||[]});
@@ -125,6 +144,8 @@ export async function crmRoute(request, env, url) {
       const email=cleanText(row.email,254)?.toLowerCase(),name=cleanText(row.name,120)||null;
       if(!email||!/^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/.test(email)){counts.invalid++;continue;}
       if(!(row.email_consent===true||row.email_consent===1)){counts.noConsent++;continue;}
+      const suppressed=await db.prepare("SELECT email FROM email_unsubscribes WHERE email=? COLLATE NOCASE").bind(email).first();
+      if(suppressed){counts.unsubscribed=(counts.unsubscribed||0)+1;continue;}
       if(seen.has(email)){counts.duplicates++;continue;}seen.add(email);
       valid.push({email,name});
     }
@@ -141,7 +162,7 @@ export async function crmRoute(request, env, url) {
     }
     const accepted=valid.filter(x=>!x.skip);
     const currentCount=existingList?Number((await db.prepare("SELECT COUNT(*) AS total FROM email_list_contacts WHERE list_id=?").bind(existingList.id).first())?.total||0):0;
-    if(b.preview===true)return json({valid:accepted.length,duplicates,noConsent:counts.noConsent,invalid:counts.invalid,existingList:!!existingList,existingCount:currentCount,preview:accepted.slice(0,10)});
+    if(b.preview===true)return json({valid:accepted.length,duplicates,noConsent:counts.noConsent,unsubscribed:counts.unsubscribed||0,invalid:counts.invalid,existingList:!!existingList,existingCount:currentCount,preview:accepted.slice(0,10)});
     if(currentCount+accepted.length>1000)return json({error:"Each CRM email list supports up to 1,000 consented contacts. Create a separate list for additional contacts."},400);
     if(b.commit!==true)return json({error:"Confirm the import before saving contacts."},400);
     if(!accepted.length)return json({imported:0,duplicates,noConsent:counts.noConsent,invalid:counts.invalid});
@@ -155,7 +176,7 @@ export async function crmRoute(request, env, url) {
       imported+=(results||[]).reduce((total,result)=>total+Number(result&&result.meta&&result.meta.changes||0),0);
     }
     duplicates+=accepted.length-imported;
-    return json({ok:true,imported,duplicates,noConsent:counts.noConsent,invalid:counts.invalid,list_id:list.id},201);
+    return json({ok:true,imported,duplicates,noConsent:counts.noConsent,unsubscribed:counts.unsubscribed||0,invalid:counts.invalid,list_id:list.id},201);
   }
   const emailListSyncMatch=path.match(/^\/admin\/stats\/api\/email-lists\/(\d+)\/sync$/);
   if(emailListSyncMatch&&method==="POST"){
@@ -218,11 +239,11 @@ export async function crmRoute(request, env, url) {
     }
     return json({ok:true,deleted:true});
   }
-  const emailMatch=path.match(/^\/admin\/stats\/api\/emails\/(\d+)(?:\/(read|reply|delete|thread))?$/);
+  const emailMatch=path.match(/^\/admin\/stats\/api\/emails\/(\d+)(?:\/(read|reply|delete|thread|folder))?$/);
   if(path==="/admin/stats/api/emails"&&method==="GET"){
     const [sent,messages,unread]=await Promise.all([
       db.prepare("SELECT id,recipient_email,recipient_name,subject,message_id,status,sent_at FROM email_logs ORDER BY id DESC LIMIT 100").all(),
-      db.prepare("SELECT id,direction,sender_email,recipient_email,subject,substr(body_text,1,220) AS preview,status,is_read,received_at,sent_at,thread_id FROM email_messages ORDER BY COALESCE(received_at,sent_at) DESC,id DESC LIMIT 100").all(),
+      db.prepare("SELECT id,direction,sender_email,recipient_email,subject,substr(body_text,1,220) AS preview,status,is_read,received_at,sent_at,thread_id,mailbox_folder FROM email_messages ORDER BY COALESCE(received_at,sent_at) DESC,id DESC LIMIT 250").all(),
       db.prepare("SELECT COUNT(*) AS total FROM email_messages WHERE direction='inbound' AND is_read=0").first()
     ]);
     return json({emails:sent.results||[],messages:messages.results||[],unread:unread&&unread.total||0});
@@ -230,6 +251,15 @@ export async function crmRoute(request, env, url) {
   if(emailMatch){
     const id=Number(emailMatch[1]),action=emailMatch[2]||"";
 
+    if(action==="folder"&&method==="PATCH"){
+      const b=await body(),folder=cleanText(b.folder,20);
+      if(!["inbox","spam","trash","archived"].includes(folder))return json({error:"Choose a valid destination folder."},400);
+      const existing=await db.prepare("SELECT id,direction FROM email_messages WHERE id=?").bind(id).first();
+      if(!existing)return json({error:"Email not found."},404);
+      if(folder==="inbox"&&existing.direction==="outbound")return json({error:"Sent messages cannot be moved into the inbox."},400);
+      await db.prepare("UPDATE email_messages SET mailbox_folder=? WHERE id=?").bind(folder,id).run();
+      return json({ok:true,folder});
+    }
     if(action==="thread"&&method==="GET"){
       const selected=await db.prepare("SELECT id,thread_id,message_id FROM email_messages WHERE id=?").bind(id).first();
       if(!selected)return json({error:"Email not found."},404);

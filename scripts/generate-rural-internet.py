@@ -58,7 +58,7 @@ def local_research_html(c):
   if not research: return ""
   cards=[]
   for item in research["providers"]:
-   evidence="".join(f'<li><p><strong>Source sentence:</strong> “{escape(src["quote"])}”</p><p><a href="{escape(src["url"],quote=True)}" target="_blank" rel="noopener noreferrer">{escape(src["label"])}</a> <span>({escape(src["date"])})</span></p></li>' for src in item["sources"])
+   evidence="".join(f'<li><p><strong>Exact source wording:</strong> “{escape(src["quote"])}”</p><p><a href="{escape(src["url"],quote=True)}" target="_blank" rel="noopener noreferrer">{escape(src["label"])}</a> <span>({escape(src["date"])})</span></p></li>' for src in item["sources"])
    cards.append(f'<article class="rural-card"><h3>{escape(item["provider"])}</h3><p><strong>Technology / network:</strong> {escape(item["technology"])}</p><p><strong>Documented area:</strong> {escape(item["places"])}</p><p><strong>Exact claim on this page:</strong> {escape(item["claim"])}</p><p><strong>What the source proves:</strong> {escape(item["status"])}</p><details><summary>Source evidence and exact wording</summary><ul>{evidence}</ul></details></article>')
   return f'<section class="rural-panel" aria-labelledby="local-broadband-evidence"><h2 id="local-broadband-evidence">Local provider claims and source evidence</h2><p>Each provider claim below is paired with the exact supporting source wording and a classification of what that source establishes. A planned build or network asset is not treated as proof of current home availability.</p><div class="rural-grid">{"".join(cards)}</div><p class="rural-muted"><strong>FCC data note:</strong> {escape(research["fccNote"])}</p></section>'
 

@@ -11,7 +11,58 @@
       "Smithville"
     ],
     "terrain": "post oak savanna, rolling prairie and Colorado River bottomlands",
-    "serviceOutlook": "Central Texas growth is expanding wired and fixed-wireless footprints near towns; outlying acreage can have fewer wired choices."
+    "serviceOutlook": "Central Texas growth is expanding wired and fixed-wireless footprints near towns; outlying acreage can have fewer wired choices.",
+    "localResearch": {
+      "intro": "Bastrop County has two distinct kinds of documented local network activity: CG Communications lists wireless internet service in named county communities, while Highline announced acquiring fiber assets that include the Bastrop County BOOT II project. These are separate footprints and should not be read as proof that either network reaches every rural address.",
+      "fccNote": "County-level FCC National Broadband Map data was not independently retrieved for this update. The providers and technologies below are supported only by the linked official provider sources, not by an FCC county summary.",
+      "faq": [
+        [
+          "Which local providers have documented network activity in Bastrop County?",
+          "CG Communications lists wireless internet service in named county communities. Highline separately announced acquiring fiber assets that include the Bastrop County BOOT II project. Check the exact address with each provider."
+        ],
+        [
+          "Does CG Communications wireless reach every Bastrop County address?",
+          "No. CG Communications says wireless availability depends on local factors including terrain, interference, foliage and equipment."
+        ],
+        [
+          "Does Highline's Bastrop County fiber announcement confirm service at my home?",
+          "No. The announcement identifies fiber assets and a county project, but it does not publish a complete list of serviceable addresses."
+        ]
+      ],
+      "providers": [
+        {
+          "provider": "CG Communications",
+          "technology": "Fixed wireless internet (the provider describes fiber-to-airFiber network technology)",
+          "places": "Bastrop County; named areas include Lower Bastrop, Cedar Creek, Cistern, Dale, Jeddo, Kovar, Lone Star, Lytton Springs, Red Rock, Rockne, Rosanky, Smithville, String Prairie, Upton and Wyldwood.",
+          "evidence": "CG Communications identifies Bastrop County as part of its service area and lists these communities. The company says wireless service is not available everywhere and can be affected by terrain, foliage, interference and equipment.",
+          "sources": [
+            {
+              "label": "Official coverage map and community list",
+              "date": "Undated provider page; accessed 2026-12-29",
+              "url": "https://cgcomm.biz/index.php/coverage-map/"
+            },
+            {
+              "label": "Official provider description of fiber-to-wireless service",
+              "date": "Undated provider page; accessed 2026-12-29",
+              "url": "https://cgcomm.biz/"
+            }
+          ]
+        },
+        {
+          "provider": "Highline",
+          "technology": "Fiber-optic network assets (acquisition/project announcement; address-level availability not specified)",
+          "places": "Bastrop County BOOT II project; Highline also names Smithville and surrounding rural areas in its Central Texas expansion announcement.",
+          "evidence": "Highline announced acquiring fiber assets in Bastrop County, including the BOOT II project, and said residents and businesses in Smithville and surrounding rural areas would benefit from its fiber technology. The announcement does not establish that every Bastrop County address is serviceable.",
+          "sources": [
+            {
+              "label": "Highline Texas fiber-asset acquisition announcement",
+              "date": "2025-10-08",
+              "url": "https://highlinefast.com/news/highline-expands-texas-operations-strategic-acquisition-smithville-and-surrounding-fiber"
+            }
+          ]
+        }
+      ]
+    }
   },
   {
     "state": "texas",
@@ -123,7 +174,58 @@
       "Braselton"
     ],
     "terrain": "Piedmont farmland, rolling hills and expanding suburban corridors",
-    "serviceOutlook": "New development along major corridors can attract fiber and cable, but farms between towns may have fewer choices."
+    "serviceOutlook": "New development along major corridors can attract fiber and cable, but farms between towns may have fewer choices.",
+    "localResearch": {
+      "intro": "Jackson County's documented rural broadband work includes a fiber partnership between TruVista and Jackson Electric Membership Corp. (Jackson EMC), alongside a separate municipal-network transition in Commerce. The countywide partnership covered three counties, so its announced 8,000-home/business total must not be attributed to Jackson County alone.",
+      "fccNote": "County-level FCC National Broadband Map data was not independently retrieved for this update. The providers and technology below are supported by the linked official provider and electric-cooperative announcements, not by an FCC county summary.",
+      "faq": [
+        [
+          "Which provider partnered with Jackson EMC on rural broadband?",
+          "TruVista announced a fiber-broadband partnership with Jackson EMC covering Jackson, Banks and Madison counties. The announced 8,000-home/business figure applied to the three-county service area, not Jackson County alone."
+        ],
+        [
+          "Is fiber documented in Commerce, Georgia?",
+          "TruVista and the City of Commerce announced a transition of the city's municipal telecommunications network to Truvista Fiber in April 2026. The announcement describes network acquisition and upgrades, not serviceability at every Commerce address."
+        ],
+        [
+          "Does this mean every Jackson County home can order fiber?",
+          "No. The announcements document projects and named communities, not a complete live service map. Confirm the exact address with the provider."
+        ]
+      ],
+      "providers": [
+        {
+          "provider": "TruVista + Jackson EMC",
+          "technology": "Fiber-optic broadband",
+          "places": "Jackson County within Jackson EMC's service area; the partnership announcement covered Jackson, Banks and Madison counties. TruVista's announcement also identifies Commerce as a community where it brought broadband service.",
+          "evidence": "The 2022 announcement describes a fiber project intended to reach 8,000 unserved or underserved homes and businesses across the three-county service area, with construction of hundreds of miles of fiber. It says TruVista planned to offer service to Jackson EMC members in Jackson County. The 8,000 figure is not a Jackson-only count.",
+          "sources": [
+            {
+              "label": "TruVista's official partnership announcement",
+              "date": "2022-02-02",
+              "url": "https://www.truvista.net/article/name/TruVista-Jackson-EMC-Partnership-Reaps-Praise-from-Elected-Officials"
+            },
+            {
+              "label": "Jackson EMC's official partnership announcement",
+              "date": "2022-02-04",
+              "url": "https://news.jacksonemc.com/jackson-emc-and-truvista-broadband/"
+            }
+          ]
+        },
+        {
+          "provider": "TruVista Fiber / City of Commerce",
+          "technology": "Fiber-optic network (municipal telecom network acquisition and upgrade)",
+          "places": "Commerce, Georgia.",
+          "evidence": "TruVista Fiber and the City of Commerce announced an agreement for TruVista to acquire the city's municipal telecommunications network supporting local businesses and upgrade the existing infrastructure using fiber-optic deployment expertise. The release does not define residential address coverage.",
+          "sources": [
+            {
+              "label": "TruVista's Commerce network announcement",
+              "date": "2026-04-21",
+              "url": "https://www.truvista.net/article/name/truvista-fiber-acquires-commerce-telecom-network"
+            }
+          ]
+        }
+      ]
+    }
   },
   {
     "state": "georgia",
@@ -207,7 +309,68 @@
       "Gatlinburg"
     ],
     "terrain": "Smoky Mountain foothills, wooded slopes and tourism corridors",
-    "serviceOutlook": "Tourism corridors have more wired options, but steep mountain properties can be difficult to reach with cable or fixed wireless."
+    "serviceOutlook": "Tourism corridors have more wired options, but steep mountain properties can be difficult to reach with cable or fixed wireless.",
+    "localResearch": {
+      "intro": "Official provider pages identify fiber service in parts of Sevierville, Pigeon Forge and Gatlinburg. Xfinity also publishes local internet-service pages for Gatlinburg and Pigeon Forge and describes its access network as fiber-powered with coaxial cable to the premises. These are community-level signals only; mountain roads, hollows and individual properties still require address checks.",
+      "fccNote": "County-level FCC National Broadband Map data was not independently retrieved for this update. The providers and technologies below are supported by the linked official provider pages, not by an FCC county summary.",
+      "faq": [
+        [
+          "Which fiber provider is documented in Sevier County communities?",
+          "AT&T's local pages identify fiber in parts of Sevierville, Pigeon Forge and Gatlinburg. AT&T says availability depends on the specific address."
+        ],
+        [
+          "Is Xfinity internet documented in the Sevier County area?",
+          "Xfinity publishes local service pages for Gatlinburg and Pigeon Forge. Its local pages describe fiber-fed internet connected to premises by coaxial cable; confirm service and technology at the exact address."
+        ],
+        [
+          "Does a community listing guarantee service in the mountains?",
+          "No. Provider footprints can stop between nearby roads or neighborhoods. Check the complete address and ask about installation conditions."
+        ]
+      ],
+      "providers": [
+        {
+          "provider": "AT&T Fiber",
+          "technology": "Fiber-optic broadband",
+          "places": "Parts of Sevierville, Pigeon Forge and Gatlinburg.",
+          "evidence": "AT&T's local pages explicitly say Fiber is available in parts of Sevierville, Pigeon Forge and Gatlinburg and direct customers to check the exact address for plans and speeds.",
+          "sources": [
+            {
+              "label": "AT&T Fiber in Sevierville",
+              "date": "Undated local availability page; accessed 2026-12-29",
+              "url": "https://www.att.com/local/fiber/tennessee/sevierville"
+            },
+            {
+              "label": "AT&T Fiber in Pigeon Forge",
+              "date": "Undated local availability page; accessed 2026-12-29",
+              "url": "https://www.att.com/local/fiber/tennessee/pigeon-forge"
+            },
+            {
+              "label": "AT&T Fiber in Gatlinburg",
+              "date": "Undated local availability page; accessed 2026-12-29",
+              "url": "https://www.att.com/local/fiber/tennessee/gatlinburg"
+            }
+          ]
+        },
+        {
+          "provider": "Xfinity",
+          "technology": "Fiber-fed cable internet (fiber network with coaxial cable to the premises, as described on its local pages)",
+          "places": "Gatlinburg and Pigeon Forge; the local Pigeon Forge page also directs customers to check nearby Sevierville.",
+          "evidence": "Xfinity's local pages identify internet service in Gatlinburg and Pigeon Forge and describe the connection as fiber-powered with coaxial cable to the premises. The provider states that service is not available in all areas.",
+          "sources": [
+            {
+              "label": "Xfinity internet in Gatlinburg",
+              "date": "Undated local availability page; accessed 2026-12-29",
+              "url": "https://www.xfinity.com/local/tn/gatlinburg"
+            },
+            {
+              "label": "Xfinity internet in Pigeon Forge",
+              "date": "Undated local availability page; accessed 2026-12-29",
+              "url": "https://www.xfinity.com/local/tn/pigeon-forge"
+            }
+          ]
+        }
+      ]
+    }
   },
   {
     "state": "missouri",
@@ -221,7 +384,53 @@
       "Centralia"
     ],
     "terrain": "Rolling prairie, wooded creek valleys and college-town suburbs",
-    "serviceOutlook": "Columbia has the strongest wired choice density; homes outside town should compare rural co-ops, fixed wireless and satellite."
+    "serviceOutlook": "Columbia has the strongest wired choice density; homes outside town should compare rural co-ops, fixed wireless and satellite.",
+    "localResearch": {
+      "intro": "Boone County has documented fiber activity from two providers. Spectrum announced a 2026 expansion to more than 1,100 additional homes and businesses in previously unserved or underserved county locations, while Socket lists residential fiber service in Columbia, Ashland, Centralia and Harrisburg. Neither source is a complete address-level county coverage map.",
+      "fccNote": "County-level FCC National Broadband Map data was not independently retrieved for this update. The providers and technologies below are supported by the linked official provider announcements and service-area pages, not by an FCC county summary.",
+      "faq": [
+        [
+          "Which fiber providers have named Boone County communities?",
+          "Spectrum announced a fiber-network expansion in Boone County near Columbia, Ashland, Centralia and other named communities. Socket lists residential fiber service in Columbia, Ashland, Centralia and Harrisburg."
+        ],
+        [
+          "How many additional locations did Spectrum identify?",
+          "Spectrum's February 11, 2026 announcement said its expansion would make service available to more than 1,100 additional homes and businesses in previously unserved or underserved Boone County areas."
+        ],
+        [
+          "Does a city on Socket's service list guarantee every nearby address qualifies?",
+          "No. Socket directs customers to check availability, and its city list is not an address-level coverage guarantee."
+        ]
+      ],
+      "providers": [
+        {
+          "provider": "Spectrum",
+          "technology": "Fiber-optic broadband network",
+          "places": "More than 1,100 additional homes and businesses in Boone County, with locations near Columbia, Ashland, Centralia, Hinton, Rucker, Harrisburg and Hartsburg named in the announcement.",
+          "evidence": "Spectrum announced on February 11, 2026 that its fiber broadband expansion would bring Spectrum Internet and related services to more than 1,100 additional homes and businesses in previously unserved or underserved areas of Boone County.",
+          "sources": [
+            {
+              "label": "Spectrum's Boone County fiber expansion announcement",
+              "date": "2026-02-11",
+              "url": "https://corporate.charter.com/newsroom/spectrum-expands-fiber-broadband-network-in-boone-county-missouri"
+            }
+          ]
+        },
+        {
+          "provider": "Socket Fiber",
+          "technology": "Residential fiber-optic internet",
+          "places": "Columbia, Ashland, Centralia and Harrisburg, Missouri.",
+          "evidence": "Socket's official residential service-area page identifies these Boone County communities among the cities served by its residential fiber network. Customers still need to qualify the exact address.",
+          "sources": [
+            {
+              "label": "Socket's official residential fiber service-area list",
+              "date": "Undated service-area page; accessed 2026-12-29",
+              "url": "https://www.socket.net/"
+            }
+          ]
+        }
+      ]
+    }
   },
   {
     "state": "missouri",
@@ -305,7 +514,40 @@
       "East Bernstadt"
     ],
     "terrain": "Cumberland Plateau foothills, forested ridges and valleys",
-    "serviceOutlook": "London and Corbin offer the best chance of wired networks; hollows and wooded slopes can favor satellite or fixed wireless."
+    "serviceOutlook": "London and Corbin offer the best chance of wired networks; hollows and wooded slopes can favor satellite or fixed wireless.",
+    "localResearch": {
+      "intro": "The clearest county-specific provider evidence located for Laurel County is Kinetic by Windstream's announced fiber expansion. The provider identified the City of London and the East Bernstadt area as the two principal build locations; its announcement does not establish that every road or address in the county can order fiber today.",
+      "fccNote": "County-level FCC National Broadband Map data was not independently retrieved for this update. The provider and technology below are supported by the linked official provider announcement, not by an FCC county summary.",
+      "faq": [
+        [
+          "Which fiber provider has announced a Laurel County build?",
+          "Kinetic by Windstream announced a fiber deployment intended to connect customers in London and the East Bernstadt area. The announcement is dated January 3, 2022; verify current serviceability at the exact address."
+        ],
+        [
+          "Is Kinetic fiber available throughout Laurel County?",
+          "The announcement names London and East Bernstadt and does not claim countywide availability. Ask Kinetic to qualify the complete street address."
+        ],
+        [
+          "What should I check before ordering fiber?",
+          "Confirm the address qualifies for fiber, the available upload and download tiers, installation timing, equipment charges and the standard price after any promotion."
+        ]
+      ],
+      "providers": [
+        {
+          "provider": "Kinetic by Windstream",
+          "technology": "Fiber-optic broadband (fiber deployment announced for gigabit service)",
+          "places": "Laurel County, with approximately 6,640 planned connections in London and 2,340 in the East Bernstadt area in the 2022 announcement.",
+          "evidence": "Kinetic announced a project intended to connect nearly 8,980 Laurel County residents. The release specified London and East Bernstadt and described gigabit-download fiber access. This is a dated deployment announcement, not a current address-level service guarantee.",
+          "sources": [
+            {
+              "label": "Kinetic's Laurel County fiber deployment announcement",
+              "date": "2022-01-03",
+              "url": "https://news.windstream.com/news/news-details/2022/Kinetic-Deploying-High-Speed-Fiber-Internet-to-Connect-Nearly-9000-Laurel-County-Residents/"
+            }
+          ]
+        }
+      ]
+    }
   },
   {
     "state": "kentucky",

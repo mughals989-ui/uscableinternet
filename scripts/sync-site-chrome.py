@@ -23,7 +23,7 @@ FOOTER = f"""<footer><div class="w"><div class="cols">
 <div><h2 class="footer-heading">TV &amp; Streaming</h2><a href="/tv/">TV</a><a href="/streaming/">Streaming</a><a href="/deals/">Special Offers</a></div>
 <div><h2 class="footer-heading">Home Services</h2><a href="/moving/">Moving</a><a href="/home-security/">Home Security</a><a href="/utilities/">Utilities</a></div>
 <div><h2 class="footer-heading">Resources</h2><a href="/guides">Guides</a><a href="/blog/">Blog</a></div>
-<div><h2 class="footer-heading">Company &amp; Legal</h2><a href="/about">About</a><a href="/contact">Contact</a><a href="tel:8886303881">Call 888-630-3881</a><small class="phone-disclosure">USCableInternet is an independent comparison site. Some calls may be handled by an authorized DIRECTV dealer.</small><a href="/privacy">Privacy Policy</a><a href="/terms">Terms of Use</a><a href="/affiliate-disclosure">Affiliate Disclosure</a><a href="/privacy#do-not-sell">Do Not Sell My Info</a></div>
+<div><h2 class="footer-heading">Company &amp; Legal</h2><a href="/about">About</a><a href="/contact">Contact</a><a href="tel:8886303881">Call 888-630-3881</a><small class="phone-disclosure" style="display:block;margin-top:4px;font-size:.78rem;line-height:1.35">USCableInternet is an independent comparison site. Some calls may be handled by an authorized DIRECTV dealer.</small><a href="/privacy">Privacy Policy</a><a href="/terms">Terms of Use</a><a href="/affiliate-disclosure">Affiliate Disclosure</a><a href="/privacy#do-not-sell">Do Not Sell My Info</a></div>
 </div><p style="margin-top:24px">© 2026 USCableInternet.com.</p></div></footer>"""
 
 def replace_one(pattern: str, replacement: str, html: str, label: str, path: Path, check: bool) -> tuple[str, bool]:
@@ -79,11 +79,22 @@ def main() -> int:
             r"Certain DIRECTV calls may be handled by an authorized dealer that may receive compensation for qualifying sales\.",
             r"qualifying DIRECTV phone referrals",
             r"USCableInternet\.com is an independent comparison website(?: and)?(?:, not| is not) an authorized dealer, agent, or representative of any service provider\.",
+            r"USCableInternet\.com is not an authorized dealer, agent, or representative of any service provider\.",
+            r"We are an independent comparison website and are not an authorized dealer, agent, or representative of any service provider\.",
             r"USCableInternet\.com is not an authorized dealer, agent, or representative of DIRECTV or any other internet, television, wireless, or home-service provider\.",
             r"USCableInternet\.com does not claim authorized dealer, agent, or representative status with any provider\.",
         )
         for legacy_pattern in legacy_directv_disclosures:
             html = re.sub(legacy_pattern, approved_phone_disclosure, html, flags=re.I)
+        # Collapse repeated copies within a single paragraph while preserving its other text and links.
+        def dedupe_approved_in_paragraph(match):
+            inner = match.group(2)
+            first = inner.find(approved_phone_disclosure)
+            if first >= 0:
+                end = first + len(approved_phone_disclosure)
+                inner = inner[:end] + inner[end:].replace(approved_phone_disclosure, "")
+            return match.group(1) + inner + match.group(3)
+        html = re.sub(r"(<p\\b[^>]*>)([\\s\\S]*?)(</p>)", dedupe_approved_in_paragraph, html, flags=re.I)
         if args.check and any(re.search(pattern, html, flags=re.I) for pattern in legacy_directv_disclosures):
             raise ValueError(f"{page.relative_to(ROOT)}: outdated DIRECTV call/dealer disclosure wording")
         if re.search(banner_pattern, html, flags=re.I):
@@ -109,7 +120,7 @@ def main() -> int:
             raise ValueError(f"{page.relative_to(ROOT)}: footer must contain exactly one clickable phone link and no standalone phone-number copy")
             raise ValueError(f"{page.relative_to(ROOT)}: footer must contain exactly one clickable phone link and no standalone phone-number copy")
         # Add the disclosure immediately after every visible call-number link.
-        phone_note = '<small class="phone-disclosure">USCableInternet is an independent comparison site. Some calls may be handled by an authorized DIRECTV dealer.</small>'
+        phone_note = '<small class="phone-disclosure" style="display:block;margin-top:4px;font-size:.78rem;line-height:1.35">USCableInternet is an independent comparison site. Some calls may be handled by an authorized DIRECTV dealer.</small>'
         phone_link_pattern = r'(<a\b(?![^>]*\bnav-call\b)(?=[^>]*\bhref\s*=\s*["\']tel:8886303881["\'])[^>]*>[\s\S]*?</a>)(?!\s*<small class="phone-disclosure")'
         updated = re.sub(phone_link_pattern, lambda match: match.group(1) + phone_note, updated, flags=re.I)
         if updated != original_html:

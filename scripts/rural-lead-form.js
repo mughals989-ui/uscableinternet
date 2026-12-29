@@ -15,16 +15,13 @@
     script.src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=uciTurnstileReady";
     script.async=true;document.head.appendChild(script);
   }
-  /* Keep U.S. phone input to exactly 10 digits while displaying a readable format. */
+  /* Keep recommendation phone input to 10 raw digits. HTML maxlength is the native fallback. */
   document.addEventListener("input",function(event){
     const input=event.target;
     if(!input.matches('form[data-rural-lead] input[name="phone"]')) return;
-    const digits=input.value.replace(/\D/g,"").slice(0,10);
-    if(digits.length<=3) input.value=digits;
-    else if(digits.length<=6) input.value="("+digits.slice(0,3)+") "+digits.slice(3);
-    else input.value="("+digits.slice(0,3)+") "+digits.slice(3,6)+"-"+digits.slice(6);
+    input.value=input.value.replace(/\D/g,"").slice(0,10);
   });
-  document.addEventListener("click",function(event){
+    document.addEventListener("click",function(event){
     const link=event.target.closest('a[href^="tel:"]');
     if(link){if(typeof gtag==="function")gtag("event","phone_click",{link_url:link.href});if(window.dataLayer)window.dataLayer.push({event:"rural_phone_click"});}
     const affiliate=event.target.closest('a[data-affiliate="true"]');

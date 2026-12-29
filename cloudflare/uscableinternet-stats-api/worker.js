@@ -2,11 +2,15 @@ import { authorized, json, cleanText } from "./modules/shared.mjs";
 import { publicChatRoute } from "./modules/chat.mjs";
 import { parseMailPart, decodeMailHeader, mailHtmlToText } from "./modules/mail.mjs";
 import { pushNotify } from "./modules/push.mjs";
+import { notifyNewLeads } from "./modules/lead-alerts.mjs";
 import { crmRoute } from "./modules/crm-route.mjs";
 import { crmV2Route } from "./modules/v2-route.mjs";
 import { geminiAssistantRoute } from "./modules/ai-assistant.mjs";
 
 export default {
+  async scheduled(event, env, ctx) {
+    ctx.waitUntil(notifyNewLeads(env));
+  },
   async email(message, env, ctx) {
     try {
       if(String(message.to||"").toLowerCase()!=="info@uscableinternet.com"){message.setReject("This address is not configured for CRM delivery.");return;}

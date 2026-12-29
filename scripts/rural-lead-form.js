@@ -1,5 +1,20 @@
 /* Rural lead capture: submits only after explicit consent. */
 (function(){
+  /* Paste the public Turnstile site key here BEFORE adding TURNSTILE_SECRET to the collector Worker. */
+  const TURNSTILE_SITE_KEY="";
+  const widgets=new Map();
+  if(TURNSTILE_SITE_KEY){
+    window.uciTurnstileReady=function(){
+      document.querySelectorAll("form[data-rural-lead]").forEach(function(form){
+        const holder=document.createElement("div");holder.className="full";
+        form.querySelector('button[type="submit"]').parentNode.before(holder);
+        widgets.set(form,window.turnstile.render(holder,{sitekey:TURNSTILE_SITE_KEY,action:"lead"}));
+      });
+    };
+    const script=document.createElement("script");
+    script.src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=uciTurnstileReady";
+    script.async=true;document.head.appendChild(script);
+  }
   document.addEventListener("click",function(event){
     const link=event.target.closest('a[href^="tel:"]');
     if(link){if(typeof gtag==="function")gtag("event","phone_click",{link_url:link.href});if(window.dataLayer)window.dataLayer.push({event:"rural_phone_click"});}
@@ -16,6 +31,7 @@
     const button=form.querySelector('button[type="submit"]');
     const data=Object.fromEntries(new FormData(form).entries());
     if(data.consent!=="yes"){status.textContent="Please confirm contact permission.";return;}
+    if(TURNSTILE_SITE_KEY&&!data["cf-turnstile-response"]){status.textContent="Please complete the security check, or call 888-630-3881.";return;}
     button.disabled=true; status.textContent="Sending your request…";
     try{
       const response=await fetch("https://collect.uscableinternet.com/lead",{
@@ -23,10 +39,9 @@
         headers:{"content-type":"application/json"},
         body:JSON.stringify(data)
       });
-      const responseText=await response.text();
-      let result={};
-      try{result=responseText?JSON.parse(responseText):{};}catch{}
-      if(!response.ok){ throw new Error("Submission failed ("+response.status+")"+(responseText?": "+responseText.slice(0,160):"")); }
+      const text=await response.text();
+      let result={};try{result=JSON.parse(text);}catch{}
+      if(!response.ok)throw new Error("Submission failed ("+response.status+")"+(text?": "+text.slice(0,160):""));
       form.reset();
       status.textContent=result.customer_email==="accepted"
         ?"Thank you. Your request has been received. A confirmation email has been sent."
@@ -37,6 +52,6 @@
       if(data.source==="home-security"&&window.dataLayer)window.dataLayer.push({event:"security_lead_submit",lead_context:data.context||""});
       if(typeof window.uciCrmEvent==="function") window.uciCrmEvent("rural_lead_submit");
     }catch(error){status.textContent=(error&&error.message?error.message:"We could not submit your request.")+" Please call 888-630-3881 if you need immediate help."; }
-    finally{button.disabled=false;}
+    finally{button.disabled=false;if(widgets.has(form))window.turnstile.reset(widgets.get(form));}
   });
 })();

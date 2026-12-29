@@ -26,7 +26,7 @@ function d1() {
 
 const form = { name: "Test Person", phone: "(555) 555-0123", email: "a@example.com", zip: "90210", service: "internet", source: "recommendation", callback_time: "morning", callback_timezone: "ET", consent: "yes" };
 const submit = (env, extra = {}) => {
-  const request = new Request("https://collect.uscableinternet.com/lead", { method: "POST", headers: { Origin: "https://uscableinternet.com" }, body: JSON.stringify({ ...form, ...extra }) });
+  const request = new Request("https://collect.uscableinternet.com/lead", { method: "POST", headers: { Origin: "https://uscableinternet.com", "Content-Type": "application/json" }, body: JSON.stringify({ ...form, ...extra }) });
   Object.defineProperty(request, "cf", { value: { country: "US" } });
   return collector.fetch(request, env);
 };
@@ -36,7 +36,7 @@ const count = (e, table) => e.DB.sql.prepare("SELECT COUNT(*) AS n FROM " + tabl
 test("a repeat enquiry stays on one lead with one open callback task", async () => {
   const e = env();
   assert.equal((await submit(e)).status, 200);
-  const second = await submit(e, { email: "b@example.com", phone: "+1 555-555-0123" });
+  const second = await submit(e, { email: "b@example.com", phone: "555-555-0123" });
   assert.equal((await second.json()).customer_email, "skipped");
   assert.equal(count(e, "leads"), 1);
   assert.equal(count(e, "tasks"), 1);

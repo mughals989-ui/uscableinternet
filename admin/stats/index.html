@@ -964,7 +964,7 @@ iframe{border-radius:10px}
   </form>
   <div id="campaignQueueTable" class="table-wrap" style="margin-top:14px"><div class="empty">Campaign queue will load when Email Center opens.</div></div>
 </div>
-<div class="panel wide" data-email-view="brevo"><div class="crm-heading"><div><h2>Brevo account &amp; integration</h2><p class="muted">Provider connection and email operations surfaced in your CRM. API credentials remain server-side and are never displayed here.</p></div><span id="brevoConnectionStatus" class="crm-stage">Checking connection…</span></div><div class="brevo-detail-grid"><article><span>Provider</span><strong>Brevo</strong><small>Transactional and marketing email service</small></article><article><span>Default sender</span><strong>US Cable Internet</strong><small>info@uscableinternet.com</small></article><article><span>Daily campaign cap</span><strong>300 configured</strong><small>CRM sending guardrail</small></article><article><span>API credential</span><strong>Protected</strong><small>Stored as a Cloudflare Worker secret</small></article><article><span>Contact sync</span><strong>Consent-aware</strong><small>Only opted-in CRM contacts are synced</small></article><article><span>Unsubscribe protection</span><strong>Enabled</strong><small>CRM suppression and Brevo blacklist checks</small></article></div><div class="brevo-account-notes"><h3>Brevo data currently available in this CRM</h3><ul><li>Campaign names, subjects, statuses, creation and scheduled dates.</li><li>Sent, delivered, hard bounce, soft bounce, unique open, click, complaint and unsubscribe metrics.</li><li>Campaign sender, reply-to address and recipient list IDs when a campaign report is opened.</li><li>CRM audience lists, contact counts, Brevo list IDs and contact-sync outcomes.</li><li>CRM email history, inbound messages, replies and unsubscribe actions.</li></ul><p class="muted">Account billing and plan metadata, sender/domain authentication records, account-wide contact and blacklist totals, template inventory and transactional-email event reports are not yet exposed by the current CRM API. A secure server-side Brevo account-sync endpoint is needed to display them accurately.</p></div><p class="muted" id="brevoLastSync">Brevo campaign sync has not run yet.</p></div>
+<div class="panel wide" data-email-view="brevo"><div class="crm-heading"><div><h2>Brevo account &amp; integration</h2><p class="muted">Provider connection and email operations surfaced in your CRM. API credentials remain server-side and are never displayed here.</p></div><span id="brevoConnectionStatus" class="crm-stage">Checking connection…</span></div><div class="brevo-detail-grid"><article><span>Provider</span><strong>Brevo</strong><small>Transactional and marketing email service</small></article><article><span>Default sender</span><strong>US Cable Internet</strong><small>info@uscableinternet.com</small></article><article><span>Daily campaign cap</span><strong>300 configured</strong><small>CRM sending guardrail</small></article><article><span>API credential</span><strong>Protected</strong><small>Stored as a Cloudflare Worker secret</small></article><article><span>Contact sync</span><strong>Consent-aware</strong><small>Only opted-in CRM contacts are synced</small></article><article><span>Unsubscribe protection</span><strong>Enabled</strong><small>CRM suppression and Brevo blacklist checks</small></article></div><div id="brevoLiveDetails" class="brevo-account-notes"><h3>Live Brevo account details</h3><p id="brevoLiveStatus" class="muted" role="status">Open this tab to securely load account, plan, sender, domain, audience, template and transactional email details.</p><div id="brevoLiveGrid" class="brevo-detail-grid"></div><div id="brevoLiveTables"></div><button type="button" id="brevoAccountRefresh">Refresh Brevo account details</button></div><div class="brevo-account-notes"><h3>CRM email capabilities</h3><ul><li>Campaign names, subjects, statuses, creation and scheduled dates.</li><li>Sent, delivered, hard bounce, soft bounce, unique open, click, complaint and unsubscribe metrics.</li><li>Campaign sender, reply-to address and recipient list IDs when a campaign report is opened.</li><li>CRM audience lists, contact counts, Brevo list IDs and contact-sync outcomes.</li><li>CRM email history, inbound messages, replies and unsubscribe actions.</li></ul><p class="muted">Account billing and plan metadata, sender/domain authentication records, account-wide contact and blacklist totals, template inventory and transactional-email event reports are not yet exposed by the current CRM API. A secure server-side Brevo account-sync endpoint is needed to display them accurately.</p></div><p class="muted" id="brevoLastSync">Brevo campaign sync has not run yet.</p></div>
 </section>
 
 
@@ -1096,6 +1096,47 @@ iframe{border-radius:10px}
     document.querySelectorAll("[data-tab-button]").forEach(button=>{const active=button.dataset.tabButton===name;button.classList.toggle("is-active",active);button.setAttribute("aria-pressed",String(active));});
   }
   function activateEmailView(name){document.querySelectorAll("[data-email-view]").forEach(panel=>{panel.hidden=panel.dataset.emailView!==name;});document.querySelectorAll("[data-email-tab]").forEach(button=>{const active=button.dataset.emailTab===name;button.classList.toggle("is-active",active);button.setAttribute("aria-pressed",String(active));});}
+  let brevoOverviewLoaded=false;
+  async function loadBrevoOverview(force=false){
+    if(brevoOverviewLoaded&&!force)return;
+    const status=$("brevoLiveStatus"),grid=$("brevoLiveGrid"),tables=$("brevoLiveTables");
+    if(status)status.textContent="Loading live Brevo account details…";
+    try{
+      const data=await crmRequest("/admin/stats/api/brevo/overview");
+      if(!data||!data.connected)throw new Error(data?.error||"Brevo account details are unavailable.");
+      const fmt=value=>Number(value||0).toLocaleString();
+      const card=(label,value,note="")=>'<article><span>'+escapeHtml(label)+'</span><strong>'+escapeHtml(String(value??"—"))+'</strong><small>'+escapeHtml(note)+'</small></article>';
+      const plan=(data.account.plan||[]).map(p=>[p.type,p.credits+" "+(p.creditsType||"credits"),p.nextRenewal?"Renews "+p.nextRenewal:""].filter(Boolean).join(" · ")).join(" | ")||"Not returned by Brevo";
+      grid.innerHTML=[
+        card("Account",data.account.companyName||data.account.email||"Connected",data.account.enterprise?"Enterprise account":"Brevo account"),
+        card("Plan & credits",plan,"Plan metadata returned by Brevo"),
+        card("Marketing automation",data.account.marketingAutomationEnabled?"Enabled":"Not enabled / unavailable","Account feature flag"),
+        card("Contacts",fmt(data.contacts.total),"Brevo account contact total"),
+        card("Folders & lists",fmt(data.folders.length)+" folders · "+fmt(data.lists.length)+" lists","Brevo audience structure"),
+        card("Email templates",fmt(data.templates.count),"Templates returned by Brevo"),
+        card("Blocked contacts",fmt(data.blocked.transactionalContacts),"Transactional suppression count"),
+        card("Transactional requests",fmt(data.transactional.requests),data.transactional.period||"Last 30 days"),
+        card("Delivered",fmt(data.transactional.delivered),"Transactional email"),
+        card("Opens / clicks",fmt(data.transactional.opens)+" / "+fmt(data.transactional.clicks),"Transactional email"),
+        card("Bounces",fmt((data.transactional.hardBounces||0)+(data.transactional.softBounces||0)),"Hard + soft bounces"),
+        card("Unsubscribes / spam",fmt(data.transactional.unsubscribed)+" / "+fmt(data.transactional.spamReports),"Transactional email")
+      ].join("");
+      const section=(title,rows)=>'<section class="brevo-account-notes"><h3>'+escapeHtml(title)+'</h3>'+(rows.length?'<ul>'+rows.map(x=>'<li>'+x.map(v=>escapeHtml(String(v??"—"))).join(" · ")+'</li>').join("")+'</ul>':'<p class="muted">No records returned.</p>')+'</section>';
+      tables.innerHTML=[
+        section("Senders",data.senders.map(x=>[x.name,x.email,x.active?"Active":"Inactive","ID "+x.id])),
+        section("Sending domains",data.domains.map(x=>[x.domain,x.verified?"Verified":"Not verified",x.authenticated?"Authenticated":"Not authenticated",x.provider])),
+        section("Folders",data.folders.map(x=>[x.name,"Lists: "+x.totalLists,"ID "+x.id])),
+        section("Lists",data.lists.map(x=>[x.name,"Subscribers: "+fmt(x.totalSubscribers),"Blacklisted: "+fmt(x.totalBlacklisted),"ID "+x.id])),
+        section("Email templates",data.templates.items.map(x=>[x.name,x.subject,x.isActive?"Active":"Inactive","ID "+x.id,x.senderEmail])),
+        section("Blocked domains",data.blocked.domains.map(x=>[x]))
+      ].join("");
+      if(status)status.textContent="Connected · refreshed "+new Date(data.syncedAt).toLocaleString()+(data.partialErrors?.length?" · Some sections unavailable: "+data.partialErrors.join(", "):" · All requested sections responded.");
+      brevoOverviewLoaded=true;
+      const last=$("brevoLastSync");if(last)last.textContent="Brevo account data refreshed "+new Date(data.syncedAt).toLocaleString()+".";
+    }catch(error){if(status)status.textContent="Could not load Brevo account details: "+(error.message||"Unknown error")+". Check Worker permissions and API availability.";}
+  }
+  document.querySelectorAll("[data-email-tab]").forEach(button=>button.addEventListener("click",()=>{activateEmailView(button.dataset.emailTab);if(button.dataset.emailTab==="brevo")void loadBrevoOverview();}));
+  $("brevoAccountRefresh")?.addEventListener("click",()=>void loadBrevoOverview(true));
   document.querySelectorAll("[data-email-tab]").forEach(button=>button.addEventListener("click",()=>activateEmailView(button.dataset.emailTab)));
   document.querySelectorAll("[data-email-jump]").forEach(button=>button.addEventListener("click",()=>activateEmailView(button.dataset.emailJump)));
   $("emailOverviewRefresh")?.addEventListener("click",()=>{void Promise.all([loadEmails(),loadEmailLists(),loadEmailCampaigns(),loadCampaignQueue()]);});

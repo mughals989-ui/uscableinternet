@@ -49,7 +49,7 @@
         if (!digits) { field.setCustomValidity(""); return; }
         
         var valid = /^[2-9][0-9]{2}[2-9][0-9]{6}$/.test(digits);
-        field.setCustomValidity(valid ? "" : "Enter a valid 10-digit U.S. phone number. You may include +1.");
+        field.setCustomValidity(valid ? "" : "Enter a valid 10-digit U.S. phone number. ");
       }
       field.addEventListener("input", function () { limitDigits(); validate(); });
       field.addEventListener("change", validate);
@@ -60,11 +60,11 @@
       var field = form.querySelector('input[type="tel"]');
       if (!field || !field.value.trim()) return;
       var digits = field.value.replace(/\D/g, "");
-      if (digits.length === 11 && digits.charAt(0) === "1") digits = digits.slice(1);
+
       if (!/^[2-9][0-9]{2}[2-9][0-9]{6}$/.test(digits)) {
         event.preventDefault();
         event.stopImmediatePropagation();
-        field.setCustomValidity("Enter a valid 10-digit U.S. phone number. You may include +1.");
+        field.setCustomValidity("Enter a valid 10-digit U.S. phone number. ");
         field.reportValidity();
         return;
       }

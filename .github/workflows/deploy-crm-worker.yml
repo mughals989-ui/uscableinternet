@@ -32,9 +32,9 @@ jobs:
           token="${token//$'\n'/}"
           token="${token#"${token%%[![:space:]]*}"}"
           token="${token%"${token##*[![:space:]]}"}"
-          if [[ "$token" == \"* && "$token" == *\" ]]; then
+          if [[ "$token" == \\"* && "$token" == *\\" ]]; then
             token="${token:1:${#token}-2}"
-          elif [[ "$token" == \\'* && "$token" == *\\' ]]; then
+          elif [[ "$token" == \\\'* && "$token" == *\\\' ]]; then
             token="${token:1:${#token}-2}"
           fi
           token="${token#Bearer }"
@@ -51,6 +51,8 @@ jobs:
       - name: Validate Worker JavaScript
         run: node --check --input-type=module < cloudflare/uscableinternet-stats-api/worker.js
 
+      # Keep d1_migrations in Wrangler's standard id/name/applied_at format.
+      # Existing applied migration names must be retained when repairing its schema.
       - name: Apply CRM D1 migrations
         uses: cloudflare/wrangler-action@v4
         with:

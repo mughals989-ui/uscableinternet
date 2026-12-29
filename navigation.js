@@ -176,7 +176,7 @@
 
   // Load shared browser autofill and ZIP-to-timezone enhancements on public pages.
   var formEnhancements = document.createElement("script");
-  formEnhancements.src = "/scripts/form-enhancements.js?v=3";
+  formEnhancements.src = "/scripts/form-enhancements.js?v=4";
   formEnhancements.defer = true;
   document.head.appendChild(formEnhancements);
 

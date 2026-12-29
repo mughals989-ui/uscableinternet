@@ -31,11 +31,11 @@
       field.setAttribute("inputmode", "tel");
       field.setAttribute("maxlength", "18");
       field.setAttribute("pattern", "(?:\\+?1[ .-]?)?(?:\\([2-9][0-9]{2}\\)|[2-9][0-9]{2})[ .-]?[2-9][0-9]{2}[ .-]?[0-9]{4}");
-      field.setAttribute("title", "Enter a valid 10-digit U.S. phone number. You may include +1.");
+      field.setAttribute("title", "Enter a valid 10-digit U.S. phone number.");
       function limitDigits() {
         var raw = field.value;
         var digits = raw.replace(/\D/g, "");
-        var maxDigits = digits.charAt(0) === "1" ? 11 : 10;
+        var maxDigits = 10;
         if (digits.length <= maxDigits) return;
         var kept = 0;
         field.value = raw.replace(/\d/g, function (digit) {
@@ -47,9 +47,9 @@
       function validate() {
         var digits = field.value.replace(/\D/g, "");
         if (!digits) { field.setCustomValidity(""); return; }
-        if (digits.length === 11 && digits.charAt(0) === "1") digits = digits.slice(1);
+        
         var valid = /^[2-9][0-9]{2}[2-9][0-9]{6}$/.test(digits);
-        field.setCustomValidity(valid ? "" : "Enter a valid 10-digit U.S. phone number. You may include +1.");
+        field.setCustomValidity(valid ? "" : "Enter a valid 10-digit U.S. phone number. ");
       }
       field.addEventListener("input", function () { limitDigits(); validate(); });
       field.addEventListener("change", validate);
@@ -60,11 +60,11 @@
       var field = form.querySelector('input[type="tel"]');
       if (!field || !field.value.trim()) return;
       var digits = field.value.replace(/\D/g, "");
-      if (digits.length === 11 && digits.charAt(0) === "1") digits = digits.slice(1);
+
       if (!/^[2-9][0-9]{2}[2-9][0-9]{6}$/.test(digits)) {
         event.preventDefault();
         event.stopImmediatePropagation();
-        field.setCustomValidity("Enter a valid 10-digit U.S. phone number. You may include +1.");
+        field.setCustomValidity("Enter a valid 10-digit U.S. phone number. ");
         field.reportValidity();
         return;
       }

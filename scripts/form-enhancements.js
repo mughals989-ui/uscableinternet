@@ -32,6 +32,18 @@
       field.setAttribute("maxlength", "18");
       field.setAttribute("pattern", "(?:\\+?1[ .-]?)?(?:\\([2-9][0-9]{2}\\)|[2-9][0-9]{2})[ .-]?[2-9][0-9]{2}[ .-]?[0-9]{4}");
       field.setAttribute("title", "Enter a valid 10-digit U.S. phone number. You may include +1.");
+      function limitDigits() {
+        var raw = field.value;
+        var digits = raw.replace(/\D/g, "");
+        var maxDigits = digits.charAt(0) === "1" ? 11 : 10;
+        if (digits.length <= maxDigits) return;
+        var kept = 0;
+        field.value = raw.replace(/\d/g, function (digit) {
+          if (kept >= maxDigits) return "";
+          kept += 1;
+          return digit;
+        });
+      }
       function validate() {
         var digits = field.value.replace(/\D/g, "");
         if (!digits) { field.setCustomValidity(""); return; }
@@ -39,7 +51,7 @@
         var valid = /^[2-9][0-9]{2}[2-9][0-9]{6}$/.test(digits);
         field.setCustomValidity(valid ? "" : "Enter a valid 10-digit U.S. phone number. You may include +1.");
       }
-      field.addEventListener("input", validate);
+      field.addEventListener("input", function () { limitDigits(); validate(); });
       field.addEventListener("change", validate);
     });
     document.addEventListener("submit", function (event) {

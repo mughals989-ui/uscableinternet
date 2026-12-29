@@ -1,0 +1,370 @@
+From a17fc7355a97d7ce75d049cbbb2c05b8bd37721e Mon Sep 17 00:00:00 2001
+From: CRM release <info@uscableinternet.com>
+Date: Tue, 29 Dec 2026 21:34:40 +0000
+Subject: [PATCH] CRM Release 1: form spam limits, separate marketing consent,
+ lead alerts, callback tasks, duplicate matching, lead paging
+
+---
+ .github/workflows/crm-phase0-checks.yml       |  2 +-
+ admin/stats/index.html                        | 11 ++--
+ .../uscableinternet-collector/collector.js    | 43 +++++++++++-
+ .../modules/chat.mjs                          |  2 +
+ .../modules/crm-route.mjs                     |  6 +-
+ .../modules/lead-alerts.mjs                   | 23 +++++++
+ .../uscableinternet-stats-api/worker.js       |  4 ++
+ .../uscableinternet-stats-api/wrangler.toml   |  3 +
+ recommendation-request/index.html             |  3 +-
+ scripts/rural-lead-form.js                    | 23 ++++++-
+ tests/crm-release-1.test.mjs                  | 65 +++++++++++++++++++
+ 11 files changed, 172 insertions(+), 13 deletions(-)
+ create mode 100644 cloudflare/uscableinternet-stats-api/modules/lead-alerts.mjs
+ create mode 100644 tests/crm-release-1.test.mjs
+
+diff --git a/.github/workflows/crm-phase0-checks.yml b/.github/workflows/crm-phase0-checks.yml
+index e45c14a1..3998c6a5 100644
+--- a/.github/workflows/crm-phase0-checks.yml
++++ b/.github/workflows/crm-phase0-checks.yml
+@@ -29,4 +29,4 @@ jobs:
+             node --check "$file"
+           done
+       - name: Run CRM Worker and regression tests
+-        run: node --test tests/crm-worker-v2.test.mjs tests/crm-import-batches.test.mjs tests/crm-campaign-queue.test.mjs tests/crm-campaign-queue-api.test.mjs tests/crm-campaign-processor.test.mjs tests/crm-marketing-dashboard.test.mjs tests/gemini-assistant.test.mjs
++        run: node --test tests/crm-worker-v2.test.mjs tests/crm-import-batches.test.mjs tests/crm-campaign-queue.test.mjs tests/crm-campaign-queue-api.test.mjs tests/crm-campaign-processor.test.mjs tests/crm-marketing-dashboard.test.mjs tests/gemini-assistant.test.mjs tests/crm-release-1.test.mjs
+diff --git a/admin/stats/index.html b/admin/stats/index.html
+index 6a3298d7..ec21ef9e 100644
+--- a/admin/stats/index.html
++++ b/admin/stats/index.html
+@@ -1537,13 +1537,16 @@ iframe{border-radius:10px}
+   }
+   const localDateValue=value=>{if(!value)return "";const date=new Date(value);if(Number.isNaN(date.getTime()))return "";const offset=date.getTimezoneOffset();return new Date(date.getTime()-offset*60000).toISOString().slice(0,16);};
+   const isoDateValue=value=>value?new Date(value).toISOString():null;
+-  async function loadCrm(){
++  let shownLeads=[];
++  async function loadCrm(offset){
++    offset=typeof offset==="number"?offset:0;
+     const q=$("crmSearch").value.trim(),status=$("crmStatusFilter").value,archived=$("crmArchiveFilter").value;
+-    $("crmLeadTable").innerHTML='<div class="empty">Loading leads…</div>';
++    if(!offset)$("crmLeadTable").innerHTML='<div class="empty">Loading leads…</div>';
+     try{
+-      const data=await crmRequest("/admin/stats/api/leads?q="+encodeURIComponent(q)+"&status="+encodeURIComponent(status)+"&archived="+encodeURIComponent(archived));
+-      const leads=data.leads||[];
++      const data=await crmRequest("/admin/stats/api/leads?q="+encodeURIComponent(q)+"&status="+encodeURIComponent(status)+"&archived="+encodeURIComponent(archived)+"&offset="+offset);
++      const leads=offset?shownLeads.concat(data.leads||[]):data.leads||[];shownLeads=leads;
+       $("crmLeadTable").innerHTML=leads.length?'<table class="crm-table"><thead><tr><th>Lead</th><th>Contact</th><th>Stage</th><th>Deal value</th><th>Priority</th><th>Follow-up</th><th>Tasks</th><th></th></tr></thead><tbody>'+leads.map(l=>'<tr><td><strong>'+escapeHtml(l.name)+'</strong><br><small>'+escapeHtml(l.company||l.source||"")+'</small></td><td>'+escapeHtml(l.email||"—")+'<br>'+escapeHtml(l.phone||"")+'</td><td><span class="crm-stage">'+escapeHtml(l.status)+'</span></td><td>'+money(l.deal_value_cents)+'</td><td><span class="crm-priority '+escapeHtml(l.priority)+'">'+escapeHtml(l.priority)+'</span></td><td>'+escapeHtml(l.follow_up_at?new Date(l.follow_up_at).toLocaleString():"—")+'</td><td>'+number(l.open_tasks)+'</td><td><button type="button" data-crm-open="'+Number(l.id)+'">Open</button> '+(l.archived_at?'<button type="button" data-crm-restore="'+Number(l.id)+'">Restore</button>':'<button type="button" data-crm-archive="'+Number(l.id)+'">Archive</button>')+'</td></tr>').join("")+'</tbody></table>':'<div class="empty">No leads found. Add your first lead above.</div>';
++      if(data.has_more){const more=document.createElement("button");more.type="button";more.textContent="Load more leads";more.addEventListener("click",()=>{more.disabled=true;loadCrm(data.next_offset);});$("crmLeadTable").appendChild(more);}
+       const summary=data.summary||{};
+       $("crmTotal").textContent=number(summary.total??leads.length);
+       $("crmOpen").textContent=number(summary.scheduled_followups??leads.filter(l=>l.follow_up_at&&new Date(l.follow_up_at)>=new Date()&&l.status!=="won"&&l.status!=="lost").length);
+diff --git a/cloudflare/uscableinternet-collector/collector.js b/cloudflare/uscableinternet-collector/collector.js
+index b3477477..c381b9f9 100644
+--- a/cloudflare/uscableinternet-collector/collector.js
++++ b/cloudflare/uscableinternet-collector/collector.js
+@@ -8,7 +8,43 @@ function locationFor(request){
+   const postal=String(cf.postalCode||"").trim();
+   return {city:clean(cf.city),region:clean(cf.region),postalCode:/^\d{5}(?:-\d{4})?$/.test(postal)?postal:null};
+ }
+-export default{async fetch(r,e){const u=new URL(r.url),origin=r.headers.get("Origin")||"";if(!ALLOWED.has(origin))return new Response("Forbidden",{status:403});const cors={"access-control-allow-origin":origin,"access-control-allow-methods":"GET,POST,OPTIONS","access-control-allow-headers":"content-type","access-control-max-age":"86400","vary":"Origin","cache-control":"no-store"};if(r.method==="OPTIONS")return new Response(null,{headers:cors});if(u.pathname==="/status"&&r.method==="GET")return new Response(JSON.stringify({allowed:countryAllowed(r)}),{headers:{...cors,"content-type":"application/json; charset=utf-8"}});if(u.pathname==="/lead"&&r.method==="POST"){if(!countryAllowed(r))return new Response("Collection unavailable",{status:403,headers:cors});let d;try{d=await r.json()}catch{return new Response("Bad JSON",{status:400,headers:cors})}const clean=(v,n)=>String(v||"").replace(/[\u0000-\u001f\u007f]/g,"").trim().slice(0,n);const name=clean(d.name,100),phone=clean(d.phone,30),email=clean(d.email,160).toLowerCase(),zip=clean(d.zip,5),service=clean(d.service,10),context=clean(d.context,120),source=clean(d.source,30)||"rural-internet",callbackTime=clean(d.callback_time,30),callbackTimezone=clean(d.callback_timezone,30),moveDate=clean(d.move_date,10),homeType=clean(d.home_type,20),occupancy=clean(d.occupancy,20);if(name.length<2||!/^[+()0-9 .-]{7,30}$/.test(phone)||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||!/^[0-9]{5}$/.test(zip)||!["internet","tv","both","security","all"].includes(service)||!["rural-internet","moving","home-security","recommendation"].includes(source)||(moveDate&&!/^\d{4}-\d{2}-\d{2}$/.test(moveDate))||!["","house","apartment","condo"].includes(homeType)||!["","renter","owner"].includes(occupancy)||!["morning","midday","afternoon","evening","anytime",""].includes(callbackTime)||!["","ET","CT","MT","PT","AKT","HT"].includes(callbackTimezone)||(source==="recommendation"&&(!callbackTime||!callbackTimezone))||d.consent!=="yes")return new Response("Invalid lead",{status:400,headers:cors});const details=`ZIP: ${zip}; requested service: ${service}; move date: ${moveDate||"not provided"}; home type: ${homeType||"not provided"}; occupancy: ${occupancy||"not provided"}; preferred callback: ${callbackTime||"not provided"} ${callbackTimezone||""}; context: ${context||"not specified"}`;const lead=await e.DB.prepare("INSERT INTO leads(name,email,phone,source,status,notes,email_consent) VALUES(?,?,?,?,?,?,1)").bind(name,email,phone,source,"new",details).run();const leadId=lead.meta&&lead.meta.last_row_id;if(leadId)await e.DB.prepare("INSERT INTO lead_activity(lead_id,activity_type,details) VALUES(?,?,?)").bind(leadId,source==="rural-internet"?"rural_internet_lead":source.replace(/-/g,"_")+"_lead",details).run();const subject=`New ${source} lead — ZIP ${zip}`;
++const ENQUIRY_TYPES="'rural_internet_lead','moving_lead','home_security_lead','recommendation_lead','repeat_enquiry'";
++/* Enforced only once TURNSTILE_SECRET is set, so deploying this file first cannot break the form. */
++async function humanVerified(env,request,token){
++  if(!env.TURNSTILE_SECRET)return true;
++  if(!token||String(token).length>2048)return false;
++  try{
++    const response=await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify",{method:"POST",body:new URLSearchParams({secret:env.TURNSTILE_SECRET,response:String(token),remoteip:request.headers.get("CF-Connecting-IP")||""}),signal:AbortSignal.timeout(10000)});
++    const result=await response.json();
++    return result.success===true&&result.action==="lead"&&["uscableinternet.com","www.uscableinternet.com"].includes(result.hostname);
++  }catch{return false}
++}
++/* Matches an active lead by email or last 10 phone digits, so repeat enquiries stay on one record. */
++async function saveEnquiry(db,lead){
++  const {name,email,phone,source,details,marketing,callback}=lead;
++  const digits=phone.replace(/\D/g,"").slice(-10);
++  const existing=await db.prepare("SELECT id,status FROM leads WHERE archived_at IS NULL AND (lower(trim(email))=? OR (length(?)=10 AND substr(replace(replace(replace(replace(replace(replace(phone,' ',''),'-',''),'(',''),')',''),'.',''),'+',''),-10)=?)) ORDER BY id DESC LIMIT 1").bind(email,digits,digits).first();
++  const recent=await db.prepare("SELECT COUNT(*) AS total FROM lead_activity WHERE activity_type IN ("+ENQUIRY_TYPES+") AND created_at>=datetime('now','-1 hour')").first();
++  let leadId=existing&&existing.id,repeatToday=false;
++  const optIn=marketing&&!await db.prepare("SELECT email FROM email_unsubscribes WHERE email=? COLLATE NOCASE").bind(email).first()?1:0;
++  if(existing){
++    repeatToday=!!await db.prepare("SELECT id FROM lead_activity WHERE lead_id=? AND activity_type IN ("+ENQUIRY_TYPES+") AND created_at>=datetime('now','-1 day') LIMIT 1").bind(leadId).first();
++    /* Consent is only ever added for the matching email address, never removed here. */
++    await db.prepare("UPDATE leads SET status=CASE WHEN status='lost' THEN 'new' ELSE status END,email_consent=CASE WHEN ?=1 AND lower(trim(email))=? THEN 1 ELSE email_consent END,updated_at=CURRENT_TIMESTAMP WHERE id=?").bind(optIn,email,leadId).run();
++  }else{
++    const inserted=await db.prepare("INSERT INTO leads(name,email,phone,source,status,notes,email_consent) VALUES(?,?,?,?,?,?,?)").bind(name,email,phone,source,"new",details,optIn).run();
++    leadId=inserted.meta&&inserted.meta.last_row_id;
++  }
++  if(leadId){
++    const type=existing?"repeat_enquiry":source.replace(/-/g,"_")+"_lead";
++    const contact=existing?"Submitted name: "+name+"; phone: "+phone+"; email: "+email+"; ":"";
++    await db.prepare("INSERT INTO lead_activity(lead_id,activity_type,details) VALUES(?,?,?)").bind(leadId,type,contact+details).run();
++    if(!await db.prepare("SELECT id FROM tasks WHERE lead_id=? AND status='open' AND title LIKE 'Call back%' LIMIT 1").bind(leadId).first())
++      await db.prepare("INSERT INTO tasks(lead_id,title,due_at,status) VALUES(?,?,?,'open')").bind(leadId,("Call back "+name+(callback?" ("+callback+")":"")).slice(0,160),new Date().toISOString()).run();
++  }
++  return {leadId,repeatToday,flooded:Number(recent&&recent.total||0)>=20};
++}
++export default{async fetch(r,e){const u=new URL(r.url),origin=r.headers.get("Origin")||"";if(!ALLOWED.has(origin))return new Response("Forbidden",{status:403});const cors={"access-control-allow-origin":origin,"access-control-allow-methods":"GET,POST,OPTIONS","access-control-allow-headers":"content-type","access-control-max-age":"86400","vary":"Origin","cache-control":"no-store"};if(r.method==="OPTIONS")return new Response(null,{headers:cors});if(u.pathname==="/status"&&r.method==="GET")return new Response(JSON.stringify({allowed:countryAllowed(r)}),{headers:{...cors,"content-type":"application/json; charset=utf-8"}});if(u.pathname==="/lead"&&r.method==="POST"){if(!countryAllowed(r))return new Response("Collection unavailable",{status:403,headers:cors});let d;try{d=await r.json()}catch{return new Response("Bad JSON",{status:400,headers:cors})}const clean=(v,n)=>String(v||"").replace(/[\u0000-\u001f\u007f]/g,"").trim().slice(0,n);const name=clean(d.name,100),phone=clean(d.phone,30),email=clean(d.email,160).toLowerCase(),zip=clean(d.zip,5),service=clean(d.service,10),context=clean(d.context,120),source=clean(d.source,30)||"rural-internet",callbackTime=clean(d.callback_time,30),callbackTimezone=clean(d.callback_timezone,30),moveDate=clean(d.move_date,10),homeType=clean(d.home_type,20),occupancy=clean(d.occupancy,20);if(name.length<2||!/^[+()0-9 .-]{7,30}$/.test(phone)||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||!/^[0-9]{5}$/.test(zip)||!["internet","tv","both","security","all"].includes(service)||!["rural-internet","moving","home-security","recommendation"].includes(source)||(moveDate&&!/^\d{4}-\d{2}-\d{2}$/.test(moveDate))||!["","house","apartment","condo"].includes(homeType)||!["","renter","owner"].includes(occupancy)||!["morning","midday","afternoon","evening","anytime",""].includes(callbackTime)||!["","ET","CT","MT","PT","AKT","HT"].includes(callbackTimezone)||(source==="recommendation"&&(!callbackTime||!callbackTimezone))||d.consent!=="yes")return new Response("Invalid lead",{status:400,headers:cors});if(!await humanVerified(e,r,d["cf-turnstile-response"]))return new Response("Verification failed. Please refresh and try again.",{status:400,headers:cors});const details=`ZIP: ${zip}; requested service: ${service}; move date: ${moveDate||"not provided"}; home type: ${homeType||"not provided"}; occupancy: ${occupancy||"not provided"}; preferred callback: ${callbackTime||"not provided"} ${callbackTimezone||""}; context: ${context||"not specified"}`;const {leadId,repeatToday,flooded}=await saveEnquiry(e.DB,{name,email,phone,source,details,marketing:d.marketing_consent==="yes",callback:`${callbackTime} ${callbackTimezone}`.trim()});const subject=`New ${source} lead — ZIP ${zip}`;
+ const htmlEscape=value=>String(value||"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+ const adminText=`New ${source} lead
+ Lead ID: ${leadId||"saved"}
+@@ -25,6 +61,7 @@ Context: ${context||"not specified"}`;
+ const adminHtml=`<h2>New ${htmlEscape(source)} lead</h2><p><b>Lead ID:</b> ${leadId||"saved"}</p><p><b>Name:</b> ${htmlEscape(name)}</p><p><b>Phone:</b> ${htmlEscape(phone)}</p><p><b>Email:</b> ${htmlEscape(email)}</p><p><b>ZIP:</b> ${htmlEscape(zip)}</p><p><b>Service:</b> ${htmlEscape(service)}</p><p><b>Preferred callback:</b> ${htmlEscape(callbackTime||"not provided")} ${htmlEscape(callbackTimezone)}</p><p><b>Context:</b> ${htmlEscape(context||"not specified")}</p><p>Open the USCableInternet CRM to follow up.</p>`;
+ let notification="failed",customerEmail="not_configured";
+ try{
++  if(flooded)throw Object.assign(new Error("Hourly alert limit"),{code:"hourly_limit"});
+   const sent=await e.LEAD_NOTIFY.send({from:{email:"info@uscableinternet.com",name:"US Cable Internet"},to:"justinscott2081973@gmail.com",replyTo:"info@uscableinternet.com",subject,text:adminText,html:adminHtml});
+   notification="accepted";
+   await e.DB.prepare("INSERT INTO email_logs(recipient_email,recipient_name,subject,message_id,status) VALUES(?,?,?,?,?)").bind("justinscott2081973@gmail.com","US Cable Internet admin",subject,sent.messageId||null,"accepted").run().catch(()=>{});
+@@ -49,7 +86,9 @@ If you need immediate assistance, call 888-630-3881.
+ US Cable Internet
+ info@uscableinternet.com`;
+ const customerHtml=`<div style="font-family:Arial,sans-serif;line-height:1.6;color:#172033;max-width:600px;margin:auto"><h2>Thank you for your interest, ${htmlEscape(name)}.</h2><p>We have received your request and our team will review it.</p><p><b>Requested service:</b> ${htmlEscape(service)}<br><b>ZIP code:</b> ${htmlEscape(zip)}<br><b>Preferred callback:</b> ${htmlEscape(callbackTime||"Not specified")} ${htmlEscape(callbackTimezone)}</p><p>Your callback preference is not a confirmed appointment. Our team will contact you to discuss available options.</p><p>If you need immediate assistance, call <a href="tel:8886303881">888-630-3881</a>.</p><p>US Cable Internet<br><a href="mailto:info@uscableinternet.com">info@uscableinternet.com</a></p></div>`;
+-if(e.BREVO_API_KEY){
++if(repeatToday||flooded){
++  customerEmail="skipped";
++}else if(e.BREVO_API_KEY){
+   try{
+     const response=await fetch("https://api.brevo.com/v3/smtp/email",{method:"POST",headers:{"api-key":e.BREVO_API_KEY,"accept":"application/json","content-type":"application/json"},body:JSON.stringify({sender:{name:"Cable Internet US",email:"info@uscableinternet.com"},to:[{email,name}],replyTo:{name:"Cable Internet US",email:"info@uscableinternet.com"},subject:customerSubject,textContent:customerText,htmlContent:customerHtml})});
+     if(!response.ok)throw new Error("Brevo HTTP "+response.status);
+diff --git a/cloudflare/uscableinternet-stats-api/modules/chat.mjs b/cloudflare/uscableinternet-stats-api/modules/chat.mjs
+index 55f6e38b..38c3ed97 100644
+--- a/cloudflare/uscableinternet-stats-api/modules/chat.mjs
++++ b/cloudflare/uscableinternet-stats-api/modules/chat.mjs
+@@ -50,6 +50,8 @@ export async function publicChatRoute(request, env, url, ctx) {
+     const message = chatClean(body.message, 1500);
+     if (!message) return chatJson({ error: "Please enter a message." }, 400, origin);
+     if (email && !/^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/.test(email)) return chatJson({ error: "Enter a valid email address or leave it blank." }, 400, origin);
++    const busy = await db.prepare("SELECT COUNT(*) AS total FROM chat_conversations WHERE created_at>=datetime('now','-10 minutes')").first();
++    if (Number(busy && busy.total || 0) >= 20) return chatJson({ error: "Chat is busy right now. Please call 888-630-3881." }, 429, origin);
+     const id = crypto.randomUUID();
+     const token = chatToken();
+     const tokenHash = await chatTokenHash(token);
+diff --git a/cloudflare/uscableinternet-stats-api/modules/crm-route.mjs b/cloudflare/uscableinternet-stats-api/modules/crm-route.mjs
+index 8f2eeb2a..8de41574 100644
+--- a/cloudflare/uscableinternet-stats-api/modules/crm-route.mjs
++++ b/cloudflare/uscableinternet-stats-api/modules/crm-route.mjs
+@@ -383,12 +383,14 @@ export async function crmRoute(request, env, url) {
+     else if(archive==="archived")clauses.push("l.archived_at IS NOT NULL");
+     if(status&&status!=="all"){clauses.push("l.status = ?");params.push(status);}
+     if(search){clauses.push("(l.name LIKE ? OR l.email LIKE ? OR l.phone LIKE ? OR l.company LIKE ?)");params.push("%"+search+"%","%"+search+"%","%"+search+"%","%"+search+"%");}
++    const offset=Math.max(0,Math.min(100000,Number.parseInt(url.searchParams.get("offset")||"0",10)||0));
+     const where=clauses.length?"WHERE "+clauses.join(" AND "):"";
+     const [result,summary]=await Promise.all([
+-      db.prepare("SELECT l.id,l.name,l.email,l.phone,l.source,l.status,l.notes,l.created_at,l.updated_at,l.company,l.priority,l.follow_up_at,l.email_consent,l.archived_at,l.deal_value_cents,l.won_at,(SELECT COUNT(*) FROM tasks t WHERE t.lead_id=l.id AND t.status='open') AS open_tasks FROM leads l "+where+" ORDER BY CASE l.priority WHEN 'high' THEN 0 WHEN 'normal' THEN 1 ELSE 2 END,COALESCE(l.follow_up_at,'9999-12-31'),l.updated_at DESC LIMIT 200").bind(...params).all(),
++      db.prepare("SELECT l.id,l.name,l.email,l.phone,l.source,l.status,l.notes,l.created_at,l.updated_at,l.company,l.priority,l.follow_up_at,l.email_consent,l.archived_at,l.deal_value_cents,l.won_at,(SELECT COUNT(*) FROM tasks t WHERE t.lead_id=l.id AND t.status='open') AS open_tasks FROM leads l "+where+" ORDER BY CASE l.priority WHEN 'high' THEN 0 WHEN 'normal' THEN 1 ELSE 2 END,COALESCE(l.follow_up_at,'9999-12-31'),l.updated_at DESC,l.id DESC LIMIT 201 OFFSET ?").bind(...params,offset).all(),
+       db.prepare("SELECT (SELECT COUNT(*) FROM leads WHERE archived_at IS NULL) AS total,(SELECT COUNT(*) FROM leads WHERE archived_at IS NULL AND follow_up_at IS NOT NULL AND status NOT IN ('won','lost')) AS scheduled_followups,(SELECT COUNT(*) FROM tasks WHERE status='open' AND due_at IS NOT NULL AND datetime(due_at) < CURRENT_TIMESTAMP) AS overdue_tasks,(SELECT COUNT(*) FROM leads WHERE archived_at IS NULL AND status='won') AS won,(SELECT COUNT(*) FROM leads WHERE archived_at IS NOT NULL) AS archived,(SELECT COALESCE(SUM(deal_value_cents),0) FROM leads WHERE archived_at IS NULL AND status NOT IN ('won','lost')) AS pipeline_value_cents,(SELECT COALESCE(SUM(deal_value_cents),0) FROM leads WHERE archived_at IS NULL AND status='won') AS won_value_cents").first()
+     ]);
+-    return json({leads:result.results||[],summary});
++    const found=result.results||[],hasMore=found.length>200;
++    return json({leads:found.slice(0,200),summary,has_more:hasMore,next_offset:hasMore?offset+200:null});
+   }
+   if(path==="/admin/stats/api/leads"&&method==="POST"){
+     const b=await body(),name=cleanText(b.name,120),status=CRM_STATUSES.has(b.status)?b.status:"new",priority=CRM_PRIORITIES.has(b.priority)?b.priority:"normal",follow=validDate(b.follow_up_at),dealValue=moneyCents(b.deal_value);
+diff --git a/cloudflare/uscableinternet-stats-api/modules/lead-alerts.mjs b/cloudflare/uscableinternet-stats-api/modules/lead-alerts.mjs
+new file mode 100644
+index 00000000..acec9c04
+--- /dev/null
++++ b/cloudflare/uscableinternet-stats-api/modules/lead-alerts.mjs
+@@ -0,0 +1,23 @@
++import { pushNotify } from "./push.mjs";
++
++/* The collector saves website enquiries; this sends one phone alert for those not yet announced. */
++export async function notifyNewLeads(env, notify = pushNotify) {
++  const found = await env.DB.prepare(
++    "SELECT a.lead_id,l.name FROM lead_activity a JOIN leads l ON l.id=a.lead_id " +
++    "WHERE a.activity_type IN ('rural_internet_lead','moving_lead','home_security_lead','recommendation_lead','repeat_enquiry') " +
++    "AND a.created_at>=datetime('now','-15 minutes') " +
++    "AND NOT EXISTS (SELECT 1 FROM lead_activity p WHERE p.lead_id=a.lead_id AND p.activity_type='push_sent' AND p.id>a.id) " +
++    "ORDER BY a.id LIMIT 20"
++  ).all();
++  const rows = found.results || [];
++  if (!rows.length) return { announced: 0 };
++  const ids = [...new Set(rows.map(row => row.lead_id))];
++  const result = await notify(env, {
++    title: ids.length === 1 ? "New website lead" : ids.length + " new website leads",
++    body: ids.length === 1 ? rows[0].name + " is waiting for a call." : "Open the CRM to call them back.",
++    url: "/admin/stats/"
++  });
++  if (!result.sent) return { announced: 0 };
++  await env.DB.batch(ids.map(id => env.DB.prepare("INSERT INTO lead_activity(lead_id,activity_type,details) VALUES(?,'push_sent','Phone alert sent')").bind(id)));
++  return { announced: ids.length };
++}
+diff --git a/cloudflare/uscableinternet-stats-api/worker.js b/cloudflare/uscableinternet-stats-api/worker.js
+index 6e7f7991..e4a16095 100644
+--- a/cloudflare/uscableinternet-stats-api/worker.js
++++ b/cloudflare/uscableinternet-stats-api/worker.js
+@@ -2,11 +2,15 @@ import { authorized, json, cleanText } from "./modules/shared.mjs";
+ import { publicChatRoute } from "./modules/chat.mjs";
+ import { parseMailPart, decodeMailHeader, mailHtmlToText } from "./modules/mail.mjs";
+ import { pushNotify } from "./modules/push.mjs";
++import { notifyNewLeads } from "./modules/lead-alerts.mjs";
+ import { crmRoute } from "./modules/crm-route.mjs";
+ import { crmV2Route } from "./modules/v2-route.mjs";
+ import { geminiAssistantRoute } from "./modules/ai-assistant.mjs";
+ 
+ export default {
++  async scheduled(event, env, ctx) {
++    ctx.waitUntil(notifyNewLeads(env));
++  },
+   async email(message, env, ctx) {
+     try {
+       if(String(message.to||"").toLowerCase()!=="info@uscableinternet.com"){message.setReject("This address is not configured for CRM delivery.");return;}
+diff --git a/cloudflare/uscableinternet-stats-api/wrangler.toml b/cloudflare/uscableinternet-stats-api/wrangler.toml
+index 1adec582..8106c9d3 100644
+--- a/cloudflare/uscableinternet-stats-api/wrangler.toml
++++ b/cloudflare/uscableinternet-stats-api/wrangler.toml
+@@ -20,6 +20,9 @@ zone_name = "uscableinternet.com"
+ pattern = "www.uscableinternet.com/chat-api/*"
+ zone_name = "uscableinternet.com"
+ 
++[triggers]
++crons = ["*/2 * * * *"]
++
+ [[d1_databases]]
+ binding = "DB"
+ database_name = "uscableinternet-crm"
+diff --git a/recommendation-request/index.html b/recommendation-request/index.html
+index c6e35c3d..3f83ede6 100644
+--- a/recommendation-request/index.html
++++ b/recommendation-request/index.html
+@@ -17,7 +17,7 @@
+ <meta name="twitter:image" content="https://uscableinternet.com/assets/og-us-cable-internet.png"><link rel="canonical" href="https://uscableinternet.com/recommendation-request/">
+ <link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/style.css?v=28"><link rel="stylesheet" href="/accessibility.css?v=1">
+ <script async src="https://www.googletagmanager.com/gtag/js?id=G-ZPV8JCZYVZ"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-ZPV8JCZYVZ');</script>
+-<script defer src="/scripts/rural-lead-form.js"></script>
++<script defer src="/scripts/rural-lead-form.js?v=2"></script>
+ <style>
+ .recommend-wrap{max-width:850px;margin:0 auto;padding:42px 20px 64px}.recommend-breadcrumb{font-size:.9rem;color:#64748b;margin:0 0 22px}.recommend-breadcrumb a{color:#087d77}.recommend-card{background:#fff;border:1px solid #dbe7ed;border-radius:18px;padding:clamp(22px,4vw,38px);box-shadow:0 12px 35px #10213b0b}.recommend-kicker{color:#087d77;font-size:.72rem;font-weight:850;letter-spacing:.13em}.recommend-card h1{color:#10213b;font-size:clamp(1.8rem,4vw,2.5rem);line-height:1.15;margin:10px 0}.recommend-intro{color:#526174;line-height:1.65;margin:0 0 24px}.recommend-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.recommend-form label{display:grid;gap:7px;color:#17304b;font-size:.88rem;font-weight:700}.recommend-form input,.recommend-form select,.recommend-form textarea{width:100%;min-height:46px;border:1px solid #cbd5e1;border-radius:9px;padding:11px 12px;background:#fff;color:#10213b;font:inherit;font-weight:400}.recommend-form textarea{min-height:100px;resize:vertical}.recommend-form .full{grid-column:1/-1}.recommend-consent{display:flex!important;align-items:flex-start;gap:10px;font-weight:500!important;line-height:1.5}.recommend-consent input{width:18px;height:18px;min-height:18px;margin-top:2px;flex:0 0 auto}.recommend-submit{grid-column:1/-1;display:flex;align-items:center;gap:14px;flex-wrap:wrap}.recommend-submit button{border:0;border-radius:10px;background:#0c7772;color:#fff;padding:14px 22px;font-weight:800;font-size:1rem;cursor:pointer}.recommend-submit button:disabled{opacity:.6;cursor:wait}.recommend-submit p{margin:0;color:#526174}.recommend-footnote{font-size:.8rem;color:#64748b;line-height:1.55;margin:18px 0 0}@media(max-width:620px){.recommend-wrap{padding:28px 15px 46px}.recommend-form{grid-template-columns:1fr}.recommend-form .full,.recommend-submit{grid-column:1}}
+ </style></head>
+@@ -40,6 +40,7 @@
+ <label>Time zone<select name="callback_timezone" required><option value="">Choose your time zone</option><option value="ET">Eastern (ET)</option><option value="CT">Central (CT)</option><option value="MT">Mountain (MT)</option><option value="PT">Pacific (PT)</option><option value="AKT">Alaska (AKT)</option><option value="HT">Hawaii (HT)</option></select></label>
+ <label class="full">Anything else we should know?<textarea name="context" maxlength="120" placeholder="Optional details about your home or service needs"></textarea></label>
+ <label class="recommend-consent full"><input type="checkbox" name="consent" value="yes" required><span>I agree that US Cable Internet may contact me by phone or email about this request. I have read the <a href="/privacy">Privacy Policy</a>.</span></label>
++<label class="recommend-consent full"><input type="checkbox" name="marketing_consent" value="yes"><span>Optional: also email me offers and updates. I can unsubscribe at any time.</span></label>
+ <div class="recommend-submit"><button type="submit">Submit my request</button><p role="status" aria-live="polite"></p></div>
+ </form><p class="recommend-footnote">Submitting this form is free and does not commit you to purchasing a service. Your selected callback time is a preference, not a confirmed appointment.</p>
+ </section></main>
+diff --git a/scripts/rural-lead-form.js b/scripts/rural-lead-form.js
+index 5fd7f5ee..684b4d3a 100644
+--- a/scripts/rural-lead-form.js
++++ b/scripts/rural-lead-form.js
+@@ -1,5 +1,20 @@
+ /* Rural lead capture: submits only after explicit consent. */
+ (function(){
++  /* Paste the public Turnstile site key here BEFORE adding TURNSTILE_SECRET to the collector Worker. */
++  const TURNSTILE_SITE_KEY="";
++  const widgets=new Map();
++  if(TURNSTILE_SITE_KEY){
++    window.uciTurnstileReady=function(){
++      document.querySelectorAll("form[data-rural-lead]").forEach(function(form){
++        const holder=document.createElement("div");holder.className="full";
++        form.querySelector('button[type="submit"]').parentNode.before(holder);
++        widgets.set(form,window.turnstile.render(holder,{sitekey:TURNSTILE_SITE_KEY,action:"lead"}));
++      });
++    };
++    const script=document.createElement("script");
++    script.src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=uciTurnstileReady";
++    script.async=true;document.head.appendChild(script);
++  }
+   document.addEventListener("click",function(event){
+     const link=event.target.closest('a[href^="tel:"]');
+     if(link){if(typeof gtag==="function")gtag("event","phone_click",{link_url:link.href});if(window.dataLayer)window.dataLayer.push({event:"rural_phone_click"});}
+@@ -16,6 +31,7 @@
+     const button=form.querySelector('button[type="submit"]');
+     const data=Object.fromEntries(new FormData(form).entries());
+     if(data.consent!=="yes"){status.textContent="Please confirm contact permission.";return;}
++    if(TURNSTILE_SITE_KEY&&!data["cf-turnstile-response"]){status.textContent="Please complete the security check, or call 888-630-3881.";return;}
+     button.disabled=true; status.textContent="Sending your request…";
+     try{
+       const response=await fetch("https://collect.uscableinternet.com/lead",{
+@@ -23,8 +39,9 @@
+         headers:{"content-type":"application/json"},
+         body:JSON.stringify(data)
+       });
+-      const result=await response.json().catch(()=>({}));
+-      if(!response.ok){ const detail=await response.text().catch(()=> ""); throw new Error("Submission failed ("+response.status+")"+(detail?": "+detail.slice(0,160):"")); }
++      const text=await response.text();
++      let result={};try{result=JSON.parse(text);}catch{}
++      if(!response.ok)throw new Error("Submission failed ("+response.status+")"+(text?": "+text.slice(0,160):""));
+       form.reset();
+       status.textContent=result.customer_email==="accepted"
+         ?"Thank you. Your request has been received. A confirmation email has been sent."
+@@ -35,6 +52,6 @@
+       if(data.source==="home-security"&&window.dataLayer)window.dataLayer.push({event:"security_lead_submit",lead_context:data.context||""});
+       if(typeof window.uciCrmEvent==="function") window.uciCrmEvent("rural_lead_submit");
+     }catch(error){status.textContent=(error&&error.message?error.message:"We could not submit your request.")+" Please call 888-630-3881 if you need immediate help."; }
+-    finally{button.disabled=false;}
++    finally{button.disabled=false;if(widgets.has(form))window.turnstile.reset(widgets.get(form));}
+   });
+ })();
+diff --git a/tests/crm-release-1.test.mjs b/tests/crm-release-1.test.mjs
+new file mode 100644
+index 00000000..67e95fe8
+--- /dev/null
++++ b/tests/crm-release-1.test.mjs
+@@ -0,0 +1,65 @@
++import test from "node:test";
++import assert from "node:assert/strict";
++import { DatabaseSync } from "node:sqlite";
++import collector from "../cloudflare/uscableinternet-collector/collector.js";
++import { notifyNewLeads } from "../cloudflare/uscableinternet-stats-api/modules/lead-alerts.mjs";
++
++function d1() {
++  const sql = new DatabaseSync(":memory:");
++  sql.exec(`CREATE TABLE leads(id INTEGER PRIMARY KEY,name,email,phone,source,status,notes,email_consent,archived_at,created_at DEFAULT CURRENT_TIMESTAMP,updated_at);
++    CREATE TABLE lead_activity(id INTEGER PRIMARY KEY,lead_id,activity_type,details,created_at DEFAULT CURRENT_TIMESTAMP);
++    CREATE TABLE tasks(id INTEGER PRIMARY KEY,lead_id,title,due_at,status);
++    CREATE TABLE email_unsubscribes(email,source);
++    CREATE TABLE email_logs(id INTEGER PRIMARY KEY,recipient_email,recipient_name,subject,message_id,status);`);
++  const prepare = (query) => {
++    let values = [];
++    const statement = {
++      bind: (...v) => { values = v; return statement; },
++      first: async () => sql.prepare(query).get(...values) ?? null,
++      all: async () => ({ results: sql.prepare(query).all(...values) }),
++      run: async () => { const r = sql.prepare(query).run(...values); return { meta: { last_row_id: Number(r.lastInsertRowid), changes: Number(r.changes) } }; }
++    };
++    return statement;
++  };
++  return { sql, prepare, batch: async (list) => Promise.all(list.map(s => s.run())) };
++}
++
++const form = { name: "Test Person", phone: "(555) 555-0123", email: "a@example.com", zip: "90210", service: "internet", source: "recommendation", callback_time: "morning", callback_timezone: "ET", consent: "yes" };
++const submit = (env, extra = {}) => {
++  const request = new Request("https://collect.uscableinternet.com/lead", { method: "POST", headers: { Origin: "https://uscableinternet.com" }, body: JSON.stringify({ ...form, ...extra }) });
++  Object.defineProperty(request, "cf", { value: { country: "US" } });
++  return collector.fetch(request, env);
++};
++const env = () => ({ DB: d1(), LEAD_NOTIFY: { send: async () => ({ messageId: "m" }) } });
++const count = (e, table) => e.DB.sql.prepare("SELECT COUNT(*) AS n FROM " + table).get().n;
++
++test("a repeat enquiry stays on one lead with one open callback task", async () => {
++  const e = env();
++  assert.equal((await submit(e)).status, 200);
++  const second = await submit(e, { email: "b@example.com", phone: "+1 555-555-0123" });
++  assert.equal((await second.json()).customer_email, "skipped");
++  assert.equal(count(e, "leads"), 1);
++  assert.equal(count(e, "tasks"), 1);
++});
++
++test("marketing consent is saved only when the optional box is ticked", async () => {
++  const e = env();
++  await submit(e);
++  assert.equal(e.DB.sql.prepare("SELECT email_consent AS c FROM leads").get().c, 0);
++  await submit(e, { marketing_consent: "yes" });
++  assert.equal(e.DB.sql.prepare("SELECT email_consent AS c FROM leads").get().c, 1);
++});
++
++test("a missing Turnstile token is rejected once the secret is set", async () => {
++  const e = { ...env(), TURNSTILE_SECRET: "x" };
++  assert.equal((await submit(e)).status, 400);
++  assert.equal(count(e, "leads"), 0);
++});
++
++test("each enquiry is announced once", async () => {
++  const e = env();
++  await submit(e);
++  const notify = async () => ({ sent: 1 });
++  assert.equal((await notifyNewLeads(e, notify)).announced, 1);
++  assert.equal((await notifyNewLeads(e, notify)).announced, 0);
++});
+-- 
+2.43.0
+

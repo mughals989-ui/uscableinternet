@@ -25,22 +25,22 @@ jobs:
       - name: Normalize Cloudflare API token
         shell: bash
         env:
-          RAW_CLOUDFLARE_API_TOKEN: \${{ secrets.CLOUDFLARE_API_TOKEN }}
+          RAW_CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         run: |
           token="$RAW_CLOUDFLARE_API_TOKEN"
-          token="\${token//$'\r'/}"
-          token="\${token//$'\n'/}"
-          token="\${token#"\${token%%[![:space:]]*}"}"
-          token="\${token%"\${token##*[![:space:]]}"}"
+          token="${token//$'\r'/}"
+          token="${token//$'\n'/}"
+          token="${token#"${token%%[![:space:]]*}"}"
+          token="${token%"${token##*[![:space:]]}"}"
           if [[ "$token" == \"* && "$token" == *\" ]]; then
-            token="\${token:1:\${#token}-2}"
+            token="${token:1:${#token}-2}"
           elif [[ "$token" == \\'* && "$token" == *\\' ]]; then
-            token="\${token:1:\${#token}-2}"
+            token="${token:1:${#token}-2}"
           fi
-          token="\${token#Bearer }"
-          token="\${token#bearer }"
-          token="\${token#"\${token%%[![:space:]]*}"}"
-          token="\${token%"\${token##*[![:space:]]}"}"
+          token="${token#Bearer }"
+          token="${token#bearer }"
+          token="${token#"${token%%[![:space:]]*}"}"
+          token="${token%"${token##*[![:space:]]}"}"
           if [[ -z "$token" || "$token" == *[[:space:]]* ]]; then
             echo "CLOUDFLARE_API_TOKEN is empty or malformed after safe normalization."
             exit 1

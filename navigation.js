@@ -174,7 +174,13 @@
     initializeDropdownNavigation();
   }
 
-  // Load shared browser autofill and ZIP-to-timezone enhancements on public pages.\n  var formEnhancements = document.createElement("script");\n  formEnhancements.src = "/scripts/form-enhancements.js?v=1";\n  formEnhancements.defer = true;\n  document.head.appendChild(formEnhancements);\n\n  // Keep the public live-chat widget off the private CRM workspace.
+  // Load shared browser autofill and ZIP-to-timezone enhancements on public pages.
+  var formEnhancements = document.createElement("script");
+  formEnhancements.src = "/scripts/form-enhancements.js?v=1";
+  formEnhancements.defer = true;
+  document.head.appendChild(formEnhancements);
+
+  // Keep the public live-chat widget off the private CRM workspace.
   // Public pages retain the existing widget behavior.
   if (window.location.pathname.indexOf("/admin/stats/") !== 0) {
     var liveChatScript = document.createElement("script");

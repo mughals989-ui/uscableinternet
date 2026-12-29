@@ -19,7 +19,7 @@
   document.addEventListener("input",function(event){
     const input=event.target;
     if(!input.matches('form[data-rural-lead] input[name="phone"]')) return;
-    const digits=input.value.replace(/\\D/g,"").slice(0,10);
+    const digits=input.value.replace(/\D/g,"").slice(0,10);
     if(digits.length<=3) input.value=digits;
     else if(digits.length<=6) input.value="("+digits.slice(0,3)+") "+digits.slice(3);
     else input.value="("+digits.slice(0,3)+") "+digits.slice(3,6)+"-"+digits.slice(6);

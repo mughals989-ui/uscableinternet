@@ -23,8 +23,10 @@
         headers:{"content-type":"application/json"},
         body:JSON.stringify(data)
       });
-      const result=await response.json().catch(()=>({}));
-      if(!response.ok){ const detail=await response.text().catch(()=> ""); throw new Error("Submission failed ("+response.status+")"+(detail?": "+detail.slice(0,160):"")); }
+      const responseText=await response.text();
+      let result={};
+      try{result=responseText?JSON.parse(responseText):{};}catch{}
+      if(!response.ok){ throw new Error("Submission failed ("+response.status+")"+(responseText?": "+responseText.slice(0,160):"")); }
       form.reset();
       status.textContent=result.customer_email==="accepted"
         ?"Thank you. Your request has been received. A confirmation email has been sent."

@@ -1049,7 +1049,8 @@ iframe{border-radius:10px}
   window.addEventListener("resize",function(){if(window.innerWidth>900)closeMenu();},{passive:true});
 })();
 </script>
-<script defer src="/admin-live-chat.js?v=1"></script>\n<script defer src="/admin-ai-assistant.js?v=1"></script>
+<script defer src="/admin-live-chat.js?v=1"></script>
+<script defer src="/admin-ai-assistant.js?v=1"></script>
 <script defer src="/admin-notifications.js?v=2"></script>
 <script defer src="/admin-push.js?v=2"></script>
 <script defer src="/admin-pwa.js?v=1"></script>
@@ -1091,7 +1092,8 @@ iframe{border-radius:10px}
       return '<div class="bar-item" title="'+escapeHtml(x.day)+': '+number(views)+' views"><span class="bar-value">'+number(views)+'</span><i class="bar" style="height:'+height+'px"></i>'+escapeHtml(x.day.slice(5))+'</div>';
     }).join("");
   }
-  function activateTab(name) {\n    if(["audience","providers","seo","technical","revenue","leads","live","reports","campaigns"].includes(name))name="insights";
+  function activateTab(name) {
+    if(["audience","providers","seo","technical","revenue","leads","live","reports","campaigns"].includes(name))name="insights";
     document.querySelectorAll("[data-tab-panel]").forEach(panel=>{panel.hidden=panel.dataset.tabPanel!==name;});
     document.querySelectorAll("[data-tab-button]").forEach(button=>{const active=button.dataset.tabButton===name;button.classList.toggle("is-active",active);button.setAttribute("aria-pressed",String(active));});
   }
@@ -1144,9 +1146,11 @@ iframe{border-radius:10px}
   const navSearch=$("crmNavSearch");
   if(navSearch){
     const navButtons=Array.from(document.querySelectorAll("[data-tab-button]"));
-    const navHeadings=Array.from(document.querySelectorAll("[data-nav-heading]"));\n    const navMore=document.querySelector(".nav-more-items");
+    const navHeadings=Array.from(document.querySelectorAll("[data-nav-heading]"));
+    const navMore=document.querySelector(".nav-more-items");
     navSearch.addEventListener("input",()=>{
-      const query=navSearch.value.trim().toLocaleLowerCase();\n      if(navMore)navMore.hidden=!query;
+      const query=navSearch.value.trim().toLocaleLowerCase();
+      if(navMore)navMore.hidden=!query;
       navButtons.forEach(button=>{button.hidden=!!query&&!button.textContent.toLocaleLowerCase().includes(query);});
       navHeadings.forEach(heading=>{
         const group=heading.dataset.navHeading;

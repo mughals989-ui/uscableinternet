@@ -7,7 +7,7 @@
     if (/phone|mobile|tel/.test(hint)) return "tel";
     if (/first.?name/.test(hint)) return "given-name";
     if (/last.?name|surname/.test(hint)) return "family-name";
-    if (/full.?name|customer.?name|^name$/.test(hint)) return "name";
+    if (/full.?name|customer.?name|\\bname\\b/.test(hint)) return "name";
     if (/zip|postal.?code/.test(hint)) return "postal-code";
     if (/address.?line.?2|apt|suite|unit/.test(hint)) return "address-line2";
     if (/street|address.?line.?1/.test(hint)) return "address-line1";
@@ -57,7 +57,7 @@
           if (!place || id !== requestId) return;
           var lat = Number(place.latitude), lon = Number(place.longitude);
           if (!Number.isFinite(lat) || !Number.isFinite(lon)) return;
-          var timeResponse = await fetch("https://timeapi.io/api/timezone/coordinate?latitude=" + encodeURIComponent(lat) + "&longitude=" + encodeURIComponent(lon), {headers: {"Accept": "application/json"}});
+          var timeResponse = await fetch("https://timeapi.io/api/TimeZone/coordinate?latitude=" + encodeURIComponent(lat) + "&longitude=" + encodeURIComponent(lon), {headers: {"Accept": "application/json"}});
           if (!timeResponse.ok) throw new Error("Timezone lookup unavailable");
           var timeData = await timeResponse.json();
           var iana = timeData.timeZone || timeData.timezone || timeData.ianaTimeId;

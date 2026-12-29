@@ -1537,13 +1537,16 @@ iframe{border-radius:10px}
   }
   const localDateValue=value=>{if(!value)return "";const date=new Date(value);if(Number.isNaN(date.getTime()))return "";const offset=date.getTimezoneOffset();return new Date(date.getTime()-offset*60000).toISOString().slice(0,16);};
   const isoDateValue=value=>value?new Date(value).toISOString():null;
-  async function loadCrm(){
+  let shownLeads=[];
+  async function loadCrm(offset){
+    offset=typeof offset==="number"?offset:0;
     const q=$("crmSearch").value.trim(),status=$("crmStatusFilter").value,archived=$("crmArchiveFilter").value;
-    $("crmLeadTable").innerHTML='<div class="empty">Loading leads…</div>';
+    if(!offset)$("crmLeadTable").innerHTML='<div class="empty">Loading leads…</div>';
     try{
-      const data=await crmRequest("/admin/stats/api/leads?q="+encodeURIComponent(q)+"&status="+encodeURIComponent(status)+"&archived="+encodeURIComponent(archived));
-      const leads=data.leads||[];
+      const data=await crmRequest("/admin/stats/api/leads?q="+encodeURIComponent(q)+"&status="+encodeURIComponent(status)+"&archived="+encodeURIComponent(archived)+"&offset="+offset);
+      const leads=offset?shownLeads.concat(data.leads||[]):data.leads||[];shownLeads=leads;
       $("crmLeadTable").innerHTML=leads.length?'<table class="crm-table"><thead><tr><th>Lead</th><th>Contact</th><th>Stage</th><th>Deal value</th><th>Priority</th><th>Follow-up</th><th>Tasks</th><th></th></tr></thead><tbody>'+leads.map(l=>'<tr><td><strong>'+escapeHtml(l.name)+'</strong><br><small>'+escapeHtml(l.company||l.source||"")+'</small></td><td>'+escapeHtml(l.email||"—")+'<br>'+escapeHtml(l.phone||"")+'</td><td><span class="crm-stage">'+escapeHtml(l.status)+'</span></td><td>'+money(l.deal_value_cents)+'</td><td><span class="crm-priority '+escapeHtml(l.priority)+'">'+escapeHtml(l.priority)+'</span></td><td>'+escapeHtml(l.follow_up_at?new Date(l.follow_up_at).toLocaleString():"—")+'</td><td>'+number(l.open_tasks)+'</td><td><button type="button" data-crm-open="'+Number(l.id)+'">Open</button> '+(l.archived_at?'<button type="button" data-crm-restore="'+Number(l.id)+'">Restore</button>':'<button type="button" data-crm-archive="'+Number(l.id)+'">Archive</button>')+'</td></tr>').join("")+'</tbody></table>':'<div class="empty">No leads found. Add your first lead above.</div>';
+      if(data.has_more){const more=document.createElement("button");more.type="button";more.textContent="Load more leads";more.addEventListener("click",()=>{more.disabled=true;loadCrm(data.next_offset);});$("crmLeadTable").appendChild(more);}
       const summary=data.summary||{};
       $("crmTotal").textContent=number(summary.total??leads.length);
       $("crmOpen").textContent=number(summary.scheduled_followups??leads.filter(l=>l.follow_up_at&&new Date(l.follow_up_at)>=new Date()&&l.status!=="won"&&l.status!=="lost").length);

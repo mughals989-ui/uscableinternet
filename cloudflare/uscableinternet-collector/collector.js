@@ -8,7 +8,43 @@ function locationFor(request){
   const postal=String(cf.postalCode||"").trim();
   return {city:clean(cf.city),region:clean(cf.region),postalCode:/^\d{5}(?:-\d{4})?$/.test(postal)?postal:null};
 }
-export default{async fetch(r,e){const u=new URL(r.url),origin=r.headers.get("Origin")||"";if(!ALLOWED.has(origin))return new Response("Forbidden",{status:403});const cors={"access-control-allow-origin":origin,"access-control-allow-methods":"GET,POST,OPTIONS","access-control-allow-headers":"content-type","access-control-max-age":"86400","vary":"Origin","cache-control":"no-store"};if(r.method==="OPTIONS")return new Response(null,{headers:cors});if(u.pathname==="/status"&&r.method==="GET")return new Response(JSON.stringify({allowed:countryAllowed(r)}),{headers:{...cors,"content-type":"application/json; charset=utf-8"}});if(u.pathname==="/lead"&&r.method==="POST"){if(!countryAllowed(r))return new Response("Collection unavailable",{status:403,headers:cors});let d;try{d=await r.json()}catch{return new Response("Bad JSON",{status:400,headers:cors})}const clean=(v,n)=>String(v||"").replace(/[\u0000-\u001f\u007f]/g,"").trim().slice(0,n);const name=clean(d.name,100),phone=clean(d.phone,30),email=clean(d.email,160).toLowerCase(),zip=clean(d.zip,5),service=clean(d.service,10),context=clean(d.context,120),source=clean(d.source,30)||"rural-internet",callbackTime=clean(d.callback_time,30),callbackTimezone=clean(d.callback_timezone,30),moveDate=clean(d.move_date,10),homeType=clean(d.home_type,20),occupancy=clean(d.occupancy,20);if(name.length<2||!/^[+()0-9 .-]{7,30}$/.test(phone)||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||!/^[0-9]{5}$/.test(zip)||!["internet","tv","both","security","all"].includes(service)||!["rural-internet","moving","home-security","recommendation"].includes(source)||(moveDate&&!/^\d{4}-\d{2}-\d{2}$/.test(moveDate))||!["","house","apartment","condo"].includes(homeType)||!["","renter","owner"].includes(occupancy)||!["morning","midday","afternoon","evening","anytime",""].includes(callbackTime)||!["","ET","CT","MT","PT","AKT","HT"].includes(callbackTimezone)||(source==="recommendation"&&(!callbackTime||!callbackTimezone))||d.consent!=="yes")return new Response("Invalid lead",{status:400,headers:cors});const details=`ZIP: ${zip}; requested service: ${service}; move date: ${moveDate||"not provided"}; home type: ${homeType||"not provided"}; occupancy: ${occupancy||"not provided"}; preferred callback: ${callbackTime||"not provided"} ${callbackTimezone||""}; context: ${context||"not specified"}`;const lead=await e.DB.prepare("INSERT INTO leads(name,email,phone,source,status,notes,email_consent) VALUES(?,?,?,?,?,?,1)").bind(name,email,phone,source,"new",details).run();const leadId=lead.meta&&lead.meta.last_row_id;if(leadId)await e.DB.prepare("INSERT INTO lead_activity(lead_id,activity_type,details) VALUES(?,?,?)").bind(leadId,source==="rural-internet"?"rural_internet_lead":source.replace(/-/g,"_")+"_lead",details).run();const subject=`New ${source} lead — ZIP ${zip}`;
+const ENQUIRY_TYPES="'rural_internet_lead','moving_lead','home_security_lead','recommendation_lead','repeat_enquiry'";
+/* Enforced only once TURNSTILE_SECRET is set, so deploying this file first cannot break the form. */
+async function humanVerified(env,request,token){
+  if(!env.TURNSTILE_SECRET)return true;
+  if(!token||String(token).length>2048)return false;
+  try{
+    const response=await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify",{method:"POST",body:new URLSearchParams({secret:env.TURNSTILE_SECRET,response:String(token),remoteip:request.headers.get("CF-Connecting-IP")||""}),signal:AbortSignal.timeout(10000)});
+    const result=await response.json();
+    return result.success===true&&result.action==="lead"&&["uscableinternet.com","www.uscableinternet.com"].includes(result.hostname);
+  }catch{return false}
+}
+/* Matches an active lead by email or last 10 phone digits, so repeat enquiries stay on one record. */
+async function saveEnquiry(db,lead){
+  const {name,email,phone,source,details,marketing,callback}=lead;
+  const digits=phone.replace(/\D/g,"").slice(-10);
+  const existing=await db.prepare("SELECT id,status FROM leads WHERE archived_at IS NULL AND (lower(trim(email))=? OR (length(?)=10 AND substr(replace(replace(replace(replace(replace(replace(phone,' ',''),'-',''),'(',''),')',''),'.',''),'+',''),-10)=?)) ORDER BY id DESC LIMIT 1").bind(email,digits,digits).first();
+  const recent=await db.prepare("SELECT COUNT(*) AS total FROM lead_activity WHERE activity_type IN ("+ENQUIRY_TYPES+") AND created_at>=datetime('now','-1 hour')").first();
+  let leadId=existing&&existing.id,repeatToday=false;
+  const optIn=marketing&&!await db.prepare("SELECT email FROM email_unsubscribes WHERE email=? COLLATE NOCASE").bind(email).first()?1:0;
+  if(existing){
+    repeatToday=!!await db.prepare("SELECT id FROM lead_activity WHERE lead_id=? AND activity_type IN ("+ENQUIRY_TYPES+") AND created_at>=datetime('now','-1 day') LIMIT 1").bind(leadId).first();
+    /* Consent is only ever added for the matching email address, never removed here. */
+    await db.prepare("UPDATE leads SET status=CASE WHEN status='lost' THEN 'new' ELSE status END,email_consent=CASE WHEN ?=1 AND lower(trim(email))=? THEN 1 ELSE email_consent END,updated_at=CURRENT_TIMESTAMP WHERE id=?").bind(optIn,email,leadId).run();
+  }else{
+    const inserted=await db.prepare("INSERT INTO leads(name,email,phone,source,status,notes,email_consent) VALUES(?,?,?,?,?,?,?)").bind(name,email,phone,source,"new",details,optIn).run();
+    leadId=inserted.meta&&inserted.meta.last_row_id;
+  }
+  if(leadId){
+    const type=existing?"repeat_enquiry":source.replace(/-/g,"_")+"_lead";
+    const contact=existing?"Submitted name: "+name+"; phone: "+phone+"; email: "+email+"; ":"";
+    await db.prepare("INSERT INTO lead_activity(lead_id,activity_type,details) VALUES(?,?,?)").bind(leadId,type,contact+details).run();
+    if(!await db.prepare("SELECT id FROM tasks WHERE lead_id=? AND status='open' AND title LIKE 'Call back%' LIMIT 1").bind(leadId).first())
+      await db.prepare("INSERT INTO tasks(lead_id,title,due_at,status) VALUES(?,?,?,'open')").bind(leadId,("Call back "+name+(callback?" ("+callback+")":"")).slice(0,160),new Date().toISOString()).run();
+  }
+  return {leadId,repeatToday,flooded:Number(recent&&recent.total||0)>=20};
+}
+export default{async fetch(r,e){const u=new URL(r.url),origin=r.headers.get("Origin")||"";if(!ALLOWED.has(origin))return new Response("Forbidden",{status:403});const cors={"access-control-allow-origin":origin,"access-control-allow-methods":"GET,POST,OPTIONS","access-control-allow-headers":"content-type","access-control-max-age":"86400","vary":"Origin","cache-control":"no-store"};if(r.method==="OPTIONS")return new Response(null,{headers:cors});if(u.pathname==="/status"&&r.method==="GET")return new Response(JSON.stringify({allowed:countryAllowed(r)}),{headers:{...cors,"content-type":"application/json; charset=utf-8"}});if(u.pathname==="/lead"&&r.method==="POST"){if(!countryAllowed(r))return new Response("Collection unavailable",{status:403,headers:cors});let d;try{d=await r.json()}catch{return new Response("Bad JSON",{status:400,headers:cors})}const clean=(v,n)=>String(v||"").replace(/[\u0000-\u001f\u007f]/g,"").trim().slice(0,n);const name=clean(d.name,100),phone=clean(d.phone,30),email=clean(d.email,160).toLowerCase(),zip=clean(d.zip,5),service=clean(d.service,10),context=clean(d.context,120),source=clean(d.source,30)||"rural-internet",callbackTime=clean(d.callback_time,30),callbackTimezone=clean(d.callback_timezone,30),moveDate=clean(d.move_date,10),homeType=clean(d.home_type,20),occupancy=clean(d.occupancy,20);if(name.length<2||!/^[+()0-9 .-]{7,30}$/.test(phone)||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||!/^[0-9]{5}$/.test(zip)||!["internet","tv","both","security","all"].includes(service)||!["rural-internet","moving","home-security","recommendation"].includes(source)||(moveDate&&!/^\d{4}-\d{2}-\d{2}$/.test(moveDate))||!["","house","apartment","condo"].includes(homeType)||!["","renter","owner"].includes(occupancy)||!["morning","midday","afternoon","evening","anytime",""].includes(callbackTime)||!["","ET","CT","MT","PT","AKT","HT"].includes(callbackTimezone)||(source==="recommendation"&&(!callbackTime||!callbackTimezone))||d.consent!=="yes")return new Response("Invalid lead",{status:400,headers:cors});if(!await humanVerified(e,r,d["cf-turnstile-response"]))return new Response("Verification failed. Please refresh and try again.",{status:400,headers:cors});const details=`ZIP: ${zip}; requested service: ${service}; move date: ${moveDate||"not provided"}; home type: ${homeType||"not provided"}; occupancy: ${occupancy||"not provided"}; preferred callback: ${callbackTime||"not provided"} ${callbackTimezone||""}; context: ${context||"not specified"}`;const {leadId,repeatToday,flooded}=await saveEnquiry(e.DB,{name,email,phone,source,details,marketing:d.marketing_consent==="yes",callback:`${callbackTime} ${callbackTimezone}`.trim()});const subject=`New ${source} lead — ZIP ${zip}`;
 const htmlEscape=value=>String(value||"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
 const adminText=`New ${source} lead
 Lead ID: ${leadId||"saved"}
@@ -25,6 +61,7 @@ Context: ${context||"not specified"}`;
 const adminHtml=`<h2>New ${htmlEscape(source)} lead</h2><p><b>Lead ID:</b> ${leadId||"saved"}</p><p><b>Name:</b> ${htmlEscape(name)}</p><p><b>Phone:</b> ${htmlEscape(phone)}</p><p><b>Email:</b> ${htmlEscape(email)}</p><p><b>ZIP:</b> ${htmlEscape(zip)}</p><p><b>Service:</b> ${htmlEscape(service)}</p><p><b>Preferred callback:</b> ${htmlEscape(callbackTime||"not provided")} ${htmlEscape(callbackTimezone)}</p><p><b>Context:</b> ${htmlEscape(context||"not specified")}</p><p>Open the USCableInternet CRM to follow up.</p>`;
 let notification="failed",customerEmail="not_configured";
 try{
+  if(flooded)throw Object.assign(new Error("Hourly alert limit"),{code:"hourly_limit"});
   const sent=await e.LEAD_NOTIFY.send({from:{email:"info@uscableinternet.com",name:"US Cable Internet"},to:"justinscott2081973@gmail.com",replyTo:"info@uscableinternet.com",subject,text:adminText,html:adminHtml});
   notification="accepted";
   await e.DB.prepare("INSERT INTO email_logs(recipient_email,recipient_name,subject,message_id,status) VALUES(?,?,?,?,?)").bind("justinscott2081973@gmail.com","US Cable Internet admin",subject,sent.messageId||null,"accepted").run().catch(()=>{});
@@ -49,7 +86,9 @@ If you need immediate assistance, call 888-630-3881.
 US Cable Internet
 info@uscableinternet.com`;
 const customerHtml=`<div style="font-family:Arial,sans-serif;line-height:1.6;color:#172033;max-width:600px;margin:auto"><h2>Thank you for your interest, ${htmlEscape(name)}.</h2><p>We have received your request and our team will review it.</p><p><b>Requested service:</b> ${htmlEscape(service)}<br><b>ZIP code:</b> ${htmlEscape(zip)}<br><b>Preferred callback:</b> ${htmlEscape(callbackTime||"Not specified")} ${htmlEscape(callbackTimezone)}</p><p>Your callback preference is not a confirmed appointment. Our team will contact you to discuss available options.</p><p>If you need immediate assistance, call <a href="tel:8886303881">888-630-3881</a>.</p><p>US Cable Internet<br><a href="mailto:info@uscableinternet.com">info@uscableinternet.com</a></p></div>`;
-if(e.BREVO_API_KEY){
+if(repeatToday||flooded){
+  customerEmail="skipped";
+}else if(e.BREVO_API_KEY){
   try{
     const response=await fetch("https://api.brevo.com/v3/smtp/email",{method:"POST",headers:{"api-key":e.BREVO_API_KEY,"accept":"application/json","content-type":"application/json"},body:JSON.stringify({sender:{name:"Cable Internet US",email:"info@uscableinternet.com"},to:[{email,name}],replyTo:{name:"Cable Internet US",email:"info@uscableinternet.com"},subject:customerSubject,textContent:customerText,htmlContent:customerHtml})});
     if(!response.ok)throw new Error("Brevo HTTP "+response.status);

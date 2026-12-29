@@ -383,12 +383,14 @@ export async function crmRoute(request, env, url) {
     else if(archive==="archived")clauses.push("l.archived_at IS NOT NULL");
     if(status&&status!=="all"){clauses.push("l.status = ?");params.push(status);}
     if(search){clauses.push("(l.name LIKE ? OR l.email LIKE ? OR l.phone LIKE ? OR l.company LIKE ?)");params.push("%"+search+"%","%"+search+"%","%"+search+"%","%"+search+"%");}
+    const offset=Math.max(0,Math.min(100000,Number.parseInt(url.searchParams.get("offset")||"0",10)||0));
     const where=clauses.length?"WHERE "+clauses.join(" AND "):"";
     const [result,summary]=await Promise.all([
-      db.prepare("SELECT l.id,l.name,l.email,l.phone,l.source,l.status,l.notes,l.created_at,l.updated_at,l.company,l.priority,l.follow_up_at,l.email_consent,l.archived_at,l.deal_value_cents,l.won_at,(SELECT COUNT(*) FROM tasks t WHERE t.lead_id=l.id AND t.status='open') AS open_tasks FROM leads l "+where+" ORDER BY CASE l.priority WHEN 'high' THEN 0 WHEN 'normal' THEN 1 ELSE 2 END,COALESCE(l.follow_up_at,'9999-12-31'),l.updated_at DESC LIMIT 200").bind(...params).all(),
+      db.prepare("SELECT l.id,l.name,l.email,l.phone,l.source,l.status,l.notes,l.created_at,l.updated_at,l.company,l.priority,l.follow_up_at,l.email_consent,l.archived_at,l.deal_value_cents,l.won_at,(SELECT COUNT(*) FROM tasks t WHERE t.lead_id=l.id AND t.status='open') AS open_tasks FROM leads l "+where+" ORDER BY CASE l.priority WHEN 'high' THEN 0 WHEN 'normal' THEN 1 ELSE 2 END,COALESCE(l.follow_up_at,'9999-12-31'),l.updated_at DESC,l.id DESC LIMIT 201 OFFSET ?").bind(...params,offset).all(),
       db.prepare("SELECT (SELECT COUNT(*) FROM leads WHERE archived_at IS NULL) AS total,(SELECT COUNT(*) FROM leads WHERE archived_at IS NULL AND follow_up_at IS NOT NULL AND status NOT IN ('won','lost')) AS scheduled_followups,(SELECT COUNT(*) FROM tasks WHERE status='open' AND due_at IS NOT NULL AND datetime(due_at) < CURRENT_TIMESTAMP) AS overdue_tasks,(SELECT COUNT(*) FROM leads WHERE archived_at IS NULL AND status='won') AS won,(SELECT COUNT(*) FROM leads WHERE archived_at IS NOT NULL) AS archived,(SELECT COALESCE(SUM(deal_value_cents),0) FROM leads WHERE archived_at IS NULL AND status NOT IN ('won','lost')) AS pipeline_value_cents,(SELECT COALESCE(SUM(deal_value_cents),0) FROM leads WHERE archived_at IS NULL AND status='won') AS won_value_cents").first()
     ]);
-    return json({leads:result.results||[],summary});
+    const found=result.results||[],hasMore=found.length>200;
+    return json({leads:found.slice(0,200),summary,has_more:hasMore,next_offset:hasMore?offset+200:null});
   }
   if(path==="/admin/stats/api/leads"&&method==="POST"){
     const b=await body(),name=cleanText(b.name,120),status=CRM_STATUSES.has(b.status)?b.status:"new",priority=CRM_PRIORITIES.has(b.priority)?b.priority:"normal",follow=validDate(b.follow_up_at),dealValue=moneyCents(b.deal_value);

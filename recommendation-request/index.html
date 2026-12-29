@@ -32,7 +32,7 @@
 <form class="recommend-form" data-rural-lead method="post" action="https://collect.uscableinternet.com/lead" enctype="application/x-www-form-urlencoded">
 <input type="hidden" name="source" value="recommendation"><input type="hidden" name="context" value="Homepage recommendation request">
 <label>Name<input name="name" autocomplete="name" maxlength="100" required></label>
-<label>Phone number<input name="phone" type="tel" autocomplete="tel" maxlength="30" placeholder="(555) 555-0123" required></label>
+<label>Phone number<input name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="18" pattern="(?:\\+?1[ .-]?)?(?:\\([2-9][0-9]{2}\\)|[2-9][0-9]{2})[ .-]?[2-9][0-9]{2}[ .-]?[0-9]{4}" title="Enter a valid 10-digit U.S. phone number. You may include +1." placeholder="(555) 555-0123" required></label>
 <label>Email address<input name="email" type="email" autocomplete="email" maxlength="160" required></label>
 <label>U.S. ZIP code<input name="zip" autocomplete="postal-code" inputmode="numeric" pattern="[0-9]{5}" maxlength="5" placeholder="e.g. 90210" required></label>
 <label>What service are you interested in?<select name="service" required><option value="">Choose a service</option><option value="internet">Internet</option><option value="tv">TV</option><option value="both">Internet and TV</option><option value="security">Home security</option><option value="all">Multiple home services</option></select></label>

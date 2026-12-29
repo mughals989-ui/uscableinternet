@@ -30,10 +30,10 @@
     document.querySelectorAll('input[type="tel"]').forEach(function (field) {
       field.setAttribute("inputmode", "tel");
       field.setAttribute("maxlength", "18");
-      field.setAttribute("pattern", "(?:\\\\+?1[ .-]?)?(?:\\\\([2-9][0-9]{2}\\\\)|[2-9][0-9]{2})[ .-]?[2-9][0-9]{2}[ .-]?[0-9]{4}");
+      field.setAttribute("pattern", "(?:\\+?1[ .-]?)?(?:\\([2-9][0-9]{2}\\)|[2-9][0-9]{2})[ .-]?[2-9][0-9]{2}[ .-]?[0-9]{4}");
       field.setAttribute("title", "Enter a valid 10-digit U.S. phone number. You may include +1.");
       function validate() {
-        var digits = field.value.replace(/\\\\D/g, "");
+        var digits = field.value.replace(/\D/g, "");
         if (!digits) { field.setCustomValidity(""); return; }
         if (digits.length === 11 && digits.charAt(0) === "1") digits = digits.slice(1);
         var valid = /^[2-9][0-9]{2}[2-9][0-9]{6}$/.test(digits);
@@ -47,7 +47,7 @@
       if (!form.matches("[data-rural-lead]")) return;
       var field = form.querySelector('input[type="tel"]');
       if (!field || !field.value.trim()) return;
-      var digits = field.value.replace(/\\\\D/g, "");
+      var digits = field.value.replace(/\D/g, "");
       if (digits.length === 11 && digits.charAt(0) === "1") digits = digits.slice(1);
       if (!/^[2-9][0-9]{2}[2-9][0-9]{6}$/.test(digits)) {
         event.preventDefault();

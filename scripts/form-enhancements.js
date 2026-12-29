@@ -26,6 +26,40 @@
       });
     });
   }
+  function setupUSPhoneValidation() {
+    document.querySelectorAll('input[type="tel"]').forEach(function (field) {
+      field.setAttribute("inputmode", "tel");
+      field.setAttribute("maxlength", "18");
+      field.setAttribute("pattern", "(?:\\\\+?1[ .-]?)?(?:\\\\([2-9][0-9]{2}\\\\)|[2-9][0-9]{2})[ .-]?[2-9][0-9]{2}[ .-]?[0-9]{4}");
+      field.setAttribute("title", "Enter a valid 10-digit U.S. phone number. You may include +1.");
+      function validate() {
+        var digits = field.value.replace(/\\\\D/g, "");
+        if (!digits) { field.setCustomValidity(""); return; }
+        if (digits.length === 11 && digits.charAt(0) === "1") digits = digits.slice(1);
+        var valid = /^[2-9][0-9]{2}[2-9][0-9]{6}$/.test(digits);
+        field.setCustomValidity(valid ? "" : "Enter a valid 10-digit U.S. phone number. You may include +1.");
+      }
+      field.addEventListener("input", validate);
+      field.addEventListener("change", validate);
+    });
+    document.addEventListener("submit", function (event) {
+      var form = event.target;
+      if (!form.matches("[data-rural-lead]")) return;
+      var field = form.querySelector('input[type="tel"]');
+      if (!field || !field.value.trim()) return;
+      var digits = field.value.replace(/\\\\D/g, "");
+      if (digits.length === 11 && digits.charAt(0) === "1") digits = digits.slice(1);
+      if (!/^[2-9][0-9]{2}[2-9][0-9]{6}$/.test(digits)) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        field.setCustomValidity("Enter a valid 10-digit U.S. phone number. You may include +1.");
+        field.reportValidity();
+        return;
+      }
+      field.setCustomValidity("");
+      field.value = digits;
+    }, true);
+  }
   function zoneChoice(iana) {
     if (!iana) return "";
     if (/^America\/(Adak|Anchorage|Juneau|Metlakatla|Nome|Sitka|Yakutat)$/.test(iana)) return "AKT";
@@ -80,7 +114,7 @@
       zip.addEventListener("blur", lookup);
     });
   }
-  function init() { setupBrowserAutofill(); setupZipTimezone(); }
+  function init() { setupBrowserAutofill(); setupUSPhoneValidation(); setupZipTimezone(); }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init, {once: true});
   else init();
 })();

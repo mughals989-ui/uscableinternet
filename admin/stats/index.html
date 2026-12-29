@@ -1224,16 +1224,7 @@ iframe{border-radius:10px}
     inbox.innerHTML=filtered.length?filtered.map(item=>{
       const folder=item.mailbox_folder||(item.direction==="outbound"?"sent":"inbox"),outbound=item.direction==="outbound";
       const address=outbound?item.recipient_email:item.sender_email,date=item.received_at||item.sent_at;
-      const actions=emailFolder==="trash"
-        ?'<button type="button" class="email-inbox-delete" data-email-folder-action="'+(outbound?"sent":"inbox")+'" data-email-id="'+Number(item.id)+'">Restore</button><button type="button" class="email-inbox-delete" data-email-delete="'+Number(item.id)+'" aria-label="Delete forever">Delete forever</button>'
-        :emailFolder==="spam"
-          ?'<button type="button" class="email-inbox-delete" data-email-folder-action="inbox" data-email-id="'+Number(item.id)+'">Not spam</button><button type="button" class="email-inbox-delete" data-email-folder-action="trash" data-email-id="'+Number(item.id)+'">Delete</button>'
-          :emailFolder==="archived"
-            ?'<button type="button" class="email-inbox-delete" data-email-folder-action="'+(outbound?"sent":"inbox")+'" data-email-id="'+Number(item.id)+'">'+(outbound?"Move to Sent":"Move to inbox")+'</button><button type="button" class="email-inbox-delete" data-email-folder-action="trash" data-email-id="'+Number(item.id)+'">Delete</button>'
-            :outbound
-              ?'<button type="button" class="email-inbox-delete" data-email-folder-action="trash" data-email-id="'+Number(item.id)+'">Delete</button>'
-              :'<button type="button" class="email-inbox-delete" data-email-folder-action="spam" data-email-id="'+Number(item.id)+'">Spam</button><button type="button" class="email-inbox-delete" data-email-folder-action="archived" data-email-id="'+Number(item.id)+'">Archive</button><button type="button" class="email-inbox-delete" data-email-folder-action="trash" data-email-id="'+Number(item.id)+'">Delete</button>';
-      return '<div class="email-inbox-row"><button type="button" class="email-inbox-item '+(!item.is_read&& !outbound?'is-unread':'')+'" data-email-open="'+Number(item.id)+'"><strong>'+escapeHtml(item.subject||"(no subject)")+'</strong><small>'+escapeHtml(outbound?"To: ":"From: ")+escapeHtml(address||"—")+' · '+escapeHtml(date?new Date(date.endsWith("Z")?date:date+"Z").toLocaleString():"")+'</small><small>'+escapeHtml(item.preview||"")+'</small></button>'+actions+'</div>';
+      return '<div class="email-inbox-row"><button type="button" class="email-inbox-item '+(!item.is_read&& !outbound?'is-unread':'')+'" data-email-open="'+Number(item.id)+'"><strong>'+escapeHtml(item.subject||"(no subject)")+'</strong><small>'+escapeHtml(outbound?"To: ":"From: ")+escapeHtml(address||"—")+' · '+escapeHtml(date?new Date(date.endsWith("Z")?date:date+"Z").toLocaleString():"")+'</small><small>'+escapeHtml(item.preview||"")+'</small></button></div>';
     }).join(""):'<div class="empty">'+(folderRows.length?"No messages match this search or filter.":"No messages in "+emailFolderLabels[emailFolder]+".")+'</div>';
   }
   async function loadEmails(){

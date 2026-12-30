@@ -734,6 +734,275 @@ iframe{border-radius:10px}
 .email-overview-kpis strong small{display:block;font-size:11px;font-weight:600;color:#64708b}
 @media(min-width:901px){body>footer{margin:0;max-width:none;padding-left:270px}}
 </style>
+<style id="crm-dark-theme">
+:root{color-scheme:dark;--ink:#e9edf7;--navy:#e9edf7;--muted:#a3aec8;--line:#2a3553;--bg:#0c1120;--card:#151c2f;--white:#151c2f;--surface:#151c2f;--blue:#7d99ff}
+.skip-link{background:#151c2f!important}
+.nav-toggle{background:#151c2f!important;color:#e9edf7}
+select, button{background:#151c2f!important;border-color:#2a3553}
+.metric, .panel{background:#151c2f!important}
+.tab-button{background:#151c2f!important;color:#e9edf7;border-color:#2a3553}
+.bar-value{color:#a3aec8}
+th, td{border-bottom-color:#2a3553}
+th{background:#151c2f!important;color:#a3aec8}
+.status{background:#1a2340!important;color:#a3aec8}
+.error{background:#1a2340!important;color:#a3aec8;border-color:#2a3553}
+body{background:#1a2340!important}
+.heading{background:#151c2f!important;border-color:#2a3553}
+.heading > div:first-child::before{color:#8aa4ff}
+.controls{background:#1a2340!important;border-color:#2a3553}
+.controls label{color:#a3aec8}
+select, button{background:#151c2f!important;color:#e9edf7;border-color:#2a3553}
+.tabbar{background:#1a2340!important;border-color:#2a3553}
+.tab-button{color:#a3aec8}
+.tab-button:hover{background:#151c2f!important;color:#a3aec8}
+.tab-button.is-active{background:#151c2f!important;color:#8aa4ff}
+.metric{border-color:#2a3553}
+.metric::after{background:#1a2340!important}
+.metric-label{color:#a3aec8}
+.metric-value{color:#e9edf7}
+.panel{border-color:#2a3553}
+.panel h2{color:#e9edf7}
+.panel .muted{color:#a3aec8}
+.table-wrap{border-color:#2a3553}
+th{background:#151c2f!important;color:#a3aec8}
+td{background:#151c2f!important;color:#e9edf7}
+tbody tr:hover td{background:#151c2f!important}
+.bar-value{color:#a3aec8}
+.status{background:#1a2340!important;color:#a3aec8}
+#updated{color:#a3aec8}
+footer{color:#a3aec8}
+#technicalMonitor{background:#151c2f!important;border-color:#2a3553}
+.crm-kpis > div{background:#151c2f!important;border-color:#2a3553}
+.crm-kpis strong{color:#e9edf7}
+.crm-kpis span{color:#a3aec8}
+.crm-form{background:#151c2f!important;border-color:#2a3553}
+.crm-form h3, .crm-detail-grid h3{color:#e9edf7}
+.crm-form label{color:#a3aec8}
+.crm-form input, .crm-form select, .crm-form textarea, .crm-filters input, .crm-filters select, .crm-inline-form input{background:#151c2f!important;color:#e9edf7;border-color:#2a3553}
+.crm-danger{background:#1a2340!important;color:#a3aec8;border-color:#2a3553}
+.email-folder-tab{background:#151c2f!important;color:#a3aec8;border-color:#2a3553}
+.email-inbox-search{color:#a3aec8}
+.email-inbox-filter{color:#a3aec8}
+.email-inbox-tools input, .email-inbox-tools select{background:#151c2f!important;color:#e9edf7;border-color:#2a3553}
+.email-thread-message{border-bottom-color:#2a3553}
+.email-thread-message.is-outbound{background:#151c2f!important}
+.email-thread-message header{color:#a3aec8}
+.email-thread-message h4{color:#e9edf7}
+.email-inbox-item{background:#151c2f!important;color:#e9edf7;border-color:#2a3553}
+.email-inbox-delete{color:#a3aec8;border-color:#2a3553}
+#crmEnableNotifications{background:#151c2f!important;color:#e9edf7;border-color:#2a3553}
+.email-inbox-item.is-unread{background:#151c2f!important;border-color:#2a3553}
+.email-inbox-item small{color:#a3aec8}
+.email-detail{background:#151c2f!important;border-color:#2a3553}
+.email-message-head{border-bottom-color:#2a3553}
+.email-message-head h3{color:#e9edf7}
+.email-direction{background:#1a2340!important;color:#a3aec8}
+.email-message-meta{background:#151c2f!important;border-color:#2a3553}
+.email-message-meta dt{color:#a3aec8}
+.email-message-meta dd{color:#e9edf7}
+.email-message-meta a, .email-message-body a{color:#8aa4ff}
+.email-message-body{color:#e9edf7}
+.email-message-body blockquote{background:#151c2f!important;color:#a3aec8}
+.email-message-empty{color:#a3aec8}
+.email-history-open{background:#1a2340!important;color:#a3aec8;border-color:#2a3553}
+.email-detail pre{color:#e9edf7}
+#emailUnreadBadge{background:#1a2340!important;color:#a3aec8}
+.crm-stage{background:#1a2340!important;color:#a3aec8}
+.crm-priority.high{color:#a3aec8}
+.crm-priority.low{color:#a3aec8}
+.crm-detail-grid{border-top-color:#2a3553}
+.crm-inline-form button{background:#1a2340!important;color:#a3aec8}
+.crm-activity-item, .crm-task-item{border-color:#2a3553}
+.crm-activity-item small, .crm-task-item small{color:#a3aec8}
+.chat-toolbar label{color:#a3aec8}
+.chat-conversation{background:#151c2f!important;border-color:#2a3553}
+.chat-conversation:hover, .chat-conversation.is-selected{background:#151c2f!important}
+.chat-conversation-top strong{color:#e9edf7}
+.chat-conversation-preview{color:#a3aec8}
+.chat-conversation-meta{color:#a3aec8}
+.chat-unread{background:#1a2340!important;color:#8aa4ff}
+.chat-detail{background:#151c2f!important;border-color:#2a3553}
+.chat-detail-head{border-bottom-color:#2a3553}
+.chat-detail-head h3{color:#e9edf7}
+.chat-thread{background:#151c2f!important}
+.chat-message{background:#151c2f!important;border-color:#2a3553}
+.chat-message-admin{background:#1a2340!important;border-color:#2a3553}
+.chat-message strong{color:#a3aec8}
+.chat-message p{color:#e9edf7}
+.chat-message small{color:#a3aec8}
+.chat-reply-form{border-top-color:#2a3553}
+.chat-reply-form textarea{color:#e9edf7;border-color:#2a3553}
+#chatUnreadBadge{background:#1a2340!important;color:#a3aec8}
+@media (min-width: 901px){.tabbar{background:#151c2f!important;border-color:#2a3553}
+.tab-button.is-active{background:#1a2340!important;color:#8aa4ff}}
+#crmBrowserNotificationStatus, #crmPushNotificationStatus{color:#a3aec8}
+.heading > div:first-child::before{color:#8aa4ff}
+h1{color:#e9edf7}
+.heading .muted{color:#a3aec8}
+.controls label{color:#a3aec8}
+select, button{background:#151c2f!important;color:#e9edf7;border-color:#2a3553}
+button:hover{border-color:#2a3553}
+#crmEnableNotifications{background:#151c2f!important;color:#a3aec8}
+#crmBrowserNotificationStatus, #crmPushNotificationStatus{color:#a3aec8}
+.tabbar::before{color:#a3aec8}
+.metric::after{background:#1a2340!important}
+.metric-label{color:#a3aec8}
+.metric-value{color:#e9edf7}
+.panel{background:#151c2f!important}
+.panel h2{color:#e9edf7}
+.panel .muted{color:#a3aec8}
+.table-wrap{border-color:#2a3553}
+th{background:#151c2f!important;color:#a3aec8;border-bottom-color:#2a3553}
+td{background:#151c2f!important;color:#a3aec8;border-bottom-color:#2a3553}
+tbody tr:hover td{background:#151c2f!important}
+.empty{color:#a3aec8}
+.bar-item{color:#a3aec8}
+.bar-value{color:#a3aec8}
+.status{background:#1a2340!important;color:#a3aec8}
+#updated{color:#a3aec8}
+footer{color:#a3aec8}
+#technicalMonitor{background:#151c2f!important}
+.crm-kpis > div{background:#151c2f!important;border-color:#2a3553}
+.crm-kpis strong{color:#e9edf7}
+.crm-kpis span{color:#a3aec8}
+.crm-form{background:#151c2f!important;border-color:#2a3553}
+.crm-form h3, .crm-detail-grid h3{color:#e9edf7}
+.crm-form label{color:#a3aec8}
+.crm-form input, .crm-form select, .crm-form textarea, .crm-filters input, .crm-filters select, .crm-inline-form input, .email-reply-form textarea, .chat-reply-form textarea{background:#151c2f!important;color:#e9edf7;border-color:#2a3553}
+.crm-danger{background:#151c2f!important;color:#a3aec8;border-color:#2a3553}
+.crm-stage{background:#1a2340!important;color:#a3aec8;border-color:#2a3553}
+.crm-detail-grid{border-color:#2a3553}
+.crm-activity-item, .crm-task-item{background:#151c2f!important;color:#a3aec8;border-color:#2a3553}
+.crm-activity-item small, .crm-task-item small{color:#a3aec8}
+.email-inbox-item{border-color:#2a3553}
+.email-inbox-item:hover, .email-inbox-item.is-unread{background:#151c2f!important;border-color:#2a3553}
+.email-inbox-delete{color:#a3aec8;border-color:#2a3553}
+.email-detail{border-color:#2a3553}
+#emailUnreadBadge, #chatUnreadBadge{background:#1a2340!important;color:#8aa4ff}
+.chat-conversation{border-color:#2a3553}
+.chat-conversation:hover, .chat-conversation.is-selected{background:#151c2f!important;border-color:#2a3553}
+.chat-detail{border-color:#2a3553}
+.chat-detail-head{border-color:#2a3553}
+.chat-thread{background:#151c2f!important}
+.chat-message{border-color:#2a3553}
+.chat-message-admin{background:#1a2340!important;border-color:#2a3553}
+.chat-reply-form{border-color:#2a3553}
+body{background:#1a2340!important}
+.heading{border-color:#2a3553}
+.heading > div:first-child::before{color:#8aa4ff}
+h1{color:#e9edf7}
+.heading .muted{color:#a3aec8}
+.controls{background:#151c2f!important;border-color:#2a3553}
+.controls label{color:#a3aec8}
+select, button{background:#151c2f!important;color:#e9edf7;border-color:#2a3553}
+button:hover{background:#151c2f!important;border-color:#2a3553}
+#crmEnableNotifications{background:#1a2340!important;color:#8aa4ff;border-color:#2a3553}
+#crmBrowserNotificationStatus, #crmPushNotificationStatus{color:#a3aec8}
+.metric{background:#151c2f!important}
+.metric::after{background:#1a2340!important}
+.metric-label{color:#a3aec8}
+.metric-value{color:#e9edf7}
+.panel{border-color:#2a3553}
+.panel h2{color:#e9edf7}
+.panel .muted{color:#a3aec8}
+.bar-value{color:#a3aec8}
+.table-wrap{background:#151c2f!important;border-color:#2a3553}
+th{background:#151c2f!important;color:#a3aec8}
+td{color:#a3aec8}
+tbody tr:hover td{background:#151c2f!important}
+.empty{color:#a3aec8}
+.status, .crm-stage{background:#1a2340!important;color:#8aa4ff}
+#updated{color:#a3aec8}
+.crm-kpis > div{background:#151c2f!important;border-color:#2a3553}
+.crm-kpis strong{color:#e9edf7}
+.crm-kpis span{color:#a3aec8}
+.crm-form{background:#151c2f!important;border-color:#2a3553}
+.crm-form h3, .crm-detail-grid h3{color:#e9edf7}
+.crm-form label{color:#a3aec8}
+.crm-form input, .crm-form select, .crm-form textarea, .crm-filters input, .crm-filters select, .crm-inline-form input, .chat-reply-form textarea, .email-reply-form textarea{background:#151c2f!important;color:#e9edf7;border-color:#2a3553}
+.crm-danger, .email-inbox-delete{background:#151c2f!important;color:#a3aec8;border-color:#2a3553}
+.crm-inline-form button{background:#1a2340!important;color:#8aa4ff;border-color:#2a3553}
+.crm-detail-grid{border-color:#2a3553}
+.crm-activity-item, .crm-task-item{background:#151c2f!important;color:#a3aec8;border-color:#2a3553}
+.email-inbox-item{background:#151c2f!important;border-color:#2a3553}
+.email-inbox-item:hover, .email-inbox-item.is-unread{background:#1a2340!important;border-color:#2a3553}
+.email-detail{background:#151c2f!important;border-color:#2a3553}
+.email-detail pre{color:#e9edf7}
+.chat-conversation{background:#151c2f!important;border-color:#2a3553}
+.chat-conversation:hover, .chat-conversation.is-selected{background:#151c2f!important;border-color:#2a3553}
+.chat-detail{border-color:#2a3553}
+.chat-detail-head{background:#151c2f!important}
+.chat-thread{background:#151c2f!important}
+.chat-message{border-color:#2a3553}
+.chat-message-admin{background:#1a2340!important;border-color:#2a3553}
+#technicalMonitor{background:#151c2f!important;border-color:#2a3553}
+@media (min-width: 1101px){.tabbar::before{color:#a3aec8}}
+@media (max-width: 900px){.tabbar{background:#151c2f!important;border-color:#2a3553}
+.tab-button{background:#151c2f!important;color:#a3aec8}
+.tab-button.is-active{background:#1a2340!important;color:#8aa4ff}
+.tab-button.is-active[data-group-start="true"]{border-color:#2a3553}}
+#utmBuilderForm input, #utmBuilderForm select{background:#151c2f!important;color:#e9edf7;border-color:#2a3553}
+#utmBuilderForm input[readonly]{background:#1a2340!important;color:#e9edf7}
+.email-command-panel{background:#151c2f!important;border-color:#2a3553}
+.email-command-panel h3{color:#e9edf7}
+.email-command-row input{background:#151c2f!important;color:#e9edf7;border-color:#2a3553}
+#emailCommandStatus{color:#a3aec8}
+.email-command-examples code{background:#1a2340!important;color:#a3aec8}
+.nav-search{color:#a3aec8}
+.nav-search input::placeholder{color:#a3aec8}
+.nav-section-label{color:#a3aec8}
+@media (max-width: 900px){.nav-search input{background:#151c2f!important;color:#e9edf7;border-color:#2a3553}
+.nav-search input::placeholder{color:#a3aec8}}
+n.crm-ai-messages{background:#151c2f!important;border-color:#2a3553}
+.crm-ai-assistant{background:#151c2f!important;color:#e9edf7;border-color:#2a3553}
+.crm-ai-user{background:#1a2340!important;color:#e9edf7}
+.crm-ai-form textarea{border-color:#2a3553}
+.email-provider-mark{background:#151c2f!important;color:#8aa4ff}
+.email-workspace-tabs{background:#1a2340!important;border-color:#2a3553}
+.email-workspace-tabs button{color:#a3aec8}
+.email-workspace-tabs button.is-active{background:#151c2f!important;color:#8aa4ff}
+.email-overview-kpis > div{background:#151c2f!important;border-color:#2a3553}
+.email-overview-kpis span{color:#a3aec8}
+.email-overview-kpis strong{color:#e9edf7}
+.brevo-detail-grid article{background:#151c2f!important;border-color:#2a3553}
+.brevo-detail-grid span{color:#a3aec8}
+.brevo-detail-grid strong{color:#e9edf7}
+.brevo-detail-grid small{color:#a3aec8}
+.brevo-account-notes{border-color:#2a3553}
+.brevo-account-notes h3{color:#e9edf7}
+.brevo-account-notes ul{color:#a3aec8}
+.email-workspace .email-workspace-hero{background:#151c2f!important;border-color:#2a3553}
+.email-workspace .email-hero-meta{color:#e9edf7}
+.email-workspace .email-hero-meta small{color:#a3aec8}
+.email-overview-kpis strong small{color:#a3aec8}
+html,body,main{background:#0c1120!important;color:#e9edf7}
+header,#crm-main-nav{background:#090d19!important}
+.panel,.metric,.controls,.crm-detail,.home-cards button{background:#151c2f!important;border:1px solid #2a3553!important;color:#e9edf7}
+input,select,textarea{background:#10172a!important;color:#e9edf7!important;border-color:#2a3553!important}
+h1,h2,h3,strong,.metric-value{color:#e9edf7}
+th,td{border-color:#2a3553!important}
+.email-workspace .email-hero-meta{background:none!important;color:#e9edf7}
+.crm-primary,button.crm-primary{background:#7d99ff!important;color:#0c1120!important}
+#crm-main-nav .nav-more-items{display:contents!important}
+#crm-main-nav .nav-section-label{display:block;padding:12px 11px 4px;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:#7486a5}
+#crm-main-nav .tab-button{background:none!important;color:#aab4cf!important;border-color:transparent!important;text-align:left;padding-block:8px;min-height:0}
+#crm-main-nav .tab-button.is-active{background:#22305a!important;color:#fff!important}
+#crm-main-nav:before{content:none}
+.heading{background:none!important;box-shadow:none!important;border-left:0;border-right:0;border-top:0}
+#crm-main-nav .nav-section-label{text-align:left;margin:0}
+#crm-main-nav .tab-button{margin:0!important;flex:0 0 auto}
+#crm-main-nav{gap:2px!important}
+.home{display:block;margin-bottom:14px}.home[hidden]{display:none}
+.home-actions{display:flex;justify-content:flex-end;gap:8px;margin-bottom:14px}
+.home-actions button{padding:10px 15px;border-radius:8px;border:1px solid #2a3553;background:#1f2a4a;color:#8aa4ff;font-weight:700}
+.home-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin-bottom:14px}
+.home-cards button{display:block;text-align:left;border-radius:12px;padding:16px}
+.home-cards span,.home-cards small{display:block;color:#a3aec8}.home-cards strong{display:block;font-size:28px;margin:6px 0}
+.home-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(360px,100%),1fr));gap:14px}
+.home-bar{display:grid;grid-template-columns:90px 1fr 40px;gap:10px;align-items:center;margin:10px 0;text-transform:capitalize}.home-bar meter{width:100%}
+.overdue{color:#f0a94e}
+@media(max-width:900px){#crm-main-nav .nav-section-label{display:none}#crm-main-nav .tab-button{white-space:nowrap}}
+</style>
 </head>
 <body>
 <a class="skip-link" href="#main-content">Skip to content</a>
@@ -750,29 +1019,39 @@ iframe{border-radius:10px}
   <div id="error" class="error" hidden role="alert"></div>
   <nav class="tabbar" id="crm-main-nav" aria-label="Dashboard sections">
 <label class="nav-search"><span>FIND</span><input id="crmNavSearch" type="search" autocomplete="off" placeholder="Search workspace…" aria-label="Search dashboard sections"></label>
-<button type="button" class="tab-button is-active" data-tab-button="overview" data-nav-group="core" aria-pressed="true">Overview</button>
-<button type="button" class="tab-button" data-tab-button="address" data-nav-group="core" aria-pressed="false">Address Checker</button>
+<div class="nav-section-label" data-nav-heading="customers">Work</div>
+<button type="button" class="tab-button is-active" data-tab-button="overview" data-nav-group="customers" aria-pressed="true">Home</button>
 <button type="button" class="tab-button" data-tab-button="crm" data-nav-group="customers" aria-pressed="false">Leads &amp; CRM</button>
-<button type="button" class="tab-button" data-tab-button="email" data-nav-group="customers" aria-pressed="false">Email Center</button>
-<button type="button" class="tab-button" data-tab-button="chat" data-nav-group="customers" aria-pressed="false">Live Chat <span id="chatUnreadBadge" hidden>0</span></button>
-<button type="button" class="tab-button" data-tab-button="ai" data-nav-group="customers" aria-pressed="false">AI Assistant</button>
-<button type="button" class="tab-button" data-tab-button="reports" data-nav-group="core" aria-pressed="false">Insights &amp; Reports</button>
-<div class="nav-more-items" hidden>
-<div class="nav-section-label" data-nav-heading="analytics">More analytics</div>
+<button type="button" class="tab-button" data-tab-button="chat" data-nav-group="customers" aria-pressed="false">Live chat <span id="chatUnreadBadge" hidden>0</span></button>
+<button type="button" class="tab-button" data-tab-button="email" data-nav-group="customers" aria-pressed="false">Email center</button>
+<button type="button" class="tab-button" data-tab-button="ai" data-nav-group="customers" aria-pressed="false">AI assistant</button>
+<div class="nav-section-label" data-nav-heading="analytics">Insights</div>
+<button type="button" class="tab-button" data-tab-button="reports" data-nav-group="analytics" aria-pressed="false">All reports</button>
 <button type="button" class="tab-button" data-tab-button="audience" data-nav-group="analytics" aria-pressed="false">Audience</button>
+<button type="button" class="tab-button" data-tab-button="address" data-nav-group="analytics" aria-pressed="false">Address checker</button>
 <button type="button" class="tab-button" data-tab-button="providers" data-nav-group="analytics" aria-pressed="false">Providers</button>
-<button type="button" class="tab-button" data-tab-button="seo" data-nav-group="analytics" aria-pressed="false">SEO &amp; Search</button>
-<button type="button" class="tab-button" data-tab-button="technical" data-nav-group="analytics" aria-pressed="false">Technical Health</button>
+<button type="button" class="tab-button" data-tab-button="seo" data-nav-group="analytics" aria-pressed="false">SEO &amp; search</button>
+<button type="button" class="tab-button" data-tab-button="technical" data-nav-group="analytics" aria-pressed="false">Technical health</button>
 <button type="button" class="tab-button" data-tab-button="revenue" data-nav-group="analytics" aria-pressed="false">Revenue</button>
-<button type="button" class="tab-button" data-tab-button="leads" data-nav-group="analytics" aria-pressed="false">Lead Analytics</button>
-<button type="button" class="tab-button" data-tab-button="live" data-nav-group="analytics" aria-pressed="false">Live Activity</button>
-
-<div class="nav-section-label" data-nav-heading="customers">Customer tools</div>
+<button type="button" class="tab-button" data-tab-button="leads" data-nav-group="analytics" aria-pressed="false">Lead analytics</button>
+<button type="button" class="tab-button" data-tab-button="live" data-nav-group="analytics" aria-pressed="false">Live activity</button>
 <div class="nav-section-label" data-nav-heading="marketing">Marketing</div>
-<button type="button" class="tab-button" data-tab-button="campaigns" data-nav-group="marketing" aria-pressed="false">Campaign Links</button>
-</div>
+<button type="button" class="tab-button" data-tab-button="campaigns" data-nav-group="marketing" aria-pressed="false">Campaign links</button>
 </nav>
-  <section class="grid" data-tab-panel="overview" aria-label="Overview key metrics">
+    <section class="home" data-tab-panel="overview" aria-label="Home">
+    <div class="home-actions"><button type="button" id="homeAddLead">Add lead</button><button type="button" class="crm-primary" id="homeWriteEmail">Write email</button></div>
+    <div class="home-cards">
+      <button type="button" data-home-go="crm"><span>New leads</span><strong id="homeNewLeads">—</strong><small>Last 24 hours</small></button>
+      <button type="button" data-home-go="crm"><span>Tasks due</span><strong id="homeDueTasks">—</strong><small>Open and due now</small></button>
+      <button type="button" data-home-go="chat"><span>Unread chats</span><strong id="homeChats">—</strong><small>Waiting for reply</small></button>
+      <button type="button" data-home-go="email"><span>Unread email</span><strong id="homeEmails">—</strong><small>In your inbox</small></button>
+    </div>
+    <div class="home-two">
+      <div class="panel"><h2>Upcoming follow-ups</h2><div id="homeFollowups" class="table-wrap"><div class="empty">Loading…</div></div></div>
+      <div class="panel"><h2>Leads by status</h2><div id="homePipeline"><div class="empty">Loading…</div></div></div>
+    </div>
+  </section>
+<section class="grid" data-tab-panel="overview" aria-label="Overview key metrics">
     <div class="metric"><div class="metric-label">Page views</div><div class="metric-value" id="pageViews">—</div></div>
     <div class="metric"><div class="metric-label">Unique visitors / sessions</div><div class="metric-value" id="uniqueVisitors">—</div></div>
     <div class="metric"><div class="metric-label">Active visitors now</div><div class="metric-value" id="liveVisitors">—</div></div>
@@ -784,16 +1063,16 @@ iframe{border-radius:10px}
   </section>
   <section class="panels">
     <div class="panel wide" data-tab-panel="overview"><h2>Daily traffic</h2><div id="daily" class="chart" aria-label="Daily page views chart"><div class="empty">Loading traffic…</div></div></div>
-    <div class="panel" data-tab-panel="insights"><h2>Top pages</h2><div id="pages" class="table-wrap"><div class="empty">Loading…</div></div></div>
-    <div class="panel" data-tab-panel="insights"><h2>Traffic acquisition</h2><p class="muted">Sessions grouped by their first recorded landing source in the selected period.</p><div id="trafficSources" class="table-wrap"><div class="empty">Loading…</div></div></div>
-    <div class="panel" data-tab-panel="insights"><h2>Referring sources</h2><div id="referrers" class="table-wrap"><div class="empty">Loading…</div></div></div>
-    <div class="panel" data-tab-panel="insights"><h2>Visitors by city</h2><p class="muted">Approximate U.S. IP-based location.</p><div id="visitorCities" class="table-wrap"><div class="empty">Loading…</div></div></div>
-    <div class="panel" data-tab-panel="insights"><h2>Visitors by state</h2><p class="muted">Approximate U.S. IP-based location.</p><div id="visitorStates" class="table-wrap"><div class="empty">Loading…</div></div></div>
-    <div class="panel" data-tab-panel="insights"><h2>Visitors by ZIP code</h2><p class="muted">Approximate U.S. IP-based location.</p><div id="visitorPostalCodes" class="table-wrap"><div class="empty">Loading…</div></div></div>
+    <div class="panel" data-view="audience" data-tab-panel="insights"><h2>Top pages</h2><div id="pages" class="table-wrap"><div class="empty">Loading…</div></div></div>
+    <div class="panel" data-view="audience" data-tab-panel="insights"><h2>Traffic acquisition</h2><p class="muted">Sessions grouped by their first recorded landing source in the selected period.</p><div id="trafficSources" class="table-wrap"><div class="empty">Loading…</div></div></div>
+    <div class="panel" data-view="audience" data-tab-panel="insights"><h2>Referring sources</h2><div id="referrers" class="table-wrap"><div class="empty">Loading…</div></div></div>
+    <div class="panel" data-view="audience" data-tab-panel="insights"><h2>Visitors by city</h2><p class="muted">Approximate U.S. IP-based location.</p><div id="visitorCities" class="table-wrap"><div class="empty">Loading…</div></div></div>
+    <div class="panel" data-view="audience" data-tab-panel="insights"><h2>Visitors by state</h2><p class="muted">Approximate U.S. IP-based location.</p><div id="visitorStates" class="table-wrap"><div class="empty">Loading…</div></div></div>
+    <div class="panel" data-view="audience" data-tab-panel="insights"><h2>Visitors by ZIP code</h2><p class="muted">Approximate U.S. IP-based location.</p><div id="visitorPostalCodes" class="table-wrap"><div class="empty">Loading…</div></div></div>
     <div class="panel" data-tab-panel="overview"><h2>Tracked events</h2><div id="events" class="table-wrap"><div class="empty">Loading…</div></div></div>
-    <div class="panel" data-tab-panel="insights"><h2>Lead status</h2><div id="leads" class="table-wrap"><div class="empty">Loading…</div></div></div>
-    <div class="panel wide" data-tab-panel="insights"><h2><span class="live-dot" aria-hidden="true"></span>Live activity · last 15 minutes</h2><p class="muted">Recent anonymous page and event activity. Updates every 10 seconds.</p><div id="activity" class="table-wrap"><div class="empty">Loading…</div></div></div>
-    <div class="panel wide" data-tab-panel="insights"><h2><span class="live-dot" aria-hidden="true"></span>Currently active visitors</h2><p class="muted">Anonymous session activity seen within the last five minutes. City, state and ZIP are approximate IP-based estimates for U.S. visitors; raw IP addresses are not stored in this analytics database.</p><div id="visitors" class="table-wrap"><div class="empty">Loading…</div></div></div>
+    <div class="panel" data-view="leads" data-tab-panel="insights"><h2>Lead status</h2><div id="leads" class="table-wrap"><div class="empty">Loading…</div></div></div>
+    <div class="panel wide" data-view="live" data-tab-panel="insights"><h2><span class="live-dot" aria-hidden="true"></span>Live activity · last 15 minutes</h2><p class="muted">Recent anonymous page and event activity. Updates every 10 seconds.</p><div id="activity" class="table-wrap"><div class="empty">Loading…</div></div></div>
+    <div class="panel wide" data-view="live" data-tab-panel="insights"><h2><span class="live-dot" aria-hidden="true"></span>Currently active visitors</h2><p class="muted">Anonymous session activity seen within the last five minutes. City, state and ZIP are approximate IP-based estimates for U.S. visitors; raw IP addresses are not stored in this analytics database.</p><div id="visitors" class="table-wrap"><div class="empty">Loading…</div></div></div>
   </section>
 
   <section class="panels crm-workspace" data-tab-panel="crm" aria-label="Lead management workspace">
@@ -983,7 +1262,7 @@ iframe{border-radius:10px}
 
 
 
-  <section class="panels" data-tab-panel="insights" aria-label="Campaign link builder">
+  <section class="panels" data-view="campaigns" data-view="campaigns" data-tab-panel="insights" aria-label="Campaign link builder">
     <div class="panel wide">
       <div class="crm-heading"><div><h2>Campaign link builder</h2><p class="muted">Create tagged links for email, WhatsApp, social posts and SMS. Use a different source and campaign for each channel so Google Analytics 4 can attribute visits correctly.</p></div></div>
       <form id="utmBuilderForm" class="crm-form">
@@ -1011,11 +1290,11 @@ iframe{border-radius:10px}
   </section>
   <section class="panels" aria-label="Additional dashboard reports">
     <div class="panel wide" data-tab-panel="address"><h2>Address checker funnel</h2><p class="muted">Counts use the existing address_check_start, address_check_submit and address_check_results events. This shows engagement volume, not verified lookup success or provider availability.</p><div id="addressFunnel" class="table-wrap"><div class="empty">Loading…</div></div></div>
-    <div class="panel" data-tab-panel="insights"><h2>Provider clicks by page</h2><p class="muted">Provider click events grouped by the page where the click happened. Provider names are not shown because the current event store does not retain a verified provider label.</p><div id="providerClicks" class="table-wrap"><div class="empty">Loading…</div></div></div>
-    <div class="panel" data-tab-panel="insights"><h2>Phone clicks by page</h2><div id="phoneClicks" class="table-wrap"><div class="empty">Loading…</div></div></div>
-    <div class="panel" data-tab-panel="insights"><h2>Top landing pages</h2><p class="muted">First page view recorded per session within the selected period.</p><div id="landingPages" class="table-wrap"><div class="empty">Loading…</div></div></div>
-    <div class="panel" data-tab-panel="insights"><h2>Top exit pages</h2><p class="muted">Last page view recorded per session within the selected period; not a full cross-domain exit measurement.</p><div id="exitPages" class="table-wrap"><div class="empty">Loading…</div></div></div>
-    <div class="panel wide" data-tab-panel="insights">
+    <div class="panel" data-view="providers" data-tab-panel="insights"><h2>Provider clicks by page</h2><p class="muted">Provider click events grouped by the page where the click happened. Provider names are not shown because the current event store does not retain a verified provider label.</p><div id="providerClicks" class="table-wrap"><div class="empty">Loading…</div></div></div>
+    <div class="panel" data-view="providers" data-tab-panel="insights"><h2>Phone clicks by page</h2><div id="phoneClicks" class="table-wrap"><div class="empty">Loading…</div></div></div>
+    <div class="panel" data-view="audience" data-tab-panel="insights"><h2>Top landing pages</h2><p class="muted">First page view recorded per session within the selected period.</p><div id="landingPages" class="table-wrap"><div class="empty">Loading…</div></div></div>
+    <div class="panel" data-view="audience" data-tab-panel="insights"><h2>Top exit pages</h2><p class="muted">Last page view recorded per session within the selected period; not a full cross-domain exit measurement.</p><div id="exitPages" class="table-wrap"><div class="empty">Loading…</div></div></div>
+    <div class="panel wide" data-view="seo" data-tab-panel="insights">
       <h2>Live SEO &amp; Search performance</h2>
       <p class="muted">Live, read-only OpenSEO overview for USCableInternet.com. Google Search Console and Google Analytics are connected to this project.</p>
       <div style="width:100%;min-height:760px;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff">
@@ -1024,7 +1303,7 @@ iframe{border-radius:10px}
       <p><a href="https://app.openseo.so/e/pBFOr612jkquO1vbOdMmlECvX5q2RPIY" target="_blank" rel="noopener noreferrer">Open the live OpenSEO Overview in a new tab</a></p>
       <p class="muted">This embedded view is read-only. Your first-party visitor, address-checker and event reports remain in their existing dashboard tabs.</p>
     </div>
-    <div class="panel wide" data-tab-panel="insights">
+    <div class="panel wide" data-view="technical" data-tab-panel="insights">
       <h2>Technical health monitoring</h2>
       <p class="muted">Automated checks run every 30 minutes against key public pages. The report checks HTTP status, page response time, browser JavaScript errors and broken same-origin assets. It does not change visitor analytics or store visitor IP addresses.</p>
       <div id="technicalMonitor" class="metric" style="min-height:0;margin:12px 0"><div class="metric-label">Latest scheduled check</div><div class="metric-value" id="technicalStatus" style="font-size:20px">Loading…</div><p class="muted" id="technicalDetails">Retrieving the latest monitoring run.</p><p><a id="technicalRunLink" href="https://github.com/mughals989-ui/uscableinternet/actions/workflows/technical-monitor.yml" target="_blank" rel="noopener noreferrer">Open monitoring history and downloadable reports</a></p></div>
@@ -1038,7 +1317,7 @@ iframe{border-radius:10px}
       </tbody></table></div>
       <p class="muted">No combined health score is calculated. Failed checks are visible in the workflow report; Core Web Vitals remain separate Lighthouse lab measurements.</p>
     </div>
-    <div class="panel wide" data-tab-panel="insights"><h2>Ad revenue integration</h2><p class="muted">AdSense reporting is not connected. Revenue, ad impressions, page RPM and earnings will remain unavailable until the AdSense site is approved and an authorized reporting connection is configured. This dashboard does not collect or report individual ad clicks.</p></div>
+    <div class="panel wide" data-view="revenue" data-tab-panel="insights"><h2>Ad revenue integration</h2><p class="muted">AdSense reporting is not connected. Revenue, ad impressions, page RPM and earnings will remain unavailable until the AdSense site is approved and an authorized reporting connection is configured. This dashboard does not collect or report individual ad clicks.</p></div>
   </section>
   <div id="updated" aria-live="polite">Loading dashboard data…</div>
 </main>
@@ -1106,10 +1385,11 @@ iframe{border-radius:10px}
       return '<div class="bar-item" title="'+escapeHtml(x.day)+': '+number(views)+' views"><span class="bar-value">'+number(views)+'</span><i class="bar" style="height:'+height+'px"></i>'+escapeHtml(x.day.slice(5))+'</div>';
     }).join("");
   }
-  const pageHeadings={overview:["Website statistics","First-party visitor activity collected by the website analytics Worker.",true],address:["Address Checker","Address search activity.",true],crm:["Leads & CRM","Manage leads, follow-ups and imports.",false],email:["Email Center","Conversations, consented audiences and campaigns.",false],chat:["Live Chat","Reply to website visitors.",false],ai:["AI Assistant","Ask about your CRM.",false],insights:["Insights & Reports","Analytics, search, revenue and campaign links.",true]};
+  const pageHeadings={overview:["Home","Here is what needs attention.",true],address:["Address Checker","Address search activity.",true],crm:["Leads & CRM","Manage leads, follow-ups and imports.",false],email:["Email Center","Conversations, consented audiences and campaigns.",false],chat:["Live Chat","Reply to website visitors.",false],ai:["AI Assistant","Ask about your CRM.",false],insights:["Insights & Reports","Analytics, search, revenue and campaign links.",true]};
   function setPageHeading(name){
     const key=["audience","providers","seo","technical","revenue","leads","live","reports","campaigns"].includes(name)?"insights":name;
-    const [title,text,ranged]=pageHeadings[key]||pageHeadings.overview;
+    let [title,text,ranged]=pageHeadings[key]||pageHeadings.overview;
+    if(key==="insights"&&name!=="insights")title=document.querySelector('[data-tab-button="'+name+'"]').textContent.trim();
     const heading=document.querySelector(".heading h1");
     if(!heading)return;
     heading.textContent=title;
@@ -1118,10 +1398,12 @@ iframe{border-radius:10px}
     const label=document.querySelector('label[for="range"]');if(label)label.hidden=!ranged;
   }
   function activateTab(name) {
+    const requested=name;
     setPageHeading(name);
     if(["audience","providers","seo","technical","revenue","leads","live","reports","campaigns"].includes(name))name="insights";
     document.querySelectorAll("[data-tab-panel]").forEach(panel=>{panel.hidden=panel.dataset.tabPanel!==name;});
-    document.querySelectorAll("[data-tab-button]").forEach(button=>{const active=button.dataset.tabButton===name;button.classList.toggle("is-active",active);button.setAttribute("aria-pressed",String(active));});
+    const view=requested;document.querySelectorAll('[data-tab-panel="insights"]').forEach(panel=>{if(name==="insights"&&view!=="reports"&&view!=="insights"&&panel.querySelector("[data-view]")===null&&panel.dataset.view!==view)panel.hidden=true;});
+    document.querySelectorAll("[data-tab-button]").forEach(button=>{const active=button.dataset.tabButton===requested;button.classList.toggle("is-active",active);button.setAttribute("aria-pressed",String(active));});
   }
   function activateEmailView(name){document.querySelectorAll("[data-email-view]").forEach(panel=>{panel.hidden=panel.dataset.emailView!==name;});document.querySelectorAll("[data-email-tab]").forEach(button=>{const active=button.dataset.emailTab===name;button.classList.toggle("is-active",active);button.setAttribute("aria-pressed",String(active));});}
   let brevoOverviewLoaded=false;
@@ -1176,7 +1458,7 @@ iframe{border-radius:10px}
     const navMore=document.querySelector(".nav-more-items");
     navSearch.addEventListener("input",()=>{
       const query=navSearch.value.trim().toLocaleLowerCase();
-      if(navMore)navMore.hidden=!query;
+      
       navButtons.forEach(button=>{button.hidden=!!query&&!button.textContent.toLocaleLowerCase().includes(query);});
       navHeadings.forEach(heading=>{
         const group=heading.dataset.navHeading;
@@ -1843,6 +2125,23 @@ iframe{border-radius:10px}
   $("crmTasks").addEventListener("click",async event=>{const button=event.target.closest("[data-crm-task]");if(!button)return;try{await crmRequest("/admin/stats/api/tasks/"+Number(button.dataset.crmTask),{method:"PATCH",body:JSON.stringify({status:"completed"})});await loadCrmActivity();await loadCrm();}catch(error){$("crmTasks").textContent=error.message;}});
   document.querySelector('[data-tab-button="crm"]').addEventListener("click",loadCrm);
   let dashboardLoading=false;
+  async function loadHome(){
+    const put=(id,value)=>{$(id).textContent=value;};
+    crmRequest("/admin/stats/api/v2/counters").then(r=>{const d=r.data||{};put("homeNewLeads",number(d.new_leads));put("homeDueTasks",number(d.due_tasks));put("homeChats",number(d.unread_chats));put("homeEmails",number(d.unread_emails));}).catch(()=>["homeNewLeads","homeDueTasks","homeChats","homeEmails"].forEach(id=>put(id,"—")));
+    try{
+      const data=await crmRequest("/admin/stats/api/leads?q=&status=all&archived=active&offset=0");
+      const next=(data.leads||[]).filter(l=>l.follow_up_at&&l.status!=="won"&&l.status!=="lost").sort((a,b)=>new Date(a.follow_up_at)-new Date(b.follow_up_at)).slice(0,5);
+      $("homeFollowups").innerHTML=next.length?'<table><thead><tr><th>Lead</th><th>Stage</th><th>Follow-up</th></tr></thead><tbody>'+next.map(l=>'<tr><td>'+escapeHtml(l.name)+'</td><td>'+escapeHtml(l.status)+'</td><td class="'+(new Date(l.follow_up_at)<new Date()?"overdue":"")+'">'+escapeHtml(new Date(l.follow_up_at).toLocaleDateString())+'</td></tr>').join("")+'</tbody></table>':'<div class="empty">No follow-ups scheduled.</div>';
+    }catch(error){$("homeFollowups").innerHTML='<div class="empty">'+escapeHtml(error.message)+'</div>';}
+  }
+  function drawPipeline(rows){
+    const list=rows||[],max=Math.max(1,...list.map(x=>Number(x.total||0)));
+    $("homePipeline").innerHTML=list.length?list.map(x=>'<div class="home-bar"><span>'+escapeHtml(x.status)+'</span><meter max="'+max+'" value="'+Number(x.total||0)+'"></meter><b>'+number(x.total)+'</b></div>').join(""):'<div class="empty">No leads yet.</div>';
+  }
+  document.querySelectorAll("[data-home-go]").forEach(card=>card.addEventListener("click",()=>document.querySelector('[data-tab-button="'+card.dataset.homeGo+'"]').click()));
+  $("homeAddLead").addEventListener("click",()=>{document.querySelector('[data-tab-button="crm"]').click();const field=document.querySelector('[data-tab-panel="crm"] form [name="name"]');if(field){field.scrollIntoView({block:"center"});field.focus();}});
+  $("homeWriteEmail").addEventListener("click",()=>{document.querySelector('[data-tab-button="email"]').click();activateEmailView("compose");});
+  document.querySelector('[data-tab-button="overview"]').addEventListener("click",loadHome);
   async function load() {
     if(dashboardLoading)return;
     dashboardLoading=true;
@@ -1857,6 +2156,8 @@ iframe{border-radius:10px}
       ["pageViews","uniqueVisitors","liveVisitors","sessions","pageViews24h","totalLeads","leads30d"].forEach(k=>$(k).textContent=number(s[k]));
       $("rangeLabel").textContent=(days===1?"24 hours":days+" days");
       drawDaily(data.daily);
+      drawPipeline(data.leadStatuses);
+      loadHome();
       $("pages").innerHTML=table(data.topPages,["Page","Views","Visitors"],x=>'<tr><td>'+escapeHtml(x.page_path)+'</td><td>'+number(x.views)+'</td><td>'+number(x.visitors)+'</td></tr>');
       $("referrers").innerHTML=table(data.referrers,["Source","Visits","Visitors"],x=>'<tr><td>'+escapeHtml(x.referrer)+'</td><td>'+number(x.visits)+'</td><td>'+number(x.visitors)+'</td></tr>');
       $("trafficSources").innerHTML=table(data.trafficSources,["Traffic source","Sessions"],x=>'<tr><td>'+escapeHtml(x.source)+'</td><td>'+number(x.sessions)+'</td></tr>');

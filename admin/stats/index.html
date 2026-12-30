@@ -1502,9 +1502,9 @@ body.email-center-active #range{display:none!important}
       return matchesStatus&&(!query||haystack.includes(query));
     });
     const metricKeys=["sent","delivered","uniqueViews","uniqueClicks","hardBounces","softBounces"];
-    const campaignRowsWithStats=emailCampaignRows.filter(item=>item.statistics&&item.statistics.globalStats);
-    const totals=campaignRowsWithStats.reduce((sum,item)=>{
-      const stats=item.statistics.globalStats;
+    const campaignRowsForTotals=emailCampaignRows.filter(item=>String(item.status||"").toLowerCase()==="sent");
+    const totals=campaignRowsForTotals.reduce((sum,item)=>{
+      const stats=item.statistics&&item.statistics.globalStats||{};
       metricKeys.forEach(key=>{
         if(Object.prototype.hasOwnProperty.call(stats,key)&&stats[key]!==null&&stats[key]!==""&&Number.isFinite(Number(stats[key]))){
           sum[key]+=Number(stats[key]);sum[key+"Count"]++;
@@ -1512,7 +1512,7 @@ body.email-center-active #range{display:none!important}
       });
       return sum;
     },{sent:0,delivered:0,uniqueViews:0,uniqueClicks:0,hardBounces:0,softBounces:0,sentCount:0,deliveredCount:0,uniqueViewsCount:0,uniqueClicksCount:0,hardBouncesCount:0,softBouncesCount:0});
-    metricKeys.forEach(key=>{totals[key+"Available"]=campaignRowsWithStats.length>0&&totals[key+"Count"]===campaignRowsWithStats.length;});
+    metricKeys.forEach(key=>{totals[key+"Available"]=campaignRowsForTotals.length>0&&totals[key+"Count"]===campaignRowsForTotals.length;});
     const deliveryRate=totals.sentAvailable&&totals.deliveredAvailable&&totals.sent>0?(totals.delivered/totals.sent)*100:null;
     const openRate=totals.deliveredAvailable&&totals.uniqueViewsAvailable&&totals.delivered>0?(totals.uniqueViews/totals.delivered)*100:null;
     const shown=(key)=>totals[key+"Available"]?number(totals[key]):"—";

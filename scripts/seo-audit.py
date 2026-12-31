@@ -532,8 +532,8 @@ def main():
             "frontpoint consumer affiliate program",
             "qualifying new system purchases",
             "30-day risk-free trial",
-            "uscableinternet is an independent comparison site",
-            "some calls may be answered by another company, and we may be compensated for qualifying calls",
+            "uscableinternet is an independent comparison and referral website",
+            "another company may answer some calls, and we may be compensated for qualifying calls or referrals",
             "other provider links lead directly to official provider websites",
         )
         if "we may earn commissions." in terms_text or not all(

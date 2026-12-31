@@ -49,7 +49,7 @@ def main() -> int:
         html = page.read_text(encoding="utf-8")
         original_html = html
         # Bump the shared navigation script on every page that loads it.
-        navigation_script_pattern = r'''(<script\b[^>]*\bsrc\s*=\s*)(["'])/navigation\.js(?:\?v=(?!4)\d+)?\2'''
+        navigation_script_pattern = r'''(<script\b[^>]*\bsrc\s*=\s*)(["'])/navigation\.js(?:\?v=(?!5)\d+)?\2'''
         html, navigation_script_updates = re.subn(
             navigation_script_pattern,
             lambda match: f'{match.group(1)}{match.group(2)}/navigation.js?v={NAVIGATION_SCRIPT_VERSION}{match.group(2)}',

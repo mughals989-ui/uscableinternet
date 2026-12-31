@@ -30,7 +30,7 @@
     document.querySelectorAll('input[type="tel"]').forEach(function (field) {
       field.setAttribute("inputmode", "tel");
       field.setAttribute("maxlength", "18");
-      field.setAttribute("pattern", "(?:\\+?1[ .-]?)?(?:\\([2-9][0-9]{2}\\)|[2-9][0-9]{2})[ .-]?[2-9][0-9]{2}[ .-]?[0-9]{4}");
+      field.setAttribute("pattern", "(?:\\+?1[ .\\-]?)?(?:\\([2-9][0-9]{2}\\)|[2-9][0-9]{2})[ .\\-]?[2-9][0-9]{2}[ .\\-]?[0-9]{4}");
       field.setAttribute("title", "Enter a valid 10-digit U.S. phone number.");
       function limitDigits() {
         var raw = field.value;

@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Sitewide static SEO/link audit for USCableInternet.com, including JSON-LD and sitemap integrity."""
+import importlib.util
 from html.parser import HTMLParser
 import json
 from pathlib import Path
@@ -11,7 +12,7 @@ import xml.etree.ElementTree as ET
 ROOT = Path(__file__).resolve().parents[1]
 SITE_HOSTS = {"uscableinternet.com", "www.uscableinternet.com"}
 # Google currently indexes these core section hubs at their no-trailing-slash URLs.
-CORE_NO_SLASH_ROUTES = {"/internet", "/fiber", "/tv"}
+CORE_NO_SLASH_ROUTES = {"/internet", "/fiber", "/tv", "/wireless"}
 # These section hubs are generated during the GitHub Pages build, after the standalone SEO workflow checks source HTML.
 GENERATED_ROOT_ROUTES = {"/rural-internet/", "/moving/", "/home-security/", "/utilities/"}
 
@@ -122,9 +123,8 @@ def parse_page(path):
         return None
     return p
 
-LEGACY_REDIRECTS = {
-    "wireless.html": "https://uscableinternet.com/wireless/",
-}
+# Meta-refresh stubs, as {"old-page.html": "https://uscableinternet.com/new-page/"}.
+LEGACY_REDIRECTS = {}
 
 def url_to_file(pathpart):
     pathpart = unquote(pathpart.split("?", 1)[0])
@@ -175,6 +175,11 @@ def main():
         "internet-providers-birmingham-al.html",
         "internet-providers-birmingham-al/index.html",
     }
+    # Template pages withheld from search by scripts/apply-index-quality.py.
+    spec = importlib.util.spec_from_file_location("apply_index_quality", ROOT / "scripts/apply-index-quality.py")
+    index_quality = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(index_quality)
+    expected_noindex |= {f"{path}/index.html" for path in index_quality.held_back_paths()}
     # These important hubs need physical clean directory index files, not only
     # extensionless aliases to root-level .html files.
     required_clean_directory_routes = {

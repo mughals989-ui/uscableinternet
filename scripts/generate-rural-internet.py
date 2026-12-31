@@ -1,10 +1,9 @@
 #!/usr/bin/env python3
 """Build-time generator for USCableInternet.com Rural Internet pages."""
 from pathlib import Path
-from datetime import date
 from html import escape
 import json,re,xml.etree.ElementTree as ET
-ROOT=Path(__file__).resolve().parents[1]; SITE="https://uscableinternet.com"; TODAY=date.today().isoformat()
+ROOT=Path(__file__).resolve().parents[1]; SITE="https://uscableinternet.com"; TODAY="2026-12-29"  # Last real content edit, not the build date. Update it when page copy changes.
 DATA=json.loads((ROOT/"data/rural-counties.json").read_text())
 STATES=["texas","georgia","tennessee","missouri","kentucky","arkansas"]
 NAMES={x["state"]:x["stateName"] for x in DATA}; PHONE="888-630-3881"; TEL="8886303881"

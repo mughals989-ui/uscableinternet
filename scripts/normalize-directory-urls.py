@@ -36,9 +36,9 @@ def normalize_url(value, routes):
     else:
         return value
     route = path.rstrip("/")
-    # Keep the established no-trailing-slash URLs for the three core hubs.
-    # Wireless is a directory route and must consistently use /wireless/.
-    core_no_slash_routes = {"/internet", "/fiber", "/tv"}
+    # Keep the established no-trailing-slash URLs for the four core hubs.
+    # The live site redirects /wireless/ to /wireless, so /wireless is canonical.
+    core_no_slash_routes = {"/internet", "/fiber", "/tv", "/wireless"}
     if route in core_no_slash_routes and path.endswith("/") and path != "/":
         path = route
         if absolute:

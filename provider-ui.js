@@ -2,7 +2,7 @@
 var LOGOS = {
   spectrum:"/spectrum.png",xfinity:"/xfinity.png",att:"/att.png",verizon:"/verizon.png",
   quantumfiber:"/assets/self-hosted/image-11512e9082b55b0b.webp",
-  centurylink:"https://assets.ctl.io/images/centurylink-logo.svg",
+  centurylink:"/assets/provider-logos/centurylink.png",
   tmobile:"/tmobile.png",cox:"/Cox.png",optimum:"/Optimum.png",frontier:"/Frontier.png",
   googlefiber:"/Google%20Fiber.png",hughesnet:"/hughesnet.png",starlink:"/Starlink.png",viasat:"/Viasat.png",
   astound:"/assets/astound-broadband-logo.png",skywire:"/assets/skywire-networks-logo.png",
@@ -85,6 +85,14 @@ function logoKey(name) {
     wow:"/assets/wow.png", ziply:"/assets/ziply-fiber.png",
     consolidated:"/assets/consolidated-communications.png",
     sparklight:"/assets/sparklight.png",
+    centurylink:"/assets/provider-logos/centurylink.png", epb:"/assets/provider-logos/epb-fiber.png",
+    quantum:"/assets/self-hosted/image-11512e9082b55b0b.webp", mediacom:"/assets/self-hosted/image-f1c1357e24dea1de.webp",
+    breezeline:"/assets/self-hosted/image-86a8fe9cd6bdbc8d.webp", cspire:"/assets/self-hosted/image-ebb2550a800a7e9c.webp",
+    tds:"/assets/self-hosted/image-824dd8cb547406cc.webp", rise:"/assets/self-hosted/image-b3cb3959ecb4787f.webp",
+    earthlink:"/assets/self-hosted/image-cf20122cc487b411.webp", fidium:"/assets/provider-logos/fidium-fiber.png",
+    shentel:"/assets/provider-logos/shentel.png", altafiber:"/assets/provider-logos/altafiber.png",
+    hawaiiantelcom:"/assets/provider-logos/hawaiian-telcom.png", gci:"/assets/provider-logos/gci.png",
+    ezee:"/assets/provider-logos/ezee-fiber.png", clearwave:"/assets/provider-logos/clearwave-fiber.png",
     directv:"/Directv.png", dish:"/Dish.png"
   };
   function keyFor(text) {
@@ -101,7 +109,12 @@ function logoKey(name) {
       ["directv","directv"],["dish","dish"],["astound","astound"],
       ["starry","starry"],["spectrum","spectrum"],["xfinity","xfinity"],
       ["verizon","verizon"],["cox","cox"],["optimum","optimum"],
-      ["frontier","frontier"],["starlink","starlink"],["viasat","viasat"]
+      ["frontier","frontier"],["starlink","starlink"],["viasat","viasat"],
+      ["shentel","shentel"],["altafiber","altafiber"],["hawaiian telcom","hawaiiantelcom"],
+      ["ezee fiber","ezee"],["clearwave","clearwave"],["gci","gci"],
+      ["quantum fiber","quantum"],["mediacom","mediacom"],["breezeline","breezeline"],["c spire","cspire"],
+      ["tds","tds"],["rise broadband","rise"],["earthlink","earthlink"],["fidium","fidium"],
+      ["centurylink","centurylink"],["epb","epb"]
     ];
     for (var i=0;i<pairs.length;i++) if (s.indexOf(pairs[i][0]) !== -1) return pairs[i][1];
     return "";

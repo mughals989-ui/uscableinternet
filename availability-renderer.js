@@ -14,7 +14,7 @@ var PROVIDER_RESULT_LOGOS = {
   "brightspeed":"/Brightspeed.png","kinetic":"/kinetic-windstream.png",
   "windstream":"/windstream.png","astound":"/assets/astound-broadband-logo.png",
   "astound broadband":"/assets/provider-logos/astound-broadband.png",
-  "sparklight":"/assets/sparklight.png","wow":"/assets/wow.png","wideopenwest":"/assets/wow.png",
+  "sparklight":"/assets/sparklight.png","shentel":"/assets/provider-logos/shentel.png","altafiber":"/assets/provider-logos/altafiber.png","hawaiian telcom":"/assets/provider-logos/hawaiian-telcom.png","ezee fiber":"/assets/provider-logos/ezee-fiber.png","clearwave":"/assets/provider-logos/clearwave-fiber.png","wow":"/assets/wow.png","wideopenwest":"/assets/wow.png",
   "ziply fiber":"/assets/ziply-fiber.png","metronet":"/assets/provider-logos/metronet.png",
   "fidium":"/assets/provider-logos/fidium-fiber.png","fidium fiber":"/assets/provider-logos/fidium-fiber.png",
   "consolidated communications":"/assets/consolidated-communications.png",

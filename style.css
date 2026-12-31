@@ -537,3 +537,6 @@ nav#primary-navigation .nav-menu-panel a:hover{background:#eff6ff;color:#1d4ed8}
 
 /* Provider logo sits above the name in comparison tables */
 table td:first-child .state-provider-logo{display:block!important;margin:0 0 4px!important}
+
+/* Guide tables use a light heading background, so the heading text must be dark */
+.compare-table th{color:#14213d!important}

@@ -534,3 +534,6 @@ nav#primary-navigation .nav-menu-panel a:hover{background:#eff6ff;color:#1d4ed8}
   .nav-toggle{display:none!important}
   nav#primary-navigation{display:flex!important}
 }
+
+/* Provider logo sits above the name in comparison tables */
+main table td:first-child .state-provider-logo{display:block!important;margin:0 0 4px!important}

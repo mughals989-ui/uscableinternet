@@ -1,4 +1,5 @@
-/* Provider logo injection and comparison filters. Loaded only where needed. */
+/* Provider logo injection and comparison filters. Loaded only where needed.
+   Brightspeed, C Spire and Ziply Fiber have no entry: their names show as text. */
 var LOGOS = {
   spectrum:"/spectrum.png",xfinity:"/xfinity.png",att:"/assets/provider-logos/att.webp",verizon:"/assets/provider-logos/verizon.webp",
   quantumfiber:"/assets/self-hosted/image-11512e9082b55b0b.webp",
@@ -7,10 +8,10 @@ var LOGOS = {
   googlefiber:"/assets/provider-logos/gfiber.webp",hughesnet:"/hughesnet.png",starlink:"/Starlink.png",viasat:"/Viasat.png",
   astound:"/assets/provider-logos/astound-broadband.png",skywire:"/assets/skywire-networks-logo.png",
   minternet:"/assets/minternet-logo.png",starry:"/assets/starry-internet-logo.png",
-  windstream:"/assets/provider-logos/kinetic-fiber.png",brightspeed:"/assets/provider-logos/brightspeed.webp",
+  windstream:"/assets/provider-logos/kinetic-fiber.png",
   smartway:"/assets/smart-way-communications.png",metronet:"/assets/provider-logos/metronet.png",
   gonetspeed:"/assets/gonetspeed.png",wow:"/assets/wow.png",
-  ziply:"/assets/provider-logos/ziply.webp",consolidated:"/assets/consolidated-communications.png",
+  consolidated:"/assets/consolidated-communications.png",
   sparklight:"/assets/sparklight.png"
 };
 function logoKey(name) {
@@ -79,15 +80,15 @@ function logoKey(name) {
     astound:"/assets/provider-logos/astound-broadband.png",
     starry:"/assets/starry-internet-logo.png",
     windstream:"/assets/provider-logos/kinetic-fiber.png",
-    kinetic:"/assets/provider-logos/kinetic-fiber.png", brightspeed:"/assets/provider-logos/brightspeed.webp",
+    kinetic:"/assets/provider-logos/kinetic-fiber.png",
     smartway:"/assets/smart-way-communications.png",
     metronet:"/assets/provider-logos/metronet.png", gonetspeed:"/assets/gonetspeed.png",
-    wow:"/assets/wow.png", ziply:"/assets/provider-logos/ziply.webp",
+    wow:"/assets/wow.png",
     consolidated:"/assets/consolidated-communications.png",
     sparklight:"/assets/sparklight.png",
     centurylink:"/assets/provider-logos/centurylink.png", epb:"/assets/provider-logos/epb-fiber.png",
     quantum:"/assets/self-hosted/image-11512e9082b55b0b.webp", mediacom:"/assets/self-hosted/image-f1c1357e24dea1de.webp",
-    breezeline:"/assets/provider-logos/breezeline.webp", cspire:"/assets/provider-logos/c-spire.webp",
+    breezeline:"/assets/provider-logos/breezeline.webp",
     tds:"/assets/self-hosted/image-824dd8cb547406cc.webp", rise:"/assets/self-hosted/image-b3cb3959ecb4787f.webp",
     earthlink:"/assets/self-hosted/image-cf20122cc487b411.webp", fidium:"/assets/provider-logos/fidium.webp",
     shentel:"/assets/provider-logos/shentel.png", altafiber:"/assets/provider-logos/altafiber.png",

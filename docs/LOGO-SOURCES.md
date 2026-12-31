@@ -2,7 +2,11 @@
 
 Checked on December 31, 2026. All names and logos are trademarks of their owners. They are shown only to identify each company's service. USCableInternet.com is independent, and no logo implies a partnership.
 
-"Public domain" below is the copyright status recorded on Wikimedia Commons. It does not remove trademark rights.
+Three different things are kept apart here:
+
+- **Copyright status** is what Wikimedia Commons records for the artwork, such as "Public domain". We did not check it independently.
+- **Trademark rights** still belong to each brand owner, even when the artwork is public domain.
+- **Written permission** from a brand owner is not on file for any logo in this list. The Fubo file is the only one recorded as free to use by the company itself.
 
 ## Copyright status documented
 
@@ -25,13 +29,15 @@ Checked on December 31, 2026. All names and logos are trademarks of their owners
 | streaming-logos/the-roku-channel.webp | https://commons.wikimedia.org/wiki/File:The_Roku_Channel_Logo.svg | Public domain, trademarked |
 | streaming-logos/youtube-tv.webp | https://commons.wikimedia.org/wiki/File:YouTube_TV_logo_2024.svg | Public domain, trademarked |
 
-## Official artwork, no written permission found
+## Shown as text, no logo file
 
-These come from the company's own website. We found no public license or written permission for them.
+No public license or written permission was found for these four logos. The files were removed on December 31, 2026, and the names are shown as plain text.
 
-| File | Source |
+| Brand | Shown as |
 | --- | --- |
-| provider-logos/brightspeed.webp | Header of https://www.brightspeed.com/aboutus/legal/ |
-| provider-logos/c-spire.webp | Header of https://business.cspire.com/ |
-| provider-logos/ziply.webp | Header of https://ziplyfiber.com/ |
-| streaming-logos/nfl-sunday-ticket.webp | https://static.www.nfl.com/league/apps/web/global/logos/partner/fitted/SundayTicket.png |
+| Brightspeed | Brightspeed / Brightspeed Fiber |
+| C Spire | C Spire 5G Home Internet |
+| Ziply Fiber | Ziply Fiber |
+| NFL Sunday Ticket | NFL Sunday Ticket |
+
+To use a logo again, first save the owner's written permission or license here.

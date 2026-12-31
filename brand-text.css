@@ -1,0 +1,7 @@
+/* Provider and service names shown as text where no logo permission is on record.
+   The card heading takes the logo position, so the name appears only once. */
+.brand-text-card{display:flex;flex-direction:column;align-items:flex-start}
+.brand-text-card>.brand-text{order:-1;display:flex;align-items:center;min-height:42px;margin:0 0 10px!important;color:#17304b;font-size:1.35rem!important;font-weight:800;letter-spacing:-.035em;line-height:1.15;overflow-wrap:anywhere}
+.streaming-service-card.brand-text-card>.brand-text{min-height:54px;margin-bottom:15px!important}
+.deal-card.brand-text-card>.brand-text{order:0;min-height:48px;margin:0!important}
+@media(max-width:620px){.brand-text-card>.brand-text{min-height:36px;font-size:1.25rem!important}}

@@ -11,11 +11,11 @@ var PROVIDER_RESULT_LOGOS = {
   "optimum":"/Optimum.png","altice":"/Optimum.png","frontier":"/assets/provider-logos/frontier.webp",
   "frontier fiber":"/assets/provider-logos/frontier.webp",
   "google fiber":"/assets/provider-logos/gfiber.webp","starlink":"/Starlink.png","viasat":"/Viasat.png",
-  "brightspeed":"/assets/provider-logos/brightspeed.webp","kinetic":"/assets/provider-logos/kinetic-fiber.png",
+  "kinetic":"/assets/provider-logos/kinetic-fiber.png",
   "windstream":"/assets/provider-logos/kinetic-fiber.png","astound":"/assets/provider-logos/astound-broadband.png",
   "astound broadband":"/assets/provider-logos/astound-broadband.png",
   "sparklight":"/assets/sparklight.png","shentel":"/assets/provider-logos/shentel.png","altafiber":"/assets/provider-logos/altafiber.png","hawaiian telcom":"/assets/provider-logos/hawaiian-telcom.png","ezee fiber":"/assets/provider-logos/ezee-fiber.png","clearwave":"/assets/provider-logos/clearwave-fiber.png","wow":"/assets/wow.png","wideopenwest":"/assets/wow.png",
-  "ziply fiber":"/assets/provider-logos/ziply.webp","metronet":"/assets/provider-logos/metronet.png",
+  "metronet":"/assets/provider-logos/metronet.png",
   "fidium":"/assets/provider-logos/fidium.webp","fidium fiber":"/assets/provider-logos/fidium.webp",
   "consolidated communications":"/assets/consolidated-communications.png",
   "gonetspeed":"/assets/gonetspeed.png","go net speed":"/assets/gonetspeed.png",
@@ -25,7 +25,7 @@ var PROVIDER_RESULT_LOGOS = {
   "smartway communications":"/assets/smart-way-communications.png",
   "mediacom":"/assets/self-hosted/image-f1c1357e24dea1de.webp","earthlink":"/assets/self-hosted/image-cf20122cc487b411.webp",
   "quantum fiber":"/assets/self-hosted/image-11512e9082b55b0b.webp","tds":"/assets/self-hosted/image-824dd8cb547406cc.webp","tds telecom":"/assets/self-hosted/image-824dd8cb547406cc.webp",
-  "breezeline":"/assets/provider-logos/breezeline.webp","c spire":"/assets/provider-logos/c-spire.webp","rise broadband":"/assets/self-hosted/image-b3cb3959ecb4787f.webp",
+  "breezeline":"/assets/provider-logos/breezeline.webp","rise broadband":"/assets/self-hosted/image-b3cb3959ecb4787f.webp",
   "nextlink":"/assets/self-hosted/image-f348f8c13d1f4414.webp","geolinks":"/assets/self-hosted/image-22d97ed42f9b28cb.webp","wisper":"/assets/self-hosted/image-d4de803ebc77cd6b.webp","wisper internet":"/assets/self-hosted/image-d4de803ebc77cd6b.webp",
   "resound networks":"/assets/self-hosted/image-ebc01dc5c96192a5.webp"
 };

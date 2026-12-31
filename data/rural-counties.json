@@ -33,8 +33,8 @@
         {
           "provider": "CG Communications",
           "technology": "Residential fixed wireless internet",
-          "places": "Bastrop County; provider lists Lower Bastrop, Cedar Creek, Cistern, Dale, Jeddo, Kovar, Lone Star, Lytton Springs, Smithville, String Prairie, Red Rock, Rockne, Rosanky, Upton and Wyldwood among its service communities.",
-          "claim": "CG Communications says it offers residential fixed-wireless internet in Bastrop County and lists the communities above as part of its service area.",
+          "places": "Bastrop County; the company’s list of communities includes Cedar Creek, Jeddo, Kovar, Red Rock, Rockne, Rosanky, Smithville, String Prairie, Upton and Wyldwood.",
+          "claim": "CG Communications says it offers wireless internet in Bastrop, Caldwell and Fayette counties. Its list of communities includes the places above.",
           "status": "Home service is advertised in these communities now, but it may not reach every address.",
           "sources": [
             {
@@ -91,18 +91,18 @@
     ],
     "terrain": "Hill Country ridges, lakes and rocky uplands",
     "serviceOutlook": "Hilly terrain and scattered homes make line-of-sight fixed wireless and satellite useful where cable or fiber stops.",
-    "metaDescription": "Burnet County, TX rural internet: why coverage maps and real service differ, who serves the towns, and what to check in the Hill Country.",
+    "metaDescription": "Burnet County, TX rural internet: why the county questioned the state coverage map, where Spectrum is offered, and what to check in the Hill Country.",
     "localResearch": {
-      "intro": "Burnet County is a good example of why a map is only a starting point. State maps once showed the whole county as served, and county officials challenged them. Marble Falls and Burnet have fast cable, while homes a few miles out have reported slow or costly service.",
-      "fccNote": "The local experiences come from a June 2024 newspaper report. Service at your address may have changed since then.",
+      "intro": "Burnet County is a good example of why a map is only a starting point. In February 2023, the state’s map showed the whole county with at least 25 Mbps service. County officials believed that was wrong and voted to prepare a challenge.",
+      "fccNote": "The map dispute comes from a February 2023 newspaper report. Maps and service have been updated since then, so check your own address.",
       "faq": [
         [
-          "Is internet good in Marble Falls and Burnet?",
-          "A 2024 local report described service in both towns as fast and fairly affordable, and named Spectrum. Homes outside the towns had very different results."
+          "Is Spectrum available in Marble Falls and Burnet?",
+          "Spectrum has local pages offering home internet in both towns. It asks you to check your address, because not every home qualifies."
         ],
         [
-          "Why did the county challenge the state map?",
-          "Officials said it wrongly showed fast service across the county, which could keep rural homes out of funding programs."
+          "Why did the county question the state map?",
+          "The state map showed service across the whole county. The FCC map looked patchy once satellite companies were left out, according to a February 2023 report."
         ],
         [
           "What should I do if a map says I am covered but no one will connect me?",
@@ -114,28 +114,28 @@
           "provider": "Spectrum",
           "technology": "Cable",
           "places": "Marble Falls and Burnet",
-          "claim": "The local newspaper named Spectrum as an affordable, fast choice in the towns.",
+          "claim": "Spectrum’s local pages offer home internet in both towns. The Burnet page says the line into the home is coaxial cable.",
           "status": "Offered in the towns. Check rural addresses one by one.",
           "sources": [
             {
-              "label": "DailyTrib, “The reality of broadband availability”",
-              "date": "2024-06-14",
-              "url": "https://www.dailytrib.com/2024/06/14/the-reality-of-broadband-availability/"
+              "label": "Spectrum in Burnet, TX",
+              "date": "2026-12",
+              "url": "https://www.spectrum.com/locations/internet-wifi-service/burnet-tx-i43184"
+            },
+            {
+              "label": "Spectrum in Marble Falls, TX",
+              "date": "2026-12",
+              "url": "https://www.spectrum.com/locations/internet-wifi-service/marble-falls-tx-i43150"
             }
           ]
         },
         {
-          "provider": "Local wireless companies",
-          "technology": "Fixed wireless",
-          "places": "Parts of Burnet County",
-          "claim": "The same report named smaller local companies, including Zeecon Wireless, VGI Technology and Nexstream. One resident reported only about 7 Mbps.",
-          "status": "Depends on hills, trees and distance to the tower. Ask for a signal test first.",
+          "provider": "What the coverage maps showed",
+          "technology": "Public records",
+          "places": "All of Burnet County",
+          "claim": "The county’s commissioners approved drafting an official challenge to the state’s coverage results in February 2023.",
+          "status": "Background only. It does not show what your home can order today.",
           "sources": [
-            {
-              "label": "DailyTrib, “The reality of broadband availability”",
-              "date": "2024-06-14",
-              "url": "https://www.dailytrib.com/2024/06/14/the-reality-of-broadband-availability/"
-            },
             {
               "label": "DailyTrib report on the map challenge",
               "date": "2023-02-14",
@@ -498,7 +498,7 @@
     "serviceOutlook": "Foothill terrain creates uneven wired coverage; compare town-based cable or fiber with fixed wireless and satellite outside town.",
     "metaDescription": "Habersham County, GA rural internet: Trailwave Fiber from Habersham EMC, what the co-op has built, and how to check your meter.",
     "localResearch": {
-      "intro": "In Habersham County, start with your electric co-op. Habersham EMC owns Trailwave Fiber and has been extending it along power lines through the foothills around Clarkesville, Cornelia and Demorest.",
+      "intro": "In Habersham County, start with your electric co-op. Habersham EMC, based in Clarkesville, owns Trailwave Fiber and sells internet service through it.",
       "fccNote": "The network figures come from the co-op’s January 2025 presentation to the county commission.",
       "faq": [
         [
@@ -507,7 +507,7 @@
         ],
         [
           "Does every Habersham EMC member have fiber?",
-          "The presentation did not say so. The co-op had 15,440 electric meters in Habersham County and was still seeking grant support for more building."
+          "The presentation did not say so. It counted 15,440 of the co-op’s electric meters in Habersham County, so check your own address with Trailwave."
         ],
         [
           "What if I am not a Habersham EMC member?",
@@ -518,7 +518,7 @@
         {
           "provider": "Trailwave Fiber (Habersham EMC)",
           "technology": "Fiber",
-          "places": "Habersham County; the co-op also has members in White, Rabun, Hall, Lumpkin and Stephens counties",
+          "places": "Parts of Habersham County; the service area also includes White, Rabun, Hall, Lumpkin and Stephens counties",
           "claim": "The co-op reported 1,821 miles of its own fiber and more than 13,000 internet customers across its area.",
           "status": "Offered in parts of the county. Ask with your electric meter address.",
           "sources": [
@@ -526,6 +526,11 @@
               "label": "Habersham EMC presentation to the county commission",
               "date": "2025-01-21",
               "url": "https://habershamga.com/files/Meeting4827_2%20Presentation-HEMC.pdf"
+            },
+            {
+              "label": "Report on Trailwave’s Clarkesville agreement",
+              "date": "2020-04-11",
+              "url": "https://nowgeorgia.com/clarkesville-grants-trailwave-30-year-franchise/"
             }
           ]
         }
@@ -943,7 +948,7 @@
     "serviceOutlook": "Columbia and Spring Hill growth supports wired expansion, while outlying farms may need fixed wireless or satellite.",
     "metaDescription": "Maury County, TN rural internet: United Communications’ $24.4 million fiber project, city-owned CPWS, and 2026 grant areas.",
     "localResearch": {
-      "intro": "Growth in Columbia and Spring Hill has not always reached the farms around Santa Fe, Culleoka and Hampshire. A county project with United Communications was planned to change that for more than 6,500 rural homes and businesses.",
+      "intro": "Growth in Columbia and Spring Hill has not reached every farm road in Maury County. A county project with United Communications, launched in Santa Fe, was planned to bring fiber to more than 6,500 rural homes and businesses.",
       "fccNote": "The project figures come from United. They describe a plan announced in 2024, not a count of finished homes.",
       "faq": [
         [
@@ -956,7 +961,7 @@
         ],
         [
           "Who serves the city of Columbia?",
-          "Columbia Power & Water Systems, the city utility, sells broadband in Columbia and much of the county. Spectrum and AT&T are also listed for the county."
+          "Columbia Power & Water Systems, the city utility, is listed as a broadband provider by the local business alliance. Other companies may serve your street, so check the FCC map too."
         ]
       ],
       "providers": [
@@ -977,7 +982,7 @@
         {
           "provider": "Columbia Power & Water Systems (CPWS)",
           "technology": "Broadband from the city utility",
-          "places": "Columbia and much of Maury County",
+          "places": "Columbia area. Ask CPWS how far its broadband reaches",
           "claim": "The local business alliance lists CPWS as a provider of electric power, water and broadband.",
           "status": "Ask CPWS whether your address is in its broadband area.",
           "sources": [
@@ -1199,8 +1204,8 @@
     "serviceOutlook": "Fulton and Holts Summit have more wired options than dispersed farms; hilly areas can affect fixed-wireless line of sight.",
     "metaDescription": "Callaway County, MO rural internet: read Callabyte’s fiber zones for Fulton, Holts Summit and New Bloomfield before you order.",
     "localResearch": {
-      "intro": "Callaway County’s own electric co-op is behind its best-known rural fiber network. Callabyte Technology grew out of Callaway Electric Cooperative and serves members as well as some neighborhoods that are not on co-op power.",
-      "fccNote": "The zone details come from Callabyte’s sign-up site, which has no date on it.",
+      "intro": "Callaway County’s own electric co-op is behind its best-known rural fiber network. Callabyte Technology is owned by Callaway Electric Cooperative, and it has also built in towns outside the co-op’s electric area.",
+      "fccNote": "The zone details come from Callabyte’s sign-up site, which has no date on it. The town names come from a 2020 news report.",
       "faq": [
         [
           "What do the Callabyte zones mean?",
@@ -1212,7 +1217,7 @@
         ],
         [
           "Is Callabyte in Fulton and Holts Summit?",
-          "Its zones include parts of both, along with New Bloomfield and rural Callaway County. Coverage goes neighborhood by neighborhood."
+          "The co-op’s manager said in October 2020 that Callabyte already served Fulton, Holts Summit and New Bloomfield. Coverage goes neighborhood by neighborhood, so check your address."
         ]
       ],
       "providers": [
@@ -1227,6 +1232,16 @@
               "label": "Callabyte sign-up zones",
               "date": "2026-12",
               "url": "https://callabyte.crowdfiber.com/front_end/zones"
+            },
+            {
+              "label": "Jefferson City News Tribune report",
+              "date": "2020-10-10",
+              "url": "https://www.newstribune.com/news/local/story/2020/oct/10/callabyte-adding-fiber-optic-network-in-wardsville/844672/"
+            },
+            {
+              "label": "Missouri Public Service Commission filing on ownership",
+              "date": "2021-01-05",
+              "url": "https://efis.psc.mo.gov/Document/Display/846859"
             }
           ]
         }
@@ -1277,7 +1292,7 @@
         {
           "provider": "White River Connect",
           "technology": "Fiber",
-          "places": "White River Valley Electric Cooperative members in Christian County, including Sparta, Spokane and the area between Nixa and Highlandville",
+          "places": "White River Valley Electric Cooperative members in Christian County, including the Sparta and Spokane areas",
           "claim": "The company says all co-op members in the county have access to its fiber.",
           "status": "Reported complete on July 1, 2026. Confirm your address to order.",
           "sources": [
@@ -1399,14 +1414,14 @@
     ],
     "terrain": "Ozark Plateau, wooded hills, lakes and tourism communities",
     "serviceOutlook": "Branson and Hollister have more wired competition; remote lake and hillside homes should compare satellite and fixed wireless.",
-    "metaDescription": "Taney County, MO rural internet: White River Connect fiber areas around Branson, Forsyth and Taneyville, and how to check yours.",
+    "metaDescription": "Taney County, MO rural internet: White River Connect fiber areas around Branson, Rockaway and Taneyville, and how to check yours.",
     "localResearch": {
       "intro": "Around Branson, resort roads and lake coves can sit just outside a cable company’s lines. The local electric co-op’s fiber company, White River Connect, has opened many of its service areas in Taney County since 2024.",
       "fccNote": "The areas come from White River Connect’s news releases. Its service area names do not always match town limits.",
       "faq": [
         [
           "Which parts of Taney County can order White River Connect?",
-          "Its releases name areas including Branson, Bear Creek, Rockaway, Taneyville, Protem and Table Rock, plus parts of Forsyth, Kissee Mills, Cedarcreek and Bradleyville."
+          "Its releases name areas including Branson, Bear Creek, Rockaway, Taneyville, Protem, Table Rock, Cedarcreek and Kissee Mills."
         ],
         [
           "Do I need to be a co-op member?",
@@ -1421,7 +1436,7 @@
         {
           "provider": "White River Connect",
           "technology": "Fiber",
-          "places": "Areas around Branson, Bear Creek, Rockaway, Taneyville, Protem and Table Rock, with parts of Forsyth and Kissee Mills",
+          "places": "Areas around Branson, Bear Creek, Rockaway, Taneyville, Protem, Table Rock, Cedarcreek and Kissee Mills",
           "claim": "White River Valley Electric’s fiber company began building in June 2023 and connected its first customers in March 2024.",
           "status": "Open in many areas of the county. Check your address or call 417-318-2628.",
           "sources": [
@@ -1432,7 +1447,7 @@
             },
             {
               "label": "White River Connect Cedarcreek and Kissee Mills release",
-              "date": "2025-03",
+              "date": "2025-03-25",
               "url": "https://whiteriverconnect.com/press-releases/white-river-connect-now-live-cedarcreek-and-kissee-mill-areas"
             }
           ]
@@ -1587,7 +1602,7 @@
             {
               "label": "Kinetic's Laurel County project announcement",
               "date": "2022-01-03",
-              "url": "https://news.windstream.com/news/news-details/2022/Kinetic-Deploying-High-Speed-Fiber-Internet-to-Connect-Nearly-9000-Laurel-County-Residents/",
+              "url": "https://www.businesswire.com/news/home/20220103005424/en",
               "quote": "This project will connect approximately 6,640 customers in the city of London and approximately 2,340 customers in the East Bernstadt area to gig-speed (1 gigabit per second download) internet access."
             }
           ]
@@ -1784,13 +1799,18 @@
           "provider": "NCTC with Warren RECC",
           "technology": "Fiber",
           "places": "Portions of Warren, Butler, Edmonson and Grayson counties",
-          "claim": "NCTC says it provides high-speed internet in portions of these counties through its partnership with Warren RECC.",
+          "claim": "Warren RECC provides the fiber lines and NCTC provides the internet service over them. NCTC says the partnership reaches portions of these counties.",
           "status": "Offered in portions of the county. Check your address with NCTC.",
           "sources": [
             {
               "label": "NCTC Connection magazine",
               "date": "2026-05",
               "url": "https://nctc.com/wp-content/uploads/2026/05/NCTC-Connection-May-June.pdf"
+            },
+            {
+              "label": "NCTC and Warren RECC fiber project",
+              "date": "2019-10-23",
+              "url": "https://nctc.crowdfiber.com/front_end/updates/fiber-for-warren"
             }
           ]
         },
@@ -1922,7 +1942,7 @@
       "faq": [
         [
           "Who can get Conway Corp internet?",
-          "Conway Corp is the utility for the city of Conway. If you live outside the city, call 501-450-6000 to ask before you plan around it."
+          "Conway Corp is the utility for the city of Conway. If you live outside the city, contact it before you plan around it."
         ],
         [
           "When will all of Conway have fiber?",
@@ -1998,7 +2018,7 @@
         ],
         [
           "Is Hot Springs Village covered?",
-          "HyperFiber announced plans there in August 2024, before the name change. Check the exact address because the Village is in both Garland and Saline counties."
+          "HyperFiber said in August 2024 that it had started building for about 6,000 homes there, before the name change. Check the exact address because the Village is in both Garland and Saline counties."
         ]
       ],
       "providers": [
@@ -2007,12 +2027,17 @@
           "technology": "Fiber",
           "places": "Hot Springs, nearby parts of Garland County and Hot Springs Village",
           "claim": "HyperFiber said in 2024 that its network would give more than 19,000 homes in Hot Springs and Garland County access to fiber.",
-          "status": "Announced as launched in 2024. Check your address with Ripple Fiber.",
+          "status": "Announced in 2024. Check your address with Ripple Fiber.",
           "sources": [
             {
               "label": "HyperFiber Hot Springs launch report",
               "date": "2024-02-12",
               "url": "https://undergroundinfrastructure.com/news/2024/february/hyperfiber-launches-fiber-optic-internet-in-hot-springs-arkansas"
+            },
+            {
+              "label": "Hot Springs Village construction report",
+              "date": "2024-08-26",
+              "url": "https://fiberinfrastructure.org/2024/08/26/hyperfiber-to-launch-fiber-optic-internet-in-hot-springs-village-arkansas/"
             },
             {
               "label": "Ripple Fiber merger announcement",
@@ -2067,7 +2092,7 @@
     "serviceOutlook": "Benton and Bryant have more cable and fiber competition; rural southern areas should check fixed wireless and satellite.",
     "metaDescription": "Saline County, AR rural internet: Connect2First for First Electric members, and the towns on Aristotle’s planned fiber list.",
     "localResearch": {
-      "intro": "Saline County’s wired choices are strongest along the interstate through Bryant and Benton. Away from it, two names are worth checking: Connect2First, owned by the local electric co-op, and Aristotle, which has a federal grant for rural fiber.",
+      "intro": "In Saline County, two names are worth checking away from the main towns: Connect2First, owned by the local electric co-op, and Aristotle, which lists the county for planned rural fiber.",
       "fccNote": "Aristotle’s list shows where it plans to expand. It is not a list of places open for service.",
       "faq": [
         [
@@ -2107,13 +2132,18 @@
           "provider": "Aristotle",
           "technology": "Planned fiber",
           "places": "Selected areas near Alexander, Bauxite, Benton, Bryant, Haskell, Lonsdale and Traskwood",
-          "claim": "Saline County is on the company’s fiber expansion list, supported by federal funding.",
+          "claim": "Saline County is on the company’s fiber expansion list. In August 2025 Aristotle said it had been preliminarily selected for federal BEAD funding in Arkansas.",
           "status": "Planned. Do not cancel your current service until you have an installation date.",
           "sources": [
             {
               "label": "Aristotle fiber expansion by county",
               "date": "2026-12",
               "url": "https://www.aristotle.net/internet/fiber-internet/"
+            },
+            {
+              "label": "Aristotle BEAD funding announcement",
+              "date": "2025-08",
+              "url": "https://www.aristotle.net/what-s-new/posts/aristotle-bead-funding-approved-to-deliver-fiber-broadband-to-rural-arkansas-communities/"
             }
           ]
         }
@@ -2165,7 +2195,7 @@
           "provider": "Aristotle",
           "technology": "Planned fiber",
           "places": "Selected areas near Searcy, Bald Knob, Georgetown, Griffithville, Higginson, Judsonia, Kensett, Rose Bud and West Point",
-          "claim": "The company lists these White County places for fiber expansion. It was selected for federal BEAD funding in Arkansas.",
+          "claim": "The company lists these White County places for fiber expansion. In August 2025 it said it had been preliminarily selected for federal BEAD funding in Arkansas.",
           "status": "Planned. None of these places was marked as available when we checked.",
           "sources": [
             {

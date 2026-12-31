@@ -41,6 +41,7 @@ function logoKey(name) {
     image.src = LOGOS[key];
   });
 })();
+
 (function() {
   document.querySelectorAll(".chips[data-target]").forEach(function(group) {
     var grid = document.getElementById(group.getAttribute("data-target"));
@@ -66,6 +67,8 @@ function logoKey(name) {
     });
   });
 })();
+
+
 // Provider logos on state and city comparison pages.
 (function addStateProviderLogos() {
   var logoFiles = {

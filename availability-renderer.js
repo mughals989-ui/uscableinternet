@@ -25,11 +25,13 @@ var PROVIDER_RESULT_LOGOS = {
   "nextlink":"/assets/self-hosted/image-f348f8c13d1f4414.webp","geolinks":"/assets/self-hosted/image-22d97ed42f9b28cb.webp","wisper":"/assets/self-hosted/image-d4de803ebc77cd6b.webp","wisper internet":"/assets/self-hosted/image-d4de803ebc77cd6b.webp",
   "resound networks":"/assets/self-hosted/image-ebc01dc5c96192a5.webp"
 };
+
 function resultProviderLogo(name) {
   var key = String(name || "").toLowerCase()
     .replace(/&/g, " and ").replace(/[^a-z0-9]+/g, " ").trim().replace(/\s+/g, " ");
   return PROVIDER_RESULT_LOGOS[key] || "";
 }
+
   var rows = [["Address",area.street],["City",area.city],["County",area.county],["State",stateName ? stateName + " (" + area.state + ")" : area.state],["ZIP code",area.zip]];
   var result = $("res");
   var filters = [["all","All"],["Fiber","Fiber"],["Cable","Cable"],["Fixed Wireless","Fixed wireless"],["Satellite","Satellite"],["DSL","DSL"]];
@@ -41,6 +43,7 @@ function resultProviderLogo(name) {
     '<div class="chips rchips" aria-label="Filter providers by connection type">' +
     filters.map(function(c,i){return '<button type="button" class="chip'+(i?"":" on")+'" data-f="'+c[0]+'" aria-pressed="'+(!i)+'">'+c[1]+'</button>';}).join("") +
     '</div><p class="availability-count" id="availability-count" aria-live="polite"></p><div id="rlist" class="provider-results"></div></section>';
+
   function draw(filter) {
     var filtered=list.filter(function(p){
       if(filter==="all") return true;
@@ -94,3 +97,4 @@ function resultProviderLogo(name) {
     };
   });
 }
+

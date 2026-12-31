@@ -36,13 +36,23 @@ function resultProviderLogo(name) {
   return PROVIDER_RESULT_LOGOS[key] || "";
 }
 
+  // BetterWifi referral: main address-checker page only, after area-level results.
+  // The visitor's address is never passed in the link. Marked sponsored so
+  // crm-tracking.js records the click as affiliate_click.
+  var partnerCheck = document.body.classList.contains("address-page")
+    ? '<aside class="area partner-address-check" aria-labelledby="partner-address-check-title" style="border:1px solid #dbe5f1;border-radius:16px;padding:20px 22px;margin:0 0 24px">' +
+      '<h2 id="partner-address-check-title" style="margin:0 0 6px;font-size:20px;line-height:1.25">Want to check your exact address?</h2>' +
+      '<p class="nt" style="margin:0 0 14px">The results on this page cover your area, not your exact home. BetterWifi lets you search by full street address.</p>' +
+      '<a class="result-provider-cta" data-affiliate="betterwifi" href="https://betterwifi.net/us-cable-internet" target="_blank" rel="sponsored nofollow noopener" style="max-width:340px">Check providers at my exact address</a>' +
+      '<p class="nt" style="margin:10px 0 0;font-size:13px"><strong>Affiliate link:</strong> You’ll go to BetterWifi, our partner. We may earn a commission if you sign up, at no extra cost to you. <a href="/affiliate-disclosure">Affiliate Disclosure</a></p></aside>'
+    : "";
   var rows = [["Address",area.street],["City",area.city],["County",area.county],["State",stateName ? stateName + " (" + area.state + ")" : area.state],["ZIP code",area.zip]];
   var result = $("res");
   var filters = [["all","All"],["Fiber","Fiber"],["Cable","Cable"],["Fixed Wireless","Fixed wireless"],["Satellite","Satellite"],["DSL","DSL"]];
   result.innerHTML =
     '<section class="area availability-summary"><div class="availability-summary-top"><div><span class="availability-eyebrow">YOUR LOCAL INTERNET REPORT</span><h2>Internet providers near ' + esc(place) + '</h2><p class="nt">' + esc(isFallback ? list.length + " provider websites to check — availability not verified." : list.length + " provider/technology listings found from FCC Broadband Map data.") + '</p></div><a class="fcc" href="https://broadbandmap.fcc.gov/home" target="_blank" rel="noopener">View FCC map ↗</a></div>' +
     '<dl class="availability-location">' + rows.filter(function(row){return row[1];}).map(function(row){return '<div><dt>'+row[0]+'</dt><dd>'+esc(row[1])+'</dd></div>';}).join("") + '</dl>' +
-    '<p class="availability-disclaimer">' + esc(note) + ' Speeds are reported maximums for the mapped area, not guaranteed speeds at your home. Prices are not provided by this coverage dataset.</p></section>' +
+    '<p class="availability-disclaimer">' + esc(note) + ' Speeds are reported maximums for the mapped area, not guaranteed speeds at your home. Prices are not provided by this coverage dataset.</p></section>' + partnerCheck +
     '<section class="availability-list-section"><div class="availability-list-heading"><div><h2>Compare available provider options</h2><p>Filter by connection type and compare reported speeds.</p></div><label class="availability-sort-label">Sort by <select id="availability-sort"><option value="speed">Fastest reported speed</option><option value="name">Provider name</option><option value="technology">Connection type</option></select></label></div>' +
     '<div class="chips rchips" aria-label="Filter providers by connection type">' +
     filters.map(function(c,i){return '<button type="button" class="chip'+(i?"":" on")+'" data-f="'+c[0]+'" aria-pressed="'+(!i)+'">'+c[1]+'</button>';}).join("") +

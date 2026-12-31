@@ -518,7 +518,7 @@ def main():
         required_tv_copy = (
             "spectrum tv offers cable television packages",
             "xfinity tv offers cable television packages",
-            "cox contour tv provides television packages",
+            "cox became spectrum in september 2026",
             "verizon fios tv is available in selected fios markets",
         )
         for phrase in required_tv_copy:

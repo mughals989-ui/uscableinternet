@@ -66,8 +66,17 @@
             }
           ]
         }
-      ]
-    }
+      ],
+      "checks": [
+        {
+          "url": "https://register.broadband.texas.gov/award/bead/map",
+          "label": "Texas BEAD award map",
+          "text": "view awards by county and note the company named for your area"
+        }
+      ],
+      "fallback": "Ground near the Colorado River is lower and more wooded than the open prairie toward Elgin. A tower signal that works on a hilltop pasture may fade by the river, so test before you commit."
+    },
+    "updated": "2026-12-31"
   },
   {
     "state": "texas",
@@ -81,7 +90,70 @@
       "Bertram"
     ],
     "terrain": "Hill Country ridges, lakes and rocky uplands",
-    "serviceOutlook": "Hilly terrain and scattered homes make line-of-sight fixed wireless and satellite useful where cable or fiber stops."
+    "serviceOutlook": "Hilly terrain and scattered homes make line-of-sight fixed wireless and satellite useful where cable or fiber stops.",
+    "metaDescription": "Burnet County, TX rural internet: why coverage maps and real service differ, who serves the towns, and what to check in the Hill Country.",
+    "localResearch": {
+      "intro": "Burnet County is a good example of why a map is only a starting point. State maps once showed the whole county as served, and county officials challenged them. Marble Falls and Burnet have fast cable, while homes a few miles out have reported slow or costly service.",
+      "fccNote": "The local experiences come from a June 2024 newspaper report. Service at your address may have changed since then.",
+      "faq": [
+        [
+          "Is internet good in Marble Falls and Burnet?",
+          "A 2024 local report described service in both towns as fast and fairly affordable, and named Spectrum. Homes outside the towns had very different results."
+        ],
+        [
+          "Why did the county challenge the state map?",
+          "Officials said it wrongly showed fast service across the county, which could keep rural homes out of funding programs."
+        ],
+        [
+          "What should I do if a map says I am covered but no one will connect me?",
+          "Save the refusal and challenge the listing on the FCC map. Then ask local wireless companies for a site visit."
+        ]
+      ],
+      "providers": [
+        {
+          "provider": "Spectrum",
+          "technology": "Cable",
+          "places": "Marble Falls and Burnet",
+          "claim": "The local newspaper named Spectrum as an affordable, fast choice in the towns.",
+          "status": "Offered in the towns. Check rural addresses one by one.",
+          "sources": [
+            {
+              "label": "DailyTrib, “The reality of broadband availability”",
+              "date": "2024-06-14",
+              "url": "https://www.dailytrib.com/2024/06/14/the-reality-of-broadband-availability/"
+            }
+          ]
+        },
+        {
+          "provider": "Local wireless companies",
+          "technology": "Fixed wireless",
+          "places": "Parts of Burnet County",
+          "claim": "The same report named smaller local companies, including Zeecon Wireless, VGI Technology and Nexstream. One resident reported only about 7 Mbps.",
+          "status": "Depends on hills, trees and distance to the tower. Ask for a signal test first.",
+          "sources": [
+            {
+              "label": "DailyTrib, “The reality of broadband availability”",
+              "date": "2024-06-14",
+              "url": "https://www.dailytrib.com/2024/06/14/the-reality-of-broadband-availability/"
+            },
+            {
+              "label": "DailyTrib report on the map challenge",
+              "date": "2023-02-14",
+              "url": "https://www.dailytrib.com/2023/02/14/burnet-county-challenges-state-assessment-of-broadband-coverage/"
+            }
+          ]
+        }
+      ],
+      "checks": [
+        {
+          "url": "https://register.broadband.texas.gov/award/bead/map",
+          "label": "Texas BEAD award map",
+          "text": "view awards by county and note the company named for your area"
+        }
+      ],
+      "fallback": "Granite hills and the lakes block signals in ways a coverage map cannot show. Ask a wireless company to test from your roof, and ask which tower it would use."
+    },
+    "updated": "2026-12-31"
   },
   {
     "state": "texas",
@@ -95,7 +167,51 @@
       "Alto"
     ],
     "terrain": "Piney Woods, wooded hills and river valleys",
-    "serviceOutlook": "Tree cover and dispersed communities can complicate fixed wireless links; check wired options in town and satellite for remote properties."
+    "serviceOutlook": "Tree cover and dispersed communities can complicate fixed wireless links; check wired options in town and satellite for remote properties.",
+    "metaDescription": "Cherokee County, TX rural internet: Spectrum’s fiber launch in Alto, Gallatin, Jacksonville, Rusk and Wells, and how to check your road.",
+    "localResearch": {
+      "intro": "In the Piney Woods, trees and distance make wireless signals unreliable, so a new wired line matters. Spectrum announced one of the larger recent builds here in October 2025, covering parts of five Cherokee County communities.",
+      "fccNote": "The details come from Spectrum. It names communities, not every road.",
+      "faq": [
+        [
+          "Where did Spectrum expand in Cherokee County?",
+          "Its October 2025 announcement names Alto, Gallatin, Jacksonville, Rusk and Wells, with nearly 2,900 additional homes and businesses."
+        ],
+        [
+          "How do I check a rural address?",
+          "Spectrum points residents to spectrumruralexpansion.com to see when an address can get service."
+        ],
+        [
+          "What if the line stops before my road?",
+          "Ask Spectrum whether an extension is possible and what it would cost. Then check satellite, looking carefully for tall pines in the way."
+        ]
+      ],
+      "providers": [
+        {
+          "provider": "Spectrum",
+          "technology": "Fiber network",
+          "places": "Parts of Alto, Gallatin, Jacksonville, Rusk and Wells",
+          "claim": "Spectrum announced service for nearly 2,900 additional homes and businesses in areas with little or no broadband.",
+          "status": "Announced on October 29, 2025. Check your address before you order.",
+          "sources": [
+            {
+              "label": "Spectrum Cherokee County announcement",
+              "date": "2025-10-29",
+              "url": "https://corporate.charter.com/newsroom/spectrum-expands-fiber-broadband-network-in-cherokee-county-texas"
+            }
+          ]
+        }
+      ],
+      "checks": [
+        {
+          "url": "https://register.broadband.texas.gov/award/bead/map",
+          "label": "Texas BEAD award map",
+          "text": "view awards by county and note the company named for your area"
+        }
+      ],
+      "fallback": "Tall pines are the main obstacle here. For satellite, look for a clearing on the south and north sides of the house, and ask about pole mounting before you buy equipment."
+    },
+    "updated": "2026-12-31"
   },
   {
     "state": "texas",
@@ -109,7 +225,70 @@
       "Bluff Dale"
     ],
     "terrain": "Cross Timbers prairie, ranchland and rolling limestone hills",
-    "serviceOutlook": "Stephenville has the strongest concentration of wired choices; ranch properties outside town should compare fixed wireless, 5G and satellite."
+    "serviceOutlook": "Stephenville has the strongest concentration of wired choices; ranch properties outside town should compare fixed wireless, 5G and satellite.",
+    "metaDescription": "Erath County, TX rural internet: United Cooperative Services around Stephenville, its slower 2026 build, and what to ask.",
+    "localResearch": {
+      "intro": "Around Stephenville and Bluff Dale, some ranch homes have fast internet from their electric co-op, United Cooperative Services. Others were still waiting when the co-op slowed its expansion. Ask which group your address is in before you make plans.",
+      "fccNote": "The current status comes from United’s own 2026 questions page.",
+      "faq": [
+        [
+          "Is United still building fiber?",
+          "It says some work continues, but the major build has slowed because it was not awarded federal BEAD money. Areas where it already serves members are not affected."
+        ],
+        [
+          "Who won the federal grants in United’s area?",
+          "United says most of the award area went to Nextlink, a wireless company, with a smaller part to Starlink. It does not give a list by county."
+        ],
+        [
+          "Is that grant service ready?",
+          "Texas put BEAD payments on hold in August 2026, and no restart date had been announced when we checked. Ask the company for its own schedule."
+        ]
+      ],
+      "providers": [
+        {
+          "provider": "United Cooperative Services",
+          "technology": "Fiber, or fixed wireless where a line has not been built",
+          "places": "Parts of Erath County, including areas around Stephenville and Bluff Dale",
+          "claim": "The electric co-op sells internet to members where its network has been built.",
+          "status": "Offered where already built. New areas are uncertain, so call 833-327-8827.",
+          "sources": [
+            {
+              "label": "United 2026 build questions",
+              "date": "2026",
+              "url": "https://ucs.net/2026-high-speed-internet-buildout-faqs"
+            },
+            {
+              "label": "United member story, Erath County",
+              "date": "2021-02-01",
+              "url": "https://ucs.net/node/259"
+            }
+          ]
+        },
+        {
+          "provider": "Nextlink and Starlink grant areas",
+          "technology": "Fixed wireless or satellite",
+          "places": "Parts of United Cooperative Services’ territory",
+          "claim": "United says Nextlink won most of the federal BEAD awards in its territory, and Starlink won a smaller part.",
+          "status": "Texas has BEAD payments on hold, so do not count on a date. Check the state award map for the company named on your road.",
+          "sources": [
+            {
+              "label": "United Cooperative Services, 2026 buildout questions",
+              "date": "2026",
+              "url": "https://ucs.net/2026-high-speed-internet-buildout-faqs"
+            }
+          ]
+        }
+      ],
+      "checks": [
+        {
+          "url": "https://register.broadband.texas.gov/award/bead/map",
+          "label": "Texas BEAD award map",
+          "text": "view awards by county and note the company named for your area"
+        }
+      ],
+      "fallback": "Rolling ranchland gives many homes a fair chance of seeing a tower. If your house sits in a creek bottom, ask whether a small mast would solve the problem and what it costs."
+    },
+    "updated": "2026-12-31"
   },
   {
     "state": "texas",
@@ -123,7 +302,51 @@
       "Rhome"
     ],
     "terrain": "Cross Timbers grassland, creeks and rolling ranch country",
-    "serviceOutlook": "Growth around Decatur and Rhome supports expanding wired networks, but rural roads may depend on fixed wireless or satellite."
+    "serviceOutlook": "Growth around Decatur and Rhome supports expanding wired networks, but rural roads may depend on fixed wireless or satellite.",
+    "metaDescription": "Wise County, TX rural internet: the county’s Nextlink wireless project, the places it named, and what to check before you order.",
+    "localResearch": {
+      "intro": "Wise County took an unusual step in 2022: it put $1.3 million of public money into a wireless network with Nextlink to reach most rural homes quickly. That makes fixed wireless, not fiber, the first thing many ranch and county-road addresses should check.",
+      "fccNote": "The coverage claim is Nextlink’s own. Trees, hills and distance can still block a signal at one house.",
+      "faq": [
+        [
+          "How much of Wise County does Nextlink cover?",
+          "Nextlink says the project reaches 95 percent of the county with speeds up to 500 Mbps. Ask what speed it can confirm at your address."
+        ],
+        [
+          "Is Nextlink fiber or wireless?",
+          "The county project uses fixed wireless for homes: a small antenna at the house talks to a tower. Fiber was included for 20 county offices."
+        ],
+        [
+          "Are Decatur and Rhome different?",
+          "Towns may have cable or fiber choices as well. Search the FCC map for your address and compare."
+        ]
+      ],
+      "providers": [
+        {
+          "provider": "Nextlink Internet",
+          "technology": "Fixed wireless",
+          "places": "Most of the county; the county judge named Crafton, Rhome, Greenwood and Cottondale",
+          "claim": "Nextlink says the project makes speeds up to 500 Mbps available to more than 65,000 residents.",
+          "status": "Reported complete in August 2023. A signal check at your home comes first.",
+          "sources": [
+            {
+              "label": "Nextlink Wise County report",
+              "date": "2023-08-01",
+              "url": "https://nextlinkinternet.com/nextlink-delivers-high-speed-internet-to-95-of-wise-county-texas-in-7-months/"
+            }
+          ]
+        }
+      ],
+      "checks": [
+        {
+          "url": "https://register.broadband.texas.gov/award/bead/map",
+          "label": "Texas BEAD award map",
+          "text": "view awards by county and note the company named for your area"
+        }
+      ],
+      "fallback": "If the county’s wireless project cannot reach your house, ask why. A tree line or a dip in the land may be fixed with a taller mount, while a full tower may not have room for new customers."
+    },
+    "updated": "2026-12-31"
   },
   {
     "state": "georgia",
@@ -137,7 +360,56 @@
       "Bethlehem"
     ],
     "terrain": "Piedmont hills, creeks and fast-growing exurban communities",
-    "serviceOutlook": "Growth around Winder brings cable and fiber expansion, while homes beyond subdivisions may need fixed wireless or 5G."
+    "serviceOutlook": "Growth around Winder brings cable and fiber expansion, while homes beyond subdivisions may need fixed wireless or 5G.",
+    "metaDescription": "Barrow County, GA rural internet: Kinetic fiber growth around Winder in 2026, and how to check homes beyond the subdivisions.",
+    "localResearch": {
+      "intro": "Barrow County is filling in quickly between Atlanta and Athens, and new subdivisions often get new lines first. Kinetic named Winder in two fiber updates in 2026. Older homes on larger lots should not assume they were part of that work.",
+      "fccNote": "The details come from Kinetic’s announcements, which name towns but not streets.",
+      "faq": [
+        [
+          "Is Kinetic fiber available in Winder?",
+          "Kinetic said it added fiber locations in Winder in both the first and second quarters of 2026. Check your address for service."
+        ],
+        [
+          "Does that include Auburn and Bethlehem?",
+          "The announcements we checked name Winder only. Search your address on the Kinetic site and the FCC map."
+        ],
+        [
+          "Is Barrow County in AT&T’s 2026 Georgia grant?",
+          "No. Barrow is not on the state’s list of 26 counties in that agreement."
+        ]
+      ],
+      "providers": [
+        {
+          "provider": "Kinetic",
+          "technology": "Fiber",
+          "places": "Winder",
+          "claim": "Kinetic listed Winder among the Georgia communities where it added fiber locations from January to June 2026.",
+          "status": "Announced as built in parts of the community. Confirm your address.",
+          "sources": [
+            {
+              "label": "Kinetic / Uniti Georgia update, first quarter",
+              "date": "2026-05-13",
+              "url": "https://investor.uniti.com/news-releases/news-release-details/georgia-benefits-20000-new-kinetic-fiber-builds"
+            },
+            {
+              "label": "Kinetic / Uniti Georgia update, second quarter",
+              "date": "2026-08-05",
+              "url": "https://investor.uniti.com/news-releases/news-release-details/georgia-benefits-28000-new-kinetic-fiber-builds"
+            }
+          ]
+        }
+      ],
+      "checks": [
+        {
+          "url": "https://broadband.georgia.gov/2026-georgia-broadband-availability-map",
+          "label": "2026 Georgia availability map",
+          "text": "see whether the state counts your area as served"
+        }
+      ],
+      "fallback": "Because lines often stop at the subdivision entrance, ask any wired company for the distance to its nearest connection point. 5G home internet is worth testing in the parts of the county close to busy roads."
+    },
+    "updated": "2026-12-31"
   },
   {
     "state": "georgia",
@@ -151,7 +423,65 @@
       "Cherry Log"
     ],
     "terrain": "Blue Ridge mountains, steep wooded slopes and valleys",
-    "serviceOutlook": "Mountain ridges and tree cover make address-level line of sight important; valley towns may have wired service while remote cabins use satellite."
+    "serviceOutlook": "Mountain ridges and tree cover make address-level line of sight important; valley towns may have wired service while remote cabins use satellite.",
+    "metaDescription": "Gilmer County, GA rural internet: how far ETC’s cable and fiber upgrades had reached, and the 2026 grant for homes still waiting.",
+    "localResearch": {
+      "intro": "Mountain cabins around Ellijay and Cherry Log have a reputation for poor internet, but the local phone company, ETC, has changed that for most of the county. The remaining gaps are small in number and often the hardest places to reach.",
+      "fccNote": "The location counts come from the county’s joint comprehensive plan and describe August 2024.",
+      "faq": [
+        [
+          "How much of Gilmer County had fast service?",
+          "The county plan says ETC had upgraded 17,005 of 18,537 locations by August 1, 2024, to at least 1,000 Mbps download and 50 Mbps upload."
+        ],
+        [
+          "What about homes that were left out?",
+          "The plan listed 1,210 locations due for service by mid-2026 and 322 still unserved. A federal BEAD agreement signed in October 2026 covers work in Gilmer and Fannin counties."
+        ],
+        [
+          "Will a cell-based service work at my cabin?",
+          "It depends on the ridge between you and the tower. Test it during the return period before you cancel anything else."
+        ]
+      ],
+      "providers": [
+        {
+          "provider": "Ellijay Telephone Company (ETC)",
+          "technology": "Cable and fiber",
+          "places": "Most of Gilmer County",
+          "claim": "The county plan says ETC had brought 91.7 percent of locations to at least 1,000/50 Mbps by August 2024.",
+          "status": "Widely offered. Confirm the line type and speed at your address.",
+          "sources": [
+            {
+              "label": "Gilmer County joint comprehensive plan",
+              "date": "2024",
+              "url": "https://www.nwgrc.org/media/2025-2028-Gilmer-Comp-Plan-Adopted.pdf"
+            }
+          ]
+        },
+        {
+          "provider": "ETC BEAD agreement",
+          "technology": "Grant-funded expansion",
+          "places": "Remaining locations in Gilmer and Fannin counties",
+          "claim": "Georgia signed its first BEAD agreement with ETC in October 2026.",
+          "status": "Agreement signed. Ask ETC when your road is due.",
+          "sources": [
+            {
+              "label": "Georgia Technology Authority announcement",
+              "date": "2026-11-17",
+              "url": "https://gta.georgia.gov/news/2026-11-17/gta-announces-second-bead-grant-agreement-att-expand-broadband-access"
+            }
+          ]
+        }
+      ],
+      "checks": [
+        {
+          "url": "https://broadband.georgia.gov/2026-georgia-broadband-availability-map",
+          "label": "2026 Georgia availability map",
+          "text": "see whether the state counts your area as served"
+        }
+      ],
+      "fallback": "Steep wooded slopes are hard on both tower signals and satellite dishes. Pick the mounting spot first, then the service. A cabin on the wrong side of a ridge may need a dish on a pole away from the trees."
+    },
+    "updated": "2026-12-31"
   },
   {
     "state": "georgia",
@@ -165,7 +495,51 @@
       "Demorest"
     ],
     "terrain": "Blue Ridge foothills, forested ridges and river valleys",
-    "serviceOutlook": "Foothill terrain creates uneven wired coverage; compare town-based cable or fiber with fixed wireless and satellite outside town."
+    "serviceOutlook": "Foothill terrain creates uneven wired coverage; compare town-based cable or fiber with fixed wireless and satellite outside town.",
+    "metaDescription": "Habersham County, GA rural internet: Trailwave Fiber from Habersham EMC, what the co-op has built, and how to check your meter.",
+    "localResearch": {
+      "intro": "In Habersham County, start with your electric co-op. Habersham EMC owns Trailwave Fiber and has been extending it along power lines through the foothills around Clarkesville, Cornelia and Demorest.",
+      "fccNote": "The network figures come from the co-op’s January 2025 presentation to the county commission.",
+      "faq": [
+        [
+          "Who runs Trailwave Fiber?",
+          "Habersham EMC, the electric co-op based in Clarkesville. It told the county it had 1,821 miles of its own fiber and more than 13,000 internet customers in January 2025, across all the counties it serves."
+        ],
+        [
+          "Does every Habersham EMC member have fiber?",
+          "The presentation did not say so. The co-op had 15,440 electric meters in Habersham County and was still seeking grant support for more building."
+        ],
+        [
+          "What if I am not a Habersham EMC member?",
+          "Check the FCC map for other companies at your address, including cable and phone companies in the towns."
+        ]
+      ],
+      "providers": [
+        {
+          "provider": "Trailwave Fiber (Habersham EMC)",
+          "technology": "Fiber",
+          "places": "Habersham County; the co-op also has members in White, Rabun, Hall, Lumpkin and Stephens counties",
+          "claim": "The co-op reported 1,821 miles of its own fiber and more than 13,000 internet customers across its area.",
+          "status": "Offered in parts of the county. Ask with your electric meter address.",
+          "sources": [
+            {
+              "label": "Habersham EMC presentation to the county commission",
+              "date": "2025-01-21",
+              "url": "https://habershamga.com/files/Meeting4827_2%20Presentation-HEMC.pdf"
+            }
+          ]
+        }
+      ],
+      "checks": [
+        {
+          "url": "https://broadband.georgia.gov/2026-georgia-broadband-availability-map",
+          "label": "2026 Georgia availability map",
+          "text": "see whether the state counts your area as served"
+        }
+      ],
+      "fallback": "The foothills have good reception on some ridges and none in the next cove. If fiber is not at your road yet, try 5G at several windows before you accept a long contract for anything else."
+    },
+    "updated": "2026-12-31"
   },
   {
     "state": "georgia",
@@ -234,8 +608,17 @@
             }
           ]
         }
-      ]
-    }
+      ],
+      "checks": [
+        {
+          "url": "https://broadband.georgia.gov/2026-georgia-broadband-availability-map",
+          "label": "2026 Georgia availability map",
+          "text": "see whether the state counts your area as served"
+        }
+      ],
+      "fallback": "Farms between Jefferson, Commerce and Braselton can sit just past the end of new lines. Ask the closest wired provider for an extension quote before you settle for a wireless plan."
+    },
+    "updated": "2026-12-31"
   },
   {
     "state": "georgia",
@@ -249,7 +632,75 @@
       "West Point"
     ],
     "terrain": "Piedmont rolling hills, lakes and wooded countryside",
-    "serviceOutlook": "LaGrange and West Point have the broadest provider choices; remote homes should check fixed wireless and satellite availability."
+    "serviceOutlook": "LaGrange and West Point have the broadest provider choices; remote homes should check fixed wireless and satellite availability.",
+    "metaDescription": "Troup County, GA rural internet: AT&T’s federal fiber project, Kudzu Networks from Diverse Power, and how to get notified.",
+    "localResearch": {
+      "intro": "LaGrange, Hogansville and West Point have more choices than the lake roads and farms between them. Two projects target those gaps: a federal grant to AT&T, and a fiber company started by the electric co-op Diverse Power.",
+      "fccNote": "The AT&T details come from the state and a local business report. The Kudzu Networks details come from the state electric co-op association and the LaGrange Daily News.",
+      "faq": [
+        [
+          "Is AT&T Fiber coming to rural Troup County?",
+          "AT&T was chosen for a federal project that includes Troup County. The reports do not list roads or dates. AT&T offers alerts at att.com/notifyme."
+        ],
+        [
+          "What is Kudzu Networks?",
+          "It is the fiber company of Diverse Power, an electric co-op. A 2022 grant project covers 4,769 customers across parts of Harris, Troup, Meriwether, Quitman and Coweta counties."
+        ],
+        [
+          "Can I order from either one today?",
+          "Possibly. Parts of both networks may already be open, so check your exact address with each company."
+        ]
+      ],
+      "providers": [
+        {
+          "provider": "AT&T Fiber BEAD project",
+          "technology": "Fiber",
+          "places": "Selected homes and businesses in Troup County",
+          "claim": "Troup is one of 26 counties in AT&T’s November 2026 agreement with the state, which covers 23,511 locations in total.",
+          "status": "Agreement announced. No construction or service date was given for the county.",
+          "sources": [
+            {
+              "label": "Georgia Technology Authority announcement",
+              "date": "2026-11-17",
+              "url": "https://gta.georgia.gov/news/2026-11-17/gta-announces-second-bead-grant-agreement-att-expand-broadband-access"
+            },
+            {
+              "label": "LaGrange CEO report",
+              "date": "2026-12-18",
+              "url": "https://lagrangeceo.com/features/2026/12/att-expand-fiber-internet-access-troup-county/"
+            }
+          ]
+        },
+        {
+          "provider": "Kudzu Networks (Diverse Power)",
+          "technology": "Fiber",
+          "places": "Parts of Troup, Harris, Meriwether, Quitman and Coweta counties",
+          "claim": "A $25 million grant supports service for 4,769 customers across the five counties. In Troup, the co-op named areas around Mountville, southeast of Hogansville and southeast LaGrange.",
+          "status": "Funded in 2022 as a four-year project. Ask Kudzu Networks about your road.",
+          "sources": [
+            {
+              "label": "Georgia EMC association announcement",
+              "date": "2022-02",
+              "url": "https://georgiaemc.com/news/594945/"
+            },
+            {
+              "label": "LaGrange Daily News report",
+              "date": "2022-02-12",
+              "url": "https://www.lagrangenews.com/2022/02/12/funding-to-be-used-for-broadband-expansion-in-county/"
+            }
+          ]
+        }
+      ],
+      "checks": [
+        {
+          "url": "https://broadband.georgia.gov/2026-georgia-broadband-availability-map",
+          "label": "2026 Georgia availability map",
+          "text": "see whether the state counts your area as served"
+        }
+      ],
+      "fallback": "Around West Point Lake, coves and trees break up signals. If you own a lake house, test the connection there and not at the marina or in town."
+    },
+    "updated": "2026-12-31"
   },
   {
     "state": "tennessee",
@@ -263,7 +714,70 @@
       "Norris"
     ],
     "terrain": "Ridge-and-valley terrain, wooded hills and Clinch River valleys",
-    "serviceOutlook": "Oak Ridge and Clinton have more wired choices than rural hollows; terrain and distance can favor fixed wireless or satellite."
+    "serviceOutlook": "Oak Ridge and Clinton have more wired choices than rural hollows; terrain and distance can favor fixed wireless or satellite.",
+    "metaDescription": "Anderson County, TN rural internet: three Comcast project areas covering Norris, Rocky Top, Oliver Springs and more, and how to check yours.",
+    "localResearch": {
+      "intro": "Ridges split Anderson County into valleys that can have very different internet. Oak Ridge and Clinton have the most wired choices. For homes farther out, three Comcast projects are the main thing to watch, and they do not cover every hollow.",
+      "fccNote": "The project areas come from a county news report and the state award list.",
+      "faq": [
+        [
+          "Which Anderson County places are in the Comcast projects?",
+          "A February 2026 report named addresses in Heiskell, Andersonville, Norris, Clinton, Rocky Top, Briceville, Oak Ridge and Oliver Springs. Only selected addresses in each place are included."
+        ],
+        [
+          "How many homes are covered?",
+          "The three areas list 570, 424 and 132 locations, or 1,126 in total."
+        ],
+        [
+          "When will the new lines be ready?",
+          "The state expects its 2026 projects to be complete by December 2028. Ask Comcast for the schedule at your address."
+        ]
+      ],
+      "providers": [
+        {
+          "provider": "Comcast (Xfinity), new grant areas",
+          "technology": "Broadband build; ask which type of line is planned",
+          "places": "Selected addresses near Heiskell, Andersonville, Norris, Clinton, Rocky Top, Briceville, Oak Ridge and Oliver Springs",
+          "claim": "Comcast won federal BEAD money for three project areas with 1,126 locations. The state confirmed its awards in March 2026.",
+          "status": "Awarded. We found no announcement that these areas are open for orders.",
+          "sources": [
+            {
+              "label": "The Courier News, Clinton",
+              "date": "2026-02-11",
+              "url": "https://mycouriernews.com/articles/2026/02/10716/county-awaits-federal-broadband-grant-ok"
+            },
+            {
+              "label": "Tennessee BEAD award announcement",
+              "date": "2026-03-05",
+              "url": "https://tnecd.com/news/tennessee-announces-200-million-in-broadband-funding-to-close-digital-divide-statewide/"
+            }
+          ]
+        },
+        {
+          "provider": "Xfinity, earlier county project",
+          "technology": "Xfinity broadband",
+          "places": "Selected Anderson County addresses",
+          "claim": "Comcast reported connecting nearly 800 homes and businesses through an earlier partnership with the county.",
+          "status": "Reported as connected in early 2026. Check your address.",
+          "sources": [
+            {
+              "label": "The Courier News, Clinton",
+              "date": "2026-02-11",
+              "url": "https://mycouriernews.com/articles/2026/02/10716/county-awaits-federal-broadband-grant-ok"
+            }
+          ]
+        }
+      ],
+      "checks": [
+        {
+          "url": "https://experience.arcgis.com/experience/b0d73b34eadb48abb13cb568dbc1245f",
+          "label": "Tennessee BEAD map",
+          "text": "search your address and look at the Final Awards layers"
+        }
+      ],
+      "fallback": "Ridges run across the county, so the side of the ridge you live on matters more than your distance from Oak Ridge. Test 5G at the house, and check for open sky before you choose satellite."
+    },
+    "updated": "2026-12-31"
   },
   {
     "state": "tennessee",
@@ -277,7 +791,65 @@
       "Wartrace"
     ],
     "terrain": "Central Basin farmland, low ridges and open pasture",
-    "serviceOutlook": "Shelbyville has the best chance of cable or fiber; farms beyond town should compare local fixed wireless, 5G and satellite."
+    "serviceOutlook": "Shelbyville has the best chance of cable or fiber; farms beyond town should compare local fixed wireless, 5G and satellite.",
+    "metaDescription": "Bedford County, TN rural internet: United Communications fiber reaches about 70% of homes, plus Ben Lomand and ZiTEL grant areas.",
+    "localResearch": {
+      "intro": "Bedford County is one of the better-served rural counties in our guide. United Communications, working with Duck River Electric, says fiber now reaches about seven in ten homes. If yours is in the other three, a 2026 grant project may cover it.",
+      "fccNote": "The coverage estimate is United’s own and is not an FCC figure.",
+      "faq": [
+        [
+          "How much of Bedford County has fiber?",
+          "United Communications said in May 2026 that about 70 percent of homes had access. Check your address to see which group you are in."
+        ],
+        [
+          "Who else is building in the county?",
+          "The state’s March 2026 list shows Ben Lomand and ZiTEL with BEAD projects in parts of Bedford County."
+        ],
+        [
+          "Do I need to be a Duck River Electric customer?",
+          "United’s announcement does not say so. It describes Duck River Electric as a partner, so ask United about your address."
+        ]
+      ],
+      "providers": [
+        {
+          "provider": "United Communications",
+          "technology": "Fiber",
+          "places": "Shelbyville and other parts of Bedford County",
+          "claim": "United says about 70 percent of homes in the county have access to fiber after more than $30 million of projects.",
+          "status": "Offered in much of the county. Confirm your address with United.",
+          "sources": [
+            {
+              "label": "United Communications Bedford County announcement",
+              "date": "2026-05-14",
+              "url": "https://united.net/in-the-news/united-communications-names-bedford-county-the-states-latest-8-gig-certified-community/"
+            }
+          ]
+        },
+        {
+          "provider": "Ben Lomand and ZiTEL grant areas",
+          "technology": "Ask which type of connection is planned",
+          "places": "Parts of Bedford County",
+          "claim": "Both companies are on the state’s list of BEAD award winners for the county.",
+          "status": "Awarded in March 2026. The state expects completion by December 2028.",
+          "sources": [
+            {
+              "label": "Tennessee BEAD award announcement",
+              "date": "2026-03-05",
+              "url": "https://tnecd.com/news/tennessee-announces-200-million-in-broadband-funding-to-close-digital-divide-statewide/"
+            }
+          ]
+        }
+      ],
+      "checks": [
+        {
+          "url": "https://experience.arcgis.com/experience/b0d73b34eadb48abb13cb568dbc1245f",
+          "label": "Tennessee BEAD map",
+          "text": "search your address and look at the Final Awards layers"
+        }
+      ],
+      "fallback": "Open farmland gives fixed wireless and satellite a better chance than in the mountains to the east. Even so, ask about evening speeds, when most neighbors are online."
+    },
+    "updated": "2026-12-31"
   },
   {
     "state": "tennessee",
@@ -291,7 +863,70 @@
       "Roan Mountain"
     ],
     "terrain": "Blue Ridge mountains, steep valleys and forest",
-    "serviceOutlook": "Mountain slopes and narrow valleys can block terrestrial signals; check fiber or cable in town and satellite for isolated homes."
+    "serviceOutlook": "Mountain slopes and narrow valleys can block terrestrial signals; check fiber or cable in town and satellite for isolated homes.",
+    "metaDescription": "Carter County, TN rural internet: Brightspeed’s completed fiber areas, its Chapter 11 filing, and how to check mountain addresses.",
+    "localResearch": {
+      "intro": "In Carter County the road can climb from a wired valley to a hollow with no signal in a few miles. Brightspeed says it has finished building fiber in Elizabethton, Hampton, Roan Mountain and Stoney Creek. The company is also going through a court-supervised sale, so get dates and prices in writing.",
+      "fccNote": "Brightspeed’s “complete” refers to its own planned network. It does not mean every home was included.",
+      "faq": [
+        [
+          "Is Brightspeed fiber finished in Roan Mountain?",
+          "Brightspeed listed Roan Mountain among its completed Tennessee communities in March 2026. Remote homes may still fall outside the build."
+        ],
+        [
+          "Is Brightspeed closing?",
+          "It filed for Chapter 11 protection on December 15, 2026. The company says service, new orders and construction are continuing during the sale process."
+        ],
+        [
+          "What if my hollow has no wired service?",
+          "Look at the state map for a grant area first. Then check satellite, which needs open sky, before 5G, which steep slopes can block."
+        ]
+      ],
+      "providers": [
+        {
+          "provider": "Brightspeed",
+          "technology": "Fiber",
+          "places": "Elizabethton, Hampton, Roan Mountain and Stoney Creek",
+          "claim": "Brightspeed says its fiber construction is complete in these communities.",
+          "status": "Reported complete in March 2026. Check whether your address was included.",
+          "sources": [
+            {
+              "label": "Brightspeed Tennessee announcement",
+              "date": "2026-03",
+              "url": "https://www.prnewswire.com/news-releases/brightspeed-fiber-build-tops-90-in-tennessee-completed-in-13-communities-302723553.html"
+            },
+            {
+              "label": "Brightspeed press releases (Chapter 11, December 2026)",
+              "date": "2026-12",
+              "url": "https://www.brightspeed.com/brightspeed-news/press-release/"
+            }
+          ]
+        },
+        {
+          "provider": "Brightspeed BEAD award",
+          "technology": "Ask which type of connection is planned",
+          "places": "Other parts of Carter County",
+          "claim": "The state lists Brightspeed as a BEAD award winner for the county.",
+          "status": "Awarded in March 2026. Ask whether the sale process affects the schedule.",
+          "sources": [
+            {
+              "label": "Tennessee BEAD award announcement",
+              "date": "2026-03-05",
+              "url": "https://tnecd.com/news/tennessee-announces-200-million-in-broadband-funding-to-close-digital-divide-statewide/"
+            }
+          ]
+        }
+      ],
+      "checks": [
+        {
+          "url": "https://experience.arcgis.com/experience/b0d73b34eadb48abb13cb568dbc1245f",
+          "label": "Tennessee BEAD map",
+          "text": "search your address and look at the Final Awards layers"
+        }
+      ],
+      "fallback": "In a narrow valley, a satellite dish may see too little sky and a phone signal may not arrive at all. Check both from the exact spot where the equipment would go."
+    },
+    "updated": "2026-12-31"
   },
   {
     "state": "tennessee",
@@ -305,7 +940,79 @@
       "Mount Pleasant"
     ],
     "terrain": "Rolling Highland Rim and Central Basin farmland",
-    "serviceOutlook": "Columbia and Spring Hill growth supports wired expansion, while outlying farms may need fixed wireless or satellite."
+    "serviceOutlook": "Columbia and Spring Hill growth supports wired expansion, while outlying farms may need fixed wireless or satellite.",
+    "metaDescription": "Maury County, TN rural internet: United Communications’ $24.4 million fiber project, city-owned CPWS, and 2026 grant areas.",
+    "localResearch": {
+      "intro": "Growth in Columbia and Spring Hill has not always reached the farms around Santa Fe, Culleoka and Hampshire. A county project with United Communications was planned to change that for more than 6,500 rural homes and businesses.",
+      "fccNote": "The project figures come from United. They describe a plan announced in 2024, not a count of finished homes.",
+      "faq": [
+        [
+          "What was the Maury County fiber project meant to cover?",
+          "More than 6,500 locations: about 4,000 with no service and 2,500 with limited service. United opened sign-ups in July 2024."
+        ],
+        [
+          "Is the project finished?",
+          "The grant-funded part was planned for mid-2025. We did not find a final completion notice, so check your address with United."
+        ],
+        [
+          "Who serves the city of Columbia?",
+          "Columbia Power & Water Systems, the city utility, sells broadband in Columbia and much of the county. Spectrum and AT&T are also listed for the county."
+        ]
+      ],
+      "providers": [
+        {
+          "provider": "United Communications",
+          "technology": "Fiber",
+          "places": "Rural Maury County; the project was launched in Santa Fe",
+          "claim": "A $24.4 million project with the county and state was set up to reach more than 6,500 homes and businesses.",
+          "status": "Sign-ups opened in July 2024. Check your address for current service.",
+          "sources": [
+            {
+              "label": "United Communications Maury County announcement",
+              "date": "2024-07-10",
+              "url": "https://united.net/in-the-news/maury-countys-24-4-million-broadband-construction-project-to-bring-high-speed-fiber-internet-to-6500-homes-and-businesses/"
+            }
+          ]
+        },
+        {
+          "provider": "Columbia Power & Water Systems (CPWS)",
+          "technology": "Broadband from the city utility",
+          "places": "Columbia and much of Maury County",
+          "claim": "The local business alliance lists CPWS as a provider of electric power, water and broadband.",
+          "status": "Ask CPWS whether your address is in its broadband area.",
+          "sources": [
+            {
+              "label": "Maury Alliance business directory",
+              "date": "2026",
+              "url": "http://business.mauryalliance.com/list/category/telecommunications-internet-553280"
+            }
+          ]
+        },
+        {
+          "provider": "2026 BEAD award winners",
+          "technology": "United, plus satellite companies",
+          "places": "Parts of Maury County",
+          "claim": "The state lists United Communications, SpaceX (Starlink) and Amazon for project areas in the county.",
+          "status": "Awarded in March 2026. The company named for your address decides whether it is fiber or satellite.",
+          "sources": [
+            {
+              "label": "Tennessee BEAD award announcement",
+              "date": "2026-03-05",
+              "url": "https://tnecd.com/news/tennessee-announces-200-million-in-broadband-funding-to-close-digital-divide-statewide/"
+            }
+          ]
+        }
+      ],
+      "checks": [
+        {
+          "url": "https://experience.arcgis.com/experience/b0d73b34eadb48abb13cb568dbc1245f",
+          "label": "Tennessee BEAD map",
+          "text": "search your address and look at the Final Awards layers"
+        }
+      ],
+      "fallback": "Gently rolling land helps wireless service in much of the county. South of Columbia, some homes are far from both towers and cable, so satellite may be the realistic stopgap until fiber arrives."
+    },
+    "updated": "2026-12-31"
   },
   {
     "state": "tennessee",
@@ -386,8 +1093,17 @@
             }
           ]
         }
-      ]
-    }
+      ],
+      "checks": [
+        {
+          "url": "https://experience.arcgis.com/experience/b0d73b34eadb48abb13cb568dbc1245f",
+          "label": "Tennessee BEAD map",
+          "text": "search your address and look at the Final Awards layers"
+        }
+      ],
+      "fallback": "Rental cabins above Gatlinburg and Pigeon Forge often sit on steep, wooded lots. Guests expect streaming, so test the service during a busy weekend before you cancel your old one."
+    },
+    "updated": "2026-12-31"
   },
   {
     "state": "missouri",
@@ -456,8 +1172,17 @@
             }
           ]
         }
-      ]
-    }
+      ],
+      "checks": [
+        {
+          "url": "https://broadbandmap.mo.gov/",
+          "label": "Missouri broadband map",
+          "text": "search your address to see its status in state records"
+        }
+      ],
+      "fallback": "Outside Columbia the land opens up, which helps fixed wireless. Along the creek valleys, trees may block the path, so ask for a site check."
+    },
+    "updated": "2026-12-31"
   },
   {
     "state": "missouri",
@@ -471,7 +1196,51 @@
       "New Bloomfield"
     ],
     "terrain": "Missouri River bluffs, wooded hills and farmland",
-    "serviceOutlook": "Fulton and Holts Summit have more wired options than dispersed farms; hilly areas can affect fixed-wireless line of sight."
+    "serviceOutlook": "Fulton and Holts Summit have more wired options than dispersed farms; hilly areas can affect fixed-wireless line of sight.",
+    "metaDescription": "Callaway County, MO rural internet: read Callabyte’s fiber zones for Fulton, Holts Summit and New Bloomfield before you order.",
+    "localResearch": {
+      "intro": "Callaway County’s own electric co-op is behind its best-known rural fiber network. Callabyte Technology grew out of Callaway Electric Cooperative and serves members as well as some neighborhoods that are not on co-op power.",
+      "fccNote": "The zone details come from Callabyte’s sign-up site, which has no date on it.",
+      "faq": [
+        [
+          "What do the Callabyte zones mean?",
+          "“Fiber Ready” zones are open for orders. “Coming Soon” zones are collecting sign-ups before construction starts."
+        ],
+        [
+          "Do I have to be a co-op member?",
+          "No. Callabyte’s site has separate zones for members and non-members, so enter your address to see which applies."
+        ],
+        [
+          "Is Callabyte in Fulton and Holts Summit?",
+          "Its zones include parts of both, along with New Bloomfield and rural Callaway County. Coverage goes neighborhood by neighborhood."
+        ]
+      ],
+      "providers": [
+        {
+          "provider": "Callabyte Technology (Callaway Electric Cooperative)",
+          "technology": "Fiber",
+          "places": "Rural Callaway County and parts of Fulton, Holts Summit and New Bloomfield",
+          "claim": "The sign-up site marks zones as Fiber Ready or Coming Soon and tells you which one your address is in.",
+          "status": "Open for orders in Fiber Ready zones only.",
+          "sources": [
+            {
+              "label": "Callabyte sign-up zones",
+              "date": "2026-12",
+              "url": "https://callabyte.crowdfiber.com/front_end/zones"
+            }
+          ]
+        }
+      ],
+      "checks": [
+        {
+          "url": "https://broadbandmap.mo.gov/",
+          "label": "Missouri broadband map",
+          "text": "search your address to see its status in state records"
+        }
+      ],
+      "fallback": "The river bluffs in the south are harder to reach by radio than the farmland in the north. If your zone says Coming Soon, choose a service you can cancel without a fee."
+    },
+    "updated": "2026-12-31"
   },
   {
     "state": "missouri",
@@ -485,7 +1254,65 @@
       "Clever"
     ],
     "terrain": "Ozark hills, wooded ridges and rapidly growing communities",
-    "serviceOutlook": "Growth near Ozark and Nixa attracts cable and fiber, while rural ridges may rely on fixed wireless or satellite."
+    "serviceOutlook": "Growth near Ozark and Nixa attracts cable and fiber, while rural ridges may rely on fixed wireless or satellite.",
+    "metaDescription": "Christian County, MO rural internet: co-op fiber completed in July 2026 for White River Valley Electric members, plus Total Highspeed.",
+    "localResearch": {
+      "intro": "Rural Christian County changed a great deal in 2026. White River Connect finished its fiber build here in July, so members of White River Valley Electric Cooperative should now be able to order. Homes on other power companies need a different plan.",
+      "fccNote": "Completion was reported by the co-op’s own company. It applies to its members, not the whole county.",
+      "faq": [
+        [
+          "Is co-op fiber finished in Christian County?",
+          "Yes, for White River Valley Electric members. White River Connect announced on July 1, 2026 that all of them in the county have access."
+        ],
+        [
+          "I live near Nixa or Ozark and have another power company. What now?",
+          "Check cable and fiber companies on the FCC map, then ask Total Highspeed, a Nixa company with a federal project in parts of the county."
+        ],
+        [
+          "How do I confirm service?",
+          "Enter your address on the White River Connect site or call 417-318-2628. Have your electric account name ready."
+        ]
+      ],
+      "providers": [
+        {
+          "provider": "White River Connect",
+          "technology": "Fiber",
+          "places": "White River Valley Electric Cooperative members in Christian County, including Sparta, Spokane and the area between Nixa and Highlandville",
+          "claim": "The company says all co-op members in the county have access to its fiber.",
+          "status": "Reported complete on July 1, 2026. Confirm your address to order.",
+          "sources": [
+            {
+              "label": "White River Connect news release",
+              "date": "2026-07-01",
+              "url": "https://www.whiteriverconnect.com/press-releases/white-river-connect-finishes-fiber-internet-build-christian-county"
+            }
+          ]
+        },
+        {
+          "provider": "Total Highspeed",
+          "technology": "Fiber (federal ReConnect project)",
+          "places": "Parts of Christian, Greene, Lawrence, Stone and Webster counties",
+          "claim": "The state’s resources page lists a federal grant and loan, awarded in October 2020, for the Nixa-based company to build fiber.",
+          "status": "Funded project. Ask the company whether your address can order.",
+          "sources": [
+            {
+              "label": "Missouri Office of Broadband Development resources",
+              "date": "2026-12",
+              "url": "https://ded.mo.gov/office-broadband-development/resources"
+            }
+          ]
+        }
+      ],
+      "checks": [
+        {
+          "url": "https://broadbandmap.mo.gov/",
+          "label": "Missouri broadband map",
+          "text": "search your address to see its status in state records"
+        }
+      ],
+      "fallback": "On ridges south of Ozark, a wireless signal may be strong, while homes along the James and Finley rivers can be shaded. Confirm your electric company first, because that decides whether co-op fiber is an option."
+    },
+    "updated": "2026-12-31"
   },
   {
     "state": "missouri",
@@ -499,7 +1326,65 @@
       "Sullivan"
     ],
     "terrain": "Ozark edge, wooded hills and Meramec River valleys",
-    "serviceOutlook": "Towns along major routes have better wired prospects; rural valleys and hills should check local fixed wireless and satellite."
+    "serviceOutlook": "Towns along major routes have better wired prospects; rural valleys and hills should check local fixed wireless and satellite.",
+    "metaDescription": "Franklin County, MO rural internet: where Gateway Fiber started in Washington and Union, and what to check outside the towns.",
+    "localResearch": {
+      "intro": "Franklin County runs from Missouri River bluffs at Washington to wooded hills near Sullivan. Gateway Fiber chose Washington and then Union for its first networks in the county. Those are town projects, so a rural address nearby may not be included.",
+      "fccNote": "The details come from Gateway Fiber’s announcements in 2022 and 2023.",
+      "faq": [
+        [
+          "Where did Gateway Fiber start in Washington, MO?",
+          "The first area was east of Highway 47 and south of Highway 100. Construction began in October 2022."
+        ],
+        [
+          "Is Gateway Fiber in Union?",
+          "The company broke ground there in June 2023 and began taking orders. Check your address for current service."
+        ],
+        [
+          "What about Sullivan and rural roads?",
+          "We did not find a confirmed local fiber source for those areas. Use the state and FCC maps, then ask each company listed."
+        ]
+      ],
+      "providers": [
+        {
+          "provider": "Gateway Fiber",
+          "technology": "Fiber",
+          "places": "Washington",
+          "claim": "Construction started in October 2022 in the area east of Highway 47 and south of Highway 100, with plans for more of the county.",
+          "status": "Network started in 2022. Enter your address to see if it has reached you.",
+          "sources": [
+            {
+              "label": "Gateway Fiber Washington announcement",
+              "date": "2022-10-06",
+              "url": "https://www.gatewayfiber.com/news/gateway-brings-service-to-washington-mo"
+            }
+          ]
+        },
+        {
+          "provider": "Gateway Fiber",
+          "technology": "Fiber",
+          "places": "Union",
+          "claim": "The company broke ground in Union in June 2023.",
+          "status": "Network started in 2023. Check your address.",
+          "sources": [
+            {
+              "label": "Gateway Fiber Union announcement",
+              "date": "2023-06-09",
+              "url": "https://www.prweb.com/releases/Gateway_Fiber_Adds_City_of_Union_to_its_Franklin_County_Service_Area/prweb19379716.htm"
+            }
+          ]
+        }
+      ],
+      "checks": [
+        {
+          "url": "https://broadbandmap.mo.gov/",
+          "label": "Missouri broadband map",
+          "text": "search your address to see its status in state records"
+        }
+      ],
+      "fallback": "Hills near the Meramec River block many tower signals. If you live between Union and Sullivan, compare two wireless companies, since they may use towers on different sides of the valley."
+    },
+    "updated": "2026-12-31"
   },
   {
     "state": "missouri",
@@ -513,7 +1398,56 @@
       "Forsyth"
     ],
     "terrain": "Ozark Plateau, wooded hills, lakes and tourism communities",
-    "serviceOutlook": "Branson and Hollister have more wired competition; remote lake and hillside homes should compare satellite and fixed wireless."
+    "serviceOutlook": "Branson and Hollister have more wired competition; remote lake and hillside homes should compare satellite and fixed wireless.",
+    "metaDescription": "Taney County, MO rural internet: White River Connect fiber areas around Branson, Forsyth and Taneyville, and how to check yours.",
+    "localResearch": {
+      "intro": "Around Branson, resort roads and lake coves can sit just outside a cable company’s lines. The local electric co-op’s fiber company, White River Connect, has opened many of its service areas in Taney County since 2024.",
+      "fccNote": "The areas come from White River Connect’s news releases. Its service area names do not always match town limits.",
+      "faq": [
+        [
+          "Which parts of Taney County can order White River Connect?",
+          "Its releases name areas including Branson, Bear Creek, Rockaway, Taneyville, Protem and Table Rock, plus parts of Forsyth, Kissee Mills, Cedarcreek and Bradleyville."
+        ],
+        [
+          "Do I need to be a co-op member?",
+          "The network was built for White River Valley Electric members. Ask the company if you have another power supplier."
+        ],
+        [
+          "What if I rent out a cabin?",
+          "Ask about commercial use, and check that the line reaches the building itself and not only the road."
+        ]
+      ],
+      "providers": [
+        {
+          "provider": "White River Connect",
+          "technology": "Fiber",
+          "places": "Areas around Branson, Bear Creek, Rockaway, Taneyville, Protem and Table Rock, with parts of Forsyth and Kissee Mills",
+          "claim": "White River Valley Electric’s fiber company began building in June 2023 and connected its first customers in March 2024.",
+          "status": "Open in many areas of the county. Check your address or call 417-318-2628.",
+          "sources": [
+            {
+              "label": "White River Connect service update",
+              "date": "2026-07-01",
+              "url": "https://www.whiteriverconnect.com/press-releases/white-river-connect-finishes-fiber-internet-build-christian-county"
+            },
+            {
+              "label": "White River Connect Cedarcreek and Kissee Mills release",
+              "date": "2025-03",
+              "url": "https://whiteriverconnect.com/press-releases/white-river-connect-now-live-cedarcreek-and-kissee-mill-areas"
+            }
+          ]
+        }
+      ],
+      "checks": [
+        {
+          "url": "https://broadbandmap.mo.gov/",
+          "label": "Missouri broadband map",
+          "text": "search your address to see its status in state records"
+        }
+      ],
+      "fallback": "Lake coves and steep lots around Table Rock and Bull Shoals can hide a house from every tower. Check the sky view for satellite in summer, when the trees are in full leaf."
+    },
+    "updated": "2026-12-31"
   },
   {
     "state": "kentucky",
@@ -527,7 +1461,84 @@
       "Lebanon Junction"
     ],
     "terrain": "Bluegrass edge, rolling farmland and wooded knobs",
-    "serviceOutlook": "Suburban growth near Louisville supports cable and fiber, while properties farther from town may have fewer wired options."
+    "serviceOutlook": "Suburban growth near Louisville supports cable and fiber, while properties farther from town may have fewer wired options.",
+    "metaDescription": "Bullitt County, KY rural internet: Kinetic fiber in Shepherdsville, two state grant projects, and how to check your road before you order.",
+    "localResearch": {
+      "intro": "Bullitt County has growing suburbs near Louisville and quieter roads among the wooded knobs around Lebanon Junction. The state has funded two separate projects for homes that lacked good service, and Kinetic has been adding fiber in Shepherdsville. Each one covers only part of the county.",
+      "fccNote": "The grant figures come from the state office. The Shepherdsville detail comes from Kinetic.",
+      "faq": [
+        [
+          "Is there fiber in Shepherdsville?",
+          "Kinetic named Shepherdsville among the places where it added fiber from April to June 2026. It did not list streets, so check your address."
+        ],
+        [
+          "Which companies won state grants in Bullitt County?",
+          "Bardstown Connect won a first-round grant that also covers Nelson, Spencer and Washington counties. Spectrum won a second-round grant for 664 locations in Bullitt County."
+        ],
+        [
+          "My road is in a grant area. Is service ready?",
+          "Ask the company named for your road. A grant pays for a build and does not show that the line is finished."
+        ]
+      ],
+      "providers": [
+        {
+          "provider": "Kinetic",
+          "technology": "Fiber",
+          "places": "Shepherdsville",
+          "claim": "Kinetic says it added fiber locations in Shepherdsville in the second quarter of 2026.",
+          "status": "Announced as built in parts of the community. Check your address with Kinetic.",
+          "sources": [
+            {
+              "label": "Kinetic / Uniti Kentucky fiber update",
+              "date": "2026-08-05",
+              "url": "https://investor.uniti.com/news-releases/news-release-details/kentucky-benefits-14000-new-kinetic-fiber-builds"
+            }
+          ]
+        },
+        {
+          "provider": "Bardstown Connect",
+          "technology": "City-owned network; state-funded expansion",
+          "places": "Parts of Bullitt, Nelson, Spencer and Washington counties",
+          "claim": "A first-round Better Internet grant covers 1,061 locations that had no qualifying service, spread across the four counties.",
+          "status": "Grant awarded in 2022. Call to ask whether the line has reached your road.",
+          "sources": [
+            {
+              "label": "Kentucky Office of Broadband Development annual report",
+              "date": "2026-11",
+              "url": "https://apps.legislature.ky.gov/AgencyReports/IJC/AR/OB/2026%2011%20Annual%20Report.pdf"
+            },
+            {
+              "label": "Kentucky governor’s announcement",
+              "date": "2022-06",
+              "url": "https://www.kentucky.gov/Pages/Activity-stream.aspx?n=GovernorBeshear&prId=1374"
+            }
+          ]
+        },
+        {
+          "provider": "Spectrum",
+          "technology": "Grant-funded broadband build",
+          "places": "Selected Bullitt County addresses",
+          "claim": "A second-round Better Internet grant covers 664 locations in the county.",
+          "status": "Grant awarded. The state report does not confirm that each location can order service.",
+          "sources": [
+            {
+              "label": "Kentucky Office of Broadband Development annual report",
+              "date": "2026-11",
+              "url": "https://apps.legislature.ky.gov/AgencyReports/IJC/AR/OB/2026%2011%20Annual%20Report.pdf"
+            }
+          ]
+        }
+      ],
+      "checks": [
+        {
+          "url": "https://experience.arcgis.com/experience/e4ed578015214d1192140f8f570a71c6",
+          "label": "Kentucky broadband map",
+          "text": "search your address to see if the state records it as served, underserved or unserved"
+        }
+      ],
+      "fallback": "The knobs in the south of the county shade many roads from towers near the interstate. If wired service stops short of your house, try 5G first near Shepherdsville and satellite first in the hills."
+    },
+    "updated": "2026-12-31"
   },
   {
     "state": "kentucky",
@@ -581,8 +1592,17 @@
             }
           ]
         }
-      ]
-    }
+      ],
+      "checks": [
+        {
+          "url": "https://experience.arcgis.com/experience/e4ed578015214d1192140f8f570a71c6",
+          "label": "Kentucky broadband map",
+          "text": "search your address to see if the state records it as served, underserved or unserved"
+        }
+      ],
+      "fallback": "Homes in hollows off the ridge roads often lose tower signals. If Kinetic cannot serve you, look at the sky from the yard before you choose satellite, and ask about a return period."
+    },
+    "updated": "2026-12-31"
   },
   {
     "state": "kentucky",
@@ -596,7 +1616,65 @@
       "Big Hill"
     ],
     "terrain": "Bluegrass farmland, knobs and rolling hills",
-    "serviceOutlook": "Richmond and Berea have stronger wired coverage; outlying farms should compare local fiber co-ops, fixed wireless and satellite."
+    "serviceOutlook": "Richmond and Berea have stronger wired coverage; outlying farms should compare local fiber co-ops, fixed wireless and satellite.",
+    "metaDescription": "Madison County, KY rural internet: Spectrum’s 2026 build near Richmond and Waco, the state grant behind it, and what to ask before you order.",
+    "localResearch": {
+      "intro": "Richmond and Berea have more wired choices than the farms and knobs around them. The biggest recent change for rural addresses came in January 2026, when Spectrum opened new lines near Richmond and Waco.",
+      "fccNote": "The build details come from Spectrum. The grant figure comes from the state office.",
+      "faq": [
+        [
+          "Where did Spectrum expand in Madison County?",
+          "Spectrum named areas near Richmond and Waco in its January 2026 announcement, with nearly 1,900 additional homes and businesses."
+        ],
+        [
+          "Did the state help pay for rural internet here?",
+          "Yes. A first-round Better Internet grant to Charter, the owner of Spectrum, covers 1,284 locations in Madison County."
+        ],
+        [
+          "What about Berea and Big Hill?",
+          "The announcement we checked does not name them. Search the FCC map for your address, then ask each company listed."
+        ]
+      ],
+      "providers": [
+        {
+          "provider": "Spectrum",
+          "technology": "Fiber network",
+          "places": "Areas near Richmond and Waco",
+          "claim": "Spectrum announced service for nearly 1,900 additional homes and businesses in parts of the county that had little or no broadband.",
+          "status": "Announced as launched on January 20, 2026. Service still depends on your address.",
+          "sources": [
+            {
+              "label": "Spectrum Madison County announcement",
+              "date": "2026-01-20",
+              "url": "https://corporate.charter.com/newsroom/spectrum-expands-fiber-broadband-network-in-madison-county-kentucky"
+            }
+          ]
+        },
+        {
+          "provider": "Charter (Spectrum) state grant",
+          "technology": "Grant-funded broadband build",
+          "places": "Selected Madison County addresses",
+          "claim": "The state lists a first-round grant for 1,284 unserved locations.",
+          "status": "Award record only. Ask Spectrum whether your address was part of it.",
+          "sources": [
+            {
+              "label": "Kentucky Office of Broadband Development annual report",
+              "date": "2026-11",
+              "url": "https://apps.legislature.ky.gov/AgencyReports/IJC/AR/OB/2026%2011%20Annual%20Report.pdf"
+            }
+          ]
+        }
+      ],
+      "checks": [
+        {
+          "url": "https://experience.arcgis.com/experience/e4ed578015214d1192140f8f570a71c6",
+          "label": "Kentucky broadband map",
+          "text": "search your address to see if the state records it as served, underserved or unserved"
+        }
+      ],
+      "fallback": "Farmland north of Richmond is more open than the knobs around Big Hill. A wireless plan that suits a friend in one area may fail in the other, so go by a test at your own house."
+    },
+    "updated": "2026-12-31"
   },
   {
     "state": "kentucky",
@@ -610,7 +1688,65 @@
       "Science Hill"
     ],
     "terrain": "Lake Cumberland shoreline, ridges and rolling plateau",
-    "serviceOutlook": "Somerset has the widest provider mix; shoreline and rural ridge properties should verify line of sight and satellite options."
+    "serviceOutlook": "Somerset has the widest provider mix; shoreline and rural ridge properties should verify line of sight and satellite options.",
+    "metaDescription": "Pulaski County, KY rural internet: Spectrum’s June 2026 launch near Burnside, Eubank and Somerset, grant details and address checks.",
+    "localResearch": {
+      "intro": "Lake Cumberland’s inlets and ridges make Pulaski County slow to wire: a house across the water can be many road miles from the nearest line. Spectrum opened new rural service in June 2026, and a larger state grant points to more work in the county.",
+      "fccNote": "The launch details come from Spectrum and the grant figure from the state. Neither lists individual homes.",
+      "faq": [
+        [
+          "Which Pulaski County areas did Spectrum add in 2026?",
+          "Its June 2026 announcement names areas near Burnside, Eubank and Somerset, with more than 840 homes and businesses."
+        ],
+        [
+          "Is more building expected?",
+          "The state lists a Spectrum grant for 1,904 locations in the county. That is more than the 840 announced in June, but the sources do not explain how the two overlap. Ask Spectrum about your road."
+        ],
+        [
+          "Will satellite work at a lake house?",
+          "It can, if the dish has a clear view of the sky. Steep wooded shoreline may block it, so check the exact spot first."
+        ]
+      ],
+      "providers": [
+        {
+          "provider": "Spectrum",
+          "technology": "Fiber network",
+          "places": "Areas near Burnside, Eubank and Somerset",
+          "claim": "Spectrum announced internet, TV, mobile and voice service for more than 840 additional homes and businesses.",
+          "status": "Announced as launched on June 5, 2026. Check your address.",
+          "sources": [
+            {
+              "label": "Spectrum Pulaski County announcement",
+              "date": "2026-06-05",
+              "url": "https://corporate.charter.com/newsroom/spectrum-expands-fiber-broadband-network-in-pulaski-county-kentucky"
+            }
+          ]
+        },
+        {
+          "provider": "Spectrum state grant",
+          "technology": "Grant-funded broadband build",
+          "places": "Selected Pulaski County addresses",
+          "claim": "The state lists a second-round Better Internet grant for 1,904 locations.",
+          "status": "Award record only. It does not show which homes are finished.",
+          "sources": [
+            {
+              "label": "Kentucky Office of Broadband Development annual report",
+              "date": "2026-11",
+              "url": "https://apps.legislature.ky.gov/AgencyReports/IJC/AR/OB/2026%2011%20Annual%20Report.pdf"
+            }
+          ]
+        }
+      ],
+      "checks": [
+        {
+          "url": "https://experience.arcgis.com/experience/e4ed578015214d1192140f8f570a71c6",
+          "label": "Kentucky broadband map",
+          "text": "search your address to see if the state records it as served, underserved or unserved"
+        }
+      ],
+      "fallback": "Water and ridges make straight-line distance misleading around Lake Cumberland. Ask a fixed-wireless company whether it has a tower on your side of the lake."
+    },
+    "updated": "2026-12-31"
   },
   {
     "state": "kentucky",
@@ -624,7 +1760,84 @@
       "Oakland"
     ],
     "terrain": "Western Pennyroyal plains, karst terrain and farmland",
-    "serviceOutlook": "Bowling Green has the most wired competition; rural communities around it should compare fixed wireless and 5G before satellite."
+    "serviceOutlook": "Bowling Green has the most wired competition; rural communities around it should compare fixed wireless and 5G before satellite.",
+    "metaDescription": "Warren County, KY rural internet: Warren RECC and NCTC fiber, the four-county grant, and the planned Stupp Fiber sale in Bowling Green.",
+    "localResearch": {
+      "intro": "Outside Bowling Green, the key name is often the one on your power bill. Warren Rural Electric Cooperative (Warren RECC) works with the phone co-op NCTC to bring fiber to parts of the county. Inside the city, one fiber company is being sold.",
+      "fccNote": "These details come from the companies, the state and local news reports.",
+      "faq": [
+        [
+          "Does Warren RECC offer fiber internet?",
+          "It works with NCTC, which provides the internet service. NCTC says the partnership reaches portions of Warren, Butler, Edmonson and Grayson counties."
+        ],
+        [
+          "What is happening with Stupp Fiber?",
+          "South Central Telcom agreed in November 2026 to buy its Bowling Green network and expected to close by the end of the year. Current customers were told to expect no interruption."
+        ],
+        [
+          "Does the state grant cover all of rural Warren County?",
+          "No. It covers 1,767 homes and businesses across four counties. Ask NCTC if yours is included."
+        ]
+      ],
+      "providers": [
+        {
+          "provider": "NCTC with Warren RECC",
+          "technology": "Fiber",
+          "places": "Portions of Warren, Butler, Edmonson and Grayson counties",
+          "claim": "NCTC says it provides high-speed internet in portions of these counties through its partnership with Warren RECC.",
+          "status": "Offered in portions of the county. Check your address with NCTC.",
+          "sources": [
+            {
+              "label": "NCTC Connection magazine",
+              "date": "2026-05",
+              "url": "https://nctc.com/wp-content/uploads/2026/05/NCTC-Connection-May-June.pdf"
+            }
+          ]
+        },
+        {
+          "provider": "NCTC state grant",
+          "technology": "Grant-funded broadband build",
+          "places": "Parts of Warren, Butler, Edmonson and Grayson counties",
+          "claim": "The state awarded $9,170,682 to help connect 1,767 homes and businesses across the four counties.",
+          "status": "Award presented in September 2024. Ask for the current stage on your road.",
+          "sources": [
+            {
+              "label": "Kentucky governor’s announcement",
+              "date": "2024-09-16",
+              "url": "https://www.kentucky.gov/Pages/Activity-stream.aspx?n=GovernorBeshear&prId=2285"
+            },
+            {
+              "label": "Kentucky Office of Broadband Development annual report",
+              "date": "2026-11",
+              "url": "https://apps.legislature.ky.gov/AgencyReports/IJC/AR/OB/2026%2011%20Annual%20Report.pdf"
+            }
+          ]
+        },
+        {
+          "provider": "Stupp Fiber / South Central Telcom",
+          "technology": "Fiber",
+          "places": "Parts of Bowling Green",
+          "claim": "South Central Telcom agreed to buy the network, customer accounts and operations.",
+          "status": "Sale announced November 11, 2026. We have not confirmed that it closed.",
+          "sources": [
+            {
+              "label": "WBKO news report",
+              "date": "2026-11-12",
+              "url": "https://www.wbko.com/2026/11/12/south-central-telcom-acquires-stupp-fiber-expands-fiber-internet-across-region/"
+            }
+          ]
+        }
+      ],
+      "checks": [
+        {
+          "url": "https://experience.arcgis.com/experience/e4ed578015214d1192140f8f570a71c6",
+          "label": "Kentucky broadband map",
+          "text": "search your address to see if the state records it as served, underserved or unserved"
+        }
+      ],
+      "fallback": "Much of the county is gently rolling, which helps wireless signals. If you are waiting for Warren RECC and NCTC fiber, avoid a plan with a long contract."
+    },
+    "updated": "2026-12-31"
   },
   {
     "state": "arkansas",
@@ -638,7 +1851,56 @@
       "Bella Vista"
     ],
     "terrain": "Ozark foothills, wooded hills and growing urban corridors",
-    "serviceOutlook": "The northwest growth corridor has expanding fiber and cable, but remote Ozark properties may need fixed wireless or satellite."
+    "serviceOutlook": "The northwest growth corridor has expanding fiber and cable, but remote Ozark properties may need fixed wireless or satellite.",
+    "metaDescription": "Benton County, AR rural internet: how your electric co-op decides if OzarksGo fiber is an option near Bentonville, Rogers and Bella Vista.",
+    "localResearch": {
+      "intro": "Two electric co-ops share rural Benton County, and only one of them owns OzarksGo. If Ozarks Electric sends your bill, its fiber should be your first check. If Carroll Electric or a city utility does, you will probably need another provider.",
+      "fccNote": "OzarksGo’s reach is described by the company. The electric co-op areas come from a regional utility directory.",
+      "faq": [
+        [
+          "Can I get OzarksGo in Benton County?",
+          "OzarksGo says it has finished building across Ozarks Electric’s own area and reaches almost all of its members. Ozarks Electric serves part of Benton County."
+        ],
+        [
+          "Who is my electric co-op?",
+          "Look at your power bill. Carroll Electric serves much of northern and eastern Benton County, while Ozarks Electric serves another part."
+        ],
+        [
+          "What if OzarksGo says no?",
+          "Search the FCC map for cable and fiber companies at your address, then compare 5G and fixed wireless."
+        ]
+      ],
+      "providers": [
+        {
+          "provider": "OzarksGo (Ozarks Electric Cooperative)",
+          "technology": "Fiber",
+          "places": "Ozarks Electric members in part of Benton County",
+          "claim": "The company says it completed construction in the co-op’s area and serves almost all of its members.",
+          "status": "Offered in the Ozarks Electric area. Check your address.",
+          "sources": [
+            {
+              "label": "OzarksGo company news",
+              "date": "2023-01",
+              "url": "https://www.ozarksgo.net/blog/2023/01/ozarksgo-surpasses-35000-customers-in-2022"
+            },
+            {
+              "label": "Northwest Arkansas utility directory",
+              "date": "2026-08",
+              "url": "https://nwastats.com/links/"
+            }
+          ]
+        }
+      ],
+      "checks": [
+        {
+          "url": "https://register.broadband.arkansas.gov/register/bead/map",
+          "label": "Arkansas BEAD address map",
+          "text": "check whether your address is part of the federal grant program"
+        }
+      ],
+      "fallback": "Bella Vista’s hollows and the hills toward Beaver Lake can weaken 5G. Ask neighbors on your own road what works in the evening, because results change quickly with the terrain."
+    },
+    "updated": "2026-12-31"
   },
   {
     "state": "arkansas",
@@ -652,7 +1914,61 @@
       "Vilonia"
     ],
     "terrain": "Arkansas Valley farmland, rolling hills and wooded ridges",
-    "serviceOutlook": "Conway has the strongest wired choices; farms and wooded communities outside it should compare local fixed wireless and satellite."
+    "serviceOutlook": "Conway has the strongest wired choices; farms and wooded communities outside it should compare local fixed wireless and satellite.",
+    "metaDescription": "Faulkner County, AR rural internet: Conway Corp’s city fiber project, where it stops, and what to check in Greenbrier and Vilonia.",
+    "localResearch": {
+      "intro": "The city of Conway owns its own internet provider, Conway Corp, and is replacing its older cable lines with fiber. That is good news inside the city. It does not solve the problem for homes around Greenbrier, Vilonia and the county roads.",
+      "fccNote": "The project details come from an article about Conway Corp’s plans, not from the FCC.",
+      "faq": [
+        [
+          "Who can get Conway Corp internet?",
+          "Conway Corp is the utility for the city of Conway. If you live outside the city, call 501-450-6000 to ask before you plan around it."
+        ],
+        [
+          "When will all of Conway have fiber?",
+          "A February 2026 article said the citywide project was expected to take three years. Current service continues in the meantime."
+        ],
+        [
+          "What should I check in Greenbrier or Vilonia?",
+          "We have not confirmed a local provider’s coverage there from an official source. Use the state dashboard and FCC map, then call the companies listed."
+        ]
+      ],
+      "providers": [
+        {
+          "provider": "Conway Corp",
+          "technology": "Cable now, with a citywide fiber replacement under way",
+          "places": "City of Conway",
+          "claim": "The city utility plans to bring fiber to every home and business in Conway.",
+          "status": "Current service available in the city. Ask which line type your address has today.",
+          "sources": [
+            {
+              "label": "501 LIFE Magazine, “Building the future”",
+              "date": "2026-02-15",
+              "url": "https://501lifemag.com/building-the-future/"
+            },
+            {
+              "label": "Conway Corp residential internet plans",
+              "date": "2026",
+              "url": "https://conwaycorp.com/residential-internet-plans/"
+            }
+          ]
+        }
+      ],
+      "checks": [
+        {
+          "url": "https://register.broadband.arkansas.gov/register/bead/map",
+          "label": "Arkansas BEAD address map",
+          "text": "check whether your address is part of the federal grant program"
+        },
+        {
+          "url": "https://broadband.arkansas.gov/access/#mapping",
+          "label": "Arkansas mapping and provider dashboard",
+          "text": "see which internet companies the state lists for Faulkner County"
+        }
+      ],
+      "fallback": "North of Greenbrier the land becomes hillier and lines are farther apart. A 5G gateway may work well near Interstate 40 and poorly a few miles from it."
+    },
+    "updated": "2026-12-31"
   },
   {
     "state": "arkansas",
@@ -666,7 +1982,75 @@
       "Mountain Pine"
     ],
     "terrain": "Ouachita Mountains, forested slopes, lakes and valleys",
-    "serviceOutlook": "Hot Springs and village communities have wired choices, while steep wooded lots can limit terrestrial signals."
+    "serviceOutlook": "Hot Springs and village communities have wired choices, while steep wooded lots can limit terrestrial signals.",
+    "metaDescription": "Garland County, AR rural internet: Ripple Fiber (formerly HyperFiber) in Hot Springs, Connect2First for co-op members, and checks.",
+    "localResearch": {
+      "intro": "Hot Springs and Hot Springs Village have gained new fiber lines since 2024, but the wooded Ouachita foothills beyond them are harder to serve. The Village also crosses the county line, so a neighbor may get a different answer.",
+      "fccNote": "The details come from company announcements and First Electric’s district page.",
+      "faq": [
+        [
+          "What happened to HyperFiber in Hot Springs?",
+          "It now operates as Ripple Fiber. The two companies finished combining under that name in September 2025."
+        ],
+        [
+          "Does Connect2First serve Garland County?",
+          "It is owned by First Electric Cooperative, whose Benton district includes Garland County. Use its coverage map to see if your address qualifies."
+        ],
+        [
+          "Is Hot Springs Village covered?",
+          "HyperFiber announced plans there in August 2024, before the name change. Check the exact address because the Village is in both Garland and Saline counties."
+        ]
+      ],
+      "providers": [
+        {
+          "provider": "Ripple Fiber (formerly HyperFiber)",
+          "technology": "Fiber",
+          "places": "Hot Springs, nearby parts of Garland County and Hot Springs Village",
+          "claim": "HyperFiber said in 2024 that its network would give more than 19,000 homes in Hot Springs and Garland County access to fiber.",
+          "status": "Announced as launched in 2024. Check your address with Ripple Fiber.",
+          "sources": [
+            {
+              "label": "HyperFiber Hot Springs launch report",
+              "date": "2024-02-12",
+              "url": "https://undergroundinfrastructure.com/news/2024/february/hyperfiber-launches-fiber-optic-internet-in-hot-springs-arkansas"
+            },
+            {
+              "label": "Ripple Fiber merger announcement",
+              "date": "2025-09-08",
+              "url": "https://ripplefiber.com/newsroom/ripple-fiber-and-hyperfiber-complete-merger-fully-operating-under-the-ripple-fiber-name"
+            }
+          ]
+        },
+        {
+          "provider": "Connect2First (First Electric Cooperative)",
+          "technology": "Fiber",
+          "places": "Eligible addresses in First Electric’s area of Garland County",
+          "claim": "First Electric’s Benton district serves members in Garland, Grant, Saline and Pulaski counties. Connect2First is its internet company.",
+          "status": "Check the coverage map. Being a member does not confirm service.",
+          "sources": [
+            {
+              "label": "First Electric Benton district",
+              "date": "2026-12",
+              "url": "https://firstelectric.coop/your-community"
+            },
+            {
+              "label": "Connect2First",
+              "date": "2026-12",
+              "url": "https://www.connect2first.net/"
+            }
+          ]
+        }
+      ],
+      "checks": [
+        {
+          "url": "https://register.broadband.arkansas.gov/register/bead/map",
+          "label": "Arkansas BEAD address map",
+          "text": "check whether your address is part of the federal grant program"
+        }
+      ],
+      "fallback": "In the Ouachita foothills, tall pines and ridges limit both towers and satellites. Homes around Lake Ouachita and Lake Hamilton should test from the house itself."
+    },
+    "updated": "2026-12-31"
   },
   {
     "state": "arkansas",
@@ -680,7 +2064,70 @@
       "Haskell"
     ],
     "terrain": "Arkansas Valley, rolling Ouachita foothills and suburban growth",
-    "serviceOutlook": "Benton and Bryant have more cable and fiber competition; rural southern areas should check fixed wireless and satellite."
+    "serviceOutlook": "Benton and Bryant have more cable and fiber competition; rural southern areas should check fixed wireless and satellite.",
+    "metaDescription": "Saline County, AR rural internet: Connect2First for First Electric members, and the towns on Aristotle’s planned fiber list.",
+    "localResearch": {
+      "intro": "Saline County’s wired choices are strongest along the interstate through Bryant and Benton. Away from it, two names are worth checking: Connect2First, owned by the local electric co-op, and Aristotle, which has a federal grant for rural fiber.",
+      "fccNote": "Aristotle’s list shows where it plans to expand. It is not a list of places open for service.",
+      "faq": [
+        [
+          "Can First Electric members get fiber?",
+          "Some can. Connect2First is the co-op’s internet company, and First Electric’s Benton district covers Saline County. Enter your address on its coverage map."
+        ],
+        [
+          "Which Saline County places are on Aristotle’s list?",
+          "It names Alexander, Bauxite, Benton, Bryant, Haskell, Lonsdale, Traskwood and others. Only selected addresses will be included."
+        ],
+        [
+          "When will Aristotle’s fiber be ready?",
+          "The company says its BEAD projects are scheduled to finish by the end of 2030. No Saline County town was marked as available when we checked."
+        ]
+      ],
+      "providers": [
+        {
+          "provider": "Connect2First (First Electric Cooperative)",
+          "technology": "Fiber",
+          "places": "Eligible addresses in First Electric’s area of Saline County",
+          "claim": "First Electric’s Benton district, with its office in Bryant, serves members in Saline County.",
+          "status": "Check the Connect2First coverage map for your address.",
+          "sources": [
+            {
+              "label": "First Electric Benton district",
+              "date": "2026-12",
+              "url": "https://firstelectric.coop/your-community"
+            },
+            {
+              "label": "Connect2First",
+              "date": "2026-12",
+              "url": "https://www.connect2first.net/"
+            }
+          ]
+        },
+        {
+          "provider": "Aristotle",
+          "technology": "Planned fiber",
+          "places": "Selected areas near Alexander, Bauxite, Benton, Bryant, Haskell, Lonsdale and Traskwood",
+          "claim": "Saline County is on the company’s fiber expansion list, supported by federal funding.",
+          "status": "Planned. Do not cancel your current service until you have an installation date.",
+          "sources": [
+            {
+              "label": "Aristotle fiber expansion by county",
+              "date": "2026-12",
+              "url": "https://www.aristotle.net/internet/fiber-internet/"
+            }
+          ]
+        }
+      ],
+      "checks": [
+        {
+          "url": "https://register.broadband.arkansas.gov/register/bead/map",
+          "label": "Arkansas BEAD address map",
+          "text": "check whether your address is part of the federal grant program"
+        }
+      ],
+      "fallback": "West of Benton the land rises toward the Ouachitas and houses spread out. If neither fiber company can give you a date, compare a wireless plan you can return with satellite."
+    },
+    "updated": "2026-12-31"
   },
   {
     "state": "arkansas",
@@ -694,6 +2141,60 @@
       "Bald Knob"
     ],
     "terrain": "Arkansas Delta transition, open farmland and river lowlands",
-    "serviceOutlook": "Searcy and Beebe have the best wired prospects; open farmland can suit fixed wireless when a nearby tower has line of sight."
+    "serviceOutlook": "Searcy and Beebe have the best wired prospects; open farmland can suit fixed wireless when a nearby tower has line of sight.",
+    "metaDescription": "White County, AR rural internet: Aristotle’s planned fiber near Searcy, Bald Knob and Judsonia, its timeline, and what to use now.",
+    "localResearch": {
+      "intro": "White County stretches from the hills near Rose Bud to flat farmland around Griffithville. Aristotle, an Arkansas internet company, has nine places here on its planned fiber list. Most of the work was still ahead when we checked, so you will probably need a good option for now as well.",
+      "fccNote": "The place names and dates come from Aristotle’s own page, checked in December 2026.",
+      "faq": [
+        [
+          "Which White County places are on the fiber list?",
+          "Bald Knob, Georgetown, Griffithville, Higginson, Judsonia, Kensett, Rose Bud, Searcy and West Point. Only selected addresses in and around them are included."
+        ],
+        [
+          "How soon could I get it?",
+          "Aristotle says its BEAD projects are scheduled to finish by the end of 2030. You can register your address with the company for updates."
+        ],
+        [
+          "What about Beebe?",
+          "Beebe is not on Aristotle’s list. Check the state address map and the FCC map for other companies."
+        ]
+      ],
+      "providers": [
+        {
+          "provider": "Aristotle",
+          "technology": "Planned fiber",
+          "places": "Selected areas near Searcy, Bald Knob, Georgetown, Griffithville, Higginson, Judsonia, Kensett, Rose Bud and West Point",
+          "claim": "The company lists these White County places for fiber expansion. It was selected for federal BEAD funding in Arkansas.",
+          "status": "Planned. None of these places was marked as available when we checked.",
+          "sources": [
+            {
+              "label": "Aristotle fiber expansion by county",
+              "date": "2026-12",
+              "url": "https://www.aristotle.net/internet/fiber-internet/"
+            },
+            {
+              "label": "Aristotle BEAD funding announcement",
+              "date": "2025-08",
+              "url": "https://www.aristotle.net/what-s-new/posts/aristotle-bead-funding-approved-to-deliver-fiber-broadband-to-rural-arkansas-communities/"
+            }
+          ]
+        }
+      ],
+      "checks": [
+        {
+          "url": "https://register.broadband.arkansas.gov/register/bead/map",
+          "label": "Arkansas BEAD address map",
+          "text": "check whether your address is part of the federal grant program"
+        },
+        {
+          "url": "https://broadband.arkansas.gov/access/#mapping",
+          "label": "Arkansas mapping and provider dashboard",
+          "text": "see which internet companies the state lists for White County"
+        }
+      ],
+      "fallback": "The flat southeast suits fixed wireless, if a tower is close enough. In the hills near Rose Bud, trees and slopes make satellite placement the first thing to check."
+    },
+    "updated": "2026-12-31"
   }
 ]

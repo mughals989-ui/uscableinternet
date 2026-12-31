@@ -13,7 +13,7 @@ var D = [
   ["i","Xfinity","https://www.xfinity.com/learn/internet-service"],
   ["i","HughesNet","https://www.hughesnet.com/home-satellite-internet-plans"],
   ["i","Starlink","https://starlink.com/us/service-plans"],
-  ["i","Cox Internet","https://www.cox.com/residential/mdu-community/quick-connect.html"],
+  ["i","Cox (now Spectrum)","https://www.spectrum.com/internet"],
   ["i","Optimum","https://www.optimum.com/rate-card"],
   ["i","Frontier Fiber","https://go.frontier.com/fiber/internet"],
   ["i","Google Fiber","https://fiber.google.com/"],
@@ -278,7 +278,7 @@ function loadAvailabilityRenderer() {
   if (window.__uciAvailabilityRendererPromise) return window.__uciAvailabilityRendererPromise;
   window.__uciAvailabilityRendererPromise = new Promise(function(resolve, reject) {
     var script = document.createElement("script");
-    script.src = "/availability-renderer.js?v=3";
+    script.src = "/availability-renderer.js?v=4";
     script.async = true;
     script.onload = resolve;
     script.onerror = function() {
@@ -364,7 +364,7 @@ var PROVIDER_LINKS = [
   {aliases:["xfinity","comcast","comcast cable communications"],url:"https://www.xfinity.com/learn/internet-service"},
   {aliases:["hughesnet","hughes network systems"],url:"https://www.hughesnet.com/home-satellite-internet-plans"},
   {aliases:["starlink","spacex starlink"],url:"https://starlink.com/us/service-plans"},
-  {aliases:["cox","cox communications"],url:"https://www.cox.com/residential/internet.html"},
+  {aliases:["cox","cox communications"],url:"https://www.spectrum.com/internet"},
   {aliases:["optimum","altice usa","cablevision"],url:"https://www.optimum.com/internet"},
   {aliases:["frontier","frontier communications"],url:"https://go.frontier.com/fiber/internet"},
   {aliases:["google fiber","google fiber inc"],url:"https://fiber.google.com/"},

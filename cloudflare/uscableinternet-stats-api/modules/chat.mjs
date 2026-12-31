@@ -50,6 +50,8 @@ export async function publicChatRoute(request, env, url, ctx) {
     const message = chatClean(body.message, 1500);
     if (!message) return chatJson({ error: "Please enter a message." }, 400, origin);
     if (email && !/^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/.test(email)) return chatJson({ error: "Enter a valid email address or leave it blank." }, 400, origin);
+    const busy = await db.prepare("SELECT COUNT(*) AS total FROM chat_conversations WHERE created_at>=datetime('now','-10 minutes')").first();
+    if (Number(busy && busy.total || 0) >= 20) return chatJson({ error: "Chat is busy right now. Please call 888-630-3881." }, 429, origin);
     const id = crypto.randomUUID();
     const token = chatToken();
     const tokenHash = await chatTokenHash(token);

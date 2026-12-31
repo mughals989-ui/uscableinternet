@@ -20,6 +20,9 @@ zone_name = "uscableinternet.com"
 pattern = "www.uscableinternet.com/chat-api/*"
 zone_name = "uscableinternet.com"
 
+[triggers]
+crons = ["*/2 * * * *"]
+
 [[d1_databases]]
 binding = "DB"
 database_name = "uscableinternet-crm"

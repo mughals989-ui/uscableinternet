@@ -202,6 +202,44 @@ export async function crmRoute(request, env, url) {
   if(emailListSendMatch&&method==="POST"){
     return json({error:"Direct bulk sending is disabled. Use the resumable CRM campaign queue; no emails were sent."},409);
   }
+  if(path==="/admin/stats/api/brevo/overview"&&method==="GET"){
+    const endpoints=[
+      ["account","account"],
+      ["senders","senders?limit=50&offset=0"],
+      ["domains","senders/domains"],
+      ["folders","contacts/folders?limit=50&offset=0"],
+      ["lists","contacts/lists?limit=50&offset=0"],
+      ["contacts","contacts?limit=1&offset=0"],
+      ["templates","smtp/templates?limit=50&offset=0"],
+      ["transactional","smtp/statistics/aggregatedReport?days=30"],
+      ["blockedContacts","smtp/blockedContacts?limit=1&offset=0"],
+      ["blockedDomains","smtp/blockedDomains"]
+    ];
+    const results=await Promise.all(endpoints.map(async([key,endpoint])=>[key,await brevoApiRequest(env,endpoint)]));
+    const data=Object.fromEntries(results),account=data.account.payload||{};
+    if(data.account.error)return json({connected:false,error:data.account.error,available:Object.fromEntries(results.map(([key,result])=>[key,!result.error]))},data.account.status||503);
+    const lists=data.lists.payload?.lists||[],templates=data.templates.payload?.templates||[];
+    const domains=data.domains.payload?.domains||[],senders=data.senders.payload?.senders||[];
+    const folders=data.folders.payload?.folders||[];
+    const stats=data.transactional.payload||{};
+    const plans=Array.isArray(account.plan)?account.plan.map(item=>({type:cleanText(item.type,40),credits:Number(item.credits||0),creditsType:cleanText(item.creditsType,40),nextRenewal:item.nextRenewal||null})): [];
+    const errors=Object.entries(data).filter(([,result])=>result.error).map(([key])=>key);
+    return json({
+      connected:true,
+      syncedAt:new Date().toISOString(),
+      account:{companyName:cleanText(account.companyName,120),email:cleanText(account.email,254),firstName:cleanText(account.firstName,80),lastName:cleanText(account.lastName,80),enterprise:!!account.enterprise,organizationId:cleanText(account.organization_id,80),userId:account.user_id||null,plan:plans,planVerticals:Array.isArray(account.planVerticals)?account.planVerticals.map(item=>({name:cleanText(item.name||item.type,60),credits:Number(item.credits||0),creditsType:cleanText(item.creditsType,40),type:cleanText(item.type,40)})):[],marketingAutomationEnabled:!!(account.marketingAutomation&&account.marketingAutomation.enabled)},
+      senders:senders.map(item=>({id:Number(item.id||0),name:cleanText(item.name,120),email:cleanText(item.email,254),active:!!item.active,ips:Array.isArray(item.ips)?item.ips.slice(0,10):[]})),
+      domains:domains.map(item=>({id:cleanText(item.id,80),domain:cleanText(item.domain_name,253),verified:!!item.verified,authenticated:!!item.authenticated,provider:cleanText(item.provider,80)})),
+      folders:folders.map(item=>({id:Number(item.id||0),name:cleanText(item.name,120),totalLists:Number(item.totalLists||item.total_lists||0)})),
+      lists:lists.map(item=>({id:Number(item.id||0),name:cleanText(item.name,120),folderId:Number(item.folderId||0),totalSubscribers:Number(item.totalSubscribers||0),totalBlacklisted:Number(item.totalBlacklisted||0),uniqueSubscribers:Number(item.uniqueSubscribers||0),dynamicList:!!item.dynamicList,createdAt:item.createdAt||null})),
+      contacts:{total:Number(data.contacts.payload?.count||0),listsBlacklistedTotal:lists.reduce((sum,item)=>sum+Number(item.totalBlacklisted||0),0)},
+      templates:{count:Number(data.templates.payload?.count||templates.length),items:templates.map(item=>({id:Number(item.id||0),name:cleanText(item.name,160),subject:cleanText(item.subject,180),isActive:!!item.isActive,senderEmail:cleanText(item.sender&&item.sender.email,254),createdAt:item.createdAt||null,modifiedAt:item.modifiedAt||null}))},
+      transactional:{period:cleanText(stats.range,80)||"Last 30 days",requests:Number(stats.requests||0),delivered:Number(stats.delivered||0),opens:Number(stats.opens||0),uniqueOpens:Number(stats.uniqueOpens||0),clicks:Number(stats.clicks||0),uniqueClicks:Number(stats.uniqueClicks||0),hardBounces:Number(stats.hardBounces||0),softBounces:Number(stats.softBounces||0),blocked:Number(stats.blocked||0),invalid:Number(stats.invalid||0),spamReports:Number(stats.spamReports||0),unsubscribed:Number(stats.unsubscribed||0)},
+      blocked:{transactionalContacts:Number(data.blockedContacts.payload?.count||0),domains:Array.isArray(data.blockedDomains.payload?.domains)?data.blockedDomains.payload.domains.map(item=>cleanText(item.domain||item,253)).filter(Boolean):[]},
+      available:Object.fromEntries(results.map(([key,result])=>[key,!result.error])),
+      partialErrors:errors
+    });
+  }
   if(path==="/admin/stats/api/email-campaigns"&&method==="GET"){
     const result=await brevoCampaignRequest(env,"emailCampaigns?type=classic&limit=50&offset=0&sort=desc&statistics=globalStats");
     if(result.error)return json({error:result.error},result.status);
@@ -345,12 +383,14 @@ export async function crmRoute(request, env, url) {
     else if(archive==="archived")clauses.push("l.archived_at IS NOT NULL");
     if(status&&status!=="all"){clauses.push("l.status = ?");params.push(status);}
     if(search){clauses.push("(l.name LIKE ? OR l.email LIKE ? OR l.phone LIKE ? OR l.company LIKE ?)");params.push("%"+search+"%","%"+search+"%","%"+search+"%","%"+search+"%");}
+    const offset=Math.max(0,Math.min(100000,Number.parseInt(url.searchParams.get("offset")||"0",10)||0));
     const where=clauses.length?"WHERE "+clauses.join(" AND "):"";
     const [result,summary]=await Promise.all([
-      db.prepare("SELECT l.id,l.name,l.email,l.phone,l.source,l.status,l.notes,l.created_at,l.updated_at,l.company,l.priority,l.follow_up_at,l.email_consent,l.archived_at,l.deal_value_cents,l.won_at,(SELECT COUNT(*) FROM tasks t WHERE t.lead_id=l.id AND t.status='open') AS open_tasks FROM leads l "+where+" ORDER BY CASE l.priority WHEN 'high' THEN 0 WHEN 'normal' THEN 1 ELSE 2 END,COALESCE(l.follow_up_at,'9999-12-31'),l.updated_at DESC LIMIT 200").bind(...params).all(),
+      db.prepare("SELECT l.id,l.name,l.email,l.phone,l.source,l.status,l.notes,l.created_at,l.updated_at,l.company,l.priority,l.follow_up_at,l.email_consent,l.archived_at,l.deal_value_cents,l.won_at,(SELECT COUNT(*) FROM tasks t WHERE t.lead_id=l.id AND t.status='open') AS open_tasks FROM leads l "+where+" ORDER BY CASE l.priority WHEN 'high' THEN 0 WHEN 'normal' THEN 1 ELSE 2 END,COALESCE(l.follow_up_at,'9999-12-31'),l.updated_at DESC,l.id DESC LIMIT 201 OFFSET ?").bind(...params,offset).all(),
       db.prepare("SELECT (SELECT COUNT(*) FROM leads WHERE archived_at IS NULL) AS total,(SELECT COUNT(*) FROM leads WHERE archived_at IS NULL AND follow_up_at IS NOT NULL AND status NOT IN ('won','lost')) AS scheduled_followups,(SELECT COUNT(*) FROM tasks WHERE status='open' AND due_at IS NOT NULL AND datetime(due_at) < CURRENT_TIMESTAMP) AS overdue_tasks,(SELECT COUNT(*) FROM leads WHERE archived_at IS NULL AND status='won') AS won,(SELECT COUNT(*) FROM leads WHERE archived_at IS NOT NULL) AS archived,(SELECT COALESCE(SUM(deal_value_cents),0) FROM leads WHERE archived_at IS NULL AND status NOT IN ('won','lost')) AS pipeline_value_cents,(SELECT COALESCE(SUM(deal_value_cents),0) FROM leads WHERE archived_at IS NULL AND status='won') AS won_value_cents").first()
     ]);
-    return json({leads:result.results||[],summary});
+    const found=result.results||[],hasMore=found.length>200;
+    return json({leads:found.slice(0,200),summary,has_more:hasMore,next_offset:hasMore?offset+200:null});
   }
   if(path==="/admin/stats/api/leads"&&method==="POST"){
     const b=await body(),name=cleanText(b.name,120),status=CRM_STATUSES.has(b.status)?b.status:"new",priority=CRM_PRIORITIES.has(b.priority)?b.priority:"normal",follow=validDate(b.follow_up_at),dealValue=moneyCents(b.deal_value);

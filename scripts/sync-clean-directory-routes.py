@@ -10,14 +10,17 @@ ROUTES = {
     "blog.html": "blog/index.html",
     "streaming.html": "streaming/index.html",
     "broadband-facts-label-checklist.html": "broadband-facts-label-checklist/index.html",
+    "wireless.html": "wireless/index.html",
 }
+# Hubs whose live canonical has no trailing slash.
+NO_SLASH = {"wireless"}
 CANONICAL_RE = re.compile(r"""<link\b(?=[^>]*\brel=["']canonical["'])[^>]*>""", re.I)
 OG_URL_RE = re.compile(r"""<meta\b(?=[^>]*\bproperty=["']og:url["'])[^>]*>""", re.I)
 
 
 def clean_route_content(source: Path) -> str:
     slug = source.stem
-    canonical = f"https://uscableinternet.com/{slug}/"
+    canonical = f"https://uscableinternet.com/{slug}" + ("" if slug in NO_SLASH else "/")
     html = source.read_text(encoding="utf-8")
     canonical_tag = f'<link rel="canonical" href="{canonical}">'
     if CANONICAL_RE.search(html):

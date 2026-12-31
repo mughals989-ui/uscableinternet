@@ -23,7 +23,7 @@
   });
     document.addEventListener("click",function(event){
     const link=event.target.closest('a[href^="tel:"]');
-    if(link){if(typeof gtag==="function")gtag("event","phone_click",{link_url:link.href});if(window.dataLayer)window.dataLayer.push({event:"rural_phone_click"});}
+    if(link){/* tracking.js already sends phone_click where it is loaded. */if(typeof gtag==="function"&&document.documentElement.dataset.uciSharedTracking!=="1")gtag("event","phone_click",{link_url:link.href});if(window.dataLayer)window.dataLayer.push({event:"rural_phone_click"});}
     const affiliate=event.target.closest('a[data-affiliate="true"]');
     if(affiliate){if(typeof gtag==="function")gtag("event","affiliate_click",{link_url:affiliate.href,provider_button:true});if(window.dataLayer)window.dataLayer.push({event:"rural_affiliate_click"});}
     const provider=event.target.closest('a[data-provider-button="true"]');

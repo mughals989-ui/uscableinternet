@@ -18,8 +18,9 @@ BANNER_PATTERN = re.compile(
     r"""<div\b(?=[^>]*\bclass\s*=\s*["'][^"']*\bdisc\b)""",
     re.I,
 )
-APPROVED_CALL_DISCLOSURE = "USCableInternet is an independent comparison site. Some calls may be handled by an authorized DIRECTV dealer, and we may be compensated for qualifying calls."
+APPROVED_CALL_DISCLOSURE = "USCableInternet is an independent comparison site, not a provider or authorized dealer. Some calls may be answered by another company, and we may be compensated for qualifying calls."
 LEGACY_DIRECTV_PATTERNS = (
+    re.compile(r"handled by an authorized (?:DIRECTV )?dealer", re.I),
     re.compile(r"Calls to our listed phone number, including certain DIRECTV inquiries", re.I),
     re.compile(r"Calls to 888-630-3881, including certain DIRECTV inquiries", re.I),
     re.compile(r"Certain calls to 888-630-3881, including DIRECTV inquiries", re.I),

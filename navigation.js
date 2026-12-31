@@ -174,11 +174,13 @@
     initializeDropdownNavigation();
   }
 
-  // Load shared browser autofill and ZIP-to-timezone enhancements on public pages.
-  var formEnhancements = document.createElement("script");
-  formEnhancements.src = "/scripts/form-enhancements.js?v=4";
-  formEnhancements.defer = true;
-  document.head.appendChild(formEnhancements);
+  // Load shared browser autofill and ZIP-to-timezone enhancements on public pages only.
+  if (window.location.pathname.indexOf("/admin/") !== 0) {
+    var formEnhancements = document.createElement("script");
+    formEnhancements.src = "/form-enhancements.js?v=4";
+    formEnhancements.defer = true;
+    document.head.appendChild(formEnhancements);
+  }
 
   // Keep the public live-chat widget off the private CRM workspace.
   // Public pages retain the existing widget behavior.

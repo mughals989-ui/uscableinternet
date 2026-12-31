@@ -61,7 +61,7 @@ jobs:
       - name: Generate Rural Internet section and county pages
         run: python3 scripts/generate-rural-internet.py
       - name: Validate rural lead form JavaScript
-        run: node --check scripts/rural-lead-form.js
+        run: node --check rural-lead-form.js
       - name: Generate Moving, Home Security and Utilities sections
         run: python3 scripts/generate-moving-security-utilities.py
       - name: Synchronize shared navigation and footer across all pages

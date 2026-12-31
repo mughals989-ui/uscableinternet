@@ -1,14 +1,17 @@
 const { chromium } = require("playwright");
 
 const BASE = process.env.SITE_URL || "https://uscableinternet.com";
-const PATHS = ["/", "/internet", "/fiber", "/tv", "/wireless", "/check-address", "/states", "/guides", "/about", "/contact"];
+const PATHS = ["/", "/internet", "/fiber", "/tv", "/wireless", "/check-address", "/states", "/guides", "/about", "/contact", "/recommendation-request/", "/home-security/",
+  // Files the site depends on.
+  "/robots.txt", "/sitemap.xml", "/navigation.js", "/rural-lead-form.js", "/form-enhancements.js"];
 const origin = new URL(BASE).origin;
 const results = { checkedAt: new Date().toISOString(), baseUrl: BASE, pages: [], browserErrors: [], brokenAssets: [] };
 
 (async () => {
   const browser = await chromium.launch({ headless: true });
   try {
-    const request = await browser.newContext({ ignoreHTTPSErrors: false });
+    // Browser contexts have no get(); page requests go through context.request.
+    const { request } = await browser.newContext({ ignoreHTTPSErrors: false });
     for (const path of PATHS) {
       const url = new URL(path, BASE).toString();
       const started = Date.now();
@@ -33,7 +36,10 @@ const results = { checkedAt: new Date().toISOString(), baseUrl: BASE, pages: [],
       }
     });
     try {
-      await page.goto(BASE + "/", { waitUntil: "networkidle", timeout: 45000 });
+      await page.goto(BASE + "/", { waitUntil: "load", timeout: 45000 });
+      // Ads and analytics can keep connections open, so a page may never go fully idle.
+      // Give late scripts up to 10 seconds; errors and broken files are still recorded.
+      await page.waitForLoadState("networkidle", { timeout: 10000 }).catch(() => {});
     } catch (error) {
       results.browserErrors.push("Homepage browser load: " + String(error.message).slice(0, 180));
     }

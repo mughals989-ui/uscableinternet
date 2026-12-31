@@ -5,7 +5,7 @@ import argparse
 import sys
 
 BLOCKED_ROOTS = ("cloudflare", "data", "docs", "scripts", "tests")
-REQUIRED_PUBLIC_FILES = ("index.html", "sitemap.xml", "robots.txt")
+REQUIRED_PUBLIC_FILES = ("index.html", "sitemap.xml", "robots.txt", "rural-lead-form.js", "form-enhancements.js")
 REQUIRED_PROTECTED_ADMIN = "admin/stats/index.html"
 
 def main() -> int:

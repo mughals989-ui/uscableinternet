@@ -75,8 +75,8 @@ jobs:
 
       - name: Validate rural and shared form JavaScript
         run: |
-          node --check scripts/rural-lead-form.js
-          node --check scripts/form-enhancements.js
+          node --check rural-lead-form.js
+          node --check form-enhancements.js
 
       - name: Generate Moving, Home Security and Utilities sections
         run: python3 scripts/generate-moving-security-utilities.py

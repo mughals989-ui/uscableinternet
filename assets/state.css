@@ -95,3 +95,10 @@ main table td:first-child .state-provider-logo{width:64px;height:34px;flex-basis
 .guide-faq article h3{margin:0 0 7px;color:#18243b;font-size:1.04rem;font-weight:750;letter-spacing:-.01em}
 .guide-faq article p{max-width:82ch;margin:0;color:#526078;line-height:1.7}
 @media(max-width:640px){.guide-faq{margin:22px 0;padding:20px 17px;border-radius:16px}.guide-faq article{padding:15px 0}}
+
+/* Shared footer layout for pages that load only this stylesheet (About, Privacy, Terms) */
+footer>.w{max-width:1100px;margin:0 auto;padding:0 20px}
+footer .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:26px}
+footer .cols a{display:block;margin:8px 0;color:#cbd5e1}
+footer .cols h2.footer-heading{color:#fff;margin:0 0 12px;font-size:14px;text-transform:uppercase;letter-spacing:.06em}
+@media(max-width:700px){footer .cols{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}}

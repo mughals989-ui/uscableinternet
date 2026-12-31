@@ -23,6 +23,11 @@ var PROVIDER_RESULT_LOGOS = {
   "skywire networks":"/assets/skywire-networks-logo.png",
   "starry":"/assets/starry-internet-logo.png","starry internet":"/assets/starry-internet-logo.png",
   "smartway communications":"/assets/smart-way-communications.png",
+  "mediacom":"/assets/self-hosted/image-f1c1357e24dea1de.webp","earthlink":"/assets/self-hosted/image-cf20122cc487b411.webp",
+  "quantum fiber":"/assets/self-hosted/image-11512e9082b55b0b.webp","tds":"/assets/self-hosted/image-824dd8cb547406cc.webp","tds telecom":"/assets/self-hosted/image-824dd8cb547406cc.webp",
+  "breezeline":"/assets/self-hosted/image-86a8fe9cd6bdbc8d.webp","c spire":"/assets/self-hosted/image-ebb2550a800a7e9c.webp","rise broadband":"/assets/self-hosted/image-b3cb3959ecb4787f.webp",
+  "nextlink":"/assets/self-hosted/image-f348f8c13d1f4414.webp","geolinks":"/assets/self-hosted/image-22d97ed42f9b28cb.webp","wisper":"/assets/self-hosted/image-d4de803ebc77cd6b.webp","wisper internet":"/assets/self-hosted/image-d4de803ebc77cd6b.webp",
+  "resound networks":"/assets/self-hosted/image-ebc01dc5c96192a5.webp"
 };
 
 function resultProviderLogo(name) {

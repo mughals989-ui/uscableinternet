@@ -1,7 +1,7 @@
 /* Provider logo injection and comparison filters. Loaded only where needed. */
 var LOGOS = {
   spectrum:"/spectrum.png",xfinity:"/xfinity.png",att:"/att.png",verizon:"/verizon.png",
-  quantumfiber:"https://images.squarespace-cdn.com/content/v1/68bdfc48361780252f901075/7dd5f2c3-d18f-42b0-930c-b9492b3148b8/QuantumFiber_logo_stacked_FullColor_SM_RGB.jpg",
+  quantumfiber:"/assets/self-hosted/image-11512e9082b55b0b.webp",
   centurylink:"https://assets.ctl.io/images/centurylink-logo.svg",
   tmobile:"/tmobile.png",cox:"/Cox.png",optimum:"/Optimum.png",frontier:"/Frontier.png",
   googlefiber:"/Google%20Fiber.png",hughesnet:"/hughesnet.png",starlink:"/Starlink.png",viasat:"/Viasat.png",

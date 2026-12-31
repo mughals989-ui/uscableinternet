@@ -176,7 +176,7 @@ def page(st):
     return f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{e(title)}</title><meta name="description" content="{e(desc)}"><link rel="canonical" href="{url}">
 <meta property="og:type" content="article"><meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}"><meta property="og:url" content="{url}"><meta property="og:site_name" content="US Cable Internet"><meta property="og:image" content="{SITE}/assets/og-us-cable-internet.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{e(title)}"><meta name="twitter:description" content="{e(desc)}"><meta name="twitter:image" content="{SITE}/assets/og-us-cable-internet.png">
-<link rel="stylesheet" href="/assets/state.css"><script type="application/ld+json">{jsonld}</script></head><body>
+<link rel="stylesheet" href="/assets/state.css?v=2"><script type="application/ld+json">{jsonld}</script></head><body>
 {disclosure_banner()}
 {header()}<main class="wrap"><p class="crumbs"><a href="/">Home</a> / <a href="/states">All States</a> / {e(n)}</p>
 <h1>Internet Providers in {e(n)}</h1><p class="lead">{e(st["intro"])}</p>
@@ -210,7 +210,7 @@ CORE = ["", "internet","fiber","tv","wireless","check-address","speed-test","abo
 def disclosure():
     t="Affiliate Disclosure | US Cable Internet"
     return f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{t}</title>
-<meta name="description" content="How USCableInternet.com may receive compensation from qualifying Frontpoint referrals and DIRECTV phone sales."><link rel="canonical" href="{SITE}/affiliate-disclosure"><link rel="stylesheet" href="/assets/state.css"></head><body>
+<meta name="description" content="How USCableInternet.com may receive compensation from qualifying Frontpoint referrals and DIRECTV phone sales."><link rel="canonical" href="{SITE}/affiliate-disclosure"><link rel="stylesheet" href="/assets/state.css?v=2"></head><body>
 {header()}<main class="wrap"><h1>Affiliate Disclosure</h1>
 <p>USCableInternet.com participates in the Frontpoint Consumer Affiliate Program. We may receive compensation for qualifying new system purchases attributed through our Frontpoint tracking link. Frontpoint states that a customer must activate the system and complete the 30-day risk-free trial for a sale to qualify; payout is subject to the program rules and agreement term. Promo code 961 is for orders placed with a Frontpoint sales team member. Other provider links are direct official links unless identified as affiliate links.</p>
 <!-- TODO: Confirm the exact authorized DIRECTV dealer relationship and ownership wording before publication. -->

@@ -2,12 +2,11 @@
 """Generate Moving, Home Security and Utilities sections for USCableInternet.com."""
 from pathlib import Path
 from html import escape
-from datetime import date
 import json, re, xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[1]
 SITE = "https://uscableinternet.com"
-TODAY = date.today().isoformat()
+TODAY = "2026-12-25"  # Last real content edit, not the build date. Update it when page copy changes.
 CITIES = json.loads((ROOT / "data/moving-cities.json").read_text(encoding="utf-8"))
 AFF = json.loads((ROOT / "data/home-security-affiliates.json").read_text(encoding="utf-8"))
 TEL = "8886303881"

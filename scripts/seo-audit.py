@@ -11,7 +11,7 @@ import xml.etree.ElementTree as ET
 ROOT = Path(__file__).resolve().parents[1]
 SITE_HOSTS = {"uscableinternet.com", "www.uscableinternet.com"}
 # Google currently indexes these core section hubs at their no-trailing-slash URLs.
-CORE_NO_SLASH_ROUTES = {"/internet", "/fiber", "/tv"}
+CORE_NO_SLASH_ROUTES = {"/internet", "/fiber", "/tv", "/wireless"}
 # These section hubs are generated during the GitHub Pages build, after the standalone SEO workflow checks source HTML.
 GENERATED_ROOT_ROUTES = {"/rural-internet/", "/moving/", "/home-security/", "/utilities/"}
 
@@ -122,9 +122,8 @@ def parse_page(path):
         return None
     return p
 
-LEGACY_REDIRECTS = {
-    "wireless.html": "https://uscableinternet.com/wireless/",
-}
+# Meta-refresh stubs, as {"old-page.html": "https://uscableinternet.com/new-page/"}.
+LEGACY_REDIRECTS = {}
 
 def url_to_file(pathpart):
     pathpart = unquote(pathpart.split("?", 1)[0])

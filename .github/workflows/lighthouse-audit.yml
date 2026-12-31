@@ -66,6 +66,7 @@ jobs:
           lighthouse "https://uscableinternet.com${{ matrix.path }}" \
             --chrome-flags="--headless --no-sandbox --disable-dev-shm-usage" \
             --only-categories=performance,accessibility,best-practices,seo \
+            --blocked-url-patterns="*google-analytics.com/*" --blocked-url-patterns="*analytics.google.com/*" --blocked-url-patterns="*collect.uscableinternet.com/*" \
             --max-wait-for-load=30000 --max-wait-for-fcp=20000 \
             --output=json --output=html \
             --output-path="./lighthouse-reports/${{ matrix.page }}-mobile" --quiet
@@ -77,6 +78,7 @@ jobs:
             --preset=desktop \
             --chrome-flags="--headless --no-sandbox --disable-dev-shm-usage" \
             --only-categories=performance,accessibility,best-practices,seo \
+            --blocked-url-patterns="*google-analytics.com/*" --blocked-url-patterns="*analytics.google.com/*" --blocked-url-patterns="*collect.uscableinternet.com/*" \
             --max-wait-for-load=45000 --max-wait-for-fcp=30000 \
             --output=json --output=html \
             --output-path="./lighthouse-reports/${{ matrix.page }}-desktop" --quiet

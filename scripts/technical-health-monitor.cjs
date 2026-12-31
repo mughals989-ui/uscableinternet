@@ -21,6 +21,8 @@ const results = { checkedAt: new Date().toISOString(), baseUrl: BASE, pages: [],
     }
 
     const page = await browser.newPage();
+    // Automated checks must not be counted as visitors in Google Analytics.
+    await page.route(/(google-analytics|analytics\.google)\.com\//, route => route.abort());
     page.on("pageerror", error => results.browserErrors.push(String(error.message).slice(0, 240)));
     page.on("requestfailed", req => {
       if (new URL(req.url()).origin === origin) results.brokenAssets.push({ url: req.url(), reason: req.failure()?.errorText || "request failed" });
@@ -69,6 +71,9 @@ const results = { checkedAt: new Date().toISOString(), baseUrl: BASE, pages: [],
       "The protected address-checker API is not probed without an authorized U.S. test session; API latency remains unmonitored."
     ];
     fs.writeFileSync(process.env.GITHUB_STEP_SUMMARY, lines.join("\n"));
+    // Also print the details, so a failed run explains itself in the log.
+    console.log(lines.join("\n"));
+    if (results.browserErrors.length || results.brokenAssets.length) console.log(JSON.stringify({ browserErrors: results.browserErrors, brokenAssets: results.brokenAssets }, null, 2));
     if (results.summary.result !== "success") process.exitCode = 1;
   } finally {
     await browser.close();

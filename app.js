@@ -15,6 +15,6 @@
 
   // Provider logos and comparison filters are used by state/city/provider pages.
   if (document.querySelector(".names span, .chips[data-target], .provider-card h3, article.card h3, table tbody tr td:first-child")) {
-    load("/provider-ui.js?v=1");
+    load("/provider-ui.js?v=2");
   }
 })();

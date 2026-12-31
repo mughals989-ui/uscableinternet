@@ -50,7 +50,7 @@ if "Speed not reported" not in source or "area-level reported coverage" not in s
     fail("unknown speed and area-level coverage disclosures must be preserved")
 if '/address-checker.js?v=2' not in check_page:
     fail("check-address page must cache-bust the updated address checker")
-if '/availability-renderer.js?v=2' not in source:
+if '/availability-renderer.js?v=3' not in source:
     fail("address checker must cache-bust the updated results renderer")
 if "DIRECTV" not in renderer or "DISH" not in renderer:
     fail("DIRECTV and DISH TV options must remain in the address-results renderer")

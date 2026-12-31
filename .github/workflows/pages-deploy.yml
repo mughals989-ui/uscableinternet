@@ -103,6 +103,9 @@ jobs:
       - name: Normalize footer heading hierarchy across all existing and generated pages
         run: python3 scripts/normalize-footer-headings.py
 
+      - name: Withhold template pages without local content from the index and sitemap
+        run: python3 scripts/apply-index-quality.py
+
       - name: Normalize directory URLs to trailing-slash canonicals across HTML and sitemap
         run: python3 scripts/normalize-directory-urls.py
 

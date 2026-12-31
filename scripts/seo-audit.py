@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Sitewide static SEO/link audit for USCableInternet.com, including JSON-LD and sitemap integrity."""
+import importlib.util
 from html.parser import HTMLParser
 import json
 from pathlib import Path
@@ -175,6 +176,11 @@ def main():
         "internet-providers-birmingham-al.html",
         "internet-providers-birmingham-al/index.html",
     }
+    # Template pages withheld from search by scripts/apply-index-quality.py.
+    spec = importlib.util.spec_from_file_location("apply_index_quality", ROOT / "scripts/apply-index-quality.py")
+    index_quality = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(index_quality)
+    expected_noindex |= {f"{path}/index.html" for path in index_quality.held_back_paths()}
     # These important hubs need physical clean directory index files, not only
     # extensionless aliases to root-level .html files.
     required_clean_directory_routes = {

@@ -89,7 +89,7 @@ function logoKey(name) {
     earthlink:"/assets/self-hosted/image-cf20122cc487b411.webp",
     shentel:"/assets/provider-logos/shentel.png", altafiber:"/assets/provider-logos/altafiber.png",
     hawaiiantelcom:"/assets/provider-logos/hawaiian-telcom.png", gci:"/assets/provider-logos/gci.png",
-    ezee:"/assets/provider-logos/ezee-fiber.png", clearwave:"/assets/provider-logos/clearwave-fiber.png",
+    ezee:"/assets/provider-logos/ezee-fiber.png", clearwave:"/assets/provider-logos/clearwave-fiber.png"
   };
   function keyFor(text) {
     var s = String(text || "").toLowerCase().replace(/&amp;/g, "&");
@@ -121,7 +121,8 @@ function logoKey(name) {
     // Do not inject a second copy beside the heading.
     var card = target.closest(".provider-card, article.card");
     // Wireless cards use explicitly authored official logo assets; never auto-inject a second logo.
-    if (card && (card.classList.contains("wireless-provider-card") ||
+    // Text cards show the brand name only, so they never get an image.
+    if (card && (card.classList.contains("wireless-provider-card") || card.classList.contains("brand-text-card") ||
         card.querySelector(".provider-logo, .state-provider-logo"))) return;
     var key = keyFor(label);
     if (!key || !logoFiles[key]) return;
